@@ -15,6 +15,7 @@ import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore'
 import { useCommandPanelStore } from '../../stores/useCommandPanelStore';
 import { useMapper } from '../../context/MapperContext';
 import { useUIStore } from '../../stores/useUIStore';
+import { useInputStore } from '../../stores/useInputStore';
 import { useCommandShopStore } from '../../stores/useCommandShopStore';
 import { findRoomShopkeeper } from '../../utils/shopkeeperUtils';
 import { getShopRoomLabel } from '../../utils/shopRoomUtils';
@@ -134,7 +135,12 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
             if (hold.shouldSuppressClick(panel)) return;
             if (!isMobilePlaying) { togglePanel(panel); return; }
             triggerHaptic?.(12);
-            executeCommand(panel === 'players' ? 'who' : panel === 'shop' ? 'list' : panel);
+            if (panel === 'shop') {
+                useInputStore.getState().setInput('list ');
+                document.getElementById('mud-input')?.focus();
+                return;
+            }
+            executeCommand(panel === 'players' ? 'who' : panel);
         },
     });
     const close = () => menu.setOpen(false);

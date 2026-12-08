@@ -21,7 +21,6 @@ import { ansiConvert } from '../../utils/ansi';
 import { sanitizeMumeHtml } from '../../utils/securityUtils';
 import { buildMumeLinkTitle, extractMumeHelpTopicFromUrl, sanitizeMumeLinkHref } from '../../utils/mumeLinkXml';
 import { TokenRenderer } from './TokenRenderer';
-import { compactRoomContents } from '../../utils/compactRoomContents';
 import { hasInlinePromptModes, PromptInlineControls } from './PromptInlineControls';
 import { PromptLineDisplay } from './PromptLineDisplay';
 import { useVirtualizer, defaultRangeExtractor, measureElement } from '@tanstack/react-virtual';
@@ -62,6 +61,7 @@ import { getLogGrayscale, getRecentLogColors } from '../../utils/logRecency';
 import { buildLogInspectionDisplay, type InspectionRow } from '../../utils/logInspectionRows';
 import { getLatestSpectatePromptIndex } from '../../utils/spectateLogPrompt';
 import { getZoneColor } from '../../utils/zoneColors';
+import { numberLogObjects } from '../../utils/logObjectOrdinals';
 import { ObsidianLogHint } from './ObsidianLogHint';
 import {
     buildCollapsibleRoomDisplay,
@@ -343,13 +343,9 @@ const MessageItem = React.memo(({
         theme: s.theme,
     })));
     const collapsedCombat = useMemo(() => getCollapsedCombatTokens(msg), [msg]);
-    const roomContentsTokens = useMemo(() =>
-        isDescriptionCollapsed && msg.isRoomContentsLine && msg.roomSection !== 'exits' && msg.tokens
-            ? compactRoomContents(msg.tokens) : msg.tokens,
-    [isDescriptionCollapsed, msg]);
     const displayTokens = (collapsedCombat.isCollapsible && isCombatDetailsCollapsed)
         ? collapsedCombat.collapsedTokens
-        : roomContentsTokens;
+        : msg.tokens;
     React.useLayoutEffect(() => commandLatency.recordCommit(msg.id), [msg.id]);
     const { gameState, inlineCategories } = useMessageLogRender();
     const scoreReadings = showRetroScore && !usePlainRetroOutput && !msg.isComm && !msg.isRoomName && !msg.isCombat
@@ -1081,9 +1077,10 @@ const MessageLog: React.FC<MessageLogProps> = ({
         return log;
     }, [messages, replayMessages, sessionMode, showSpectatePromptInLog, replayer.state.currentTime, isSpectateMode, activeView, spectateBuffer.isLive, spectateBuffer.displayCutoff, keepOnlyLatestPrompt, dockSpectatePrompt]);
 
+    const numberedMessages = useMemo(() => numberLogObjects(baseDisplayMessages), [baseDisplayMessages]);
     const { visibleMessages, roomDescriptionPreviews, roomsWithContents } = useMemo(
-        () => buildCollapsibleRoomDisplay(baseDisplayMessages, collapseRoomDescriptions, retroMode),
-        [baseDisplayMessages, collapseRoomDescriptions, retroMode]
+        () => buildCollapsibleRoomDisplay(numberedMessages, collapseRoomDescriptions, retroMode),
+        [numberedMessages, collapseRoomDescriptions, retroMode]
     );
     const { visibleMessages: messagesWithHints, hintsById } = useMemo(
         () => showObsidianHints ? groupObsidianLogHints(visibleMessages) : { visibleMessages, hintsById: undefined },

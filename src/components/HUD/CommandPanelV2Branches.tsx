@@ -2,6 +2,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
+import { useUIStore } from '../../stores/useUIStore';
 import { isDesktopTargetWorkspaceRequest } from '../../utils/popoverPanelUtils';
 import type { useCommandTreeController } from '../../hooks/useCommandTreeController';
 import type { useCommandTree } from '../../hooks/useCommandTree';
@@ -361,7 +362,11 @@ export const CommandPanelV2Branches = ({
         if (command) {
             controller.game.triggerHaptic(16);
             if (controller.isHelpMode) controller.executeHelp(command);
-            else executeCommandPanelInput(controller.game, command);
+            else {
+                const selected = useUIStore.getState().selectedTarget;
+                const target = selected?.context || selected?.keyword;
+                executeCommandPanelInput(controller.game, target && /^(?:look|consider|examine|track)$/.test(command) ? `${command} ${target}` : command);
+            }
             onCommandExecuted();
         }
         activeLookVerbRef.current = 'look';
@@ -373,7 +378,8 @@ export const CommandPanelV2Branches = ({
         if (lookTargetsOpen) { setLookTargetsOpen(false); controller.game.setCommandPreview?.(null); return; }
         if (controller.isHelpMode) { controller.executeHelp('look'); return; }
         controller.game.triggerHaptic(14);
-        executeCommandPanelInput(controller.game, 'look');
+        const selected = useUIStore.getState().selectedTarget;
+        executeCommandPanelInput(controller.game, selected?.context || selected?.keyword ? `look ${selected.context || selected.keyword}` : 'look');
         onCommandExecuted();
     }, [controller, lookTargetsOpen, onCommandExecuted]);
     const beginFollowHold = React.useCallback(() => {
@@ -389,7 +395,10 @@ export const CommandPanelV2Branches = ({
         if (!canceled && !heldCommandSent.current && followVerbRef.current === 'pursue' && useTerminalDeck) {
             controller.game.triggerHaptic(16);
             if (controller.isHelpMode) controller.executeHelp('pursue');
-            else executeCommandPanelInput(controller.game, 'pursue');
+            else {
+                const selected = useUIStore.getState().selectedTarget;
+                executeCommandPanelInput(controller.game, selected?.context || selected?.keyword ? `pursue ${selected.context || selected.keyword}` : 'pursue');
+            }
             onCommandExecuted();
         }
         setFollowTargetsOpen(false);
@@ -434,7 +443,7 @@ export const CommandPanelV2Branches = ({
             return;
         }
         if (executeDefaultCommandTarget(controller, COMMAND_TREE_FOLLOW_BUTTON,
-            tree.targetsFor(COMMAND_TREE_FOLLOW_BUTTON) || [], event)) onCommandExecuted();
+            tree.targetsFor(COMMAND_TREE_FOLLOW_BUTTON) || [], event, useUIStore.getState().selectedTarget)) onCommandExecuted();
     }, [controller, followTargetsOpen, onCommandExecuted, tree.targetsFor, tutorialCommand, canUseTemporaryTargetMenu, beginFollowHold]);
     const bashTargetSections = isBashTargetCommand ? [
         ...(currentTargetEntries.length ? [{label:'Current Target',emptyLabel:'',entries:currentTargetEntries}] : []),

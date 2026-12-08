@@ -16,6 +16,7 @@ import { CommandMountTarget } from './CommandMountTarget';
 import { CommandTargetKeyword } from './CommandTargetKeyword';
 import { CommandActionGroupMemberDetails } from './CommandActionGroupMemberDetails';
 import { getEntityHighlightKind } from '../../../utils/inlineCategoryAxes';
+import { formatNumberedTargetLabel } from '../../../utils/numberedTargetLabel';
 import { stripAnsiCodes } from '../../../utils/ansi';
 import './CommandActionTargetPicker.css';
 import { useGearPanelData } from '../../../hooks/useGearPanelData';
@@ -140,12 +141,12 @@ export const CommandActionTargetPicker: React.FC<CommandActionTargetPickerProps>
                 data-target-kind={getEntityHighlightKind(entry.category)}
                 aria-current={isCurrent(entry) ? 'true' : undefined} onMouseEnter={() => onPreviewTarget?.(entry)}
                 onClick={() => onSelect(entry)}>
-                {groupMember ? <CommandActionGroupMemberDetails member={groupMember} label={entry.label} keyword={entry.keyword}
+                {groupMember ? <CommandActionGroupMemberDetails member={groupMember} label={formatNumberedTargetLabel(entry.label, entry.context)} keyword={entry.keyword}
                     nameColor={targetColor(entry)}
                     entityTypeLabel={entityType || undefined} isRoomGroupmate={entry.scope === 'room'}
                     fighting={Boolean(groupMember.fighting || (inCombat && entry.id === combatOpponentId))} variant="inline" />
-                    : entry.gearRow ? <><GearItemLabel row={entry.gearRow} category={entry.category} showSlot={entry.group === 'worn'} /><CommandTargetKeyword keyword={entry.keyword} /></>
-                    : <><span className="command-action-target-label" style={{ color: targetColor(entry) }}>{entry.label}</span>{getExitDoorStatus(entry) && <small className="command-action-target-exit-door">{getExitDoorStatus(entry)}</small>}<span className="command-action-target-meta">{entityType && <small className="command-action-target-entity-indicator" data-kind={entityType.toLowerCase()}>{entityType}</small>}{inCombat && entry.id === combatOpponentId && <small className="command-action-target-combat" aria-label="Fighting">fighting</small>}<CommandTargetKeyword keyword={entry.category === 'cat-exit' ? `exit ${entry.keyword}` : entry.keyword} /></span></>}
+                    : entry.gearRow ? <><GearItemLabel row={{...entry.gearRow, name:formatNumberedTargetLabel(entry.gearRow.name, entry.context)}} category={entry.category} showSlot={entry.group === 'worn'} /><CommandTargetKeyword keyword={entry.keyword} /></>
+                    : <><span className="command-action-target-label" style={{ color: targetColor(entry) }}>{formatNumberedTargetLabel(entry.label, entry.context)}</span>{getExitDoorStatus(entry) && <small className="command-action-target-exit-door">{getExitDoorStatus(entry)}</small>}<span className="command-action-target-meta">{entityType && <small className="command-action-target-entity-indicator" data-kind={entityType.toLowerCase()}>{entityType}</small>}{inCombat && entry.id === combatOpponentId && <small className="command-action-target-combat" aria-label="Fighting">fighting</small>}<CommandTargetKeyword keyword={entry.category === 'cat-exit' ? `exit ${entry.keyword}` : entry.keyword} /></span></>}
                 {!groupMember && entry.gearRow && inCombat && entry.id === combatOpponentId && <small className="command-action-target-combat" aria-label="Fighting">fighting</small>}
             </button>
             {checkbox && <GearSelectionCheckbox {...checkbox} />}

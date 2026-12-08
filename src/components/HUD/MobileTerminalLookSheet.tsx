@@ -5,6 +5,9 @@ import type { useCommandTreeController } from '../../hooks/useCommandTreeControl
 import { useMultiTouchDragScroll } from '../../hooks/useMobileTerminalScroll';
 import { executeCommandPanelInput } from '../../hooks/executeCommandPanelInput';
 import { COMMAND_SEARCH_PACES } from '../../utils/commandTreeSearch';
+import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
+import { useUIStore } from '../../stores/useUIStore';
+import { findSelectedTerminalTarget } from '../../utils/mobileTerminalPointedTarget';
 
 export type ObserveVerbId = 'look' | 'examine' | 'consider' | 'scout' | 'search' | 'watch' | 'track' | 'look-in' | 'flush' | 'reveal';
 
@@ -43,7 +46,7 @@ interface LookSection { id: string; label: string; items: LookItem[]; }
 
 const toVerbItem = (verbCmd: string, entry: CommandActionTargetEntry): LookItem => {
     const token = entry.parentNoun ? `${entry.context} ${entry.parentNoun}` : (entry.context || entry.keyword);
-    return { id: entry.id, label: entry.label, command: `${verbCmd} ${token}`.trim() };
+    return { id: entry.id, label: formatNumberedTargetLabel(entry.label, entry.context), command: `${verbCmd} ${token}`.trim() };
 };
 
 // --- Right-Pane 3x3 Observe Pad (overlays map while holding Look) ---
@@ -75,7 +78,10 @@ export const MobileTerminalLookSheet: React.FC<{
     const verb = getObserveVerb(activeVerbId);
     const paceOptions = verb.id === 'flush' || verb.id === 'reveal';
     const [firedId, setFiredId] = useState<string | null>(null);
+    const selectedTarget = useUIStore(state => state.selectedTarget);
     const entries = controller.entries || [];
+    const pointedTarget = ['look', 'examine', 'consider', 'track'].includes(verb.id)
+        ? findSelectedTerminalTarget(entries.filter(entry => entry.scope === 'room'), selectedTarget) : undefined;
     const sections = useMemo<LookSection[]>(() => {
         if (paceOptions) return [{ id: 'pace', label: '', items: COMMAND_SEARCH_PACES.map(pace => ({
             id: pace, label: pace[0].toUpperCase() + pace.slice(1), command: `${verb.cmd} ${pace}`,
@@ -118,7 +124,8 @@ export const MobileTerminalLookSheet: React.FC<{
                                 key={item.id}
                                 type="button"
                                 data-terminal-target={item.id}
-                                className={`mobile-terminal-row${firedId === item.id ? ' is-fired' : ''}`}
+                                aria-pressed={pointedTarget?.id === item.id}
+                                className={`mobile-terminal-row${pointedTarget?.id === item.id ? ' is-selected' : ''}${firedId === item.id ? ' is-fired' : ''}`}
                                 onClick={() => fireItem(item)}
                             >
                                 <span className="mobile-terminal-row-main" style={item.color ? { color: item.color } : undefined}>{firedId === item.id ? `› ${item.label}` : item.label}</span>

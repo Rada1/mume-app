@@ -9,11 +9,10 @@ import type { TerminalTileId } from '../utils/mobileTerminalDeck';
 import { MOBILE_TERMINAL_TAKE_ALL } from '../utils/mobileTerminalDeck';
 import { getTerminalAbilityGroup } from '../utils/mobileTerminalVerbGroups';
 import { isMobileCommandTargetless } from '../utils/mobileCommandTiles';
-import { isCommandTreeOffensiveTargetAction } from '../utils/commandTreeCurrentTarget';
+import { getMobileTerminalPointedTarget } from '../utils/mobileTerminalPointedTarget';
 import { focusVisibleCommandInput } from '../utils/focusVisibleCommandInput';
 import { useEdgeAutoScroll } from './useMobileTerminalScroll';
 import { useUIStore } from '../stores/useUIStore';
-import { findSelectedCharacterTarget } from './commandDefaultTarget';
 
 type GestureTile = MobileTerminalTile | SuggestedTerminalTile;
 
@@ -154,9 +153,6 @@ export const useMobileTerminalGestures = ({
         setHoveringClose(false);
 
         const choosingAbility = current.tile.id === 'skills' || current.tile.id === 'spells';
-        if (choosingAbility && selectedTargetRef.current && (el.closest('.mobile-terminal-col-actions') || el.closest('.mobile-terminal-focal-tabs'))) {
-            updateSelectedTarget(null);
-        }
 
         const groupEl = el.closest<HTMLElement>('[data-terminal-group]');
         if (groupEl?.dataset.terminalGroup) {
@@ -269,7 +265,7 @@ export const useMobileTerminalGestures = ({
                         const commands = all.filter((entry, index) => all.findIndex(cmd => cmd.command === entry.command) === index);
                         setPickerTile({ ...tile, commands, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
                     } else setPickerTile({ ...tile, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
-                    const command = suggestedAbility ? defaultCmd : saved?.command ? tile.commands.find(entry => entry.command === saved.command) || null : defaultCmd;
+                    const command = suggestedAbility || sugKey?.startsWith('sug-') ? defaultCmd : saved?.command ? tile.commands.find(entry => entry.command === saved.command) || null : defaultCmd;
                     openTileIdRef.current = tile.id;
                     activeGroupIdRef.current = groupId;
                     setActiveGroupId(groupId); updateSelectedCommand(command); updateSelectedTarget(null);
@@ -355,7 +351,10 @@ export const useMobileTerminalGestures = ({
                         return;
                     }
                     const cmd = selectedCommandRef.current;
-                    const target = selectedTargetRef.current;
+                    const targets = cmd ? getValidTargetsForCommand(current.tile.id, cmd) : [];
+                    const selected = selectedTargetRef.current;
+                    const target = (selected && targets.find(entry => entry.id === selected.id))
+                        || (cmd ? getMobileTerminalPointedTarget(current.tile, cmd, targets, useUIStore.getState().selectedTarget) : undefined);
                     if (cmd?.id.startsWith('mobile-empty-')) { closePicker(); return; }
                     if (current.tile.id === 'rent' && !current.slidToItem) return;
                     if (current.tile.id === 'take' && !target && (!cmd || !isMobileCommandTargetless(cmd))) return;
@@ -394,15 +393,8 @@ export const useMobileTerminalGestures = ({
                     if ('suggestedKey' in current.tile && ['fixed-loot', 'fixed-take', 'fixed-doors'].includes(current.tile.suggestedKey) && !current.tile.suggestedTarget && !isMobileCommandTargetless(chosen, current.tile.id)) {
                         openPicker(current.tile.id); return;
                     }
-                    const suggestedTarget = 'suggestedKey' in current.tile && (current.tile.suggestedKey.startsWith('sug-') || (['fixed-fight', 'fixed-damage'].includes(current.tile.suggestedKey) && isCommandTreeOffensiveTargetAction(chosen)))
-                        ? current.tile.suggestedTarget : undefined;
-                    const isAbility = current.tile.id === 'skills' || current.tile.id === 'spells';
-                    const isSuggestedCommand = 'suggestedCommand' in current.tile ? current.tile.suggestedCommand.command === chosen.command : current.direction === 'center';
-                    const selectedInline = !isMobileCommandTargetless(chosen, current.tile.id)
-                        && (isAbility || isCommandTreeOffensiveTargetAction(chosen))
-                        ? findSelectedCharacterTarget(getValidTargetsForCommand(current.tile.id, chosen), useUIStore.getState().selectedTarget) : null;
-                    const pointedTarget = selectedInline || (!isAbility || isSuggestedCommand || (suggestedTarget?.scope !== 'self' && (getTerminalAbilityGroup(chosen).id === 'damage' || ('suggestedKey' in current.tile && current.tile.suggestedKey === 'sug-control' && getTerminalAbilityGroup(chosen).id === 'control')))
-                        ? suggestedTarget : undefined);
+                    const pointedTarget = getMobileTerminalPointedTarget(current.tile, chosen,
+                        getValidTargetsForCommand(current.tile.id, chosen), useUIStore.getState().selectedTarget);
                     const tileKey = 'suggestedKey' in current.tile ? current.tile.suggestedKey : current.tile.id;
                     if (current.direction !== 'center') onRememberAction?.(tileKey, chosen);
                     if (pointedTarget && !isMobileCommandTargetless(chosen, current.tile.id)) onExecutePair(chosen, pointedTarget, syntheticMouse);

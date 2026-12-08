@@ -7,9 +7,46 @@ import { useMobileTerminalGestures } from './useMobileTerminalGestures';
 import { createButton } from '../utils/buttonFactory';
 import { MOBILE_TERMINAL_ALL_FAMILIES, MOBILE_TERMINAL_TILES, createMobileTerminalTileButton } from '../utils/mobileTerminalDeck';
 import type { SuggestedTerminalTile } from '../utils/mobileTerminalSuggested';
+import { useUIStore } from '../stores/useUIStore';
 
 // --- Suggested ability filters ---
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+it('keeps the selected entity targeted when releasing a held ability', () => {
+    vi.useFakeTimers();
+    const cmd = createButton({ id: 'missile', label: 'Magic missile', command: "cast 'magic missile' %n", setId: 'Mage' });
+    const spec = MOBILE_TERMINAL_TILES.find(tile => tile.id === 'spells')!;
+    const base = { ...spec, commands: [cmd], button: createMobileTerminalTileButton(spec, [cmd]) };
+    const tile: SuggestedTerminalTile = { ...base, suggestedKey: 'fixed-damage', suggestedLabel: 'Damage', suggestedAccent: '', suggestedCommand: cmd };
+    const target = { id:'orc', label:'an orc', context:'orc', keyword:'orc', category:'cat-enemy', group:'npcs' as const, scope:'room' as const };
+    useUIStore.setState({ selectedTarget: { id:'orc', context:'orc', category:'cat-enemy' } });
+    const picker = document.createElement('div'); picker.className = 'mobile-terminal-picker';
+    Object.defineProperty(document, 'elementFromPoint', { configurable:true, value:() => picker });
+    const pair = vi.fn();
+    const { result } = renderHook(() => useMobileTerminalGestures({ tiles:[base], getSwipeCommand:() => null,
+        getTileTargets:() => [target], getValidTargetsForCommand:() => [target], onExecuteQuick:vi.fn(), onExecutePair:pair, haptic:vi.fn() }));
+    act(() => result.current.handlers(tile).onPointerDown({button:0,pointerId:1,clientX:0,clientY:0} as React.PointerEvent<HTMLButtonElement>));
+    act(() => vi.advanceTimersByTime(260));
+    act(() => window.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId:1, clientX:0, clientY:0 })));
+    expect(pair).toHaveBeenCalledWith(cmd, target, expect.anything());
+    useUIStore.setState({ selectedTarget: null });
+});
+it('retains a prediction target when holding and releasing its button', () => {
+    vi.useFakeTimers();
+    const cmd = createButton({ id:'prediction-drain-corpse', label:'Drain', command:'drain %n', setId:'trait-corpse' });
+    const spec = MOBILE_TERMINAL_ALL_FAMILIES.find(tile => tile.id === 'loot')!;
+    const target = { id:'corpse', label:'a corpse', context:'corpse', keyword:'corpse', category:'cat-corpse', group:'objects' as const, scope:'room' as const };
+    const base = { ...spec, commands:[cmd], button:createMobileTerminalTileButton(spec, [cmd]) };
+    const tile: SuggestedTerminalTile = { ...base, suggestedKey:'sug-drain', suggestedLabel:'Drain', suggestedAccent:'', suggestedCommand:cmd, suggestedTarget:target };
+    const picker = document.createElement('div'); picker.className = 'mobile-terminal-picker';
+    Object.defineProperty(document, 'elementFromPoint', { configurable:true, value:() => picker });
+    const pair = vi.fn();
+    const { result } = renderHook(() => useMobileTerminalGestures({ tiles:[base], getSwipeCommand:() => null,
+        getTileTargets:() => [target], getValidTargetsForCommand:() => [target], onExecuteQuick:vi.fn(), onExecutePair:pair, haptic:vi.fn() }));
+    act(() => result.current.handlers(tile).onPointerDown({button:0,pointerId:1,clientX:0,clientY:0} as React.PointerEvent<HTMLButtonElement>));
+    act(() => vi.advanceTimersByTime(260));
+    act(() => window.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId:1, clientX:0, clientY:0 })));
+    expect(pair).toHaveBeenCalledWith(cmd, target, expect.anything());
+});
 it('tracks a held finger over mount grid actions and opens cargo on release', () => {
     vi.useFakeTimers();
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));

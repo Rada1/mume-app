@@ -48,6 +48,7 @@ import {
 import { hasObjectTrait } from '../objects/objectTargetModel';
 import { getNonGroupmateRoomTargetSuggestions } from './groupTargetSuggestions';
 import { getRoomDoorSpellTargets } from './doorCommandUtils';
+import { SHOP_BROWSE_CATEGORIES } from '../components/Shop/shopBrowseCategories';
 
 // --- Type Section ---
 
@@ -287,6 +288,11 @@ const getMenuSuggestions = (
 };
 
 export const resolveCommandTargetSuggestions = (context: CommandTargetSuggestionContext): ResolvedCommandTargetSuggestions => {
+    if (/^list(?:\s|$)/i.test(context.command.trim())) {
+        return { suggestions: SHOP_BROWSE_CATEGORIES.map(category => ({ key: `shop-category-${category.id}`,
+            label: category.label, value: `__shop_category_${category.id}`, meta: 'shop-category' })),
+            fragment: context.argumentText.trim(), argumentIndex: 0 };
+    }
     const roomOccupants = context.roomOccupants;
     const roomObjects = context.roomObjects;
     const inventoryLines = context.inventoryLines;

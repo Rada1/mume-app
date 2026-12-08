@@ -24,7 +24,8 @@ export const buildFixedTerminalTiles = (tiles: MobileTerminalTile[], suggestions
         const fallback = group === 'damage'
             ? createButton({ id: 'mobile-terminal-damage-fallback', label: 'Hit', command: 'hit', setId: 'Combat action' })
             : empty(group);
-        const cmd = preferred?.suggestedCommand || commands[0] || fallback;
+        const preferredCommand = preferred?.suggestedCommand;
+        const cmd = (preferredCommand && commands.find(command => command.command === preferredCommand.command)) || commands[0] || fallback;
         const base = get(cmd === commands.find(item => item.command === cmd.command) && get('skills')?.commands.includes(cmd) ? 'skills' : 'spells') || get('skills');
         if (!base) return null;
         const swipes = Object.fromEntries(commands.slice(0, 8).map((item, index) => [MOBILE_TERMINAL_DIRECTIONS[index], item.command])) as Partial<Record<SwipeDirection, string>>;

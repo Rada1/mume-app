@@ -1734,7 +1734,7 @@
 :root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look { grid-area: 2 / 2; }
 :root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 :root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::before { content: 'View'; display: block; font-size: 13px; line-height: 1.15; font-weight: 700; letter-spacing: 0.01em; color: #dcd6ca; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::after { content: 'look'; font-size: 10.5px; line-height: 1.15; font-weight: 400; color: var(--retro-dim, #78716c); }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::after { content: attr(data-look-command); font-size: 10.5px; line-height: 1.15; font-weight: 400; color: var(--retro-dim, #78716c); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Show the command being swiped in the original D-pad cell. */
 :root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label {
@@ -2059,6 +2059,7 @@
 .mobile-inline-prediction-actions, .mobile-inline-prediction-actions .mobile-quick-target, .mobile-inline-prediction-actions .mobile-quick-target-actions { display: flex !important; flex-direction: row !important; align-items: center !important; flex-wrap: nowrap !important; width: max-content !important; min-width: 0; gap: 8px; }
 .mobile-inline-prediction-actions button { flex: none; white-space: nowrap; }
 .mobile-inline-prediction-actions .mobile-quick-target-actions button { min-height: 36px; }
+.mobile-inline-prediction-actions .catalog-action-pill { min-height: 36px; }
 
 /* --- Mount and contextual prediction pills --- */
 :root .app-container.is-mobile .mobile-terminal-prediction-row button.mobile-terminal-suggestion {

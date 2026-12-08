@@ -63,7 +63,7 @@ export const RetroModeSettings: React.FC = () => {
             </div>
             <ToggleRow label="Enhanced Game Prompt" description="Use the client prompt with vitals and combat status." value={enhancedPrompt} onToggle={() => setEnhancedPrompt(!enhancedPrompt)} first />
             <ToggleRow label="Keep Only Latest Prompt" description="Keep older prompts out of log history." value={keepLatestPrompt} onToggle={() => setKeepLatestPrompt(!keepLatestPrompt)} />
-            <ToggleRow label="Compact Room Details" description="Shorten room descriptions and occupant listings; expand a room from its title." value={compactRoomDetails} onToggle={() => setCompactRoomDetails(!compactRoomDetails)} />
+            <ToggleRow label="Compact Room Details" description="Shorten room descriptions; expand a room from its title." value={compactRoomDetails} onToggle={() => setCompactRoomDetails(!compactRoomDetails)} />
             <ToggleRow label="Compact Combat Messages" description="Hide body-part and damage detail tails on combat hits." value={compactCombatDetails} onToggle={() => setCompactCombatDetails(!compactCombatDetails)} />
             <ToggleRow label="Sticky Room Name & Description" description="Keep the current room heading and description at the top once they scroll out of view." value={stickyRoomName} onToggle={() => setStickyRoomName(!stickyRoomName)} />
             <ToggleRow label="Large Room Names" description="Increase room title size in the game log." value={largeRoomNames} onToggle={() => setLargeRoomNames(!largeRoomNames)} />

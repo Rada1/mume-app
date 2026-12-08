@@ -2,6 +2,7 @@ import React from 'react';
 import { PopoverState, GmcpOccupant, GroupMember } from '../../types';
 import { sanitizeGameTarget } from '../../utils/gameUtils';
 import { getGiveRecipientNames } from '../../utils/groupTargetSuggestions';
+import { useUIStore } from '../../stores/useUIStore';
 
 interface RecipientSelectProps {
     popoverState: PopoverState;
@@ -42,6 +43,7 @@ export const RecipientSelectPopover: React.FC<RecipientSelectProps> = ({
                                 baseCmd = baseCmd.replace('%n', popoverState.context || '');
                             }
                             executeCommand(`${baseCmd} ${targetNoun}`);
+                            useUIStore.getState().clearObjectSelection();
                             setPopoverState(null);
                         }}
                     >

@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { Crosshair } from 'lucide-react';
 import type { CommandTargetSuggestion } from '../../utils/commandSuggestionUtils';
 import { getTargetItemTierClassName } from '../../utils/itemTier';
+import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import './LogDockedInput.css';
 import './TargetChipPicker.css';
@@ -207,7 +208,7 @@ export const TargetChipPicker: FC<Props> = ({
                         }}
                         onClick={event => chooseOnClick(event, suggestion.value)}
                     >
-                        <span className={getTargetItemTierClassName(suggestion.label)}>{suggestion.label}</span>
+                        <span className={getTargetItemTierClassName(suggestion.label)}>{formatNumberedTargetLabel(suggestion.label, suggestion.value)}</span>
                         {isSelected && <Crosshair size={14} className="docked-target-picker-crosshair" aria-label="Current target"/>}
                         {showMeta && <small>{suggestion.meta}</small>}
                     </button>;
@@ -233,7 +234,7 @@ export const TargetChipPicker: FC<Props> = ({
                                     scrollPointersRef.current.delete(event.pointerId);
                                 }}
                                 onClick={event => chooseOnClick(event, suggestion.value)}
-                            ><span>{suggestion.label}</span>{isSelected && <Crosshair size={14} className="docked-target-picker-crosshair" aria-label="Current target"/>}</button>;
+                            ><span>{formatNumberedTargetLabel(suggestion.label, suggestion.value)}</span>{isSelected && <Crosshair size={14} className="docked-target-picker-crosshair" aria-label="Current target"/>}</button>;
                         })}
                     </div>
                 </section>}

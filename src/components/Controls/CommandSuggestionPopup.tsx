@@ -13,6 +13,7 @@ import { SpellSuggestion } from '../../utils/spellSuggestionUtils';
 import { CommandTargetSuggestion } from '../../utils/commandSuggestionUtils';
 import { formatMagicKeyRemaining } from '../../utils/magicKeyUtils';
 import { getTargetItemTierClassName } from '../../utils/itemTier';
+import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
 import { stripShopProductQuantity } from '../../utils/shopVariantParser';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useCommandSuggestionAppearance } from '../../hooks/useCommandSuggestionAppearance';
@@ -200,7 +201,8 @@ export const CommandSuggestionPopup: FC<CommandSuggestionPopupProps> = ({
                     const isSelected = suggestionSelectionIndex === null ? selectedTargetKey === entry.key : suggestionSelectionIndex === index;
                     const isMagicKey = entry.meta === 'magic-key';
                     const isShopItem = entry.meta === 'shop-item';
-                    const targetText = entry.value;
+                    const targetText = entry.meta === 'shop-category' || entry.meta === 'shop-filter' ? entry.label
+                        : /^\d+\./.test(entry.value) ? formatNumberedTargetLabel(entry.label, entry.value) : entry.value;
                     const ariaLabel = isMagicKey || isShopItem
                         ? `${entry.label} ${entry.value}${entry.isCurrentTarget ? ' Current target' : isSelected ? ' Tab' : ''}`
                         : `${targetText}${entry.isCurrentTarget ? ' Current target' : ''}`;

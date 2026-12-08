@@ -8,6 +8,7 @@ import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useInputStore } from '../../stores/useInputStore';
 import { useMessageStore } from '../../stores/useMessageStore';
 import { useSocialQuickStore } from '../../stores/useSocialQuickStore';
+import { useUIStore } from '../../stores/useUIStore';
 
 const mockUseGame = vi.fn();
 const mockUseUI = vi.fn();
@@ -89,6 +90,7 @@ describe('LogDockedInput', () => {
 
     afterEach(() => {
         cleanup();
+        useUIStore.setState({ selectedTarget: null });
         useSettingsStore.setState({ retroMobileTerminalDeck: originalDeck });
         useMessageStore.setState({ userChat: [], spectateChat: [] });
         vi.unstubAllGlobals();
@@ -269,6 +271,16 @@ describe('LogDockedInput', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Enter target manually…' }));
 
         expect(screen.getByRole('textbox', { name: 'Edit global target' })).toBeTruthy();
+    });
+
+    it('sets the selected entity as the target from the command bar', () => {
+        const setTarget = vi.fn();
+        mockUseGame.mockReturnValue({ ...mockUseGame(), setTarget });
+        useUIStore.setState({ selectedTarget: { id: 'orc', category: 'cat-enemy', context: '2.orc' } });
+        render(<LogDockedInput handleSend={vi.fn()} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Choose a room target' }));
+        expect(setTarget).toHaveBeenCalledWith('2.orc');
+        expect(screen.queryByRole('button', { name: 'Enter target manually.' })).toBeNull();
     });
 
     it('routes /find queries to map search instead of sending them to the game', () => {

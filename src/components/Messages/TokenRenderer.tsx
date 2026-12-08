@@ -20,6 +20,7 @@ import { useLogTargetMatch } from '../../hooks/useLogTargetMatch';
 import { ItemConditionText } from './ItemConditionText';
 import { ShopLogText } from './ShopLogText';
 import { parseShopLogLine } from '../../hooks/shopLogLine';
+import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
 
 import { MessageType } from '../../types';
 
@@ -301,7 +302,10 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
 
     if (shopLine) {
         const stockNumber = shopLine.number.match(/\d+/)?.[0];
-        return <ShopLogText line={shopLine} itemContent={stockNumber ? <span className="inline-btn" data-id={`shopitem:${stockNumber}`} data-cmd="inline-shopitem" data-category="cat-shop-stock" data-context={stockNumber} data-action="menu" data-menu-display="list">{renderTextWithTarget(shopLine.item, 'shop-item')}</span> : undefined} />;
+        const shopId = `shopitem:${stockNumber}`;
+        const selected = stockNumber && (isObjectSelected(selectedObjectIds || new Set(), shopId, 'cat-shop-stock')
+            || Boolean(popoverSelection && isObjectSelected(popoverSelection, shopId, 'cat-shop-stock')));
+        return <ShopLogText line={shopLine} itemContent={stockNumber ? <span className={`inline-btn${selected ? ' selected' : ''}`} data-id={shopId} data-cmd="inline-shopitem" data-category="cat-shop-stock" data-context={stockNumber} data-action="menu" data-menu-display="list">{renderTextWithTarget(shopLine.item, 'shop-item')}</span> : undefined} />;
     }
 
     const renderPromptVitalText = (text: string, tokenIndex: number, textOffset = 0): React.ReactNode => {
@@ -402,6 +406,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
             };
 
             props['data-id'] = propMetadata?.id || e.entityId;
+            if (e.metadata?.displayOrdinal) props['data-display-name'] = content;
             props['data-cmd'] = propMetadata?.cmd || e.metadata?.cmd || propMetadata?.category || e.metadata?.category || (isAuto ? (e.metadata?.kind || content) : content);
             props['data-context'] = propMetadata?.context || defaultContext;
             props['data-category'] = tokenCategoryId;
@@ -457,11 +462,11 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
                 props.className = `${props.className} is-opponent`.trim();
             } else if (isLivingCategory && groupMemberNames && groupMemberNames.size > 0) {
                 const normalizeName = (raw: string) => raw.replace(/^[*-]+|[*-]+$/g, '').replace(/^(a|an|the)\s+/i, '').trim().toLowerCase();
-                const candidates = [content, e.metadata?.context].filter((v): v is string => typeof v === 'string' && v.trim().length > 0).map(normalizeName);
-                const isGroupmateMatch = candidates.some(candidate =>
-                    groupMemberNames.has(candidate) ||
-                    (candidate.length >= 4 && Array.from(groupMemberNames).some(member => member.length >= 4 && (candidate.includes(member) || member.includes(candidate))))
-                );
+                const candidate = normalizeName(content);
+                const preceding = (tokens || []).slice(0, idx).map(token => token.content).join('');
+                const precedingName = normalizeName(`${preceding}${content}`);
+                const isGroupmateMatch = groupMemberNames.has(candidate) || Array.from(groupMemberNames).some(member =>
+                    member.includes(' ') && (precedingName === member || precedingName.endsWith(` ${member}`)));
                 if (isGroupmateMatch) {
                     props.className = `${props.className} is-groupmate`.trim();
                 }
@@ -507,7 +512,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
                     {...props} 
                     style={Object.keys(style).length > 0 ? style : undefined}
                 >
-                    <ItemConditionText content={content} />
+                    <ItemConditionText content={e.metadata?.displayOrdinal ? formatNumberedTargetLabel(content, e.metadata.context) : content} />
                 </span>
             );
 

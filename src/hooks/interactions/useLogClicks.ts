@@ -177,7 +177,11 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
             return;
         }
 
-        const targetEl = (e.target instanceof HTMLElement) ? e.target.closest('.inline-btn') as HTMLElement : (e.target as any)?.parentElement?.closest('.inline-btn') as HTMLElement;
+        const clicked = e.target instanceof HTMLElement ? e.target : (e.target as Node | null)?.parentElement;
+        const targetEl = clicked?.closest<HTMLElement>('.inline-btn')
+            || clicked?.closest<HTMLElement>('.shop-log-row')?.querySelector<HTMLElement>('.inline-btn[data-category="cat-shop-stock"]')
+            || clicked?.closest<HTMLElement>('.message-content')?.querySelector<HTMLElement>('.inline-btn[data-category="cat-practice-skill"]')
+            || null;
         const isRoomDesc = !targetEl?.classList.contains('room-name-inline') && isInsideRoomDescription(targetEl);
 
         // Close shop panel if open when tapping log background (not on an inline button)
@@ -278,7 +282,7 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
         const menuDisplay = targetEl.getAttribute('data-menu-display') as 'dial' | 'list' || undefined;
         const rawContextStr = context || targetEl.innerText.trim();
         const effectiveContextStr = rawContextStr && keywordOverridesRef.current[rawContextStr] ? keywordOverridesRef.current[rawContextStr] : rawContextStr;
-        const displayName = stripAnsiCodes(targetEl.innerText.trim() || rawContextStr);
+        const displayName = stripAnsiCodes(targetEl.getAttribute('data-display-name') || targetEl.innerText.trim() || rawContextStr);
         const corpseOrdinal = getDuplicateCorpseOrdinal(targetEl, displayName);
         const corpse = getCorpseLogTarget(displayName, effectiveContextStr, rawCategory || cmd, corpseOrdinal);
         const inferredParentNoun = explicitParentNoun || (getInlineCategoryAxes(rawCategory || cmd).isObject

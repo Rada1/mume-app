@@ -54,7 +54,7 @@ const DesktopTargetWorkspace = ({request, close}: {request: PopoverState; close:
   room: colorSettings.roomColor || undefined
  }, colorSettings.theme) || request.accentColor || undefined;
  if (mobileSlot) return createPortal(<div className="mobile-inline-prediction-actions">
-  {target && (selectedTargets.length ? <InlineObjectActions controller={controller} targets={selectedTargets}/> : <MobileQuickTargetPopover entry={target} controller={controller} close={close} persistent/>)}
+  {target && (selectedTargets.length ? <InlineObjectActions controller={controller} targets={selectedTargets} close={close}/> : <MobileQuickTargetPopover entry={target} controller={controller} close={close} persistent showTargetAction={!controller.game.viewport?.isMobile}/>)}
   <button type="button" onClick={close} aria-label="Clear inline actions">×</button>
  </div>, mobileSlot);
  return createPortal(<section ref={workspaceRef} popover="manual"
@@ -67,7 +67,7 @@ const DesktopTargetWorkspace = ({request, close}: {request: PopoverState; close:
    </div>
    <button type="button" aria-label="Close target commands" title="Close (Escape)" onClick={close}>×</button>
   </header>
-  {target && (selectedTargets.length ? <InlineObjectActions controller={controller} targets={selectedTargets}/> : <MobileQuickTargetPopover entry={target} controller={controller} close={close}/>)}
+  {target && (selectedTargets.length ? <InlineObjectActions controller={controller} targets={selectedTargets} close={close}/> : <MobileQuickTargetPopover entry={target} controller={controller} close={close}/>)}
  </section>, document.body);
 };
 

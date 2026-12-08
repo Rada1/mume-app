@@ -10,6 +10,9 @@ import { useGame, useUI, useVitals } from '../../context/GameContext';
 import { useMapper } from '../../context/useMapper';
 import { useActiveVitals } from '../../stores/useActiveGameState';
 import { useInputStore } from '../../stores/useInputStore';
+import { useUIStore } from '../../stores/useUIStore';
+import { canSetTargetChipFromCategory } from '../../utils/inlineCategoryAxes';
+import { formatMumeTarget } from '../../utils/keywordUtils';
 import { useChatComposerRequestStore } from '../../stores/useChatComposerRequestStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useRoomStore } from '../../stores/useRoomStore';
@@ -252,8 +255,16 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
 
     const toggleTargetPicker = useCallback(() => {
         triggerHaptic?.(10);
+        const selected = useUIStore.getState().selectedTarget;
+        const selectedName = canSetTargetChipFromCategory(selected?.category || selected?.setId)
+            ? formatMumeTarget(selected?.context || selected?.keyword || selected?.displayName) : null;
+        if (selectedName) {
+            setTarget(selectedName);
+            setIsTargetPickerOpen(false);
+            return;
+        }
         setIsTargetPickerOpen(open => !open);
-    }, [triggerHaptic]);
+    }, [setTarget, triggerHaptic]);
 
     const chooseGlobalTarget = useCallback((value: string) => {
         setTarget(value);

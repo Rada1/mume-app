@@ -772,7 +772,7 @@
     content: 'G';
     display: inline-block;
     margin-left: 0.3em;
-    font-size: var(--dynamic-log-size, 16px);
+    font-size: inherit;
     font-weight: 800;
     line-height: 0;
     vertical-align: baseline;

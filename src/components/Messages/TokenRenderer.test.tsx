@@ -5,15 +5,29 @@ import { render } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { TokenRenderer } from './TokenRenderer';
 import { useSettingsStore } from '../../stores/useSettingsStore';
+const { groupNames } = vi.hoisted(() => ({ groupNames: new Set<string>() }));
 
 vi.mock('../../context/GameContext', () => ({
     useTokenHighlight: () => ({
         target: 'orc',
-        groupMemberNames: [],
+        groupMemberNames: groupNames,
         inlineCategories: [],
         selectedObjectIds: new Set(),
     }),
 }));
+
+it('marks the full groupmate name without marking another creature sharing its keyword', () => {
+    groupNames.add('brown wolf');
+    const view = render(<TokenRenderer tokens={[
+        { type:'entity', entityId:'demon', content:'a demon wolf', metadata:{ category:'cat-npc', context:'wolf' } },
+        { type:'text', content:' and a brown ' },
+        { type:'entity', entityId:'brown', content:'wolf', metadata:{ category:'cat-npc', context:'wolf' } },
+    ]} />);
+    const buttons = view.container.querySelectorAll('.inline-btn');
+    expect(buttons[0].classList.contains('is-groupmate')).toBe(false);
+    expect(buttons[1].classList.contains('is-groupmate')).toBe(true);
+    view.unmount(); groupNames.clear();
+});
 
 // --- Hook order regression ---
 it('updates the same renderer as parsed tokens arrive and are cleared', () => {

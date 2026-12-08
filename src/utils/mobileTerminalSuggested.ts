@@ -44,6 +44,8 @@ const COOK_BUTTON: CustomButton = createButton({
 const CRUSH_BUTTON: CustomButton = createButton({
     id: 'mobile-terminal-crush', label: 'Crush', command: 'crush %n', setId: 'Use', color: '#86efac',
 });
+const BUTCHER_CORPSE_BUTTON = createButton({ id:'prediction-butcher-corpse', label:'Butcher', command:'butcher %n', setId:'trait-corpse' });
+const DRAIN_CORPSE_BUTTON = createButton({ id:'prediction-drain-corpse', label:'Drain', command:'drain %n', setId:'trait-corpse' });
 const FILL_WATER_BUTTON: CustomButton = createButton({
     id: 'mobile-terminal-fill-water', label: 'Fill', command: 'pour water %n', setId: 'Use', color: '#38bdf8',
 });
@@ -126,6 +128,7 @@ export const buildSuggestedTerminalTiles = ({
     groupMovesNeeded = false,
     groupMovesTarget,
     conditions = [],
+    isOrc = false,
 }: {
     tiles: MobileTerminalTile[];
     entries: CommandActionTargetEntry[];
@@ -161,6 +164,7 @@ export const buildSuggestedTerminalTiles = ({
     groupMovesNeeded?: boolean;
     groupMovesTarget?: CommandActionTargetEntry;
     conditions?: string[];
+    isOrc?: boolean;
 }): SuggestedTerminalTile[] => {
     const byId = new Map(tiles.map(t => [t.id, t]));
     const out: SuggestedTerminalTile[] = [];
@@ -285,10 +289,12 @@ export const buildSuggestedTerminalTiles = ({
         if (command) pushTile(tile, { key: 'sug-doors', label: `${action[0].toUpperCase()}${action.slice(1)} door`, cmd: command, target });
     }
     const scavenge = byId.get('loot');
-    const butcher = scavenge?.commands.find(command => /^butcher\b/i.test(command.command));
     const forage = scavenge?.commands.find(command => /^forage\b/i.test(command.command));
-    if (corpse && scavenge) pushTile(scavenge, { key: 'sug-loot', cmd: butcher || scavenge.commands[0], target: corpse });
-    else if (!inCombat && forage && scavenge) pushTile(scavenge, { key: 'sug-loot', cmd: forage });
+    if (corpse && scavenge) {
+        const target = { ...corpse, context: 'corpse', keyword: 'corpse', parentNoun: undefined };
+        pushTile(scavenge, { key: 'sug-butcher', label: 'Butcher', cmd: BUTCHER_CORPSE_BUTTON, target });
+        if (isOrc) pushTile(scavenge, { key: 'sug-drain', label: 'Drain', cmd: DRAIN_CORPSE_BUTTON, target });
+    } else if (!inCombat && forage && scavenge) pushTile(scavenge, { key: 'sug-loot', label: 'Forage', cmd: forage });
     const mountTile = byId.get('mount');
     const mountCmd = isRiding
         ? LEAD_BUTTON

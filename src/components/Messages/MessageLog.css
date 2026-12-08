@@ -841,7 +841,11 @@
 
 .message.is-room-name .room-description-merged .room-desc-line {
     margin-top: 0;
+    display: inline;
+    white-space: normal;
 }
+
+.message.is-room-name .room-description-merged .room-desc-line + .room-desc-line::before { content: ' '; }
 
 /* Incoming letter-by-letter & space-by-space font-size ripple */
 @keyframes logCharRipple {
@@ -4166,7 +4170,11 @@ a.mume-link:focus-visible {
     background: rgba(97, 194, 144, 0.12) !important;
 }
 .message-content .inline-btn[data-target-kind="object"]:is(.selected, .menu-active, .is-target, .target-highlighter, .active-target) {
-    background: rgba(56, 189, 248, 0.14) !important;
+    background: rgba(193, 139, 91, 0.22) !important;
+}
+.message-content .inline-btn .log-entity-ordinal {
+    color: var(--text-dim, #8c8479);
+    font-size: inherit;
 }
 .message-content .target-highlighter.is-target:not(.inline-btn)[data-target-kind="room"] {
     border-left: 0;
@@ -4198,7 +4206,16 @@ a.mume-link:focus-visible {
     background: rgba(97, 194, 144, 0.18) !important;
 }
 .app-container.immersion-mode:not(.light-mode) .message-content .inline-btn[data-targetable="true"][data-target-kind="object"]:is(.selected, .menu-active, .is-target, .target-highlighter, .active-target) {
-    background: rgba(56, 189, 248, 0.18) !important;
+    background: rgba(193, 139, 91, 0.22) !important;
+}
+
+.message-content:has(.inline-btn[data-category="cat-practice-skill"]:is(.selected, .menu-active)),
+.message-content .shop-log-row:has(.inline-btn[data-category="cat-shop-stock"]:is(.selected, .menu-active)) {
+    background: rgba(193, 139, 91, 0.22);
+}
+.message-content :is(.shop-log-row, .message-content):has(.inline-btn[data-category="cat-shop-stock"]:is(.selected, .menu-active)) .inline-btn[data-category="cat-shop-stock"],
+.message-content:has(.inline-btn[data-category="cat-practice-skill"]:is(.selected, .menu-active)) .inline-btn[data-category="cat-practice-skill"] {
+    background: transparent !important;
 }
 .app-container.immersion-mode:not(.light-mode) .message-content .target-highlighter.is-target:not(.inline-btn)[data-target-kind="room"] {
     background: rgba(248, 250, 252, 0.16);
@@ -4210,7 +4227,7 @@ a.mume-link:focus-visible {
     background: rgba(97, 194, 144, 0.18);
 }
 .app-container.immersion-mode:not(.light-mode) .message-content .target-highlighter.is-target:not(.inline-btn)[data-target-kind="object"] {
-    background: rgba(56, 189, 248, 0.18);
+    background: rgba(193, 139, 91, 0.22);
 }
 
 /* --- Mobile minimap below the log's client controls --- */

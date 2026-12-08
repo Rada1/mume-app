@@ -1138,7 +1138,10 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const groupMemberNamesKey = [
         ...(v.groupMembers || [])
             .filter(m => !m.isYou && (m.name || m.label))
-            .flatMap(m => [m.name, m.label].filter((val): val is string => typeof val === 'string' && val.length > 0)),
+            .flatMap(m => {
+                const names = [m.name, m.label].filter((val): val is string => typeof val === 'string' && val.length > 0);
+                return names.filter(name => !names.some(other => other !== name && other.trim().toLowerCase().endsWith(` ${name.trim().toLowerCase()}`)));
+            }),
         ...(v.bufferName ? [v.bufferName] : [])
     ]
         .map(val => val.replace(/^[*-]+|[*-]+$/g, '').replace(/^(a|an|the)\s+/i, '').trim().toLowerCase())

@@ -35,6 +35,7 @@ import { stripShopProductQuantity } from '../utils/shopVariantParser';
 import { getCommandRecoverySuggestions, type CommandRecoverySuggestion } from '../utils/commandRecoverySuggestions';
 import { getCommandRecoveryLesson } from '../utils/commandRecoveryLesson';
 import { useCommandRecoveryStore } from '../stores/useCommandRecoveryStore';
+import { SHOP_BROWSE_CATEGORIES } from '../components/Shop/shopBrowseCategories';
 import {
     replaceActiveCommandArgumentToken,
     replaceFirstCommandArgument,
@@ -114,6 +115,7 @@ export const useCommandSuggestions = ({
     openCommunicationComposer
 }: UseCommandSuggestionsOptions): UseCommandSuggestionsReturn => {
     const effectivePlacement: 'top' | 'bottom' = propPlacement ?? (isMobile ? 'top' : 'bottom');
+    const [shopCategory, setShopCategory] = useState<string | null>(null);
     const reverseCommandTargets = useCommandActionSuggestions(abilities, inventoryLines, wornLines, characterName);
     const [isFocused, setIsFocused] = useState(false);
     const [popupStyle, setPopupStyle] = useState<CSSProperties>({});
@@ -202,6 +204,7 @@ export const useCommandSuggestions = ({
     const keyedSpellInput = useMemo(() => parseKeyedSpellCommand(suggestionInput), [suggestionInput]);
     const commandToken = aliasCommand?.token || mumeCommandMatch.entry?.full || commandTextParts?.token.toLowerCase() || '';
     const commandTokenKey = commandToken.toLowerCase();
+    useEffect(() => { if (commandTokenKey !== 'list') setShopCategory(null); }, [commandTokenKey]);
     const commandTextColor = getCommandTextColor(aliasCommand?.command || `${commandToken}${commandTextParts?.suffix || ''}`);
     const targetMenuKind = getCommandTargetMenuKind(aliasCommand?.command || `${commandToken}${commandTextParts?.suffix || ''}`);
 
@@ -254,7 +257,7 @@ export const useCommandSuggestions = ({
         if (!hasCommandArgumentSpace && !hasExplicitCommandArgument && SOCIAL_COMMAND_NAMES.has(commandTokenKey)) {
             return { suggestions: [], fragment: '', argumentIndex: 0 };
         }
-        const isRoomInspectionCommand = /^(?:look|examine|consider)(?:\s|$)/i.test(suggestionCommand.trim());
+        const isRoomInspectionCommand = /^(?:look|examine|consider|list)(?:\s|$)/i.test(suggestionCommand.trim());
         if (!keyedSpellInput && !isRoomInspectionCommand && commandTextParts && (!isAliasInput || aliasCommand)) {
             const reversed = reverseCommandTargets((aliasCommand?.command || `${commandToken}${commandTextParts.suffix}`).trim());
             if (reversed) return reversed;
@@ -271,6 +274,15 @@ export const useCommandSuggestions = ({
             return { suggestions, fragment, argumentIndex: 0 };
         }
         if (!hasCommandArgumentSpace || !commandTextParts) return { suggestions: [], fragment: '', argumentIndex: 0 };
+
+        if (commandTokenKey === 'list' && shopCategory) {
+            const category = SHOP_BROWSE_CATEGORIES.find(entry => entry.id === shopCategory);
+            if (category?.filters) return { suggestions: [
+                { key: 'shop-category-back', label: 'Back', value: '__shop_category_back', meta: 'shop-category' },
+                ...category.filters.map(filter => ({ key: `shop-filter-${filter.id}`, label: filter.label,
+                    value: filter.command.replace(/^list\s+/i, ''), meta: 'shop-filter' }))
+            ], fragment: '', argumentIndex: 0 };
+        }
 
         const command = (aliasCommand?.command || `${commandToken}${commandTextParts?.suffix || ''}`).trim();
         if (/^rescue(?:\s|$)/i.test(command)) {
@@ -298,7 +310,7 @@ export const useCommandSuggestions = ({
             roomWaterAvailable,
             groupMembers
         });
-    }, [abilities, aliasCommand, characterName, chars, rawExits, commandTextParts, commandToken, groupMembers, hasCommandArgumentSpace, hasExplicitCommandArgument, commandTokenKey, inventoryLines, isAliasInput, keyedSpellInput, practiceSkills, reverseCommandTargets, roomItems, roomWaterAvailable, shopItems, teleportTargets, whoList, wornLines]);
+    }, [abilities, aliasCommand, characterName, chars, rawExits, commandTextParts, commandToken, groupMembers, hasCommandArgumentSpace, hasExplicitCommandArgument, commandTokenKey, inventoryLines, isAliasInput, keyedSpellInput, practiceSkills, reverseCommandTargets, roomItems, roomWaterAvailable, shopCategory, shopItems, teleportTargets, whoList, wornLines]);
 
     const canSuggestLockedTarget = Boolean(preferredTarget?.trim()) && !keyedSpellInput
         && !/^(?:assist|ass)(?:\s|$)/i.test(suggestionInput.trim()) && (
@@ -341,7 +353,7 @@ export const useCommandSuggestions = ({
         }
 
         const prioritizedSuggestions = prioritizeTargetSuggestion(matchingSuggestions, targetToPrioritize);
-        return prioritizedSuggestions.slice(0, 8)
+        return prioritizedSuggestions.slice(0, commandTokenKey === 'list' ? undefined : 8)
             .map((entry, index) => index === 0 && isTargetSuggestionMatch(entry, targetToPrioritize)
                 ? { ...entry, isCurrentTarget: true } : entry);
     }, [canSuggestLockedTarget, commandArgumentChips, commandTokenKey, preferredTarget, targetSuggestionResolution]);
@@ -398,6 +410,19 @@ export const useCommandSuggestions = ({
         const keyedSpell = parseKeyedSpellCommand(input);
         const quotedSpell = input.match(/^(\s*(?:cast|c|commune)\s+(['"])[^'"]+\2)\s*(.*)$/i);
         const chosenSuggestion = targetSuggestions.find(entry => entry.value === value);
+        if (chosenSuggestion?.meta === 'shop-category') {
+            const id = value.replace(/^__shop_category_/, '');
+            const category = SHOP_BROWSE_CATEGORIES.find(entry => entry.id === id);
+            if (id === 'back' || category?.filters) {
+                setShopCategory(id === 'back' ? null : id);
+                setSelectedCommandArguments([]);
+                setInput('list ');
+                return;
+            }
+            const command = category?.command;
+            if (command) { setShopCategory(null); setSelectedCommandArguments([]); setInput(command); if (send) onSubmitSuggestion?.(); }
+            return;
+        }
         let nextInput = input;
         let chipStart = input.length;
         let isVirtualChip = false;
@@ -415,7 +440,7 @@ export const useCommandSuggestions = ({
             nextInput = replaceActiveCommandArgumentToken(input, '');
             isVirtualChip = true;
         } else {
-            const isFirstStagedArgument = /^(give|put|get)$/.test(commandTokenKey)
+            const isFirstStagedArgument = (/^(give|put|get)$/.test(commandTokenKey) || chosenSuggestion?.meta === 'shop-filter')
                 && targetSuggestionResolution.argumentIndex === 0;
             if (isFirstStagedArgument) {
                 nextInput = replaceFirstCommandArgument(input, value);

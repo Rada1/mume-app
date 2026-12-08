@@ -235,6 +235,8 @@ const MudClient = () => {
                 target.closest('.command-dock-input-main') ||
                 target.classList.contains('cmd-prompt') || 
                 target.closest('.input-form') ||
+                target.closest('.command-suggestion-popup') ||
+                target.closest('.client-shop-toggle') ||
                 target.closest('.inline-btn') ||
                 target.closest('.popover-item') ||
                 target.closest('.mobile-chat-popover') ||

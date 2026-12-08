@@ -29,6 +29,9 @@ import { useWhoListRefresh } from '../../hooks/useWhoListRefresh';
 import { isRemotePlayerSpellCommand } from '../../utils/locateLifeTargets';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { MobileTerminalSwipeGrid } from './MobileTerminalSwipeGrid';
+import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
+import { useUIStore } from '../../stores/useUIStore';
+import { getMobileTerminalPointedTarget } from '../../utils/mobileTerminalPointedTarget';
 import './MobileTerminalPickerCompact.css';
 
 const isDirectedChatCommand = (cmd: CustomButton): boolean =>
@@ -96,7 +99,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     onSelectGroup,
     selectedCommand,
     onSelectCommand,
-    selectedTarget,
+    selectedTarget: manuallySelectedTarget,
     onSelectTarget,
     hoveringClose = false,
     hoveringCancel = false,
@@ -113,6 +116,10 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     forceList = false,
 }) => {
     const oneHandedMode = useSettingsStore(state => state.oneHandedMode);
+    const inlineSelection = useUIStore(state => state.selectedTarget);
+    const automaticTarget = selectedCommand ? getMobileTerminalPointedTarget(tile, selectedCommand,
+        getValidTargetsForCommand(tile.id, selectedCommand), inlineSelection) : undefined;
+    const selectedTarget = manuallySelectedTarget || automaticTarget || null;
     const [cargoOpen, setCargoOpen] = useState(false);
     useEffect(() => setCargoOpen(false), [tile.id, controller.game.roomNum]);
     const showSwipeGrid = !desktop && (!oneHandedMode || tile.id === 'mount') && !forceList && !isSocial && !peopleFinder && Boolean(getSwipeCommand);
@@ -266,7 +273,9 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
         if (tile.id === 'fight' && isMobileCommandTargetless(cmd, tile.id)) {
             onExecuteQuick(cmd, event); return;
         }
-        if (commandFirst && selectedTarget) onSelectTarget(null);
+        if (commandFirst && selectedTarget && getValidTargetsForCommand(tile.id, cmd).some(entry => entry.id === selectedTarget.id)) {
+            onSelectCommand(cmd); onExecutePair(cmd, selectedTarget, event); flashTarget(selectedTarget.id); return;
+        }
         if (selectedTarget && !commandFirst) {
             onExecutePair(cmd, selectedTarget, event);
             flashTarget(selectedTarget.id);
@@ -359,16 +368,6 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
         );
     };
 
-    const duplicateTargetLabels = useMemo(() => {
-        const counts = new Map<string, number>();
-        for (const entry of visibleTargets) {
-            const label = tile.id === 'inventory' || tile.id === 'equipped' ? gearTargetLabel(entry.label) : entry.label;
-            const key = label.trim().toLowerCase();
-            counts.set(key, (counts.get(key) || 0) + 1);
-        }
-        return new Set([...counts.entries()].filter(([, count]) => count > 1).map(([key]) => key));
-    }, [visibleTargets, tile.id]);
-
     const renderTargetRow = (entry: CommandActionTargetEntry) => {
         const isSelected = selectedTarget?.id === entry.id || hoverTargetId === entry.id;
         const isFired = firedTargetId === entry.id;
@@ -377,13 +376,12 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
         if (tile.id === 'equipped' && gear) {
             const slotText = entry.group === 'worn' ? (gear.slotLabel || gear.slot || 'worn') : '';
             const itemLabel = gearTargetLabel(gear.name);
-            const ord = duplicateTargetLabels.has(itemLabel.trim().toLowerCase()) ? (entry.context.match(/^(\d+)\./)?.[1] || '1') : null;
             return (
                 <button key={entry.id} type="button" data-terminal-target={entry.id} className={rowCls} onClick={event => handleTargetClick(entry, event)}>
                     <span className="mobile-terminal-row-equip">
                         {slotText && <span className="mobile-terminal-slot">&lt;{slotText}&gt;</span>}
                         <span className={`mobile-terminal-item-name${entry.group === 'inventory' ? ' is-inv' : ''}`} style={{ color: controller.targetSelection.colorFor(entry.category) }}>
-                            {isFired || isSelected ? '› ' : ''}{itemLabel}{ord && !itemLabel.includes(`(${ord})`) ? ` (${ord})` : ''}
+                            {isFired || isSelected ? '› ' : ''}{formatNumberedTargetLabel(itemLabel, entry.context)}
                         </span>
                     </span>
                 </button>
@@ -392,10 +390,9 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
 
         const doorMeta = entry.hasDoor ? (entry.isLocked ? 'locked' : entry.isClosed ? 'closed' : 'open') : '';
         const baseLabel = tile.id === 'inventory' || tile.id === 'equipped' ? gearTargetLabel(entry.label) : entry.label;
-        const ord = duplicateTargetLabels.has(baseLabel.trim().toLowerCase()) ? (entry.context.match(/^(\d+)\./)?.[1] || '1') : null;
         return (
             <button key={entry.id} type="button" data-terminal-target={entry.id} className={rowCls} onClick={event => handleTargetClick(entry, event)}>
-                <span className="mobile-terminal-row-main" style={{ color: controller.targetSelection.colorFor(entry.category) }}>{isFired || isSelected ? '› ' : ''}{baseLabel}{ord && !baseLabel.includes(`(${ord})`) ? ` (${ord})` : ''}</span>
+                <span className="mobile-terminal-row-main" style={{ color: controller.targetSelection.colorFor(entry.category) }}>{isFired || isSelected ? '› ' : ''}{formatNumberedTargetLabel(baseLabel, entry.context)}</span>
                 {doorMeta && <span className="mobile-terminal-row-meta">{doorMeta}</span>}
             </button>
         );

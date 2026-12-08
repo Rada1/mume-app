@@ -38,6 +38,9 @@
     flex:0 0 auto; max-height:min(35dvh, 14rem); max-width:100%;
 }
 .parley-command-bar-picker .parley-command-recipients > button { min-height:30px; padding:4px 9px; }
+@media (orientation: portrait) {
+    .app-container.is-mobile .parley-command-bar-picker { transform: translateY(-6px); }
+}
 .parley-recipient-menu { width:220px; }
 .parley-branch-menu p { padding:8px; color:#9b927c; }
 .parley-history { display:flex; flex:1; flex-direction:column; min-width:0; min-height:0; background:var(--command-panel-surface-raised,#2b241d); }

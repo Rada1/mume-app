@@ -29,6 +29,10 @@ export const SHOP_BROWSE_CATEGORIES: ShopBrowseCategory[] = [
     },
     {
         id: 'armour-clothing', label: 'Clothing', filters: [
+            { id: 'metal', label: 'Metal', command: 'list metal' },
+            { id: 'mail', label: 'Mail', command: 'list mail' },
+            { id: 'leather', label: 'Leather', command: 'list leather' },
+            { id: 'cloth', label: 'Cloth', command: 'list cloth' },
             { id: 'head', label: 'Head', command: 'list worn head' },
             { id: 'body', label: 'Body', command: 'list worn body' },
             { id: 'arms', label: 'Arms', command: 'list worn on arms' },

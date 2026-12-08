@@ -4,6 +4,7 @@
  */
 
 import { useSettingsStore } from '../../stores/useSettingsStore';
+import { useUIStore } from '../../stores/useUIStore';
 import { AsciiFrame } from '../AsciiFrame';
 import React, { FC } from 'react';
 import { heldTargetPreviewRef } from '../../utils/heldTargetPreview';
@@ -86,6 +87,9 @@ export const MovementPad: FC<{
     fleeTargetsOpen?: boolean;
 }> = ({ layout = 'panel', onCommand, onPreviewDirection, onDirectionHover, onFollowHover, doorNamesByDirection, disabled = false, hideFlee = false, doorSelectionOnly = false, ariaLabel = 'Movement controls', onDirectionHold, onDirectionRelease, heldDirection, onFollowClick, onFollowHold, onFollowRelease, followTargetsOpen = false, onLookClick, onLookBrowse, onDirectionBrowse, onLookHold, onLookRelease, lookTargetsOpen = false, onFleeHold, onFleeRelease, fleeTargetsOpen = false, onGridSwipe, resolveGridSwipe, onGridSwipeHold, onGridSwipeHoldRelease }) => {
     const retro = useSettingsStore(state => state.isRetroMode);
+    const selectedTarget = useUIStore(state => state.selectedTarget);
+    const lookTarget = selectedTarget?.context || selectedTarget?.keyword;
+    const lookCommand = lookTarget ? `look ${lookTarget}` : 'look';
     const { executeCommand, triggerHaptic } = useGame() as { executeCommand: (cmd: string) => void; triggerHaptic?: (ms: number) => void; };
     const { exits, rawExits } = useActiveRoomExits();
     const tutorialCommand = useTutorialHintCommand();
@@ -287,8 +291,8 @@ export const MovementPad: FC<{
                     if (lookHold.shouldSuppressClick('look')) { e.preventDefault(); e.stopPropagation(); return; }
                     flashPressed('look'); onLookClick(e);
                 }}
-                title="Look around. Hold to choose a target." aria-label="Look around. Hold to choose a target." aria-pressed={lookTargetsOpen} disabled={disabled}>
-                <Eye size={16} strokeWidth={2.2} /><span className="movement-pad-label">{activeSwipe?.cell === 'look' ? activeSwipe.command || '—' : 'Look'}</span>
+                title={lookCommand} aria-label={`${lookCommand}. Hold to choose a target.`} aria-pressed={lookTargetsOpen} disabled={disabled}>
+                <Eye size={16} strokeWidth={2.2} /><span className="movement-pad-label" data-look-command={lookCommand}>{activeSwipe?.cell === 'look' ? activeSwipe.command || '-' : 'Look'}</span>
             </button>}
             {layout === 'menu' && onLookBrowse && <button type="button" className="desktop-terminal-view-browse" title="Browse View actions" aria-label="Browse View actions" onClick={onLookBrowse}>›</button>}
             {layout === 'map' && <div className="movement-pad-flee-group">

@@ -25,7 +25,7 @@ describe('mobile quick actions', () => {
  });
  it('distinguishes mounts, allies and enemies', () => {
   expect(actions(entry({label:'a pack horse', context:'2.horse', category:'cat-npc', group:'npcs'})).map(a => a.command))
-   .toEqual(['consider 2.horse','ride 2.horse','lead 2.horse','unsaddle 2.horse all']);
+   .toEqual(['consider 2.horse','ride 2.horse','lead 2.horse','group 2.horse','unsaddle 2.horse all']);
   expect(actions(entry({label:'Elena', context:'Elena', category:'cat-ally', group:'players'})).map(a => a.label)).toEqual(['Whois','Follow','Group']);
   expect(actions(entry({label:'Elena', context:'Elena', category:'cat-ally-remote', group:'players', scope:'remote'}))).toEqual([{label:'Whois', command:'whois elena'}]);
   expect(actions(entry({label:'Elena', context:'Elena', category:'cat-ally-remote', group:'players', scope:'room'}))).toEqual([{label:'Whois', command:'whois elena'}]);

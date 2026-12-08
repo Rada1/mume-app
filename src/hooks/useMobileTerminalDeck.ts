@@ -381,6 +381,9 @@ export const useMobileTerminalDeck = (
             return;
         }
         if (button.id === 'mobile-terminal-sell-mount') { useScavengeLootSlotStore.getState().sell?.(); return; }
+        if (button.id === 'prediction-butcher-corpse' || button.id === 'prediction-drain-corpse') {
+            executeCommandPanelInput(controller.game, button.command); return;
+        }
         if (tileId === 'loot' && ['mobile-terminal-loot-all', 'mobile-terminal-get-from'].includes(button.id)) {
             const mode = button.id === 'mobile-terminal-loot-all' ? 'all' : 'valuables';
             useScavengeLootSlotStore.getState().setMode(mode);
@@ -546,6 +549,7 @@ export const useMobileTerminalDeck = (
     const currentHpStatus = useVitalsStore(s => s.hpStatus);
     const currentMoveStatus = useVitalsStore(s => s.moveStatus);
     const adaptiveAffects = useVitalsStore(s => s.characterInfo.affectedBy);
+    const characterRace = useVitalsStore(s => s.characterInfo.race);
     const hasRoomNpc = (controller.entries || []).some(entry => entry.group === 'npcs' && entry.scope === 'room');
     const fixedAbilityIds = baseTiles.filter(tile => customized[character]?.includes(tile.button.id) || hasMobileTileArrangement(tile.button))
         .map(tile => tile.button.id);
@@ -572,6 +576,7 @@ export const useMobileTerminalDeck = (
     const groupMoves = getTiredGroupMoves(controller.vitals.groupMembers || [], controller.entries || [], character);
     const suggestedTiles = useMemo(() => buildSuggestedTerminalTiles({
         tiles, entries: controller.entries || [], inCombat,
+        isOrc: /orc/i.test(characterRace || ''),
         recentReply,
         followInvitation,
         armourExpired,
@@ -585,7 +590,7 @@ export const useMobileTerminalDeck = (
         tired: /^(tired|slow|weak|fainting|exhausted)$/i.test(currentMoveStatus || adaptiveMoveStatus || ''),
         wounded: [...(adaptiveAffects || []), ...Object.entries(adaptiveConditions || {}).filter(([, active]) => active).map(([name]) => name)].some(value => /\b(bleeding|unbound|unbandaged)\b|\bnot\s+(bandaged|bound)\b/i.test(value)),
         conditions: [...(adaptiveAffects || []), ...Object.entries(adaptiveConditions || {}).filter(([, active]) => active).map(([name]) => name)],
-    }), [atInn, atSeekRivendell, canCamp, hasRoomFire, hasRoomWater, fluidContainerFallback, cookableWord, hasPanInLines, atPractice, combatOpponent, controller.entries, controller.shop.atShop, controller.shop.available, controller.vitals.target, automaticTarget, groupCount, hasDrink, hasFood, hasGroundFood, hasRoomDrink, inCombat, isHungry, isRiding, isThirsty, tiles, adaptiveHp, adaptiveMaxHp, adaptiveHpStatus, adaptiveMoveStatus, currentHpStatus, currentMoveStatus, adaptiveAffects, adaptiveConditions, recentReply, followInvitation, armourExpired, hiddenPresence, groupHealing.needed, groupHealing.target, groupMoves.needed, groupMoves.target]);
+    }), [atInn, atSeekRivendell, canCamp, characterRace, hasRoomFire, hasRoomWater, fluidContainerFallback, cookableWord, hasPanInLines, atPractice, combatOpponent, controller.entries, controller.shop.atShop, controller.shop.available, controller.vitals.target, automaticTarget, groupCount, hasDrink, hasFood, hasGroundFood, hasRoomDrink, inCombat, isHungry, isRiding, isThirsty, tiles, adaptiveHp, adaptiveMaxHp, adaptiveHpStatus, adaptiveMoveStatus, currentHpStatus, currentMoveStatus, adaptiveAffects, adaptiveConditions, recentReply, followInvitation, armourExpired, hiddenPresence, groupHealing.needed, groupHealing.target, groupMoves.needed, groupMoves.target]);
     const defaults = useMemo(
         () => buildFixedTerminalTiles(tiles, suggestedTiles, controller.entries || [], controller.vitals.target || automaticTarget, abilitySyncStatus !== 'ready'),
         [tiles, suggestedTiles, controller.entries, controller.vitals.target, automaticTarget, abilitySyncStatus],

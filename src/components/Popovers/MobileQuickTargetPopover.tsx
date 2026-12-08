@@ -38,9 +38,9 @@ const resolvePopoverCategoryId = (command: string, label: string): string | null
 };
 
 // --- Inspection and actions ---
-export const MobileQuickTargetPopover = ({ entry, controller, close, inline = false, embedded = false, persistent = false, selectedTargets }: {
+export const MobileQuickTargetPopover = ({ entry, controller, close, inline = false, embedded = false, persistent = false, selectedTargets, showTargetAction = true }: {
  entry: CommandActionTargetEntry; controller: Pick<ReturnType<typeof useCommandTreeController>, 'game' | 'vitals'>;
- close: () => void; inline?: boolean; embedded?: boolean; persistent?: boolean; selectedTargets?: CommandActionTargetEntry[];
+ close: () => void; inline?: boolean; embedded?: boolean; persistent?: boolean; selectedTargets?: CommandActionTargetEntry[]; showTargetAction?: boolean;
 }) => {
  const { game, vitals } = controller;
  const selectedObjects = useUIStore(state => state.selectedObjects);
@@ -111,6 +111,7 @@ export const MobileQuickTargetPopover = ({ entry, controller, close, inline = fa
  };
  const runGearAction = (command: string) => {
   executeCommandPanelInput(game, command, false, false, false, false, {shouldFocus:false, fromUi:true});
+  if (/^give\b/i.test(command.trim())) { useUIStore.getState().clearObjectSelection(); close(); return; }
   if (!persistent && /^(?:get|take|drop|give|put|wear|wield|hold|remove|sell|buy|eat|drink|sip|quaff|consume|sacrifice)\b/i.test(command.trim())) close();
  };
  const examine = () => {
@@ -199,7 +200,7 @@ export const MobileQuickTargetPopover = ({ entry, controller, close, inline = fa
   </header>}
   {!inline && details}
   <div ref={actionsRef} className="mobile-quick-target-actions">
-   {model.target && canSetTargetChipFromCategory(entry.category) && !game.isSpectateMode && <button type="button" data-action="target" onClick={() => vitals.setTarget(model.target)}>Target</button>}
+   {showTargetAction && model.target && canSetTargetChipFromCategory(entry.category) && !game.isSpectateMode && <button type="button" data-action="target" onClick={() => vitals.setTarget(model.target)}>Target</button>}
    {!batchModels.length && !isContainerItem && !isAllTarget && model.target && entry.category !== 'cat-room' && model.kind !== 'exit' && entry.scope !== 'remote' && entry.category !== 'cat-ally-remote' && !game.isSpectateMode && <button type="button" disabled={pending} data-action="examine" aria-pressed={inline ? inspecting : undefined} style={{ color: getCommandTextColor('examine') }} onClick={examine}><DesktopCommandCategoryIcon categoryId="observe" />Examine</button>}
    {!isContainerItem && !isAllTarget && gearAction && model.target && !game.isSpectateMode && !model.actions.some(action => action.label === 'Consider') && <button type="button" data-action="consider" style={{ color: getCommandTextColor('consider') }} onClick={consider}><DesktopCommandCategoryIcon categoryId="observe" />Consider</button>}
    {model.target && isAlly && !isGroupmate && !game.isSpectateMode && <button type="button" data-action={isLocal ? 'chat' : 'tell'} style={{ color: getCommandTextColor('social', 'trait-social') }} aria-expanded={isLocal ? chatOpen : undefined} onClick={() => {

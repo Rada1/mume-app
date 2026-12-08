@@ -12,6 +12,9 @@ import { getCommandTextColor } from '../../utils/swipeCommandColors';
 import { isCommandTreeSearchAction } from '../../utils/commandTreeSearch';
 import { useScavengeLootSlotStore } from '../../stores/useScavengeLootSlotStore';
 import { getTwoArgKind, MobileTerminalStagedTargets } from './MobileTerminalStagedTargets';
+import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
+import { useUIStore } from '../../stores/useUIStore';
+import { getMobileTerminalPointedTarget } from '../../utils/mobileTerminalPointedTarget';
 
 interface MobileTerminalSwipeTargetsProps {
     controller: ReturnType<typeof useCommandTreeController>;
@@ -45,11 +48,13 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
     const toMount = useScavengeLootSlotStore(state => state.toMount);
     const setToMount = useScavengeLootSlotStore(state => state.setToMount);
     const targetless = !twoArgKind && !isCommandTreeSearchAction(command) && (isMobileCommandTargetless(command) || tile.id === 'info');
+    const selectedTarget = useUIStore(state => state.selectedTarget);
     const targets = useMemo(
         () => (targetless ? [] : getValidTargetsForCommand(tile.id, command)),
         [command, getValidTargetsForCommand, targetless, tile.id],
     );
     const shortLabel = getTerminalCommandShortLabel(command);
+    const pointedTarget = targetless || twoArgKind ? undefined : getMobileTerminalPointedTarget(tile, command, targets, selectedTarget);
     const cmdColor = getCommandTextColor(command.command, command.setId);
     const [pressedId, setPressedId] = useState<string | null>(null);
     const [firedFeedback, setFiredFeedback] = useState<{ id: string; label: string } | null>(null);
@@ -133,7 +138,8 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
                         const gear = entry.gearRow;
                         const isPressed = pressedId === entry.id;
                         const isFired = firedFeedback?.id === entry.id;
-                        const rowCls = `mobile-terminal-row${isPressed ? ' is-selected' : ''}${isFired ? ' is-fired' : ''}`;
+                        const isPointed = pointedTarget?.id === entry.id;
+                        const rowCls = `mobile-terminal-row${isPressed || isPointed ? ' is-selected' : ''}${isFired ? ' is-fired' : ''}`;
                         if (tile.id === 'equipped' && gear) {
                             const slotText = entry.group === 'worn' ? (gear.slotLabel || gear.slot || 'worn') : 'inv';
                             return (
@@ -141,6 +147,7 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
                                     key={entry.id}
                                     type="button"
                                     data-terminal-target={entry.id}
+                                    aria-pressed={isPointed}
                                     className={rowCls}
                                     onClick={event => {
                                         event.stopPropagation();
@@ -150,7 +157,7 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
                                     <span className="mobile-terminal-row-equip">
                                         <span className="mobile-terminal-slot">&lt;{slotText}&gt;</span>
                                         <span className={`mobile-terminal-item-name${entry.group === 'inventory' ? ' is-inv' : ''}`} style={{ color: controller.targetSelection.colorFor(entry.category) }}>
-                                            {isPressed || isFired ? '› ' : ''}{gearTargetLabel(gear.name)}
+                                            {isPressed || isFired ? '› ' : ''}{formatNumberedTargetLabel(gearTargetLabel(gear.name), entry.context)}
                                         </span>
                                     </span>
                                     {tile.id !== 'equipped' && tile.id !== 'inventory' && gear.condition && (
@@ -176,13 +183,14 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
                                 key={entry.id}
                                 type="button"
                                 data-terminal-target={entry.id}
+                                aria-pressed={isPointed}
                                 className={rowCls}
                                 onClick={event => {
                                     event.stopPropagation();
                                     triggerTarget(entry, event);
                                 }}
                             >
-                                <span className="mobile-terminal-row-main" style={{ color: controller.targetSelection.colorFor(entry.category) }}>{isPressed || isFired ? '› ' : ''}{tile.id === 'inventory' || tile.id === 'equipped' ? gearTargetLabel(entry.label) : entry.label}</span>
+                                <span className="mobile-terminal-row-main" style={{ color: controller.targetSelection.colorFor(entry.category) }}>{isPressed || isFired ? '› ' : ''}{formatNumberedTargetLabel(tile.id === 'inventory' || tile.id === 'equipped' ? gearTargetLabel(entry.label) : entry.label, entry.context)}</span>
                                 {meta && <span className="mobile-terminal-row-meta">{meta}</span>}
                             </button>
                         );
