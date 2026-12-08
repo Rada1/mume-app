@@ -76,6 +76,24 @@ it('updates changed bounds after completing log and map measurements', () => {
     expect(mapBounds.mock.invocationCallOrder[0]).toBeLessThan(writes.mock.invocationCallOrder[0]);
 });
 
+it('measures and observes the game log when it replaces the account screen', () => {
+    const ref: { current: HTMLDivElement | null } = { current: null };
+    const hook = renderHook(({ account }) => useLogSurfaceLayout(ref, account), { initialProps: { account: true } });
+    flush();
+    const log = document.createElement('div');
+    document.body.append(log);
+    vi.spyOn(log, 'getBoundingClientRect').mockReturnValue(new DOMRect(120, 0, 400, 300));
+    ref.current = log;
+    hook.rerender({ account: false });
+    flush();
+    expect(document.documentElement.style.getPropertyValue('--message-log-left')).toBe('120px');
+    expect(document.documentElement.style.getPropertyValue('--message-log-width')).toBe('400px');
+    vi.spyOn(log, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 0, 450, 300));
+    act(() => notifyResize());
+    flush();
+    expect(document.documentElement.style.getPropertyValue('--message-log-width')).toBe('450px');
+});
+
 it('cancels frames and settlement timers when unmounted', () => {
     const { unmount, bounds } = setup();
     act(() => notifyResize());

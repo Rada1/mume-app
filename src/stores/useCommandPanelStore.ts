@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /**
  * @file useCommandPanelStore.ts
  * @description Visibility state for desktop and mobile Commands panels.
@@ -105,7 +106,7 @@ export const useCommandPanelStore = create<CommandPanelState>()(
             clearRequestedTab: () => set({ requestedTab: null }),
         }),
         {
-            name: 'mume-command-panel',
+            name: 'mume-command-panel', storage: safeJsonStorage,
             partialize: state => ({ isOpen: state.isOpen }),
         }
     )

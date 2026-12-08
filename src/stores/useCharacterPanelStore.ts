@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /**
  * @file useCharacterPanelStore.ts
  * @description Minimized and visibility state for the desktop character console ("This is You").
@@ -20,6 +21,6 @@ export const useCharacterPanelStore = create<CharacterPanelState>()(
             setIsMinimized: isMinimized => set({ isMinimized }),
             toggleMinimized: () => set(state => ({ isMinimized: !state.isMinimized })),
         }),
-        { name: 'mume-character-panel-minimized' }
+        { name: 'mume-character-panel-minimized', storage: safeJsonStorage }
     )
 );

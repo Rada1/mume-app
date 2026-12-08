@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useTerminalDeckEditorStore.ts - Character-specific suggested tile and swipe choices. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -18,4 +19,4 @@ export const useTerminalDeckEditorStore = create<{
     setBinding: (character, key, binding) => set(state => ({ characters: { ...state.characters, [character]: {
         slots: state.characters[character]?.slots || {}, bindings: { ...state.characters[character]?.bindings, [key]: binding }
     } } }))
-}), { name: 'mume-terminal-deck-editor-v3' }));
+}), { name: 'mume-terminal-deck-editor-v3', storage: safeJsonStorage }));

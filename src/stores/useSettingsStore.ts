@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /**
  * @file useSettingsStore.ts
  * @description Persistent user settings store for the MUME client.
@@ -755,7 +756,7 @@ export const useSettingsStore = create<SettingsState>()(
             resetZoneFilters: () => set({ zoneFilters: ZONE_FILTERS }),
         }),
         {
-            name: 'mume-settings-storage',
+            name: 'mume-settings-storage', storage: safeJsonStorage,
             version: 46,
             migrate: (persistedState: any, version: number) => {
                 if (version < 42 && persistedState.mapBackgroundVisuals?.brightness === 0.18) {

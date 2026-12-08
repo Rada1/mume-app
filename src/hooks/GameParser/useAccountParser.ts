@@ -145,7 +145,9 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         }
 
         // --- Silent Listing Mode Fast-Path ---
-        if (isSilentListingRef.current) {
+        const isGameEntryNotice = trimmedLine.includes('Welcome to the land of Middle-earth')
+            || trimmedLine.toLowerCase().includes('reconnecting');
+        if (isSilentListingRef.current && !isGameEntryNotice) {
             // 1. Detect Paginator (needs auto-advance)
             const isPaginator = trimmedLine.includes('Return: continue') ||
                                 trimmedLine.includes('*** [Hit Return') ||
@@ -240,7 +242,9 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                     characterListDirtyRef.current = false;
                     isSilentListingRef.current = true;
                     setAccountState(prev => ({ ...prev, selectedMenuCommand: 'play', characters: [], selectedCharacter: null, charSelectTab: null, isGathering: true }));
-                    setTimeout(() => executeCommandRef.current?.('list', true), 50);
+                    setTimeout(() => {
+                        if (isSilentListingRef.current && accountStageRef.current === 'account-menu') executeCommandRef.current?.('list', true);
+                    }, 50);
                 } else {
                     isSilentListingRef.current = false;
                     setAccountState(prev => ({ ...prev, selectedMenuCommand: prev.selectedMenuCommand || 'play' }));
@@ -253,8 +257,9 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         }
 
         // Fire login setup commands regardless of current game state (handles reconnects too)
-        if (trimmedLine.includes('Welcome to the land of Middle-earth') || trimmedLine.toLowerCase().includes('reconnecting')) {
+        if (isGameEntryNotice) {
             console.log('[AccountParser] Login detected via welcome line');
+            isSilentListingRef.current = false;
             setInputRef.current?.('');
             accountStageRef.current = 'none';
             useModeStore.getState().stopSpectate();
@@ -617,13 +622,18 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                 }
             }
 
-            if (trimmedLine.includes('will you be') || trimmedLine.includes('Pick a number') || trimmedLine.includes('Select an option') || trimmedLine.includes('Compared to other') || (trimmedLine.includes('?') && trimmedLine.length < 100)) {
+            if (trimmedLine.includes('will you be') || trimmedLine.includes('Pick a number') || trimmedLine.includes('Select an option') || /^option\s*,\s*["']?back["']?/i.test(trimmedLine) || trimmedLine.includes('Compared to other') || (trimmedLine.includes('?') && trimmedLine.length < 100)) {
                 setAccountState(prev => {
                     if (prev.creationPrompt?.title === trimmedLine) return prev;
                     const previousContext = prev.creationPrompt?.description?.trim();
+                    const contextLines = (previousContext ?? '').split('\n');
+                    const previousLine = contextLines.at(-2) ?? '';
+                    if (/^[a-z]/.test(trimmedLine) && contextLines.at(-1) === trimmedLine
+                        && previousLine && !/[.!?:>]\s*$/.test(previousLine)) return prev;
                     const previousTitle = prev.creationPrompt?.title?.trim();
                     const previousAnsiLines = prev.creationPrompt?.descriptionAnsiLines ?? [];
                     const shouldKeepPreviousTitle = Boolean(previousTitle && previousTitle !== trimmedLine
+                        && previousTitle !== prev.creationPrompt?.sectionTitle
                         && !(previousContext ?? '').split('\n').includes(previousTitle));
                     const contextWithPreviousTitle = shouldKeepPreviousTitle
                         ? appendCreationContextLine(previousContext ?? '', previousTitle ?? '')

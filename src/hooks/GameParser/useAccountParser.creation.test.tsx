@@ -6,6 +6,40 @@ import { expect, it, vi } from 'vitest';
 import { useAccountParser } from './useAccountParser';
 import type { AccountState, AccountStage, GameState } from '../../types';
 
+it('keeps a wrapped creation question together and excludes the option prompt from prose', () => {
+ const stageRef = {current:'character-creation' as AccountStage};
+ const {result} = renderHook(() => {
+  const [accountState,setAccountState] = React.useState<AccountState>({stage:'character-creation',characters:[],selectedCharacter:null});
+  const parser = useAccountParser({accountState,setAccountState,accountStageRef:stageRef,gameState:'account',setGameState:vi.fn(),
+   sendCommand:vi.fn(),executeCommandRef:{current:vi.fn()},isMobile:true,setIsPasswordMode:vi.fn(),captureStage:{current:'none'}});
+  return {accountState,parser};
+ });
+ for (const line of ['Choose Your Archetype', 'What kind of character do you want to', 'Option, "back">', 'be?']) {
+  act(() => result.current.parser.parseAccountLine(line));
+ }
+ expect(result.current.accountState.creationPrompt?.description).toBe('What kind of character do you want to\nbe?');
+ expect(result.current.accountState.creationPrompt?.title).toBe('Option, "back">');
+});
+
+it('enters the game if a welcome arrives during a pending character list', () => {
+ vi.useFakeTimers();
+ try {
+  const stageRef = {current:'login' as AccountStage};
+  const {result} = renderHook(() => {
+   const [accountState,setAccountState] = React.useState<AccountState>({stage:'login',characters:[],selectedCharacter:null});
+   const [gameState,setGameState] = React.useState<GameState>('account');
+   const parser = useAccountParser({accountState,setAccountState,accountStageRef:stageRef,gameState,setGameState,
+    sendCommand:vi.fn(),executeCommandRef:{current:vi.fn()},isMobile:true,setIsPasswordMode:vi.fn(),captureStage:{current:'none'}});
+   return {accountState,gameState,parser};
+  });
+  act(() => result.current.parser.parseAccountLine('Account>'));
+  expect(result.current.accountState.isGathering).toBe(true);
+  act(() => result.current.parser.parseAccountLine('Welcome to the land of Middle-earth'));
+  expect(result.current.gameState).toBe('playing');
+  expect(result.current.accountState.isGathering).toBe(false);
+ } finally { vi.useRealTimers(); }
+});
+
 // --- Account roster refresh ---
 it.each([true, false])('refreshes once after creation for mobile=%s', isMobile => {
  vi.useFakeTimers();

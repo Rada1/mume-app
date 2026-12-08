@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useCommandMenuSectionsStore.ts — Remember collapsed command menu sections across openings and reloads. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -23,4 +24,4 @@ export const useCommandMenuSectionsStore = create<{
         delete collapsed[key];
         return { collapsed };
     })
-}), { name: 'mume-command-menu-sections' }));
+}), { name: 'mume-command-menu-sections', storage: safeJsonStorage }));

@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useDesktopCommandDefaultsStore.ts — Per-character desktop category click actions. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -22,4 +23,4 @@ export const useDesktopCommandDefaultsStore = create<{
   else next[command] = { id:target.id, label:target.label, keyword:target.keyword, context:target.context, category:target.category, group:target.group, scope:target.scope, parentNoun:target.parentNoun, hasDoor:target.hasDoor };
   return { targets:{...state.targets, [character]:next} };
  })
-}), {name: 'mume-desktop-command-defaults-v1'}));
+}), {name: 'mume-desktop-command-defaults-v1', storage: safeJsonStorage}));

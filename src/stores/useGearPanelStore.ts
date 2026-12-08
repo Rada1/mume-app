@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useGearPanelStore.ts — Visibility of the equipment and inventory panel. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -17,5 +18,5 @@ export const useGearPanelStore = create<GearPanelState>()(
             if (isOpen) activeStore.setActivePanel('gear');
             else if (activeStore.activePanel === 'gear') activeStore.setActivePanel(null);
         },
-    }), { name: 'mume-gear-panel' })
+    }), { name: 'mume-gear-panel', storage: safeJsonStorage })
 );

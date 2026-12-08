@@ -8,11 +8,16 @@ import React, { FC } from 'react';
 import { RefreshCw } from 'lucide-react';
 import type { CharacterEntry, MobileAccountCharacterListProps } from '../../types';
 
+const isHighlightedLogon = (logon: string): boolean => {
+    const normalized = logon.trim().toLowerCase();
+    return normalized === 'no link' || normalized === 'playing';
+};
+
 const characterLine = (entry: CharacterEntry): React.ReactNode => {
     const line = entry.rawLine
         || [entry.name, entry.race, entry.sublevel, entry.level, entry.logon, entry.area, entry.rent].filter(Boolean).join('  ');
-    if (entry.logon.trim().toLowerCase() !== 'no link') return line;
-    const start = line.toLowerCase().indexOf(entry.logon.toLowerCase());
+    if (!isHighlightedLogon(entry.logon)) return line;
+    const start = line.toLowerCase().indexOf(entry.logon.toLowerCase(), entry.name.length);
     if (start < 0) return line;
     const end = start + entry.logon.length;
     return <>{line.slice(0, start)}<span className="mobile-account-character-no-link">{line.slice(start, end)}</span>{line.slice(end)}</>;
@@ -38,7 +43,7 @@ export const MobileAccountCharacterList: FC<MobileAccountCharacterListProps> = (
                 <span className="mobile-account-character-terminal">{characterLine(entry)}</span>
                 <span className="mobile-account-character-cells">
                     {[entry.name, entry.race, entry.sublevel, entry.level, entry.logon, entry.area, entry.rent].map((value, index) => (
-                        <span key={index} title={String(value ?? '')} className={index === 4 && entry.logon.trim().toLowerCase() === 'no link' ? 'mobile-account-character-no-link' : undefined}>
+                        <span key={index} title={String(value ?? '')} className={index === 4 && isHighlightedLogon(entry.logon) ? 'mobile-account-character-no-link' : undefined}>
                             {value === undefined || value === '' ? '—' : value}
                         </span>
                     ))}

@@ -32,7 +32,8 @@
         align-self: end;
         margin: 0;
         font-size: clamp(1.8rem, 4vw, 2.4rem);
-        text-align: left;
+        text-align: center;
+        justify-self: center;
     }
 
     .is-mobile.is-landscape .mobile-account-tagline {
@@ -43,7 +44,8 @@
         margin: 0;
         font-size: 0.82rem;
         line-height: 1.5;
-        text-align: left;
+        text-align: center;
+        justify-self: center;
     }
 
     .is-mobile.is-landscape .mobile-account-login-prompt {

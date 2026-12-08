@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useDesktopPinnedCommandsStore.ts — Per-character pinned 1-click desktop commands. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -34,6 +35,6 @@ export const useDesktopPinnedCommandsStore = create<DesktopPinnedCommandsState>(
                 return get().byCharacter[key] ?? DEFAULT_PINNED_COMMANDS;
             },
         }),
-        { name: 'mume-desktop-pinned-commands-v1' }
+        { name: 'mume-desktop-pinned-commands-v1', storage: safeJsonStorage }
     )
 );

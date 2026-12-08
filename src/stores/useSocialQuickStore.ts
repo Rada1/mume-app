@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useSocialQuickStore.ts - Persist social swipe assignments by character. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -28,7 +29,7 @@ export const useSocialQuickStore = create<{
                 ? state
                 : { lastActions: { ...state.lastActions, [character]: command } }
         )),
-    }), { name: 'mume-social-quick-v1', version: 1, migrate: persisted => {
+    }), { name: 'mume-social-quick-v1', storage: safeJsonStorage, version: 1, migrate: persisted => {
         const state = persisted as { characters?: Record<string, Partial<SocialBindings>>; lastActions?: Record<string, string> };
         const oldDefaults: Partial<SocialBindings> = { nw: 'bow', sw: 'grin', down: 'no', se: 'laugh' };
         const characters = Object.fromEntries(Object.entries(state.characters || {}).map(([name, bindings]) => {

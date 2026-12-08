@@ -9,7 +9,8 @@ const MAX_CONTEXT_CHARACTERS = 3200;
 
 export const appendCreationContextLine = (context: string, rawLine: string): string => {
     const line = rawLine.replace(/\x1b\[[0-9;]*m/g, '').trim();
-    if (!line || /^(?:\([\w\d]{1,3}\)|[\w\d]{1,3}\))\s+/.test(line)) return context;
+    if (!line || /^(?:\([\w\d]{1,3}\)|[\w\d]{1,3}\))\s+/.test(line)
+        || /^option\s*,\s*["']?back["']?/i.test(line)) return context;
 
     const lines = context ? context.split('\n') : [];
     if (lines[lines.length - 1] !== line) lines.push(line);

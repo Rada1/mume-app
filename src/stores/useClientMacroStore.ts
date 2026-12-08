@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file Saved client macros shared by settings, command definitions, and hotkeys. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -30,7 +31,7 @@ export const useClientMacroStore = create<ClientMacroState>()(persist((set, get)
     },
     remove: name => set(state => ({ macros: state.macros.filter(macro => macro.name !== name) }))
 }), {
-    name: 'mume-client-macros-v1',
+    name: 'mume-client-macros-v1', storage: safeJsonStorage,
     version: 1,
     partialize: state => ({ macros: state.macros, defaultMacrosInstalled: state.defaultMacrosInstalled }),
     migrate: (persistedState, version) => {

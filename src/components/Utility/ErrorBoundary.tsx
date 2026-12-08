@@ -10,6 +10,7 @@ interface Props {
 interface State {
     hasError: boolean;
     error: Error | null;
+    componentStack?: string | null;
 }
 
 class ErrorBoundary extends Component<Props, State> {
@@ -24,10 +25,11 @@ class ErrorBoundary extends Component<Props, State> {
 
     public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
         console.error(`Uncaught error in boundary "${this.props.name || 'Unknown'}":`, error, errorInfo);
+        this.setState({ componentStack: errorInfo.componentStack || null });
     }
 
     private handleReset = () => {
-        this.setState({ hasError: false, error: null });
+        this.setState({ hasError: false, error: null, componentStack: null });
     };
 
     private handleReload = () => {
@@ -63,9 +65,13 @@ class ErrorBoundary extends Component<Props, State> {
                                 marginBottom: '20px',
                                 textAlign: 'left',
                                 overflow: 'auto',
-                                maxHeight: '100px'
+                                maxHeight: '180px',
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word'
                             }}>
                                 {this.state.error.toString()}
+                                {this.state.error.stack ? `\n${this.state.error.stack}` : ''}
+                                {this.state.componentStack ? `\n${this.state.componentStack}` : ''}
                             </div>
                         )}
 

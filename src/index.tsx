@@ -432,7 +432,7 @@ const MudClient = () => {
                 </ErrorBoundary>
             ) : <>
             <div className="app-viewport-shell" style={{ flex: 1, position: 'relative' }}>
-                {!isClassicMode && <UiProfiler id="Atmosphere"><AtmosphericLayer /></UiProfiler>}
+                {!isClassicMode && <ErrorBoundary name="Atmosphere"><UiProfiler id="Atmosphere"><AtmosphericLayer /></UiProfiler></ErrorBoundary>}
                 <div className="app-header-glass-strip" aria-hidden="true" />
 
                 <ErrorBoundary name="Main Content">
@@ -465,12 +465,12 @@ const MudClient = () => {
 
             </div>
 
-            <UiProfiler id="Drawers and map"><DrawerManager
+            <ErrorBoundary name="Drawers & Map"><UiProfiler id="Drawers and map"><DrawerManager
                 heldButton={heldButton}
                 heldButtonRef={heldButtonRef}
                 setHeldButton={setHeldButton}
                 setCommandPreview={setCommandPreview}
-            /></UiProfiler>
+            /></UiProfiler></ErrorBoundary>
             </>}
 
 
@@ -546,6 +546,7 @@ const MudClient = () => {
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
+    <ErrorBoundary name="Application">
     <UiProfiler id="Client">
     <GameProvider>
         <UiProfiler id="Mapper provider subtree"><MapperProvider>
@@ -555,4 +556,5 @@ root.render(
         </MapperProvider></UiProfiler>
     </GameProvider>
     </UiProfiler>
+    </ErrorBoundary>
 );

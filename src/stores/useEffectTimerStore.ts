@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /**
  * @file useEffectTimerStore.ts
  * @description Zustand store for active spell, herblore, and affect timers.
@@ -107,7 +108,7 @@ export const useEffectTimerStore = create<EffectTimerState>()(
             }),
         }),
         {
-            name: 'mume-effect-timers',
+            name: 'mume-effect-timers', storage: safeJsonStorage,
             version: 1,
             partialize: (state) => ({ timersByCharacter: state.timersByCharacter }),
         }

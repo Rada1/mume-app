@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useActiveDockedPanelStore.ts — Selection for the shared docked panel slot. */
 
 import { create } from 'zustand';
@@ -14,6 +15,6 @@ export const useActiveDockedPanelStore = create<{
             activePanel: undefined,
             setActivePanel: activePanel => set({ activePanel })
         }),
-        { name: 'mume-active-docked-panel' }
+        { name: 'mume-active-docked-panel', storage: safeJsonStorage }
     )
 );

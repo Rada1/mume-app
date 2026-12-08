@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /** @file useMobileTerminalQuickStore.ts — Character-scoped custom quick commands for the Mobile Terminal Strip. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -42,6 +43,6 @@ export const useMobileTerminalQuickStore = create<MobileTerminalQuickState>()(
                     },
                 })),
         }),
-        { name: 'mume-mobile-terminal-quick-v1' },
+        { name: 'mume-mobile-terminal-quick-v1', storage: safeJsonStorage },
     ),
 );

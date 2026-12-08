@@ -287,7 +287,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
         return () => observer.disconnect();
     }, [isNewbieMode, roomName, roomDesc]);
 
-    useLogSurfaceLayout(logContainerRef);
+    useLogSurfaceLayout(logContainerRef, isAccountScreen);
 
     // --- Full-width terrain strip alignment ---
     // The pixel-art terrain border used to be scoped to the log column only. To let it

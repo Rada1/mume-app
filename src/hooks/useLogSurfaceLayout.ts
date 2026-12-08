@@ -4,7 +4,7 @@ import { uiPerformance } from '../utils/uiPerformance';
 import { useSettingsStore } from '../stores/useSettingsStore';
 
 // --- Surface Geometry Section ---
-export function useLogSurfaceLayout(ref: RefObject<HTMLDivElement | null>) {
+export function useLogSurfaceLayout(ref: RefObject<HTMLDivElement | null>, surfaceKey?: unknown) {
     const retro = useSettingsStore(state => state.isRetroMode);
     useLayoutEffect(() => {
         let frame: number | null = null;
@@ -92,5 +92,5 @@ export function useLogSurfaceLayout(ref: RefObject<HTMLDivElement | null>) {
             window.removeEventListener('mume-layout-resize', schedule);
             window.removeEventListener('scroll', onScroll, true);
         };
-    }, [ref, retro]);
+    }, [ref, retro, surfaceKey]);
 }

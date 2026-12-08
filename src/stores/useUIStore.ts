@@ -1,3 +1,4 @@
+import { safeJsonStorage } from './safeStorage';
 /**
  * @file useUIStore.ts
  * @description Zustand store for shared layout, drawer, and transient UI state.
@@ -300,7 +301,7 @@ export const useUIStore = create<UIState>()(persist((set, get) => ({
         setManagerOpen: false
     })
 }), {
-    name: 'mume-quick-buttons',
+    name: 'mume-quick-buttons', storage: safeJsonStorage,
     partialize: state => ({ quickButtons: state.quickButtons })
 }));
 
