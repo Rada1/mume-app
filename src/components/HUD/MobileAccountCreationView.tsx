@@ -36,11 +36,28 @@ export const MobileAccountCreationView: FC<MobileAccountCreationViewProps> = ({
             && Boolean(creationContextAnsiLines[index] ?? line))
         .join('\n')
         .trim();
-    const visibleCreationContextLines = creationContextLines
-        .map((line, index) => ({ line, ansiLine: creationContextAnsiLines[index] ?? line }))
-        .filter(({ line }) => Boolean(line.trim())
-            && line.trim() !== accountState.creationPrompt?.title.trim()
-            && line.trim() !== accountState.creationPrompt?.sectionTitle?.trim());
+    const trimmedTitle = accountState.creationPrompt?.title.trim();
+    const trimmedSection = accountState.creationPrompt?.sectionTitle?.trim();
+    const visibleCreationContextLines = (() => {
+        const rows = creationContextLines
+            .map((line, index) => ({ line, ansiLine: creationContextAnsiLines[index] ?? line }))
+            .filter(({ line }) => !line.trim() || (line.trim() !== trimmedTitle && line.trim() !== trimmedSection));
+        while (rows.length && !rows[0].line.trim()) rows.shift();
+        while (rows.length && !rows[rows.length - 1].line.trim()) rows.pop();
+        return rows;
+    })();
+    type ContextItem = { kind: 'spacer' | 'bullet' | 'block' | 'prose'; ansiLine: string; isStat?: boolean };
+    const contextItems: ContextItem[] = [];
+    visibleCreationContextLines.forEach(({ line, ansiLine }) => {
+        const last = contextItems[contextItems.length - 1];
+        if (!line.trim()) { contextItems.push({ kind: 'spacer', ansiLine: '' }); return; }
+        const isStat = /(?:^|\s)(?:str|int|wis|dex|con|wil|per)\s*[:=]\s*\d/i.test(line);
+        if (isStat || /^-{3,}$/.test(line.trim())) { contextItems.push({ kind: 'block', ansiLine, isStat }); return; }
+        if (/^\s*\*\s+/.test(line)) { contextItems.push({ kind: 'bullet', ansiLine: ansiLine.trim() }); return; }
+        if (last?.kind === 'bullet') { last.ansiLine = `${last.ansiLine} ${ansiLine.trim()}`; return; }
+        contextItems.push({ kind: 'prose', ansiLine: ansiLine.trim() });
+    });
+    const isCharacterSummary = /^your character$/i.test(accountState.creationPrompt?.sectionTitle?.trim() ?? '');
     const statLabels: Record<string, string> = {
         str: 'Strength', int: 'Intelligence', wis: 'Wisdom', dex: 'Dexterity',
         con: 'Constitution', wil: 'Willpower', per: 'Perception'
@@ -75,9 +92,13 @@ export const MobileAccountCreationView: FC<MobileAccountCreationViewProps> = ({
                                 className="mobile-account-context-line mobile-account-context-heading"
                             />
                         )}
-                        {visibleCreationContextLines.map(({ line, ansiLine }, index) => {
-                            const isStatLine = /(?:^|\s)(?:str|int|wis|dex|con|wil|per)\s*[:=]\s*\d/i.test(line);
-                            return <React.Fragment key={`${index}-${ansiLine}`}><AccountAnsiLine inline={!isStatLine} line={ansiLine.trim()} className={isStatLine ? 'mobile-account-context-stats' : 'mobile-account-context-prose'} />{!isStatLine && ' '}</React.Fragment>;
+                        {contextItems.map((item, index) => {
+                            const key = `${index}-${item.ansiLine}`;
+                            if (item.kind === 'spacer') return <div key={key} className="mobile-account-context-spacer" aria-hidden="true" />;
+                            if (isCharacterSummary) return <AccountAnsiLine key={key} line={item.ansiLine} className="mobile-account-context-line mobile-account-context-pre" />;
+                            if (item.kind === 'bullet') return <AccountAnsiLine key={key} line={item.ansiLine} className="mobile-account-context-line mobile-account-context-bullet" />;
+                            if (item.kind === 'block') return <AccountAnsiLine key={key} line={item.ansiLine} className={item.isStat ? 'mobile-account-context-stats' : 'mobile-account-context-line'} />;
+                            return <React.Fragment key={key}><AccountAnsiLine inline line={item.ansiLine} className="mobile-account-context-prose" />{' '}</React.Fragment>;
                         })}
                         {parsedStatContext && !hasStatValuesInContext && <div className="mobile-account-context-line">{parsedStatContext}</div>}
                     </div>

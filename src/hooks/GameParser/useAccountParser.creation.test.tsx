@@ -82,3 +82,42 @@ it('clears shared credentials at account and gameplay boundaries', () => {
  act(() => result.current.parseAccountLine('Welcome to the land of Middle-earth'));
  expect(setInput).toHaveBeenLastCalledWith('');
 });
+
+it('keeps subrace prose on the confirmation and resets context at Your Character', () => {
+ const stageRef = {current:'character-creation' as AccountStage};
+ const {result} = renderHook(() => {
+  const [accountState,setAccountState] = React.useState<AccountState>({stage:'character-creation',characters:[],selectedCharacter:null});
+  const parser = useAccountParser({accountState,setAccountState,accountStageRef:stageRef,gameState:'account',setGameState:vi.fn(),
+   sendCommand:vi.fn(),executeCommandRef:{current:vi.fn()},isMobile:true,setIsPasswordMode:vi.fn(),captureStage:{current:'none'}});
+  return {accountState,parser};
+ });
+ for (const line of ['Morruhk Orc', 'The Morruhk are a small tribe of Orcs.', ' * They feel empowered.', 'You will be a Morruhk Orc.']) {
+  act(() => result.current.parser.parseAccountLine(line));
+ }
+ expect(result.current.accountState.creationPrompt?.description).toContain('The Morruhk are a small tribe of Orcs.');
+ expect(result.current.accountState.creationPrompt?.description).toContain('* They feel empowered.');
+ for (const line of ['Choose Your Name', 'Here are some suggestions:', 'Your Character', 'Name:        Urzamulg']) {
+  act(() => result.current.parser.parseAccountLine(line));
+ }
+ const prompt = result.current.accountState.creationPrompt;
+ expect(prompt?.sectionTitle).toBe('Your Character');
+ expect(prompt?.description).toBe('Name:        Urzamulg');
+});
+
+it('selects the newly created character once the refreshed list arrives', () => {
+ vi.useFakeTimers();
+ try {
+  const stageRef = {current:'character-creation' as AccountStage};
+  const {result} = renderHook(() => {
+   const [accountState,setAccountState] = React.useState<AccountState>({stage:'character-creation',characters:[],selectedCharacter:null});
+   const parser = useAccountParser({accountState,setAccountState,accountStageRef:stageRef,gameState:'account',setGameState:vi.fn(),
+    sendCommand:vi.fn(),executeCommandRef:{current:vi.fn()},isMobile:true,setIsPasswordMode:vi.fn(),captureStage:{current:'none'}});
+   return {accountState,parser};
+  });
+  for (const line of ['Your Character', 'Name:        Urzamulg', 'Account>']) act(() => result.current.parser.parseAccountLine(line));
+  expect(result.current.accountState.lastCreatedCharacterName).toBe('Urzamulg');
+  act(() => result.current.parser.parseAccountLine('Urzamulg  Orc  Mor  1  now  Mordor  free'));
+  expect(result.current.accountState.selectedCharacter?.name).toBe('Urzamulg');
+  expect(result.current.accountState.lastCreatedCharacterName).toBeUndefined();
+ } finally { vi.useRealTimers(); }
+});

@@ -203,3 +203,8 @@
     text-shadow: none !important;
     box-shadow: none !important;
 }
+
+.mobile-account-context-pre { white-space: pre-wrap; font-family: var(--font-mono, monospace); }
+
+.mobile-account-create-context .mobile-account-context-bullet { display: block; padding-left: 1.15em; text-indent: -1.15em; margin-top: 2px; }
+.mobile-account-create-context .mobile-account-context-spacer { height: 0.75em; }

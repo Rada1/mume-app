@@ -4,7 +4,7 @@
  */
 
 // --- Logic Section ---
-import React, { FC } from 'react';
+import React, { FC, useEffect, useRef } from 'react';
 import { RefreshCw } from 'lucide-react';
 import type { CharacterEntry, MobileAccountCharacterListProps } from '../../types';
 
@@ -23,8 +23,13 @@ const characterLine = (entry: CharacterEntry): React.ReactNode => {
     return <>{line.slice(0, start)}<span className="mobile-account-character-no-link">{line.slice(start, end)}</span>{line.slice(end)}</>;
 };
 
-export const MobileAccountCharacterList: FC<MobileAccountCharacterListProps> = ({ accountState, onSelect, onRefresh }) => (
-    <div className="mobile-account-character-list" role="listbox" aria-label="Characters">
+export const MobileAccountCharacterList: FC<MobileAccountCharacterListProps> = ({ accountState, onSelect, onRefresh }) => {
+    const listRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        listRef.current?.querySelector<HTMLElement>('.mobile-account-character-row.is-selected')?.scrollIntoView?.({ block: 'center' });
+    }, [accountState.selectedCharacter?.name, accountState.characters.length]);
+    return (
+    <div ref={listRef} className="mobile-account-character-list" role="listbox" aria-label="Characters">
         <div className="mobile-account-character-head" aria-hidden="true">
             <span className="mobile-account-character-terminal">Name　 Rce　 Sub　 Lvl　 Logon　 Area　 Rent</span>
             <span className="mobile-account-character-cells">
@@ -57,4 +62,5 @@ export const MobileAccountCharacterList: FC<MobileAccountCharacterListProps> = (
             </button>
         )}
     </div>
-);
+    );
+};

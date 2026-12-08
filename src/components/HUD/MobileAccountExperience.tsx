@@ -79,6 +79,17 @@ export const MobileAccountExperience: FC = () => {
         requestCharacters();
     }, [activeTab, accountState.stage, accountState.characters.length, accountState.isGathering, requestCharacters]);
 
+    useEffect(() => {
+        const createdName = accountState.lastCreatedCharacterName;
+        if (accountState.stage !== 'account-menu' || !createdName) return;
+        const match = accountState.characters.find(c => c.name.toLowerCase() === createdName.toLowerCase());
+        if (!match) return;
+        setActiveTab('characters');
+        setAccountState((prev: AccountState) => ({
+            ...prev, selectedCharacter: match, charSelectTab: null, charInfoLines: [], charPracticeLines: [], lastCreatedCharacterName: undefined
+        }));
+    }, [accountState.stage, accountState.characters, accountState.lastCreatedCharacterName, setAccountState]);
+
     const selectTab = (tab: AccountTab) => {
         if (isAccountConfirmation) return;
         if (isCreationStage) {

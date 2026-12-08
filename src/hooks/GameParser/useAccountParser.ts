@@ -60,6 +60,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
     // --- State for Automated Gathering ---
     const isSilentListingRef = useRef(false);
     const characterListDirtyRef = useRef(false);
+    const pendingCreatedCharacterNameRef = useRef<string | null>(null);
     const hasSentGameEntrySetupRef = useRef(false);
     const isCreatingAccountRef = useRef(Boolean(accountState.isCreatingAccount));
     isCreatingAccountRef.current = Boolean(accountState.isCreatingAccount);
@@ -89,7 +90,18 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         }
 
         if (!trimmedLine) {
-            if (isSilentListingRef.current) return true;
+            if (accountStageRef.current === 'character-creation') {
+                setAccountState(prev => {
+                    const currentPrompt = prev.creationPrompt;
+                    if (!currentPrompt) return prev;
+                    const description = appendCreationContextLine(currentPrompt.description, '');
+                    if (description === currentPrompt.description) return prev;
+                    const descriptionAnsiLines = appendCreationContextAnsiLine(
+                        currentPrompt.description, description, currentPrompt.descriptionAnsiLines ?? [], ''
+                    );
+                    return { ...prev, creationPrompt: { ...currentPrompt, description, descriptionAnsiLines } };
+                });
+            }            if (isSilentListingRef.current) return true;
             // Surgically suppress empty lines ONLY during stat editing to prevent layout 'shifting'.
             // For all other account stages, preserve them to maintain intended terminal spacing.
             return accountStageRef.current === 'stat-editing';
@@ -102,14 +114,18 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
             && accountStageRef.current !== 'stat-editing') {
             characterListDirtyRef.current = true;
             const [, id, label] = numberedCreationOption;
+            const createOptionMatch = label.trim().match(/^Create\s+([^\s]+)/i);
+            if (createOptionMatch) pendingCreatedCharacterNameRef.current = createOptionMatch[1];
             accountStageRef.current = 'character-creation';
             setAccountState(prev => {
                 const prompt = prev.creationPrompt ?? { title: '', description: '', options: [] };
+                const created = createOptionMatch ? { lastCreatedCharacterName: createOptionMatch[1] } : {};
                 if (prompt.options.some(option => option.id === id)) {
-                    return prev.stage === 'character-creation' ? prev : { ...prev, stage: 'character-creation' };
+                    return prev.stage === 'character-creation' ? { ...prev, ...created } : { ...prev, ...created, stage: 'character-creation' };
                 }
                 return {
                     ...prev,
+                    ...created,
                     stage: 'character-creation',
                     currentPrompt: undefined,
                     creationPrompt: { ...prompt, options: [...prompt.options, { id, label: label.trim() }] }
@@ -124,7 +140,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
 
         // Keep the game's section heading separate from the rolling context and
         // prompt title, since the final choice prompt replaces the title.
-        const isCreationSectionHeading = /^choose your\b/i.test(trimmedLine);
+        const isCreationSectionHeading = /^(?:choose your\b|your character$)/i.test(trimmedLine);
         if (gameStateRef.current === 'account' && isCreationSectionHeading) {
             accountStageRef.current = 'character-creation';
             setAccountState(prev => ({
@@ -181,11 +197,15 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
             const isSelectStage = accountStageRef.current === 'account-menu';
             const character = isSelectStage ? parseAccountCharacterRow(cleanLine) : null;
             if (character) {
-                setAccountState(prev => ({
-                    ...prev,
-                    characters: prev.characters.some(c => c.name.toLowerCase() === character.name.toLowerCase())
-                        ? prev.characters : [...prev.characters, character]
-                }));
+                setAccountState(prev => {
+                    const isNewlyCreated = Boolean(prev.lastCreatedCharacterName) && character.name.toLowerCase() === prev.lastCreatedCharacterName!.toLowerCase();
+                    return {
+                        ...prev,
+                        characters: prev.characters.some(c => c.name.toLowerCase() === character.name.toLowerCase())
+                            ? prev.characters : [...prev.characters, character],
+                        ...(isNewlyCreated ? { selectedCharacter: character, charSelectTab: null, charInfoLines: [], charPracticeLines: [], lastCreatedCharacterName: undefined } : {})
+                    };
+                });
                 return true;
             }
 
@@ -241,7 +261,9 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                 if (charsRef.current.length === 0 || characterListDirtyRef.current) {
                     characterListDirtyRef.current = false;
                     isSilentListingRef.current = true;
-                    setAccountState(prev => ({ ...prev, selectedMenuCommand: 'play', characters: [], selectedCharacter: null, charSelectTab: null, isGathering: true }));
+                    const createdName = pendingCreatedCharacterNameRef.current;
+                    pendingCreatedCharacterNameRef.current = null;
+                    setAccountState(prev => ({ ...prev, selectedMenuCommand: 'play', characters: [], selectedCharacter: null, charSelectTab: null, isGathering: true, lastCreatedCharacterName: createdName ?? prev.lastCreatedCharacterName }));
                     setTimeout(() => {
                         if (isSilentListingRef.current && accountStageRef.current === 'account-menu') executeCommandRef.current?.('list', true);
                     }, 50);
@@ -259,6 +281,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         // Fire login setup commands regardless of current game state (handles reconnects too)
         if (isGameEntryNotice) {
             console.log('[AccountParser] Login detected via welcome line');
+            pendingCreatedCharacterNameRef.current = null;
             isSilentListingRef.current = false;
             setInputRef.current?.('');
             accountStageRef.current = 'none';
@@ -277,6 +300,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                 selectedCharacter: null,
                 charSelectTab: null,
                 charCapture: null,
+                lastCreatedCharacterName: undefined,
                 isGathering: false
             }));
             useUIStore.getState().setUI({ drawer: !isMobileRef.current ? 'status' : 'none', isDrawerPeeking: false, mapExpanded: true });
@@ -530,6 +554,14 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
             }));
         }
         const isCreationRelatedStage = ['character-creation', 'stat-editing'].includes(accountStageRef.current);
+        if (isCreationRelatedStage) {
+            const createdMatch = trimmedLine.match(/^Name:\s+([^\s]+)$/i)
+                ?? trimmedLine.match(/^\(\d+\)\s+Create\s+([^\s]+)/i);
+            if (createdMatch) {
+                pendingCreatedCharacterNameRef.current = createdMatch[1];
+                setAccountState(prev => prev.lastCreatedCharacterName === createdMatch[1] ? prev : { ...prev, lastCreatedCharacterName: createdMatch[1] });
+            }
+        }
         
         if (isCreationRelatedStage) {
             setAccountState(prev => {
@@ -547,6 +579,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
 
             if (trimmedLine.includes('Do you want to use the default configuration') ||
                 trimmedLine.startsWith('Choose Your') ||
+                /^your character$/i.test(trimmedLine) ||
                 trimmedLine.includes('Compared to other') ||
                 trimmedLine.includes('review the following statistics') ||
                 trimmedLine.includes('What race do you want to be') ||
@@ -555,6 +588,8 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                 trimmedLine.includes('You will be a') ||
                 trimmedLine.includes('Enter a name for your character')) {
                 const isStatsIntroduction = trimmedLine.includes('review the following statistics');
+                const isConfirmationLine = trimmedLine.includes('You will be a') || trimmedLine.includes('Are you sure you want to be a');
+                const isSectionHeading = /^(?:choose your\b|your character$)/i.test(trimmedLine);
                 // If coming back from stat-editing, switch stage so options aren't suppressed
                 if (accountStageRef.current === 'stat-editing') {
                     accountStageRef.current = 'character-creation';
@@ -563,14 +598,14 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                         stage: 'character-creation',
                         pointsLeft: undefined,
                         creationPrompt: {
-                            title: isStatsIntroduction ? '' : trimmedLine,
+                            title: isStatsIntroduction || isSectionHeading && !/^choose your\b/i.test(trimmedLine) ? '' : trimmedLine,
                             titleAnsi: isStatsIntroduction ? undefined : line,
-                            sectionTitle: /^choose your\b/i.test(trimmedLine)
+                            sectionTitle: isSectionHeading
                                 ? trimmedLine : prev.creationPrompt?.sectionTitle,
-                            sectionTitleAnsi: /^choose your\b/i.test(trimmedLine)
+                            sectionTitleAnsi: isSectionHeading
                                 ? line : prev.creationPrompt?.sectionTitleAnsi,
-                            description: isStatsIntroduction ? trimmedLine : '',
-                            descriptionAnsiLines: isStatsIntroduction ? [line] : [],
+                            description: isStatsIntroduction ? trimmedLine : isConfirmationLine ? (prev.creationPrompt?.description ?? '') : '',
+                            descriptionAnsiLines: isStatsIntroduction ? [line] : isConfirmationLine ? (prev.creationPrompt?.descriptionAnsiLines ?? []) : [],
                             options: []
                         }
                     }));
@@ -579,14 +614,14 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                     setAccountState(prev => ({
                         ...prev,
                         creationPrompt: {
-                            title: isStatsIntroduction ? '' : trimmedLine,
+                            title: isStatsIntroduction || isSectionHeading && !/^choose your\b/i.test(trimmedLine) ? '' : trimmedLine,
                             titleAnsi: isStatsIntroduction ? undefined : line,
-                            sectionTitle: /^choose your\b/i.test(trimmedLine)
+                            sectionTitle: isSectionHeading
                                 ? trimmedLine : prev.creationPrompt?.sectionTitle,
-                            sectionTitleAnsi: /^choose your\b/i.test(trimmedLine)
+                            sectionTitleAnsi: isSectionHeading
                                 ? line : prev.creationPrompt?.sectionTitleAnsi,
-                            description: isStatsIntroduction ? trimmedLine : '',
-                            descriptionAnsiLines: isStatsIntroduction ? [line] : [],
+                            description: isStatsIntroduction ? trimmedLine : isConfirmationLine ? (prev.creationPrompt?.description ?? '') : '',
+                            descriptionAnsiLines: isStatsIntroduction ? [line] : isConfirmationLine ? (prev.creationPrompt?.descriptionAnsiLines ?? []) : [],
                             options: []
                         }
                     }));
@@ -763,11 +798,15 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         const isSelectStage = accountStageRef.current === 'account-menu';
         const character = isSelectStage ? parseAccountCharacterRow(cleanLine) : null;
         if (character) {
-            setAccountState(prev => ({
-                ...prev,
-                characters: prev.characters.some(c => c.name.toLowerCase() === character.name.toLowerCase())
-                    ? prev.characters : [...prev.characters, character]
-            }));
+            setAccountState(prev => {
+                const isNewlyCreated = Boolean(prev.lastCreatedCharacterName) && character.name.toLowerCase() === prev.lastCreatedCharacterName!.toLowerCase();
+                return {
+                    ...prev,
+                    characters: prev.characters.some(c => c.name.toLowerCase() === character.name.toLowerCase())
+                        ? prev.characters : [...prev.characters, character],
+                    ...(isNewlyCreated ? { selectedCharacter: character, charSelectTab: null, charInfoLines: [], charPracticeLines: [], lastCreatedCharacterName: undefined } : {})
+                };
+            });
             setGameState('account');
 
             if (!shouldSuppress) {
