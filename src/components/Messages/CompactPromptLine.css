@@ -1,0 +1,250 @@
+/** @file CompactPromptLine.css — Latest Obsidian prompt spacing and typography. */
+
+.message.prompt > .content-row:is(.compact-prompt-row, :has(.compact-prompt-aligned))::before {
+    content: none;
+}
+
+.message.prompt > .content-row:is(.compact-prompt-row, :has(.compact-prompt-aligned)) {
+    padding-top: 0;
+}
+
+.compact-prompt,
+.compact-prompt-group {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 0.2em 0.5em;
+    white-space: normal;
+}
+
+.compact-prompt {
+    column-gap: 0.65em;
+}
+
+.compact-prompt-vitals {
+    display: contents;
+}
+
+.compact-prompt-owner,
+.compact-prompt-vital-label,
+.compact-prompt-status {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.compact-prompt-name {
+    overflow-wrap: anywhere;
+}
+
+.compact-prompt-vital {
+    white-space: nowrap;
+}
+
+.compact-prompt .prompt-cond-word {
+    display: inline-block;
+    padding: 0 4px;
+    border-radius: 2px;
+    background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.16) var(--vital-pct, 100%),
+        transparent var(--vital-pct, 100%)
+    );
+}
+
+.compact-prompt .prompt-vital-bar {
+    display: none !important;
+}
+
+/* --- Latest prompt roster --- */
+.compact-prompt-roster {
+    --prompt-vital-column: 14ch;
+    display: grid;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.85em 1.75ch;
+    grid-template-columns: minmax(min(10ch, 25%), 1fr) minmax(0, min(44ch, 62%)) minmax(max-content, 1fr);
+    gap: 0.2em 0.85em;
+}
+
+.compact-prompt-roster .compact-prompt-group {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+}
+
+.compact-prompt-spectate-text {
+    grid-column: 1 / -1;
+}
+
+.compact-prompt-roster .compact-prompt-name {
+    min-width: 0;
+    max-width: 28ch;
+}
+
+.compact-prompt-roster .compact-prompt-owner {
+    color: color-mix(in srgb, var(--text-secondary) 68%, transparent);
+    justify-self: end;
+    white-space: nowrap;
+}
+
+.compact-prompt-roster .compact-prompt-owner.is-fighting {
+    color: color-mix(in srgb, #fca5a5 78%, transparent);
+}
+
+.compact-prompt-roster .compact-prompt-name .inline-btn {
+    display: inline;
+    white-space: normal;
+}
+
+.compact-prompt-roster .compact-prompt-vitals {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--prompt-vital-column)), 1fr));
+    align-items: baseline;
+    gap: 0.2em 0.4em;
+    min-width: 0;
+}
+
+.compact-prompt-roster .compact-prompt-vital {
+    white-space: normal;
+}
+
+.message.prompt .message-content .compact-prompt-roster .prompt-cond-word {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-width: 0;
+    max-width: calc(100% - 3ch);
+    padding-bottom: 0;
+    vertical-align: baseline;
+}
+
+.compact-prompt-roster .compact-prompt-condition {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Give each HP condition the same space so the bars share a column. */
+.message.prompt .message-content .compact-prompt-roster .prompt-cond-word:is(
+    [data-vital-kind="health"], [data-vital-kind="bufferHealth"], [data-vital-kind="opponentHealth"]
+) {
+    width: calc(100% - 3ch);
+}
+
+.compact-prompt-roster .prompt-cond-word:is(
+    [data-vital-kind="health"], [data-vital-kind="bufferHealth"], [data-vital-kind="opponentHealth"]
+) > .compact-prompt-condition {
+    flex: 0 1 7.5ch;
+}
+
+.message.prompt .message-content .compact-prompt-roster .prompt-seg-bar {
+    position: static;
+    flex: 0 0 3.1ch;
+    gap: 1px;
+    height: 3px;
+}
+
+.compact-prompt-roster .compact-prompt-vital-unknown,
+.compact-prompt-roster .compact-prompt-vital-unknown .compact-prompt-vital-label {
+    color: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+}
+
+/* --- Mobile roster --- */
+.app-container.is-mobile .compact-prompt-roster {
+    grid-template-columns: minmax(10ch, 1fr) minmax(0, 39.5ch) minmax(10ch, 1fr);
+    padding-inline: 1.15ch;
+    column-gap: 0.4em;
+    font-size: min(1em, 2.7vw);
+}
+
+.app-container.is-mobile .compact-prompt-roster .compact-prompt-vitals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0.25em;
+}
+
+.app-container.is-mobile .compact-prompt-roster [data-vital-slot="mana"] {
+    grid-column: 2;
+}
+
+.app-container.is-mobile .compact-prompt-roster [data-vital-slot="move"] {
+    grid-column: 3;
+}
+
+.app-container.is-mobile .message.prompt .compact-prompt-roster .prompt-cond-word {
+    gap: 0.25em;
+}
+
+.app-container.is-mobile .message.prompt .compact-prompt-roster .prompt-seg-bar {
+    flex-basis: 2.4ch;
+    height: 2px;
+}
+
+/* --- Aligned combat rows --- */
+.compact-prompt-aligned {
+    display: inline-grid;
+    width: 100%;
+    row-gap: 0.25em;
+}
+
+.compact-prompt-aligned .compact-prompt-group {
+    display: grid;
+    grid-template-columns: min(18ch, 34%) minmax(0, 1fr);
+    column-gap: 0.6em;
+}
+
+.compact-prompt-aligned .compact-prompt-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.compact-prompt-aligned .compact-prompt-name .inline-btn {
+    display: inline;
+    white-space: inherit;
+}
+
+.compact-prompt-aligned .compact-prompt-vitals {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25em 0.65em;
+}
+
+.message.prompt .message-content .compact-prompt-aligned .prompt-cond-word {
+    min-width: 0;
+}
+
+.message.prompt .message-content .compact-prompt-aligned .prompt-cond-word:is(
+    [data-vital-kind="health"],
+    [data-vital-kind="opponentHealth"],
+    [data-vital-kind="bufferHealth"]
+) {
+    min-width: 46px;
+}
+
+.message.prompt .message-content .compact-prompt-aligned .prompt-seg-bar {
+    width: min(100%, 46px);
+}
+
+.compact-prompt-status {
+    white-space: nowrap;
+}
+
+/* --- Score reveal --- */
+.message.prompt .message-content .compact-prompt .prompt-cond-word {
+    cursor: inherit;
+}
+
+.compact-prompt-vital.is-clickable {
+    cursor: pointer;
+}
+
+.compact-prompt-vital.is-clickable:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+}

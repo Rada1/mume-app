@@ -6,9 +6,11 @@
 
 import { create } from 'zustand';
 import { Message } from '../types';
+import { retainLatestRoomHeading } from '../utils/stickyRoomName';
 
 interface MessageStore {
     user: Message[];
+    latestUserRoomHeading: Message | null;
     spectate: Message[];
     userChat: Message[];
     spectateChat: Message[];
@@ -22,10 +24,14 @@ interface MessageStore {
 
 export const useMessageStore = create<MessageStore>((set) => ({
     user: [],
+    latestUserRoomHeading: null,
     spectate: [],
     userChat: [],
     spectateChat: [],
-    setUserMessages: (fn) => set(s => ({ user: fn(s.user) })),
+    setUserMessages: (fn) => set(s => {
+        const user = fn(s.user);
+        return { user, latestUserRoomHeading: retainLatestRoomHeading(s.user, user, s.latestUserRoomHeading) };
+    }),
     setSpectateMessages: (fn) => set(s => ({ spectate: fn(s.spectate) })),
     addUserChatMessage: (message) => set(s => s.userChat.some(existing => existing.id === message.id)
         ? s
@@ -33,7 +39,7 @@ export const useMessageStore = create<MessageStore>((set) => ({
     addSpectateChatMessage: (message) => set(s => s.spectateChat.some(existing => existing.id === message.id)
         ? s
         : { spectateChat: [...s.spectateChat, message] }),
-    clearUserMessages: () => set({ user: [] }),
+    clearUserMessages: () => set({ user: [], latestUserRoomHeading: null }),
     clearSpectateMessages: () => set({ spectate: [] }),
 }));
 

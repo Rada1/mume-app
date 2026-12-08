@@ -4,11 +4,11 @@
  */
 
 import { useCallback, useRef } from 'react';
+import { convertMumeLinkTagsToHtml } from '../../utils/mumeLinkXml';
 import { CaptureType, CaptureSession } from '../../types/capture';
 import { DrawerLine } from '../../types';
 import { Tokenizer } from '../../services/parser/Tokenizer';
 import { buildPlayerLineTokens, extractPlayerName } from './playerLineTokens';
-import { parseAffectedByLines } from '../../utils/affectUtils';
 import { useArchiveStore } from '../../stores/useArchiveStore';
 import { getArchiveListExpectedCount, mergeArchiveEntries, parseArchiveList, parseArchiveRead } from '../../utils/archiveAdapters';
 import { useShaperEntityStore } from '../../shaper/model/useShaperEntityStore';
@@ -17,10 +17,10 @@ import { useCommandShopStore } from '../../stores/useCommandShopStore';
 import { useCommandPracticeStore } from '../../stores/useCommandPracticeStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { useCorpseContentsStore } from '../../stores/useCorpseContentsStore';
-import { reconcileSelfEffectTimers } from '../../services/timers/reconcileEffectTimers';
 import { isEmptyObjectListing, reconcileObjectSnapshot } from '../../objects/objectTargetModel';
 import { usePanelDataStore } from '../../stores/usePanelDataStore';
 import { formatCapturedLookLine } from '../../utils/lookTextUtils';
+import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
 
 // --- Personal Report Capture ---
 const publishPersonalReport = (kind: 'info' | 'stat' | 'score', lines: DrawerLine[], entityId?: string) => {
@@ -200,6 +200,10 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                         : undefined
         };
         const activePopover = useUIStore.getState().popoverState;
+        const pendingGearAction = usePinnedGearReportStore.getState().pending;
+        if (pendingGearAction && pendingGearAction.command.trim().toLowerCase() === pendingFlagsRef.current.command?.trim().toLowerCase()) {
+            newSession.metadata = { ...newSession.metadata, commandReportCommand: pendingGearAction.command };
+        }
         const reportCommand = activePopover?.commandReportCommand?.trim();
         if (activePopover?.isCapturingCommandReport && reportCommand?.toLowerCase() === pendingFlagsRef.current.command?.trim().toLowerCase()) {
             newSession.metadata = {
@@ -260,6 +264,12 @@ export function useCaptureParser(deps: CaptureParserDeps) {
     const stripXmlTags = (text: string) => decodeXmlEntities(text)
         .replace(/<prompt\b[^>]*>.*?<\/prompt>/gi, '')
         .replace(/<\/?[a-zA-Z][a-zA-Z0-9_-]*(?:\s+[^>]*)?>/g, (tag: string) => /^<[A-Z]>$/.test(tag) ? tag : '');
+
+    const stripXmlTagsPreservingLinks = (text: string) => decodeXmlEntities(text)
+        .replace(/<prompt\b[^>]*>.*?<\/prompt>/gi, '')
+        .replace(/<\/?[a-zA-Z][a-zA-Z0-9_-]*(?:\s+[^>]*)?>/g, (tag: string) =>
+            /^<[A-Z]>$/.test(tag) || /^<\/?link\b/i.test(tag) ? tag : ''
+        );
 
     const getObjectText = (line: string): string | null => {
         const decoded = decodeXmlEntities(line);
@@ -342,7 +352,7 @@ export function useCaptureParser(deps: CaptureParserDeps) {
             id: Math.random().toString(36).substr(2, 9),
             text: text.trim(),
             rawText,
-            html: ansiConvert.toHtml(stripXmlTags(line)),
+            html: convertMumeLinkTagsToHtml(ansiConvert.toHtml(stripXmlTagsPreservingLinks(line))),
             prefix,
             tokens: finalTokens,
             isHeader,
@@ -376,13 +386,6 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                     if (deps.tracksPanelSync) usePanelDataStore.getState().complete('equipment');
                     break;
                 case 'stats':
-                    {
-                        const affectedBy = parseAffectedByLines(lines);
-                        if (affectedBy !== null) {
-                            setCharacterInfo?.({ affectedBy });
-                            reconcileSelfEffectTimers(affectedBy);
-                        }
-                    }
                     setStatsLines(lines);
                     publishPersonalReport(getPersonalReportKind(session, 'stat'), lines, session.metadata?.entityId);
                     break;
@@ -411,10 +414,6 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                     publishPersonalReport(getPersonalReportKind(session, 'score'), lines, session.metadata?.entityId);
                     break;
                 case 'info':
-                    {
-                        const affectedBy = parseAffectedByLines(lines);
-                        if (affectedBy !== null) setCharacterInfo?.({ affectedBy });
-                    }
                     setInfoLines(lines);
                     publishPersonalReport(getPersonalReportKind(session, 'info'), lines, session.metadata?.entityId);
                     break;
@@ -433,7 +432,8 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                     useCorpseContentsStore.getState().captureContents(session.metadata?.command || '', lines);
                     const store = useUIStore.getState();
                     const currentPopover = store.popoverState;
-                    if (currentPopover?.isCapturingExamine) {
+                    if (currentPopover?.isCapturingExamine && (!currentPopover.sceneInlineTarget ||
+                        currentPopover.sceneInspectionCommand === session.metadata?.command)) {
                         store.setPopoverState({
                             ...currentPopover,
                             capturedExamineLines: lines.map(formatCapturedLookLine),
@@ -445,7 +445,8 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                 case 'consider': {
                     const store = useUIStore.getState();
                     const currentPopover = store.popoverState;
-                    if (currentPopover?.isCapturingConsider) {
+                    if (currentPopover?.isCapturingConsider && (!currentPopover.sceneInlineTarget ||
+                        currentPopover.sceneInspectionCommand === session.metadata?.command)) {
                         store.setPopoverState({
                             ...currentPopover,
                             capturedConsiderLines: lines.map(l => l.html || l.text),
@@ -474,7 +475,8 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                     // Background commands can replace pending command metadata before
                     // the first Whois line arrives. The active Whois capture is the
                     // reliable response boundary here.
-                    if (currentPopover?.isCapturingWhois) {
+                    if (currentPopover?.isCapturingWhois && (!currentPopover.sceneInlineTarget ||
+                        currentPopover.sceneInspectionCommand === session.metadata?.command)) {
                         store.setPopoverState({
                             ...currentPopover,
                             capturedWhoisLines: lines.map(l => l.html || l.text),
@@ -819,6 +821,7 @@ export function useCaptureParser(deps: CaptureParserDeps) {
         }
 
         if (session.metadata?.commandReportCommand) {
+            usePinnedGearReportStore.getState().finishAction(String(session.metadata.commandReportCommand), lines.map(line => line.html || line.text));
             const store = useUIStore.getState();
             const currentPopover = store.popoverState;
             if (currentPopover?.isCapturingCommandReport &&
@@ -933,6 +936,7 @@ export function useCaptureParser(deps: CaptureParserDeps) {
     }, [sessionRef]);
 
     const getSession = useCallback(() => sessionRef.current, [sessionRef]);
+    const getPendingCommand = useCallback(() => pendingFlagsRef.current.command, []);
 
     return {
         checkTriggers,
@@ -951,6 +955,7 @@ export function useCaptureParser(deps: CaptureParserDeps) {
         shouldSuppressSilentBlank,
         shouldSuppressSilentScoreResponse,
         setLastRequestedContainerId,
-        getSession
+        getSession,
+        getPendingCommand
     };
 }

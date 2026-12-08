@@ -561,7 +561,7 @@ export const useMapperInteractions = (deps: InteractionDeps) => {
                 // Compact map drags pan the camera instead of issuing movement commands.
                 const app = currentCanvas().closest('.app-container');
                 const isMinimap = app?.classList.contains('is-mobile') === true
-                    && (app.classList.contains('kb-open') || app.classList.contains('readability-mode') || Boolean(currentCanvas().closest('.command-tree-movement-map-slot')));
+                    && (app.classList.contains('kb-open') || app.classList.contains('readability-mode') || Boolean(currentCanvas().closest('.command-tree-movement-map-slot, .mobile-log-map-slot')));
 
                 const { screenToWorld, getRoomAt, getMarkerAt } = hitTestRef.current;
                 const world = screenToWorld(e.clientX, e.clientY);

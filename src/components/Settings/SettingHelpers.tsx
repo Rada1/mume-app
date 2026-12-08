@@ -35,3 +35,31 @@ export const ToggleRow: React.FC<{
         </div>
     </div>
 );
+
+export const SettingSlider: React.FC<{
+    label: string;
+    description: string;
+    value: number;
+    max: number;
+    onChange: (value: number) => void;
+    step?: number;
+    displayValue?: string;
+}> = ({ label, description, value, max, onChange, step = 0.01, displayValue }) => (
+    <label style={{ display: 'grid', gridTemplateColumns: 'minmax(130px, 1fr) minmax(100px, 1.4fr) 42px', alignItems: 'center', gap: '8px', padding: '7px 0' }}>
+        <span>
+            <span className="setting-label" style={{ display: 'block', margin: 0 }}>{label}</span>
+            <span style={{ display: 'block', color: 'var(--text-dim)', fontSize: '0.68rem', marginTop: '3px' }}>{description}</span>
+        </span>
+        <input
+            type="range"
+            aria-label={label}
+            min={0}
+            max={max}
+            step={step}
+            value={value}
+            onChange={event => onChange(Number(event.target.value))}
+            style={{ width: '100%' }}
+        />
+        <output style={{ color: 'var(--text-dim)', fontSize: '0.72rem', textAlign: 'right' }}>{displayValue ?? `${Math.round(value * 100)}%`}</output>
+    </label>
+);

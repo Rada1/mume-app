@@ -40,6 +40,9 @@ type ChipVars = React.CSSProperties & Record<'--prompt-object-color' | '--target
 
 const SLOT_LABEL_MAP: Record<string, string> = {
     '<wielded>':              'wielded',
+    '<wielded two-handed>':   'wielded',
+    '<held in both hands>':   'wielded',
+    '<used with both hands>': 'wielded',
     '<held in weapon hand>':  'wielded',
     '<held in shield hand>':  'shield',
     '<worn as shield>':       'shield',
@@ -68,6 +71,9 @@ const SLOT_SORT_ORDER = 'WSHbcahlfnwF-qB';
 
 const PREFIX_TO_SLOT_LETTER: Record<string, string> = {
     '<wielded>':              'W',
+    '<wielded two-handed>':   'W',
+    '<held in both hands>':   'W',
+    '<used with both hands>': 'W',
     '<held in weapon hand>':  'W',
     '<held in shield hand>':  'S',
     '<worn as shield>':       'S',

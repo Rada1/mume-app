@@ -17,6 +17,17 @@ export function useQuickStateMenuPosition(active: string | null, openAbove = fal
         const update = () => {
             const rect = anchor.getBoundingClientRect();
             const width = Math.min(menu.getBoundingClientRect().width, window.innerWidth - 16);
+            const desktopValue = anchor.closest('.app-container:not(.is-mobile) #retro-character-footer')
+                ? anchor.querySelector<HTMLElement>('strong')?.getBoundingClientRect() : undefined;
+            if (desktopValue) {
+                const left = Math.max(8, Math.min(window.innerWidth - width - 8, desktopValue.left - width - 6));
+                const viewportBottom = (window.visualViewport?.offsetTop ?? 0) + (window.visualViewport?.height ?? window.innerHeight);
+                const top = Math.max(8, desktopValue.top);
+                const maxHeight = Math.max(44, Math.min(480, viewportBottom - top - 8));
+                setPosition(previous => previous.left === left && previous.top === top && previous.bottom === 'auto' && previous.maxHeight === maxHeight
+                    ? previous : { ...MENU_STYLE, left, top, bottom: 'auto', maxHeight });
+                return;
+            }
             const roomLeft = rect.right - 8;
             const roomRight = window.innerWidth - rect.left - 8;
             const preferredLeft = roomRight >= roomLeft ? rect.left : rect.right - width;

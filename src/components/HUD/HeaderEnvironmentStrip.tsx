@@ -17,7 +17,7 @@ import {
 } from './customPromptHelpers';
 import './HeaderEnvironmentStrip.css';
 
-export const HeaderEnvironmentStrip: FC<{ showTime?: boolean }> = ({ showTime = true }) => {
+export const HeaderEnvironmentStrip: FC<{ showTime?: boolean; roomTerrainOnly?: boolean }> = ({ showTime = true, roomTerrainOnly = false }) => {
     const activeRoom = useActiveRoom();
     const { stats } = useVitals();
     const {
@@ -41,20 +41,21 @@ export const HeaderEnvironmentStrip: FC<{ showTime?: boolean }> = ({ showTime = 
 
     const envItems: Array<{ id: string; label: string; icon: React.ReactNode }> = [];
     if (terrainLabel) envItems.push({ id: 'terrain', label: terrainLabel, icon: getTerrainIcon(terrain) });
+    if (roomTerrainOnly && lightingLabel) envItems.push({ id: 'lighting', label: lightingLabel, icon: null });
     if (weatherLabel) {
-        envItems.push({ id: 'weather', label: weatherLabel, icon: getWeatherIcon(weather, isFoggy) });
+        envItems.push({ id: 'weather', label: weatherLabel, icon: roomTerrainOnly ? null : getWeatherIcon(weather, isFoggy) });
     } else if (isFoggy) {
-        envItems.push({ id: 'weather', label: 'Fog', icon: getWeatherIcon('fog', true) });
+        envItems.push({ id: 'weather', label: 'Fog', icon: roomTerrainOnly ? null : getWeatherIcon('fog', true) });
     }
-    if (lightingLabel) envItems.push({ id: 'lighting', label: lightingLabel, icon: getLightingIcon(lighting) });
-    if (showTime && timeLabel) envItems.push({ id: 'time', label: timeLabel, icon: getTimeIcon() });
+    if (!roomTerrainOnly && lightingLabel) envItems.push({ id: 'lighting', label: lightingLabel, icon: getLightingIcon(lighting) });
+    if (!roomTerrainOnly && showTime && timeLabel) envItems.push({ id: 'time', label: timeLabel, icon: getTimeIcon() });
 
     if (!roomName && envItems.length === 0) {
         return <div className="header-environment-spacer" />;
     }
 
     return (
-        <div className="header-environment-strip">
+        <div className={`header-environment-strip${roomTerrainOnly ? ' header-environment-strip--room-terrain' : ''}`}>
             <div className="header-environment-card" aria-label="Room and environment status">
                 {roomName && (
                     <div className="header-room-info">
@@ -81,7 +82,7 @@ export const HeaderEnvironmentStrip: FC<{ showTime?: boolean }> = ({ showTime = 
                     </div>
                 )}
 
-                {(stats?.conditions?.hungry || stats?.conditions?.thirsty) && (
+                {!roomTerrainOnly && (stats?.conditions?.hungry || stats?.conditions?.thirsty) && (
                     <div className="header-env-conditions">
                         {stats?.conditions?.hungry && (
                             <span title="Hungry" className="header-env-condition-wrap">

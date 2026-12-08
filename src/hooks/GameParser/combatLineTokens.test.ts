@@ -113,7 +113,7 @@ describe('formatCombatLineTokens', () => {
         expect(headMatch && 'classes' in headMatch ? headMatch.classes : undefined).toContain('combat-dimmed');
     });
 
-    it('dims hit strength adverbs and outcomes in hit lines while keeping strike verbs 100% opacity', () => {
+    it('italicizes and dims hit strength adverbs in hit lines while keeping strike verbs 100% opacity', () => {
         const input: Token[] = [
             { type: 'text', content: 'You barely pierce ' },
             { type: 'entity', content: 'a Morgundul orc-guard', entityId: 'mob-1' },
@@ -123,7 +123,9 @@ describe('formatCombatLineTokens', () => {
         const result = formatCombatLineTokens(input);
 
         expect(result).toEqual([
-            { type: 'text', content: 'You barely ', classes: ['combat-dimmed'] },
+            { type: 'text', content: 'You ', classes: ['combat-dimmed'] },
+            { type: 'text', content: 'barely', classes: ['combat-dimmed', 'combat-adverb'] },
+            { type: 'text', content: ' ', classes: ['combat-dimmed'] },
             { type: 'text', content: 'pierce', classes: ['combat-verb', 'combat-verb-player'] },
             { type: 'text', content: ' a ', classes: ['combat-dimmed'] },
             { type: 'entity', content: 'Morgundul orc-guard', entityId: 'mob-1' },
@@ -155,7 +157,9 @@ describe('formatCombatLineTokens', () => {
         expect(result2).toEqual([
             { type: 'text', content: 'A ', classes: ['combat-dimmed'] },
             { type: 'entity', content: 'Morgundul orc-guard', entityId: 'mob-1' },
-            { type: 'text', content: ' swiftly ', classes: ['combat-dimmed'] },
+            { type: 'text', content: ' ', classes: ['combat-dimmed'] },
+            { type: 'text', content: 'swiftly', classes: ['combat-dimmed', 'combat-adverb'] },
+            { type: 'text', content: ' ', classes: ['combat-dimmed'] },
             { type: 'text', content: 'dodges', classes: ['combat-verb'] },
             { type: 'text', content: ' your attempt to pierce him.', classes: ['combat-dimmed'] }
         ]);
@@ -188,7 +192,11 @@ describe('formatCombatLineTokens', () => {
             { type: 'text', content: 'pierce', classes: ['combat-verb', 'combat-verb-player'] },
             { type: 'text', content: ' a ', classes: ['combat-dimmed'] },
             { type: 'entity', content: 'Morgundul orc-guard', entityId: 'mob-1' },
-            { type: 'text', content: "'s left leg extremely hard and shatter it.", classes: ['combat-dimmed'] }
+            { type: 'text', content: "'s left leg ", classes: ['combat-dimmed'] },
+            { type: 'text', content: 'extremely', classes: ['combat-dimmed', 'combat-adverb'] },
+            { type: 'text', content: ' ', classes: ['combat-dimmed'] },
+            { type: 'text', content: 'hard', classes: ['combat-dimmed', 'combat-adverb'] },
+            { type: 'text', content: ' and shatter it.', classes: ['combat-dimmed'] }
         ]);
     });
 });

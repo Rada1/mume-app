@@ -3,6 +3,8 @@
  * @description Directional controls for map overlays and the mobile command guide.
  */
 
+import { useSettingsStore } from '../../stores/useSettingsStore';
+import { AsciiFrame } from '../AsciiFrame';
 import React, { FC } from 'react';
 import { heldTargetPreviewRef } from '../../utils/heldTargetPreview';
 import {
@@ -13,7 +15,12 @@ import { useGame } from '../../context/GameContext';
 import { useActiveRoomExits } from '../../stores/useActiveGameState';
 import { useWimpyThresholdControl } from '../../hooks/useWimpyThresholdControl';
 import { usePressAndHold } from '../../hooks/usePressAndHold';
+import { useMovementPadSwipe } from '../../hooks/useMovementPadSwipe';
+import type { SwipeDirection } from '../../types';
 import { useMovementPadExits } from '../../hooks/useMovementPadExits';
+import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
+import { matchesTutorialCommand } from '../../utils/tutorialHintCommands';
+import { applyTacticalCommandPrefix } from '../../stores/useTacticalCommandPrefixStore';
 import './MovementPad.css';
 import './MovementPadMap.css';
 
@@ -62,14 +69,26 @@ export const MovementPad: FC<{
     heldDirection?: string | null;
     onFollowClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
     onFollowHold?: () => void;
-    onFollowRelease?: () => void;
+    onFollowRelease?: (canceled: boolean) => void;
     followTargetsOpen?: boolean;
-}> = ({ layout = 'panel', onCommand, onPreviewDirection, onDirectionHover, onFollowHover, doorNamesByDirection, disabled = false, hideFlee = false, doorSelectionOnly = false, ariaLabel = 'Movement controls', onDirectionHold, onDirectionRelease, heldDirection, onFollowClick, onFollowHold, onFollowRelease, followTargetsOpen = false }) => {
-    const { executeCommand, triggerHaptic } = useGame() as {
-        executeCommand: (cmd: string) => void;
-        triggerHaptic?: (ms: number) => void;
-    };
+    onLookClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    onLookBrowse?: () => void;
+    onDirectionBrowse?: (direction: string, element: HTMLElement) => void;
+    onLookHold?: () => void;
+    onLookRelease?: (canceled: boolean) => void;
+    lookTargetsOpen?: boolean;
+    onFleeHold?: () => void;
+    onFleeRelease?: (canceled: boolean) => void;
+    onGridSwipe?: (cell: string, direction: SwipeDirection) => void;
+    resolveGridSwipe?: (cell: string, direction: SwipeDirection) => string | null;
+    onGridSwipeHold?: (cell: string, command: string) => boolean;
+    onGridSwipeHoldRelease?: (canceled: boolean) => void;
+    fleeTargetsOpen?: boolean;
+}> = ({ layout = 'panel', onCommand, onPreviewDirection, onDirectionHover, onFollowHover, doorNamesByDirection, disabled = false, hideFlee = false, doorSelectionOnly = false, ariaLabel = 'Movement controls', onDirectionHold, onDirectionRelease, heldDirection, onFollowClick, onFollowHold, onFollowRelease, followTargetsOpen = false, onLookClick, onLookBrowse, onDirectionBrowse, onLookHold, onLookRelease, lookTargetsOpen = false, onFleeHold, onFleeRelease, fleeTargetsOpen = false, onGridSwipe, resolveGridSwipe, onGridSwipeHold, onGridSwipeHoldRelease }) => {
+    const retro = useSettingsStore(state => state.isRetroMode);
+    const { executeCommand, triggerHaptic } = useGame() as { executeCommand: (cmd: string) => void; triggerHaptic?: (ms: number) => void; };
     const { exits, rawExits } = useActiveRoomExits();
+    const tutorialCommand = useTutorialHintCommand();
     const { value: wimpyValue, canChange: canChangeWimpy, changeThreshold } = useWimpyThresholdControl();
     const [pressedCmd, setPressedCmd] = React.useState<string | null>(null);
     const padRef = React.useRef<HTMLDivElement>(null);
@@ -77,26 +96,32 @@ export const MovementPad: FC<{
     const beginDirectionHold = React.useCallback((direction: string) => onDirectionHold?.(direction), [onDirectionHold]);
     const endDirectionHold = React.useCallback((direction: string) => onDirectionRelease?.(direction), [onDirectionRelease]);
     const directionHold = usePressAndHold(beginDirectionHold, endDirectionHold, layout === 'menu' && Boolean(onDirectionHold && onDirectionRelease));
-    const followHold = usePressAndHold(() => onFollowHold?.(), () => onFollowRelease?.(),
-        layout === 'menu' && Boolean(onFollowHold), 220);
+    const followHold = usePressAndHold(() => onFollowHold?.(), (_value, canceled) => onFollowRelease?.(canceled), layout === 'menu' && Boolean(onFollowHold), 220);
+    const lookHold = usePressAndHold(() => onLookHold?.(), (_value, canceled) => onLookRelease?.(canceled), layout === 'menu' && Boolean(onLookHold), 220);
+    const fleeHold = usePressAndHold(() => onFleeHold?.(), (_value, canceled) => onFleeRelease?.(canceled), layout === 'menu' && Boolean(onFleeHold), 220);
+    const { activeSwipe, ...swipeHandlers } = useMovementPadSwipe(onGridSwipe, () => { directionHold.cancel(); followHold.cancel(); lookHold.cancel(); fleeHold.cancel(); }, resolveGridSwipe, onPreviewDirection, onGridSwipeHold, onGridSwipeHoldRelease);
     React.useEffect(() => {
         const pad = padRef.current;
         if (!pad) return;
-        const cancelHolds = () => { directionHold.cancel(); followHold.cancel(); };
+        const cancelHolds = () => { directionHold.cancel(); followHold.cancel(); lookHold.cancel(); fleeHold.cancel(); };
         pad.addEventListener('mume:movement-pad-map-gesture', cancelHolds);
         return () => pad.removeEventListener('mume:movement-pad-map-gesture', cancelHolds);
-    }, [directionHold.cancel, followHold.cancel]);
+    }, [directionHold.cancel, followHold.cancel, lookHold.cancel, fleeHold.cancel]);
     const { normalizedExitSet, getDoorState, isExitClosed } = useMovementPadExits(exits, rawExits);
+    const tutorialDoorName = tutorialCommand?.match(/^open (.+)$/)?.[1];
+    const tutorialDoors = tutorialDoorName && (onDirectionHold || onDirectionHover) ? [...normalizedExitSet].filter(direction => {
+        const door = getDoorState(direction);
+        return door?.hasDoor && door.isClosed && !door.isLocked && (tutorialDoorName === 'exit' || door.doorName.toLowerCase() === tutorialDoorName);
+    }) : [];
+    const tutorialDoorDirection = tutorialDoors.length === 1 ? tutorialDoors[0] : undefined;
 
     const getDoorActions = (cmd: string): Array<{ command: string; isApplicable: boolean }> => {
         const doorState = getDoorState(cmd);
         if (!doorState?.hasDoor) return [];
         const { isLocked, isClosed } = doorState;
         return [
-            { command: 'open', isApplicable: isClosed && !isLocked },
-            { command: 'close', isApplicable: !isClosed },
-            { command: 'lock', isApplicable: isClosed && !isLocked },
-            { command: 'unlock', isApplicable: isLocked }
+            { command: 'open', isApplicable: isClosed && !isLocked }, { command: 'close', isApplicable: !isClosed },
+            { command: 'lock', isApplicable: isClosed && !isLocked }, { command: 'unlock', isApplicable: isLocked },
         ];
     };
 
@@ -108,12 +133,7 @@ export const MovementPad: FC<{
 
     React.useEffect(() => {
         if (layout === 'map') return;
-
-        const onCommandPress = (event: Event) => {
-            const cmd = (event as CustomEvent<{ cmd?: string }>).detail?.cmd;
-            if (cmd) flashPressed(cmd);
-        };
-
+        const onCommandPress = (event: Event) => { const cmd = (event as CustomEvent<{ cmd?: string }>).detail?.cmd; if (cmd) flashPressed(cmd); };
         window.addEventListener('mume:numpad-command-press', onCommandPress);
         window.addEventListener('mume:movement-command-press', onCommandPress);
         return () => {
@@ -127,7 +147,7 @@ export const MovementPad: FC<{
         flashPressed(cmd);
         triggerHaptic?.(15);
         if (onCommand && event) onCommand(cmd, event);
-        else executeCommand(cmd);
+        else executeCommand(applyTacticalCommandPrefix(cmd));
     };
 
     const visibleCells = layout === 'menu'
@@ -142,9 +162,11 @@ export const MovementPad: FC<{
             style={layout === 'map' ? { '--movement-pad-dock-inset': '16px' } as React.CSSProperties : undefined}
             role="group"
             aria-label={ariaLabel}
+            {...swipeHandlers}
             onClick={e => e.stopPropagation()}
             onPointerLeave={event => { if (event.pointerType === 'mouse') onPreviewDirection?.(null); }}
         >
+            {retro && layout === 'menu' && <AsciiFrame title="MOVE" />}
             {visibleCells.map(cell => {
                 const Icon = cell.icon;
                 const isMovement = MOVEMENT_DIRS.has(cell.cmd);
@@ -183,29 +205,36 @@ export const MovementPad: FC<{
                 const directionButton = <button
                     ref={heldTargetPreviewRef(() => { if (!doorSelectionOnly || hasDoor) onPreviewDirection?.(cell.cmd); })}
                     type="button"
-                    className={`movement-pad-cell ${cell.className}${stateClass}${isPressed ? ' is-key-pressed' : ''}${heldDirection === cell.cmd ? ' is-gesture-held' : ''}${layout === 'menu' && onDirectionHold ? ' is-holdable-direction' : ''}`}
-                    onPointerDown={event => { event.stopPropagation(); if (isMovement && event.currentTarget.dataset.mapGesture !== 'true') directionHold.onPointerDown(cell.cmd,event); }}
-                    onPointerMove={directionHold.onPointerMove}
-                    onPointerUp={directionHold.onPointerUp}
-                    onPointerCancel={directionHold.onPointerCancel}
+                    data-tutorial-highlight={!disabled && !doorSelectionOnly && ((!isClosed && matchesTutorialCommand(cell.cmd, tutorialCommand)) || (tutorialDoorDirection === cell.cmd && heldDirection !== cell.cmd)) || undefined}
+                    className={`movement-pad-cell ${cell.className}${stateClass}${isPressed ? ' is-key-pressed' : ''}${heldDirection === cell.cmd ? ' is-gesture-held' : ''}${layout === 'menu' && onDirectionHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === cell.cmd ? ' is-grid-swiping' : ''}`}
+                    onPointerDown={event => { event.stopPropagation(); if (event.currentTarget.dataset.mapGesture !== 'true') { if (isMovement) directionHold.onPointerDown(cell.cmd,event); else if (cell.cmd === 'flee') fleeHold.onPointerDown(cell.cmd,event); } }}
+                    onPointerMove={cell.cmd === 'flee' ? fleeHold.onPointerMove : directionHold.onPointerMove}
+                    onPointerUp={cell.cmd === 'flee' ? fleeHold.onPointerUp : directionHold.onPointerUp}
+                    onPointerCancel={cell.cmd === 'flee' ? fleeHold.onPointerCancel : directionHold.onPointerCancel}
                     onPointerEnter={event => { if (event.pointerType === 'mouse' && (!doorSelectionOnly || hasDoor)) { onPreviewDirection?.(cell.cmd); if (isMovement) onDirectionHover?.(cell.cmd, event.currentTarget); } }}
                     onFocus={event => { if (event.currentTarget.matches(':focus-visible') && (!doorSelectionOnly || hasDoor)) { onPreviewDirection?.(cell.cmd); if (isMovement) onDirectionHover?.(cell.cmd, event.currentTarget); } }}
                     onClick={event => {
                         if (event.currentTarget.dataset.mapGesture === 'true' && event.detail !== 0) { delete event.currentTarget.dataset.mapGesture; event.preventDefault(); event.stopPropagation(); return; }
                         if (directionHold.shouldSuppressClick(cell.cmd)) { event.preventDefault(); event.stopPropagation(); return; }
+                        if (fleeHold.shouldSuppressClick(cell.cmd)) { event.preventDefault(); event.stopPropagation(); return; }
+                        if (tutorialDoorDirection === cell.cmd && onDirectionHold) { onDirectionHold(cell.cmd); return; }
                         fire(cell.cmd, event);
                     }}
                     title={title}
                     aria-label={title}
-                    aria-pressed={heldDirection === cell.cmd}
+                    aria-pressed={cell.cmd === 'flee' ? fleeTargetsOpen : heldDirection === cell.cmd}
                     disabled={layout === 'menu' && (disabled || (doorSelectionOnly && !hasDoor))}
                 >
                     {layout === 'panel' && cell.hotkey && <span className="movement-pad-key">{cell.hotkey}</span>}
                     <Icon size={layout === 'map' ? 28 : 16} strokeWidth={2.2} />
-                    <span className="movement-pad-label">{label}</span>
+                    <span className="movement-pad-label">{activeSwipe?.cell === cell.cmd ? activeSwipe.command || '—' : label}</span>
                 </button>;
 
-                if (layout !== 'map') return <React.Fragment key={cell.cmd}>{directionButton}</React.Fragment>;
+                if (layout !== 'map') return <React.Fragment key={cell.cmd}>{directionButton}
+                    {layout === 'menu' && isMovement && onDirectionBrowse && <button type="button" className={`desktop-terminal-direction-browse ${cell.className}`}
+                        aria-label={`Browse ${cell.label} actions`} title={`Browse ${cell.label} actions`} disabled={disabled}
+                        onClick={event => onDirectionBrowse(cell.cmd, event.currentTarget)}>›</button>}
+                </React.Fragment>;
                 const doorActions = getDoorActions(cell.cmd);
                 return <div key={cell.cmd} className={`movement-pad-map-item ${cell.className}`}>
                     {directionButton}
@@ -223,7 +252,8 @@ export const MovementPad: FC<{
             })}
             {layout === 'menu' && onFollowClick && <button
                 type="button"
-                className={`movement-pad-cell pad-follow${pressedCmd === 'follow' ? ' is-key-pressed' : ''}${followTargetsOpen ? ' is-follow-targets-open is-gesture-held' : ''}${onFollowHold ? ' is-holdable-direction' : ''}`}
+                data-tutorial-highlight={!disabled && !followTargetsOpen && tutorialCommand?.startsWith('follow ') || undefined}
+                className={`movement-pad-cell pad-follow${pressedCmd === 'follow' ? ' is-key-pressed' : ''}${followTargetsOpen ? ' is-follow-targets-open is-gesture-held' : ''}${onFollowHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === 'follow' ? ' is-grid-swiping' : ''}`}
                 onPointerDown={event => { event.stopPropagation(); if (event.currentTarget.dataset.mapGesture !== 'true') followHold.onPointerDown('follow', event); }}
                 onPointerMove={followHold.onPointerMove}
                 onPointerUp={followHold.onPointerUp}
@@ -244,11 +274,27 @@ export const MovementPad: FC<{
                 disabled={disabled}
             >
                 <UserRound size={16} strokeWidth={2.2} />
-                <span className="movement-pad-label">Follow</span>
+                <span className="movement-pad-label">{activeSwipe?.cell === 'follow' ? activeSwipe.command || '—' : 'Follow'}</span>
             </button>}
+            {layout === 'menu' && onFollowClick && onDirectionBrowse && <button type="button" className="desktop-terminal-direction-browse pad-follow"
+                aria-label="Browse Follow targets" title="Browse Follow targets" disabled={disabled} onClick={event => onDirectionBrowse('follow', event.currentTarget)}>›</button>}
+            {layout === 'menu' && onLookClick && <button type="button"
+                className={`movement-pad-cell pad-look${pressedCmd === 'look' ? ' is-key-pressed' : ''}${lookTargetsOpen ? ' is-gesture-held' : ''}${onLookHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === 'look' ? ' is-grid-swiping' : ''}`}
+                onPointerDown={e => { e.stopPropagation(); if (e.currentTarget.dataset.mapGesture !== 'true') lookHold.onPointerDown('look', e); }}
+                onPointerMove={lookHold.onPointerMove} onPointerUp={lookHold.onPointerUp} onPointerCancel={lookHold.onPointerCancel}
+                onClick={e => {
+                    if (e.currentTarget.dataset.mapGesture === 'true' && e.detail !== 0) { delete e.currentTarget.dataset.mapGesture; e.preventDefault(); e.stopPropagation(); return; }
+                    if (lookHold.shouldSuppressClick('look')) { e.preventDefault(); e.stopPropagation(); return; }
+                    flashPressed('look'); onLookClick(e);
+                }}
+                title="Look around. Hold to choose a target." aria-label="Look around. Hold to choose a target." aria-pressed={lookTargetsOpen} disabled={disabled}>
+                <Eye size={16} strokeWidth={2.2} /><span className="movement-pad-label">{activeSwipe?.cell === 'look' ? activeSwipe.command || '—' : 'Look'}</span>
+            </button>}
+            {layout === 'menu' && onLookBrowse && <button type="button" className="desktop-terminal-view-browse" title="Browse View actions" aria-label="Browse View actions" onClick={onLookBrowse}>›</button>}
             {layout === 'map' && <div className="movement-pad-flee-group">
                 <button
                     type="button"
+                    data-tutorial-highlight={tutorialCommand === 'flee' || undefined}
                     className={`movement-pad-cell movement-pad-flee${pressedCmd === 'flee' ? ' is-key-pressed' : ''}`}
                     onPointerDown={event => event.stopPropagation()}
                     onClick={event => fire('flee', event)}

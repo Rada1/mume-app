@@ -15,6 +15,8 @@ import { MobileCommandTargetSections } from './MobileCommandTargetSections';
 import { heldTargetPreviewRef } from '../../utils/heldTargetPreview';
 import { CommandTargetMenuContext } from '../../context/CommandTargetMenuContext';
 import { DesktopCommandTargetPin } from './DesktopCommandTargetPin';
+import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
+import { isTutorialTarget } from '../../utils/tutorialHintCommands';
 
 // --- Render Section ---
 export const CommandTreeGetTargets = ({controller, button, targets, heldMenu = false}: {
@@ -22,6 +24,7 @@ export const CommandTreeGetTargets = ({controller, button, targets, heldMenu = f
     button: CustomButton; targets: CommandActionTargetEntry[]; heldMenu?: boolean;
 }) => {
     const getFrom = useCommandTreeGetFrom(controller);
+    const tutorialCommand = useTutorialHintCommand();
     const touchActivation = useSecondaryTouchActivation();
     const flatTargets = React.useContext(CommandTargetMenuContext);
     const isMobile = controller.game.viewport?.isMobile === true || flatTargets;
@@ -44,13 +47,14 @@ export const CommandTreeGetTargets = ({controller, button, targets, heldMenu = f
             disabled={getFrom.disabled} title={item.label} onPointerEnter={event => { if (event.pointerType === 'mouse') getFrom.previewItem(item); }}
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) getFrom.previewItem(item); }} onClick={() => getFrom.getItem(item)}>
             <span className={`command-tree-row-label${item.value === 'all' ? '' : ' is-gear-target'}`}>{item.value === 'all'
-                ? item.label : <CommandTreeObjectTargetLabel label={item.keyword || item.value} location={item.objectLocation || item.meta}/>}</span>
+                ? item.label : <CommandTreeObjectTargetLabel label={item.count && item.count > 1 ? item.label : (item.keyword || item.value)} location={item.objectLocation || item.meta}/>}</span>
         </button>) : <p className="command-tree-section-empty">Nothing to get.</p>;
     const renderContainerTarget = (target: typeof roomContainers[number]) => {
         const keyword = target.keyword?.trim() || target.value.replace(/^\d+\./, '');
         const expanded = getFrom.selected?.key === target.key;
         const contentsId = `${contentsIdPrefix}-contents-${encodeURIComponent(target.key)}`;
         const getButton = <button key={target.key} type="button" data-menu-item="true" className="command-tree-row" disabled={getFrom.disabled} title={`Get ${keyword}`}
+            data-tutorial-highlight={!getFrom.disabled && !controller.isHelpMode && isTutorialTarget(button.command, tutorialCommand, target.value, keyword, target.label) || undefined}
             ref={heldTargetPreviewRef(() => controller.game.setCommandPreview?.(`get ${target.value}`))}
             onPointerEnter={event => { if (event.pointerType === 'mouse') controller.game.setCommandPreview?.(`get ${target.value}`); }}
             onFocus={event => { if (event.currentTarget.matches(':focus-visible')) controller.game.setCommandPreview?.(`get ${target.value}`); }}
@@ -112,9 +116,9 @@ export const CommandTreeGetTargets = ({controller, button, targets, heldMenu = f
                 {!(selectedLocation === 'worn' ? equipmentTargets : inventoryTargets).length && <p className="command-tree-section-empty">No containers available.</p>}
             </div>;
     const mobileContainers = getFrom.fromSections.flatMap(section => section.targets);
-    if (isMobile) return <MobileCommandTargetSections label="Get targets" heldMenu={heldMenu}
+    if (isMobile) return <MobileCommandTargetSections label="Get targets" heldMenu={heldMenu} desktop={controller.game.viewport?.isMobile === false}
         options={[{key: 'room', label: 'Room'}, ...mobileContainers.map(target => ({key: `container:${target.key}`,
-            label: <CommandTreeObjectTargetLabel label={target.label} location={target.meta}/>}))]}
+            label: (() => { const raw = target.keyword?.trim() || target.value.replace(/^\d+\./, '').trim() || target.label; return raw ? `${raw.charAt(0).toUpperCase()}${raw.slice(1)}` : target.label; })()}))]}
         selectedKey={getFrom.selected ? `container:${getFrom.selected.key}` : 'room'}
         onSelect={key => {
             if (key === 'room') { getFrom.clearSelection(); return; }

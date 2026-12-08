@@ -255,7 +255,7 @@
     max-width:min(340px, max(220px, calc(100dvw - 484px)));
 }
 .command-tree-section-commands { overflow:visible; }
-.command-tree-section-commands.is-object-menu .command-tree-row-label { color:#ffd700; }
+.command-tree-section-commands.is-object-menu .command-tree-row-label { color:#c18b5b; }
 .command-tree-section-commands.is-object-menu.is-move-menu .command-tree-row-label { color:var(--ansi-bright-green,#44ff70) !important; }
 .command-tree-section-commands.is-door-menu .command-tree-row-label { color:#f97316 !important; }
 .command-tree-section-commands:focus-visible { outline:1px solid #8f8374; outline-offset:-1px; }

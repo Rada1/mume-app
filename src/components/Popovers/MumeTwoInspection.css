@@ -1,0 +1,39 @@
+/** @file MumeTwoInspection.css — The MUME 2.0 target panel's inspection layout. */
+.mume-two-target-identity { min-width: 0; }
+.mume-two-target-identity strong { display: block; font-size: 1.2rem; }
+.mume-two-target-identity small, .mume-two-examine-empty { color: var(--scene-muted); font-style: italic; }
+.mume-two-examine-condition { color: var(--scene-muted); font-style: italic; text-align: end; }
+.mume-two-examine-condition::first-letter { text-transform: uppercase; }
+.mume-two-examine p { margin: .45rem 0; }
+.mume-two-examine section { margin-top: .9rem; }
+.mume-two-examine h3 { font-size: .85rem; margin: 0 0 .35rem; color: var(--scene-muted); }
+.mume-two-examine dl, .mume-two-examine dd, .mume-two-examine ul { margin: 0; }
+.mume-two-examine ul { padding-inline-start: 1.2rem; }
+.mume-two-examine dl > div {
+    display: grid;
+    grid-template-columns: minmax(5rem, 28%) minmax(0, 1fr);
+    gap: .65rem;
+    align-items: baseline;
+    padding: .3rem .45rem;
+    border-top: 1px solid var(--scene-rule);
+}
+.mume-two-examine dt { color: var(--scene-muted); font-size: .83em; text-transform: capitalize; }
+.mume-two-examine dd { overflow-wrap: anywhere; }
+.app-container .mume-two-target-actions button[data-action='hit'] { border-color: #ffb2a360; color: var(--scene-danger) !important; }
+
+.app-container .mume-two-target-actions button[aria-pressed='true'] { background: var(--scene-hover); }
+.mume-two-target-header > button { flex: none; }
+.mume-two-examine .mume-two-self-gear-list { list-style: none; padding: 0; }
+.app-container .mume-two-target-actions .mume-two-self-gear-list button {
+    display: flex;
+    width: 100%;
+    gap: .65rem;
+    border: 0;
+    border-top: 1px solid var(--scene-rule);
+    border-radius: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.app-container .mume-two-target-actions .mume-two-self-gear-list button:is(:hover, :focus-visible) { background: var(--scene-hover); }
+.mume-two-self-gear-slot { flex: 0 0 25%; color: var(--scene-muted); font-size: .83em; }
+.mume-two-self-gear-list small { margin-inline-start: auto; color: var(--scene-muted); }

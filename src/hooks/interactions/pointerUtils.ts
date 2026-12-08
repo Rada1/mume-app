@@ -30,6 +30,7 @@ export const getPressedColor = (targetEl: HTMLElement): string => {
  * Triggers a visual 'ring' ripple animation at the specified coordinates.
  */
 export const triggerRingAnimation = (x: number, y: number, color: string) => {
+    if (document.querySelector('.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)')) return;
     const sz = 28;
     const ring = document.createElement('div');
     const scrollY = window.scrollY || window.pageYOffset;

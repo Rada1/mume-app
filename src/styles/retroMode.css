@@ -1,0 +1,1072 @@
+/** @file retroMode.css — Unified ASCII terminal tokens, pixel-aligned composer, log, and top chrome. */
+
+/* --- Terminal surface & ASCII tokens (exact match to prompt box canvas) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .left-drawer-stack,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .map-drawer-desktop,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .map-drawer-desktop .mapper-container {
+    background: var(--retro-bg, #070709) !important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) {
+    --mume-gold: #daa520;
+    --mume-gold-dark: #b8860b;
+    --mume-link: #cc9933;
+    --mume-steel: #74a9be;
+    --mume-green: #33cc00;
+
+    --retro-bg: #070709;
+    --retro-surface: #070709;
+    --retro-readout-surface: #151517;
+    --retro-readout-border: rgb(234 230 220 / 14%);
+    --retro-readout-radius: 6px;
+    --retro-desktop-dock-inset: 20px;
+    --retro-surface-hover: rgba(255, 255, 255, 0.06);
+    --retro-surface-active: rgba(184, 134, 11, 0.18);
+    --retro-frame: color-mix(in srgb, var(--text-dim, #8b8e99) 36%, transparent);
+    --retro-combat-frame: rgba(248, 113, 113, 0.65);
+    --retro-border: rgba(255, 255, 255, 0.16);
+    --retro-border-strong: rgba(255, 255, 255, 0.28);
+    --retro-accent: var(--mume-gold);
+    --retro-text: #e6e2d8;
+    --retro-room-entity: #55ff55;
+    --retro-ally-color: var(--color-player, #6cb4de);
+    --retro-groupmate-mark: #6fbf73;
+    --retro-dim: #8b8e99;
+    --retro-muted: #565a66;
+    --retro-mono: var(--font-mono, ui-monospace, 'Cascadia Mono', Consolas, monospace);
+
+    --bg-app: var(--retro-bg);
+    --bg-panel: var(--retro-bg);
+    --bg-modal: var(--retro-bg);
+    --input-bg: var(--retro-bg);
+    --command-surface-bg: var(--retro-bg);
+    --border-color: var(--retro-border);
+    --border-modal: var(--retro-border-strong);
+    --obsidian-stage-bg: var(--retro-bg);
+    --obsidian-hairline: var(--retro-border);
+    --obsidian-hairline-strong: var(--retro-border-strong);
+    --obsidian-accent: var(--retro-accent);
+    --active-target-highlight-background: transparent;
+    --active-target-highlight-hover-background: var(--retro-surface-hover);
+    --active-target-highlight-shadow: none;
+    --floating-menu-shadow: none;
+
+    --command-panel-surface: var(--retro-bg) !important;
+    --command-panel-surface-deep: var(--retro-bg) !important;
+    --command-panel-surface-raised: var(--retro-bg) !important;
+    --command-panel-surface-alt: var(--retro-bg) !important;
+    --command-panel-surface-hover: var(--retro-surface-hover) !important;
+    --desktop-control-panel: var(--retro-bg) !important;
+    --desktop-control-surface: var(--retro-bg) !important;
+    --desktop-control-hover: var(--retro-surface-active) !important;
+    --command-tree-surface: var(--retro-bg) !important;
+    --command-tree-surface-raised: var(--retro-bg) !important;
+    --command-tree-surface-hover: var(--retro-surface-active) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log-container {
+    --message-dim-opacity: 0.60;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace !important;
+    line-height: 1.55;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log :is(.user-command-row, .message.snoop-command) {
+    justify-content: flex-start;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log :is(.user-command-bubble, .snoop-command-bubble) {
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: rgb(234 230 220 / 12%);
+    color: var(--retro-text);
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .user-command-bubble .sent-command-display {
+    background: none;
+    padding: 0;
+}
+
+/* --- Score snapshots --- */
+.retro-score-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    margin-block: 0.65em;
+}
+
+.retro-score-reading {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 11ch;
+    padding: 5px 8px 7px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 5px;
+    background: rgb(255 255 255 / 5%);
+    line-height: 1.25;
+}
+
+.retro-score-label {
+    color: var(--retro-dim);
+    font-size: 0.8em;
+}
+
+.retro-score-value {
+    color: var(--retro-text);
+    font-weight: 600;
+}
+
+.retro-score-track {
+    block-size: 2px;
+    margin-block-start: 2px;
+    background: rgb(255 255 255 / 10%);
+}
+
+.retro-score-fill {
+    block-size: 100%;
+    background: rgb(234 230 220 / 60%);
+}
+
+.retro-score-readout.retro-score-vitals {
+    display: flex;
+    gap: 0.25em 1.5ch;
+    max-inline-size: 100%;
+    padding: 0.55em 1.25ch;
+}
+
+.retro-score-vitals .retro-score-reading {
+    grid-template-columns: 2ch minmax(0, 1fr) 4ch;
+    align-items: center;
+    gap: 0.75ch;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: inherit;
+}
+
+.retro-score-vitals .retro-score-label {
+    color: var(--retro-text);
+    font-size: inherit;
+    font-weight: 600;
+}
+
+.retro-score-vitals .retro-score-reading[data-score-vital="health"] { color: #ff6b6b; }
+.retro-score-vitals .retro-score-reading[data-score-vital="mana"] { color: #d88aff; }
+.retro-score-vitals .retro-score-reading[data-score-vital="movement"] { color: #55ff55; }
+
+.retro-score-vitals .retro-score-value {
+    color: inherit;
+}
+
+.retro-score-vitals .retro-score-track {
+    block-size: 4px;
+    margin-block-start: 0;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.retro-score-vitals .retro-score-fill {
+    background: currentColor;
+}
+
+/* Keep metrics on the same text rhythm as the surrounding panel prose. */
+.message[data-inspection-row] .retro-score-readout {
+    gap: 0 1.5ch;
+    margin-block: 0;
+}
+
+.message[data-inspection-row] .retro-score-reading {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6ch;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: inherit;
+    white-space: nowrap;
+}
+
+.message[data-inspection-row] .retro-score-label {
+    color: inherit;
+    font-size: inherit;
+}
+
+.message[data-inspection-row] .retro-score-track {
+    display: none;
+}
+
+/* --- Inspection output surfaces --- */
+:root .app-container.retro-mode.retro-panel-containers.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log .message[data-inspection-row] {
+    inline-size: min(100%, calc(var(--inspection-text-width, 68ch) + 26px));
+    margin-block-end: 0 !important;
+    padding-inline: 12px;
+    border-inline: 1px solid rgb(234 230 220 / 12%);
+    background-color: rgb(234 230 220 / 5%);
+    background-clip: padding-box;
+}
+
+:root .app-container.retro-mode.retro-panel-containers.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log .message[data-inspection-row]:is([data-inspection-row="start"], [data-inspection-row="single"]) {
+    margin-block-start: 0.65em;
+    padding-block-start: 8px;
+    border-block-start: 1px solid rgb(234 230 220 / 12%);
+    border-start-start-radius: 8px;
+    border-start-end-radius: 8px;
+}
+
+:root .app-container.retro-mode.retro-panel-containers.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log .message[data-inspection-row]:is([data-inspection-row="end"], [data-inspection-row="single"]) {
+    margin-block-end: 0.65em !important;
+    padding-block-end: 8px;
+    border-block-end: 1px solid rgb(234 230 220 / 12%);
+    border-end-start-radius: 8px;
+    border-end-end-radius: 8px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log .message[data-inspection-row][data-gear-inspection] {
+    padding-inline: 0;
+    border-inline: 0;
+    border-radius: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .log-text-word {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content > span:not(.inline-btn):not(.first-word-static):not(.remaining-reveal-animated) .log-text-word {
+    opacity: 1 !important;
+}
+
+/* --- Disable Obsidian halos, shadows, blur, and ambient HUD dimming --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(
+    .command-tree-desktop-category-actions,
+    .desktop-movement-pad-slot,
+    .command-tree-you-summary.obsidian-character-dock,
+    .obsidian-quick-settings,
+    .client-time-control,
+    .client-menu-trigger,
+    .command-dock-input-main
+) {
+    opacity: 1 !important;
+    box-shadow: none !important;
+    transition: color 0.1s ease, background-color 0.1s ease, border-color 0.1s ease !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main::after {
+    display: none !important;
+    animation: none !important;
+}
+
+/* --- Shared ASCII frames --- */
+:root .app-container.retro-mode.obsidian-mode :is(
+    .command-tree-desktop-category-actions,
+    .movement-pad-menu,
+    .retro-character-dock-inner,
+    .obsidian-quick-settings,
+    .mobile-command-tiles-branch
+):has(> .compact-prompt-frame) {
+    position: relative;
+}
+
+:root .app-container.retro-mode.obsidian-mode :is(
+    .command-tree-desktop-category-actions,
+    .movement-pad-menu,
+    .retro-character-dock-inner,
+    .obsidian-quick-settings,
+    .client-panel-stack-slot,
+    .mobile-command-tiles-branch
+) > .compact-prompt-frame {
+    font-family: var(--retro-mono);
+    font-size: 12px;
+    color: var(--retro-frame);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.compact-prompt-roster, .retro-score-vitals) {
+    border: 1px solid var(--retro-readout-border);
+    border-radius: var(--retro-readout-radius);
+    background: rgb(234 230 220 / 5%);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt-roster > .compact-prompt-frame {
+    display: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt-roster .compact-prompt-group + .compact-prompt-group {
+    border-block-start: 1px solid rgb(234 230 220 / 11%);
+    padding-block-start: 0.35em;
+}
+
+@keyframes retro-hit-flicker {
+    0% { opacity: 0.08; filter: brightness(0.25); }
+    45% { opacity: 0.14; filter: brightness(0.35); }
+    100% { opacity: 1; filter: none; }
+}
+:root .app-container.retro-mode.obsidian-mode .compact-prompt-roster .compact-prompt-vital.is-hit-flicker {
+    animation: retro-hit-flicker 420ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+    :root .app-container.retro-mode.obsidian-mode .compact-prompt-roster .compact-prompt-vital.is-hit-flicker { animation: none; }
+}
+
+:root .app-container.retro-mode.obsidian-mode .client-panel-stack-slot--chat .parley-history-toolbar {
+    padding-inline-start: 24px;
+}
+
+/* --- Desktop prompt and composer --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):not(:has(.desktop-terminal-deck)) .content-layer:has(.command-dock-shell) {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-v2.command-dock-shell {
+    grid-template-rows: auto 56px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .message-log:not(.message-log-live-content) {
+    padding-bottom: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .message-log.message-log-live-content {
+    padding: 0 20px 8px !important;
+    scrollbar-width: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .message-log.message-log-live-content::-webkit-scrollbar {
+    display: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt {
+    flex: 0 0 auto;
+    padding: 0 var(--retro-desktop-dock-inset) 8px;
+    background: transparent;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt {
+    padding-inline: 8px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .latest-log-prompt > .message {
+    opacity: 1;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.latest-log-prompt .compact-prompt-roster, .retro-score-vitals) {
+    background: var(--retro-readout-surface);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .message-log-layout:not(.reading-history) .log-bottom-spacer {
+    height: 4px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .compact-prompt-roster {
+    font-size: var(--dynamic-log-size, 16px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 1.8ch;
+    width: min(88ch, 100%);
+    margin-inline: auto;
+    padding: 0.55em 1.25ch;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .compact-prompt-roster .compact-prompt-vitals {
+    grid-template-columns: 16.5ch 14.5ch 16.5ch;
+    column-gap: 1.4ch;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .compact-prompt-roster .compact-prompt-name {
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .compact-prompt-roster .compact-prompt-name > span,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .compact-prompt-roster .compact-prompt-name .inline-btn {
+    white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .compact-prompt-roster .compact-prompt-vital {
+    overflow: hidden;
+    white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message.prompt .message-content .compact-prompt-roster .prompt-seg-bar {
+    display: inline-flex;
+    flex: none;
+    width: auto;
+    height: 0.82em;
+    gap: 1px;
+    align-items: center;
+    align-self: center;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message.prompt .message-content .compact-prompt-roster .prompt-seg {
+    flex: none;
+    width: 4px;
+    height: 100%;
+    border-radius: 0;
+    background: rgba(255, 255, 255, 0.13) !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message.prompt .message-content .compact-prompt-roster .prompt-seg.is-filled {
+    background: currentColor !important;
+}
+
+/* --- Prompt columns --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 1ch;
+    width: min(32ch, 100%);
+    margin-inline: 0 auto;
+    padding: 0.55em 1.25ch !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster:has(> .compact-prompt-target) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(64ch, 100%);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster:is(.compact-prompt-reserved, :has(> .compact-prompt-opponent):has(> .compact-prompt-buffer)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(78ch, 100%);
+}
+
+.compact-prompt-reserved > .compact-prompt-group {
+    min-block-size: 5.6em;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .latest-log-prompt .compact-prompt.compact-prompt-roster {
+    width: 100%;
+}
+
+.compact-prompt-reserved > .is-empty-slot .compact-prompt-name {
+    color: var(--retro-dim);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster > .compact-prompt-group {
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto 1fr;
+    align-self: stretch;
+    gap: 0.2em 0.5ch;
+    min-width: 0;
+    border-block-start: 0;
+    padding-block-start: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster > .compact-prompt-self { grid-column: 1; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster > .compact-prompt-buffer { grid-column: 2; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster > .compact-prompt-opponent { grid-column: -2 / -1; }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster > .compact-prompt-target {
+    border-inline-start: 1px solid var(--retro-readout-border);
+    padding-inline-start: 0.75ch;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster .compact-prompt-name {
+    grid-row: 1;
+    grid-column: 1 / -1;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster .compact-prompt-vitals {
+    grid-row: 2;
+    grid-column: 1;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: start;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster .compact-prompt-vital {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr);
+    gap: 0.6ch;
+    align-items: center;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message.prompt .message-content .compact-prompt.compact-prompt-roster .prompt-cond-word {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: min(12.5ch, 100%) !important;
+    max-width: 100% !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .compact-prompt.compact-prompt-roster .compact-prompt-owner {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
+    font-size: 0.8em;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main {
+    border-radius: 0 !important;
+    border: 1px solid var(--retro-border-strong) !important;
+    background: var(--retro-bg) !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-dock-input-main {
+    box-sizing: border-box;
+    min-height: 44px;
+    height: 44px;
+    margin: 0 auto 8px !important;
+    width: calc(100% - 2 * var(--retro-desktop-dock-inset)) !important;
+    max-width: calc(100% - 2 * var(--retro-desktop-dock-inset)) !important;
+    padding: 8px 16px;
+    gap: 8px;
+    align-self: start;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.is-landscape):not(.state-account):not(.classic-mode) .command-dock-shell .command-dock-input-main {
+    margin-inline: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border-inline: 0 !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    padding-inline: 4px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main:focus-within {
+    border-block-color: var(--retro-border-strong) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.is-landscape):not(.state-account):not(.classic-mode) .command-dock-shell .command-dock-input-main:focus-within,
+:root .app-container.retro-mode.obsidian-mode.is-mobile.in-combat:not(.is-landscape):not(.state-account):not(.classic-mode) .command-dock-shell .command-dock-input-main {
+    border-block: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.in-combat:not(.light-mode):not(.classic-mode) .command-dock-input-main {
+    border-block: 1px solid var(--retro-combat-frame) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .docked-timers-cluster .terminal-action-status {
+    color: var(--retro-text);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .docked-prompt-symbol {
+    color: var(--retro-accent) !important;
+    font-family: var(--retro-mono);
+    font-weight: 700;
+}
+
+:root .app-container.retro-mode.obsidian-mode.in-combat:not(.light-mode) .docked-prompt-symbol {
+    color: #f87171 !important;
+}
+
+/* Flat monochrome composer actions (keep crisp icons, strip circles/pills) */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.docked-send-btn.is-send-icon, .docked-repeat-btn, .docked-parley-chip.is-chat-icon) {
+    width: 26px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--retro-dim) !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.docked-send-btn.is-send-icon, .docked-repeat-btn, .docked-parley-chip.is-chat-icon):is(:hover, :focus-visible) {
+    background: var(--retro-surface-active) !important;
+    color: var(--retro-accent) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .docked-parley-chip.parley-channel-chip:not(.is-chat-icon) {
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-family: var(--retro-mono);
+    padding: 0 4px !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .command-dock-input-main.has-parley .docked-parley-chip .parley-action {
+    color: var(--parley-channel-color) !important;
+}
+
+/* Quiet text target tag inside composer */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .docked-target-badge {
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 4px !important;
+    gap: 4px;
+    font-family: var(--retro-mono);
+    font-size: 12px;
+    color: #f87171;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .docked-target-badge svg { display: none !important; }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .docked-target-badge :is(.docked-target-trigger, .docked-target-x) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 2px !important;
+    color: inherit;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .docked-target-badge .docked-target-trigger::before {
+    content: '@';
+    color: var(--retro-muted);
+    margin-right: 1px;
+}
+
+/* --- Log inline entities & comm lines: pure terminal typography --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not(.room-name-inline) {
+    font-weight: 400 !important;
+    text-shadow: none !important;
+}
+
+:root .app-container.retro-mode.retro-inline-button-dots.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not(.selected):not(.menu-active):not(.is-target):not(.target-highlighter):not(.active-target):not(.is-opponent):not(.is-groupmate):not(:hover):not(:focus-visible) {
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    text-decoration: underline dotted color-mix(in srgb, currentColor 42%, transparent);
+    text-underline-offset: 0.25em;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):is(:hover, :focus-visible) {
+    box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 22%, rgba(255, 255, 255, 0.1));
+}
+
+/* --- Communication channel colors --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message[data-social-action] .message-content { --log-social-color: #78BDE8; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is([data-comm-channel="say"], [data-comm-channel="ask"], [data-comm-channel="whisper"], [data-comm-channel="act"], [data-comm-channel="emote"]) { --retro-comm-accent: #78BDE8; --comm-accent: #78BDE8; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) [data-comm-channel="tell"] { --retro-comm-accent: #44ff70; --comm-accent: #44ff70; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is([data-comm-channel="group"], [data-comm-channel="gtell"], [data-comm-channel="gsay"]) { --retro-comm-accent: #b8b6f2; --comm-accent: #b8b6f2; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) [data-comm-channel="narrate"] { --retro-comm-accent: #f5f749; --comm-accent: #f5f749; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is([data-comm-channel="yell"], [data-comm-channel="shout"], [data-comm-channel="sing"], [data-comm-channel="song"]) { --retro-comm-accent: #C6A0F6; --comm-accent: #C6A0F6; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) [data-comm-channel="pray"] { --retro-comm-accent: #a6b2e8; --comm-accent: #a6b2e8; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) [data-comm-channel] .comm-sender,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) [data-comm-channel] .comm-sender span:not(.inline-btn):not(.inline-btn *) {
+    color: var(--comm-accent, inherit) !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.comm-row, .chat-window-entry) .comm-text.comm-message-highlight {
+    color: color-mix(in srgb, var(--comm-accent, #c4aed9) 76%, #f4f4f5) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .chat-window-entry .comm-action {
+    opacity: 0.85;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .comm-row, .client-panel-stack-slot .chat-window-entry) .comm-text.comm-message-highlight {
+    display: inline !important;
+    box-decoration-break: slice;
+    -webkit-box-decoration-break: slice;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    background: color-mix(in srgb, var(--comm-accent, #c4aed9) 9%, rgba(255, 255, 255, 0.03)) !important;
+    padding: 1px 6px !important;
+    margin-left: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .comm-row, .client-panel-stack-slot .chat-window-entry) .comm-content:hover .comm-text.comm-message-highlight {
+    background: color-mix(in srgb, var(--comm-accent, #c4aed9) 14%, rgba(255, 255, 255, 0.06)) !important;
+}
+
+/* --- Recent output emphasis (disabled for now) ---
+.app-container.retro-mode.state-playing .message-log-layout:not(.reading-history)
+[data-log-grayscale] > .message > .content-row {
+    filter: grayscale(0.9);
+}
+*/
+
+/* --- Retro inline palette: Shade Families (3 core hues + ink shades, mume.org Steel Blue world) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log :is(.message, .message > .content-row, .message-content, .log-char, .log-word, .log-text-word) {
+    animation: none !important;
+    transition: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .message-content, .chat-window-entry .comm-sender, .pinned-gear-report) .inline-btn {
+    filter: none !important;
+    text-shadow: none !important;
+    transition: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .message-content, .chat-window-entry .comm-sender, .pinned-gear-report) .inline-btn:where(:not(.retro-equipment-colors [data-gear-inspection] *)):is(
+    [data-category="cat-room-object"],
+    [data-category="cat-inventory-object"],
+    [data-category="cat-worn-object"],
+    [data-category="cat-container-item"],
+    [data-category="cat-mount-object"],
+    [data-category="cat-object"],
+    [class*="inline-item-tier-"]
+),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .message-content, .chat-window-entry .comm-sender, .pinned-gear-report) .inline-btn:where(:not(.retro-equipment-colors [data-gear-inspection] *)):is(
+    [data-category="cat-room-object"],
+    [data-category="cat-inventory-object"],
+    [data-category="cat-worn-object"],
+    [data-category="cat-container-item"],
+    [data-category="cat-mount-object"],
+    [data-category="cat-object"],
+    [class*="inline-item-tier-"]
+) * {
+    --glow-color: #eae6dc !important;
+    color: #eae6dc !important;
+    -webkit-text-fill-color: #eae6dc !important;
+    font-weight: 600 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn[data-category="cat-enemy"],
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn[data-category="cat-enemy"] * {
+    --glow-color: #e85d5d !important;
+    color: #e85d5d !important;
+    -webkit-text-fill-color: #e85d5d !important;
+}
+
+/* Ally and remote player names use the current Button Settings colors. */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn:is([data-category="cat-ally"], [data-category="cat-ally-remote"], [data-category="cat-player"], [data-category="player"]),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn:is([data-category="cat-ally"], [data-category="cat-ally-remote"], [data-category="cat-player"], [data-category="player"]) * {
+    color: var(--glow-color, var(--retro-ally-color)) !important;
+    -webkit-text-fill-color: currentColor !important;
+    filter: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn[data-category="cat-neutral"],
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn[data-category="cat-neutral"] * {
+    --glow-color: #8ca4bd !important;
+    color: #8ca4bd !important;
+    -webkit-text-fill-color: #8ca4bd !important;
+}
+
+/* NPC and mount buttons use their configured colors; Vanilla Colors overrides these separately. */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn:is([data-category="cat-npc"], [data-category="npc"], [data-kind="npc"]:not([data-category])),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn:is([data-category="cat-npc"], [data-category="npc"], [data-kind="npc"]:not([data-category])) * {
+    color: var(--glow-color, var(--color-npc)) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn[data-category="cat-mount"],
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) :is(.message-log .message-content, .chat-window-entry .comm-sender) .inline-btn[data-category="cat-mount"] * {
+    color: var(--glow-color, #b6945c) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* Groupmates carry a compact green badge while their name keeps its entity color. */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn.is-groupmate {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .compact-prompt-roster .compact-prompt-buffer .compact-prompt-name .inline-btn,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .compact-prompt-roster .compact-prompt-buffer .compact-prompt-name > span:not(:has(.inline-btn)) {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    color: var(--retro-ally-color) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(
+    .message-log .message-content .inline-btn.is-groupmate,
+    .compact-prompt-roster .compact-prompt-buffer .compact-prompt-name .inline-btn,
+    .compact-prompt-roster .compact-prompt-buffer .compact-prompt-name > span:not(:has(.inline-btn))
+)::after {
+    content: 'G';
+    display: inline-block;
+    margin-left: 0.3em;
+    font-size: var(--dynamic-log-size, 16px);
+    font-weight: 800;
+    line-height: 0;
+    vertical-align: baseline;
+    color: var(--retro-groupmate-mark) !important;
+    -webkit-text-fill-color: var(--retro-groupmate-mark) !important;
+    text-decoration: none !important;
+    opacity: 1;
+    pointer-events: none;
+}
+
+:root .app-container.retro-mode.retro-inline-button-dots.obsidian-mode:not(.light-mode) :is(
+    .message-log .message-content .inline-btn.is-groupmate,
+    .compact-prompt-roster .compact-prompt-buffer .compact-prompt-name .inline-btn,
+    .compact-prompt-roster .compact-prompt-buffer .compact-prompt-name > span:not(:has(.inline-btn))
+) {
+    text-decoration: underline dotted color-mix(in srgb, currentColor 42%, transparent);
+    text-underline-offset: 0.25em;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .compact-prompt-roster .compact-prompt-buffer .compact-prompt-name .inline-btn * {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn[data-category="cat-exit"],
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn[data-category="cat-exit"] * {
+    --glow-color: #eae6dc !important;
+    color: #eae6dc !important;
+    -webkit-text-fill-color: #eae6dc !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .room-name-inline,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .room-name-inline * {
+    --glow-color: var(--retro-room-entity) !important;
+    color: var(--retro-room-entity) !important;
+    -webkit-text-fill-color: var(--retro-room-entity) !important;
+}
+
+/* Room contents can span multiple spectate output batches. */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log.spectate-mode .message.room-contents-line.batch-end:not(.room-block-end) {
+    margin-block-end: 0 !important;
+}
+
+/* --- Sticky room heading and description reserve space without covering live output. --- */
+.retro-sticky-room-name {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 var(--retro-desktop-dock-inset, 20px);
+    background: var(--retro-bg);
+    font-family: var(--retro-mono);
+    font-size: var(--dynamic-log-size, 16px);
+    line-height: 1.55;
+}
+.retro-sticky-room-name > .message {
+    padding: 0 !important;
+    opacity: 1 !important;
+    min-height: 0;
+}
+.retro-sticky-room-name .room-title-badge {
+    min-width: 0;
+}
+.retro-sticky-room-name .room-name-inline {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+:root .app-container.retro-mode .retro-sticky-room-name .room-name-inline,
+:root .app-container.retro-mode .retro-sticky-room-name .room-name-inline * {
+    text-decoration: none !important;
+    border-bottom: 0 !important;
+}
+.retro-sticky-room-name .sticky-room-description {
+    max-block-size: min(26vh, 12em);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+.retro-sticky-room-name .sticky-room-description.is-compact {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.app-container.is-mobile .retro-sticky-room-name {
+    padding-inline: 14px;
+    padding-block-start: 36px;
+}
+
+/* --- Room heading --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(
+    .message.is-room-name .room-title-badge,
+    .message.room-name .room-title-badge,
+    .message.room-name > .content-row > .message-content:not(:has(.room-title-badge))
+) {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 0.9ch;
+    padding: 3px 0 !important;
+    margin-left: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    color: var(--retro-room-entity) !important;
+    font-weight: 700;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message:is(.is-room-name, .room-name) .room-desc-toggle {
+    color: var(--retro-dim, #8b8e99) !important;
+}
+
+:root .app-container.retro-mode.retro-large-room-names.obsidian-mode:not(.light-mode) .message:is(.is-room-name, .room-name) :is(
+    .room-title-badge > .room-name-inline,
+    .message-content > .room-title-text,
+    .message-content > .room-name-inline
+) {
+    font-size: 1.45em;
+    line-height: 1.2;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message.is-room-name .room-title-badge .room-name-inline,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message.is-room-name .room-title-badge .room-name-inline *,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(
+    .message.is-room-name .room-title-badge,
+    .message.room-name .room-title-badge,
+    .message.room-name > .content-row > .message-content:not(:has(.room-title-badge))
+) > span:not(.room-zone-name),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(
+    .message.is-room-name .room-title-badge,
+    .message.room-name .room-title-badge,
+    .message.room-name > .content-row > .message-content:not(:has(.room-title-badge))
+) > span:not(.room-zone-name) * {
+    --glow-color: var(--retro-room-entity) !important;
+    color: var(--retro-room-entity) !important;
+    -webkit-text-fill-color: var(--retro-room-entity) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message.is-room-name :is(
+    .room-description-preview, .room-description-merged, .room-desc-line
+) {
+    margin-block: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message.is-room-name .room-desc-line {
+    line-height: inherit;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message.is-room-name:has(.room-description-preview, .room-description-merged) .room-title-badge {
+    padding-block-end: 0 !important;
+}
+
+/* Must NOT use DOM sibling (+) selectors on virtualized [data-index] wrappers:
+ * when the preceding room-name row scrolls across the top overscan boundary,
+ * unmounting it drops the + match, growing this row by 6px and pushing the
+ * room-name row back into overscan — causing a 60Hz 6px layout oscillation. */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message.room-contents-start[data-follows-room-name="true"] {
+    padding-block-start: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .room-title-badge > .room-zone-name {
+    margin-left: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(
+    .message.is-room-name .room-title-badge,
+    .message.room-name .room-title-badge,
+    .message.room-name > .content-row > .message-content:not(:has(.room-title-badge))
+) > span:not(.room-zone-name):not(.room-name-inline),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) :is(
+    .message.is-room-name .room-title-badge,
+    .message.room-name .room-title-badge,
+    .message.room-name > .content-row > .message-content:not(:has(.room-title-badge))
+) > span:not(.room-zone-name):not(.room-name-inline) * {
+    text-decoration: none !important;
+}
+
+/* --- Prevent spectate view-swap transform from trapping the fixed bottom dock --- */
+:root .app-container.retro-mode.obsidian-mode .view-mode-target .message-log-container {
+    animation: none !important;
+    transform: none !important;
+}
+
+/* --- Combat lines: directional ASCII markers & gentle relevance tiering --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) > .content-row,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message:not(.is-comm):has(.combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) > .content-row {
+    padding: 0;
+    margin-left: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message:not(.combat-groupmate) .combat-verb-incoming,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message:not(.combat-groupmate) .combat-verb-incoming * {
+    color: #e03b3b !important;
+    -webkit-text-fill-color: #e03b3b !important;
+    font-weight: 700;
+}
+/* --- Regular combat colors: outgoing (hit + miss) = cyan, incoming (damage + avoid) = red --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message.is-combat-hit-tag:not(.is-comm):not(.combat-groupmate) {
+    --retro-combat-prose: #348fa3 !important; --retro-combat-verb: #22d3ee !important; --vanilla-combat-color: #22d3ee !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message.is-combat-damage-tag:not(.is-comm):not(.combat-groupmate) {
+    --retro-combat-prose: #b45d5d !important; --retro-combat-verb: #f87171 !important; --vanilla-combat-color: #f87171 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message.is-combat-player-miss:not(.is-comm):not(.combat-groupmate),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message.combat-player:not(.is-comm):not(.combat-groupmate):not(.is-combat-avoid-damage),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):not(.combat-groupmate):not(.combat-opponent):not(.is-combat-avoid-damage):has(.combat-verb-player),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):not(.combat-groupmate):not(.combat-opponent):not(.is-combat-avoid-damage):has(.combat-verb-outgoing) {
+    --retro-combat-prose: #348fa3;
+    --retro-combat-verb: #22d3ee;
+    --retro-combat-prose-opacity: 1;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message.is-combat-avoid-damage:not(.is-comm):not(.combat-groupmate),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message.combat-opponent:not(.is-comm):not(.combat-groupmate):not(.is-combat-player-miss),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):not(.combat-groupmate):not(.combat-player):not(.is-combat-player-miss):has(.combat-verb-incoming) {
+    --retro-combat-prose: #b45d5d;
+    --retro-combat-verb: #f87171;
+    --retro-combat-prose-opacity: 1;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):has(.combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) .message-content,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content *:not(:is(
+    .inline-btn, .inline-btn *,
+    .combat-verb, .combat-verb *, .combat-verb-player, .combat-verb-player *, .combat-verb-outgoing, .combat-verb-outgoing *, .combat-verb-incoming, .combat-verb-incoming *,
+    .resource-gain-badge, .resource-gain-badge *
+)),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):has(.combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) .message-content *:not(:is(
+    .inline-btn, .inline-btn *,
+    .combat-verb, .combat-verb *, .combat-verb-player, .combat-verb-player *, .combat-verb-outgoing, .combat-verb-outgoing *, .combat-verb-incoming, .combat-verb-incoming *,
+    .resource-gain-badge, .resource-gain-badge *
+)) {
+    color: var(--retro-combat-prose, var(--retro-text)) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content .combat-dimmed {
+    opacity: var(--retro-combat-prose-opacity, var(--message-dim-opacity, 0.6)) !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content :is(.combat-verb, .combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content :is(.combat-verb, .combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) * {
+    color: var(--retro-combat-verb, var(--retro-text)) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+}
+:root .app-container.retro-mode.retro-combat-entity-match.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-player-miss, .is-combat-avoid-damage, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content .inline-btn,
+:root .app-container.retro-mode.retro-combat-entity-match.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-player-miss, .is-combat-avoid-damage, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content .inline-btn *,
+:root .app-container.retro-mode.retro-combat-entity-match.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) .message-content .inline-btn,
+:root .app-container.retro-mode.retro-combat-entity-match.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) .message-content .inline-btn * {
+    --glow-color: var(--retro-combat-verb, currentColor) !important;
+    color: var(--retro-combat-verb, currentColor) !important;
+    -webkit-text-fill-color: var(--retro-combat-verb, currentColor) !important;
+}
+
+/* --- Top-right terminal status readout --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.client-time-control, .client-time-chip, .client-menu-trigger, .client-fullscreen-trigger) {
+    border-radius: 0 !important;
+    background: var(--retro-bg) !important;
+    border: 1px solid var(--retro-border) !important;
+    color: var(--retro-dim) !important;
+    font-family: var(--retro-mono);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .client-time-control .client-time-chip { border: 0 !important; background: transparent !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.client-time-control:hover, .client-time-control[open], .client-menu-trigger:is(:hover, :focus-visible), .client-fullscreen-trigger:is(:hover, :focus-visible)) { color: var(--retro-accent) !important; border-color: var(--retro-accent) !important; }
+
+/* --- Keyboard focus indicator & mobile tile compatibility --- */
+:root .app-container.retro-mode.obsidian-mode :is(.command-tree-desktop-category-actions .command-tree-row, .mobile-command-tile, .movement-pad-cell, .obsidian-character-tabs > button, .obsidian-quick-settings > button, .obsidian-character-identity-btn):focus-visible { outline: 1px dashed var(--retro-accent) !important; outline-offset: -1px !important; }
+:root .app-container.retro-mode.obsidian-mode.is-mobile .mobile-command-tiles .desktop-command-category-icon { border-radius: 0 !important; }
+.retro-cast-prefix {
+    color: #888;
+}
+
+/* --- Desktop Retro center column & framed input bar --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-container {
+    border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) :is(.command-dock-input-main, .message-log-docked-input) .docked-input-form {
+    min-height: 38px !important;
+    box-sizing: border-box !important;
+    padding: 4px 10px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 3px !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) :is(.command-dock-input-main, .message-log-docked-input) .docked-input-form:focus-within {
+    border-color: rgba(228, 195, 108, 0.5) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .command-dock-input-main.has-parley .docked-input-form,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .command-dock-input-main.has-parley .docked-input-form:focus-within {
+    border-color: color-mix(in srgb, var(--parley-channel-color) 72%, transparent) !important;
+}
+

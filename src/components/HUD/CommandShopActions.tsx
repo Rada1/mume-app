@@ -5,10 +5,13 @@ import { useCommandShopActions } from '../../hooks/useCommandShopActions';
 import { InlineTraitActionGroup } from '../Popovers/StandardMenu/InlineTraitActionGroup';
 import { getInlineTraitTextColor, getSwipeCommandTextColor } from '../../utils/swipeCommandColors';
 import { resolveHelpTopic } from '../../utils/commandHelpUtils';
+import { useSettingsStore } from '../../stores/useSettingsStore';
+import { renderRetroCoinPrice } from '../Shop/ShopItemGroup';
 import './CommandShop.css';
 
 // --- Render Section ---
 export const CommandShopActions: React.FC<CommandShopProps & { hideSyntax?: boolean; flat?: boolean }> = ({ shop, isHelpMode = false, onRequestHelp, hideSyntax = false, flat = false }) => {
+    const isRetro = useSettingsStore(s => s.isRetroMode && s.theme === 'dark' && !s.isClassicMode);
     const actions = useCommandShopActions(shop);
     if (!actions.length) return null;
     const renderButton = (button: CustomButton) => {
@@ -38,7 +41,7 @@ export const CommandShopActions: React.FC<CommandShopProps & { hideSyntax?: bool
                                 onClick={() => shop.setPurchaseQuantity(shop.purchaseQuantity + 1)}>+</button>
                         </div>
                     </div>
-                    <p className="command-shop-buy-total" aria-live="polite">Total{shop.purchaseLimit > 1 ? ' (up to)' : ''}: <span>{shop.purchaseTotal || 'Unavailable'}</span></p>
+                    <p className="command-shop-buy-total" aria-live="polite">Total{shop.purchaseLimit > 1 ? ' (up to)' : ''}: <span>{isRetro && shop.purchaseTotal ? renderRetroCoinPrice(shop.purchaseTotal) : (shop.purchaseTotal || 'Unavailable')}</span></p>
                 </div>;
             };
     return <section className="command-shop-actions inline-action-groups" aria-label="Shop commands">

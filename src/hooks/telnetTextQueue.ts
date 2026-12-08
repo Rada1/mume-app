@@ -9,9 +9,11 @@ import type { TokenizerContext } from '../services/parser/Tokenizer';
 import type { TokenizedLine, WorkerLineEntry } from '../services/parser/parserWorkerTypes';
 import type { Token } from '../types';
 import { perfMonitor } from '../utils/perfMonitor';
+import { yieldTextQueue } from './textQueueYield';
 
 const DIRECT_LINE_LIMIT = 8;
-const WORKER_SLICE_SIZE = 16;
+const WORKER_SLICE_SIZE = 32;
+const DIRECT_BURST_LIMIT = 32;
 
 export async function processIncomingTextChunk(
     entries: WorkerLineEntry[],
@@ -36,7 +38,7 @@ export async function processIncomingTextChunk(
             // Line handlers also update stores and captures. Budget that work,
             // rather than assuming eight lines fit inside a mobile frame.
             if (index < lines.length - 1 && document.visibilityState !== 'hidden' && performance.now() - sliceStartedAt >= 8) {
-                await new Promise<void>(resolve => window.setTimeout(resolve, 0));
+                await yieldTextQueue();
                 sliceStartedAt = performance.now();
             }
         }
@@ -58,16 +60,16 @@ export async function processIncomingTextChunk(
             const entry = entries[index];
             dispatchLine(typeof entry === 'string' ? entry : entry.line);
             if (index < entries.length - 1 && document.visibilityState !== 'hidden' && performance.now() - sliceStartedAt >= 8) {
-                await new Promise<void>(resolve => window.setTimeout(resolve, 0));
+                await yieldTextQueue();
                 sliceStartedAt = performance.now();
             }
         }
         return;
     }
 
-    // Most command replies are only a line or two. Avoid a worker round trip
-    // before those lines can reach the visible log.
-    if (entries.length <= DIRECT_LINE_LIMIT) {
+    // Tokenization is cheap for ordinary room/combat replies. Avoid serial
+    // worker round trips for these bursts; line dispatch still yields at 8ms.
+    if (entries.length <= DIRECT_BURST_LIMIT) {
         await dispatchDirect(entries);
         return;
     }

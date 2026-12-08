@@ -4,14 +4,16 @@ import type { TelnetConfig } from './useTelnet';
 import { useTelnetTextQueue } from './useTelnetTextQueue';
 import { commandLatency } from '../utils/commandLatency';
 import { isPagerPrompt } from '../utils/pagerPrompt';
+import { createMumeLinkStreamState, normalizeMumeLinkLine, resetMumeLinkStreamState } from '../utils/mumeLinkXml';
 
 // --- Text Framing Section ---
 export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
     const bufferRef = React.useRef("");
     const lastProcessedPromptRef = React.useRef("");
     const snoopBlockRef = React.useRef<{ symbol: string; type: string } | null>(null);
+    const linkStreamStateRef = React.useRef(createMumeLinkStreamState());
     const snoopPrefixRegex = /^(?:&amp;|&|mp;)[A-Za-z](?:\s|$)/;
-    const enqueueText = useTelnetTextQueue(configRef);
+    const { enqueue: enqueueText, reset: resetQueue } = useTelnetTextQueue(configRef);
     const processText = (text: string) => {
         if (text.trim()) commandLatency.recordText();
         bufferRef.current += text;
@@ -37,10 +39,10 @@ export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
             // In XML mode, prompts are explicitly tagged and should be the entire line
             if (clean.startsWith('<prompt') && clean.endsWith('</prompt>')) return true;
 
-            // In XML mode, lines often end with a closing tag like </object> or </header>
-            // (whose final `>` is part of the tag, not a prompt symbol). Don't treat those
-            // as prompts — they are normal game text (e.g. equipment lines).
-            if (/<\/[a-zA-Z][a-zA-Z0-9_-]*>$/.test(clean)) return false;
+            // In XML mode, lines often end with a tag like </object>, </header>, or a
+            // wrapped <link href="..."> (whose final `>` is part of the tag, not a prompt
+            // symbol). Don't treat those as prompts — they are normal game text.
+            if (/<\/?[a-zA-Z][a-zA-Z0-9_-]*(?:\s+[^>]*)?\/?>$/.test(clean)) return false;
 
             // Basic MUME prompt heuristics for non-XML or legacy prompts
             return (clean.endsWith('>') ||
@@ -49,9 +51,9 @@ export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
 
         const isAccountLoginQuestion = (line: string) => {
             const clean = line.replace(/\x1b\[[0-9;]*m/g, '').trim().toLowerCase();
-            return clean.includes('by what name do you wish') ||
-                clean.includes('account password:') ||
-                clean === 'password:' ||
+            return clean.includes('by what name do you wish to be known?') ||
+                clean.includes('password:') ||
+                clean.includes('passphrase:') ||
                 clean.includes('do you have another account') ||
                 clean.includes('enter new account name:') ||
                 clean.includes('verify:');
@@ -65,7 +67,12 @@ export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
             .replace(/&amp;/gi, '&')
             .trim();
 
+        const pushNormalizedLine = (value: string) => {
+            processedLines.push(normalizeMumeLinkLine(value, linkStreamStateRef.current));
+        };
+
         const handlePromptDetected = (line: string, isRedrawPrompt = false) => {
+            resetMumeLinkStreamState(linkStreamStateRef.current);
             let displayPrompt = line;
             if (line.includes('<')) {
                 // Strip XML tags and decode entities for the UI display/log prompt.
@@ -193,18 +200,18 @@ export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
             const legacyPromptMatch = !xmlSplit ? line.match(/^(.*?)((?:!\[.*?\]\s*>|(?:\d+H\s+\d+M\s+\d+V\s+>)|(?:^> ))\s*)$/) : null;
 
             if (xmlSplit) {
-                if (xmlSplit.preText.length > 0) processedLines.push(xmlSplit.preText);
+                if (xmlSplit.preText.length > 0) pushNormalizedLine(xmlSplit.preText);
                 handlePromptDetected(xmlSplit.promptPart, isRedrawPrompt);
-                if (xmlSplit.postText.length > 0) processedLines.push(xmlSplit.postText);
+                if (xmlSplit.postText.length > 0) pushNormalizedLine(xmlSplit.postText);
             } else if (legacyPromptMatch) {
                 const preText = legacyPromptMatch[1];
                 const promptPart = legacyPromptMatch[2];
-                if (preText.length > 0) processedLines.push(preText);
+                if (preText.length > 0) pushNormalizedLine(preText);
                 handlePromptDetected(promptPart, isRedrawPrompt);
             } else if (isPrompt(line)) {
                 handlePromptDetected(line, isRedrawPrompt);
             } else {
-                processedLines.push(line);
+                pushNormalizedLine(line);
             }
             }
         }
@@ -224,7 +231,7 @@ export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
                 processedLines.push(lastLineText);
                 bufferRef.current = '';
             } else if (xmlSplitLast) {
-                if (xmlSplitLast.preText.length > 0) processedLines.push(xmlSplitLast.preText);
+                if (xmlSplitLast.preText.length > 0) pushNormalizedLine(xmlSplitLast.preText);
                 handlePromptDetected(xmlSplitLast.promptPart, isLastLineRedraw);
                 // postText after the prompt may still be a partial line — keep it buffered so
                 // the next chunk can complete it instead of pushing a half-line into the log.
@@ -232,7 +239,7 @@ export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
             } else if (legacyPromptMatch) {
                 const preText = legacyPromptMatch[1];
                 const promptPart = legacyPromptMatch[2];
-                if (preText.length > 0) processedLines.push(preText);
+                if (preText.length > 0) pushNormalizedLine(preText);
                 handlePromptDetected(promptPart, isLastLineRedraw);
                 bufferRef.current = '';
             } else if (isPrompt(lastLineText)) {
@@ -245,5 +252,11 @@ export function useTelnetText(configRef: React.MutableRefObject<TelnetConfig>) {
 
         enqueueText(processedLines);
     };
-    return processText;
+    return { processText, reset: () => {
+        bufferRef.current = '';
+        lastProcessedPromptRef.current = '';
+        snoopBlockRef.current = null;
+        resetMumeLinkStreamState(linkStreamStateRef.current);
+        resetQueue();
+    } };
 }

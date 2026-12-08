@@ -36,9 +36,16 @@ export const isRoomItemPresenceLine = (
     || /^there\s+are\s+.+\s+here\b/i.test(textOnly.trim())
     || parseRoomSurfaceItemList(textOnly) !== null;
 
+export const getPlainRoomNpcName = (line: string): string | undefined =>
+    /^((?:a|an|some|the)\s+.+?)\s+(?:is standing here|stands here|is here,\s+(?:preparing|guarding|watching|waiting)\b|steps out of the shadows\b|advances toward you\b|looms overhead\b)(?:[,.! ].*)?$/i.exec(line.trim())?.[1];
+
 export const getPlainRoomObjectDescription = (textOnly: string, cleanLine = ''): string | null => {
+    // Corpse descriptions may contain a tagged character name, but describe an object.
+    const corpse = textOnly.trim().match(/^(?:a|an|the|some)\s+(corpse\b.+?)\s+(?:is\s+)?(?:lying|lies|resting|rests)\s+here(?:\s+\([^)]*\))?[.!]?$/i);
+    if (corpse) return corpse[1];
     // A character's posture is not an untagged object description.
     const decoded = cleanLine.replace(/&lt;/gi, '<').replace(/&gt;/gi, '>');
+    if (!/<object\b/i.test(decoded) && getPlainRoomNpcName(textOnly)) return null;
     if (/<(?:character|player|npc|mount|ally|enemy|neutral)\b/i.test(decoded)) return null;
     const line = textOnly.trim();
     const singleItem = line.match(/^(?:a|an|some)\s+(.+?)\s+(?:(?:is\s+)?(?:lying|lies|lie|resting|rests|rest|sitting|sits|sit|standing|stands|waiting|waits|is))\s+here(?:\s+\([^)]*\))?[.!]?$/i);

@@ -154,9 +154,9 @@
     --bubble-color: var(--accent);
 }
 
-.chat-thread-private { --bubble-color: #34d399; }
-.chat-thread-global { --bubble-color: #f5f749; }
-.chat-thread-vicinity { --bubble-color: #38bdf8; }
+.chat-thread-private { --bubble-color: #6FC9A6; }
+.chat-thread-global { --bubble-color: #F2D06B; }
+.chat-thread-vicinity { --bubble-color: #78BDE8; }
 .chat-thread-group { --bubble-color: #fb923c; }
 
 .chat-thread-count {
@@ -317,14 +317,14 @@
     display: inline-block;
 }
 
-.chat-channel-narrate { --bubble-color: #f5f749; }
-.chat-channel-tell { --bubble-color: #34d399; }
-.chat-channel-whisper { --bubble-color: #a78bfa; }
-.chat-channel-say { --bubble-color: #38bdf8; }
+.chat-channel-narrate { --bubble-color: #F2D06B; }
+.chat-channel-tell { --bubble-color: #6FC9A6; }
+.chat-channel-whisper { --bubble-color: #78BDE8; }
+.chat-channel-say { --bubble-color: #78BDE8; }
 .chat-channel-group { --bubble-color: #fb923c; }
 .chat-channel-shout,
-.chat-channel-yell { --bubble-color: #fb7185; }
-.chat-channel-sing { --bubble-color: #f0abfc; }
+.chat-channel-yell { --bubble-color: #C6A0F6; }
+.chat-channel-sing { --bubble-color: #C6A0F6; }
 .chat-channel-pray { --bubble-color: #facc15; }
 
 .chat-window-empty {

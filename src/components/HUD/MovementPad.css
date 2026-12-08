@@ -41,6 +41,10 @@
 .movement-pad-cell:nth-child(3n) { border-right: 0; }
 .movement-pad-cell:nth-child(n+7) { border-bottom: 0; }
 .movement-pad-cell.pad-look { background: rgba(201, 168, 76, 0.055); }
+.movement-pad-menu .movement-pad-cell.is-grid-swiping .movement-pad-label { display:block !important; font:700 12px/1.2 var(--font-mono, monospace) !important; color:var(--retro-text, #f5e6b3) !important; text-transform:capitalize; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+.movement-pad-menu .movement-pad-cell.is-grid-swiping .movement-pad-label::before,
+.movement-pad-menu .movement-pad-cell.is-grid-swiping .movement-pad-label::after { content:none !important; }
+.movement-pad-menu .movement-pad-cell.is-grid-swiping > svg { display:none !important; }
 
 @media (hover: hover) and (pointer: fine) {
 
@@ -146,32 +150,32 @@
 
 /* Dimmed/non-valid movement directions */
 .movement-pad-cell.is-dimmed {
-    opacity: 0.28;
-    color: #64748b !important;
+    opacity: 1;
+    color: #9ca3af !important;
     background: transparent;
 }
 
 .movement-pad-cell.is-dimmed .movement-pad-key {
-    color: #475569;
+    color: #9ca3af;
 }
 
 .movement-pad-cell.is-dimmed .movement-pad-label {
-    color: #64748b;
+    color: #9ca3af;
 }
 
 @media (hover: hover) and (pointer: fine) {
 
 .movement-pad-cell.is-dimmed:hover {
-    opacity: 0.55;
+    opacity: 1;
     background: rgba(201, 168, 76, 0.06);
-    color: #94a3b8 !important;
+    color: #cbd5e1 !important;
 }
 }
 
 @media (hover: hover) and (pointer: fine) {
 
 .movement-pad-cell.is-dimmed:hover .movement-pad-label {
-    color: #94a3b8;
+    color: #cbd5e1;
 }
 }
 
@@ -227,22 +231,22 @@
 }
 
 .light-mode .movement-pad-cell.is-dimmed {
-    opacity: 0.32;
-    color: #94a3b8 !important;
+    opacity: 1;
+    color: #64748b !important;
     background: transparent;
 }
 
 .light-mode .movement-pad-cell.is-dimmed .movement-pad-key,
 .light-mode .movement-pad-cell.is-dimmed .movement-pad-label {
-    color: #94a3b8;
+    color: #64748b;
 }
 
 @media (hover: hover) and (pointer: fine) {
 
 .light-mode .movement-pad-cell.is-dimmed:hover {
-    opacity: 0.6;
+    opacity: 1;
     background: rgba(0, 0, 0, 0.06);
-    color: #64748b !important;
+    color: #475569 !important;
 }
 }
 

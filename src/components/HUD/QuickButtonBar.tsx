@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import { useUIStore } from '../../stores/useUIStore';
+import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useGame } from '../../context/GameContext';
 import { doesCommandMatchQuickButton } from '../../utils/commandFeedbackUtils';
 import { useQuickButtonDockAnchor } from '../../hooks/useQuickButtonDockAnchor';
@@ -88,6 +89,7 @@ const QuickChip: React.FC<QuickChipProps> = ({ label, command, hotkey, isPressed
 };
 
 export const QuickButtonBar: React.FC = () => {
+    const isRetroMode = useSettingsStore(s => s.isRetroMode && s.theme === 'dark' && !s.isClassicMode);
     const quickButtons = useUIStore(s => s.quickButtons);
     const addQuickButton = useUIStore(s => s.addQuickButton);
     const removeQuickButton = useUIStore(s => s.removeQuickButton);
@@ -210,6 +212,8 @@ export const QuickButtonBar: React.FC = () => {
         document.addEventListener('pointerdown', handleDown, { capture: true });
         return () => document.removeEventListener('pointerdown', handleDown, { capture: true });
     }, [isCreating, closeCreate]);
+
+    if (isRetroMode) return null;
 
     return (
         <div ref={barRef} className="quick-button-bar">

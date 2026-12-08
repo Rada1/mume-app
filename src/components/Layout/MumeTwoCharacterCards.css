@@ -1,0 +1,48 @@
+/** @file MumeTwoCharacterCards.css — Character cards and their quiet and active states. */
+
+.mume-two-characters { margin-block: .9rem; }
+.mume-two-characters li { padding-block: .15rem; }
+.mume-two-characters li + li { margin-top: .25rem; }
+.mume-two-character-card { position: relative; }
+.mume-two-character-card .mume-two-character-heading > button::after { content: ''; position: absolute; inset: 0; }
+.mume-two-character-departure { animation: mume-two-fade 1.45s ease both; }
+.mume-two-injury { color: var(--scene-danger); }
+@media (prefers-reduced-motion: reduce) { .mume-two-character-departure { animation: none; } }
+.mume-two-characters li[data-opponent] .mume-two-character-heading > button { color: var(--scene-focus); }
+.mume-two-characters li[data-fighting] .mume-two-character-heading > button { color: var(--scene-danger); }
+.mume-two-characters button { display: flex; width: 100%; flex-wrap: wrap; align-items: baseline; gap: .2rem .65rem; padding-inline: 0; text-align: left; font-weight: 600; }
+.mume-two-character-heading > button, .mume-two-characters .mume-two-objects > button { display: inline; width: auto; }
+.mume-two-presence { color: var(--scene-muted); }
+.mume-two-presence[data-impact='hit'] { color: var(--ansi-bright-cyan); }
+.mume-two-presence[data-impact='damage'] { color: var(--ansi-bright-red); }
+.mume-two-character-card:not(.mume-two-self-card) .mume-two-character-heading > :is(.mume-two-presence, .mume-two-combat, .mume-two-arrival):not([data-impact]),
+.mume-two-self-row .mume-two-character-heading > :is(.mume-two-presence, .mume-two-combat):not([data-impact]) {
+    color: #c7c7c7;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .mume-two-presence[data-idle] { animation: mume-two-fade 3.2s ease both; }
+}
+.mume-two-character-row { display: flex; align-items: baseline; justify-content: space-between; gap: .65rem; }
+.mume-two-character-heading { min-width: 0; }
+.mume-two-character-health { flex: none; margin-inline-start: auto; }
+.mume-two-character-heading > :is(.mume-two-arrival, small) { margin-inline-start: .5rem; }
+.mume-two-character-heading > span:is(.mume-two-combat, .mume-two-character-speech) { margin-inline: 0; }
+.mume-two-characters small, .mume-two-opponent, .mume-two-vitals, .mume-two-self-status { color: var(--scene-muted); font-size: .88rem; font-style: italic; }
+.mume-two-self-status { display: flex; flex-wrap: wrap; flex: 0 1 auto; gap: .2rem .55rem; }
+.mume-two-self-status button {
+    position: relative;
+    z-index: 1;
+    display: inline;
+    width: auto;
+    padding: 0 .15rem;
+    color: inherit;
+}
+/* --- Quiet cards on pointer devices --- */
+@media (hover: hover) and (pointer: fine) {
+    .mume-two-self-card:not(:hover):not(:focus-within):not(:has([aria-expanded='true'])) > :is(.mume-two-vitals, .mume-two-self-status) {
+        display: none;
+    }
+    .mume-two-character-card:not(:hover):not(:focus-within):not(:has([aria-expanded='true'])) :is(.mume-two-vitals, .mume-two-self-status, .mume-two-character-health) {
+        visibility: hidden;
+    }
+}

@@ -41,6 +41,20 @@ describe('MovementPad Component', () => {
         document.body.innerHTML = '';
     });
 
+    it('uses explicit browse clicks without triggering movement or hover menus', () => {
+        useRoomStore.setState({exits:['n']});
+        const onCommand = vi.fn(), onDirectionBrowse = vi.fn();
+        render(<MovementPad layout="menu" onCommand={onCommand} onDirectionBrowse={onDirectionBrowse}/>);
+        const browse = screen.getByRole('button', {name:'Browse North actions'});
+        fireEvent.pointerEnter(browse, {pointerType:'mouse'});
+        expect(onDirectionBrowse).not.toHaveBeenCalled();
+        fireEvent.click(browse);
+        expect(onDirectionBrowse).toHaveBeenCalledWith('n', browse);
+        expect(onCommand).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', {name:/^North/}));
+        expect(onCommand).toHaveBeenCalledWith('n', expect.anything());
+    });
+
     it('dims non-valid movement directions when room has specific exits', () => {
         // Room only has North and West exits
         useRoomStore.setState({

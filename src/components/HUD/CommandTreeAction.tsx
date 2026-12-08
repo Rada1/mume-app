@@ -15,12 +15,18 @@ import { CommandTreeObjectTargetLabel } from './CommandTreeObjectTargetLabel';
 
 import { CommandCommunicationInlineComposer } from './CommandCommunicationInlineComposer';
 import { COMMAND_TREE_SELF_COLOR, isCommandTreeSelfTarget } from '../../utils/commandTreeTargetColor';
+import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
+import { isTutorialTarget, matchesTutorialCommand } from '../../utils/tutorialHintCommands';
 
 // --- Render Section ---
 
 export const CommandTreeAction = ({ controller, button, selected, targetState, targetLabel, targetGearRow, targetShowSlot = false, directObservation = false, onRequestPut }: {controller: ReturnType<typeof useCommandTreeController>; button: CustomButton; selected?: boolean; targetState?: PopoverState; targetLabel?: string; targetGearRow?: GearRow; targetShowSlot?: boolean; directObservation?: boolean; onRequestPut?: (button: CustomButton, event: React.MouseEvent) => boolean}) => {
 
 const { game, ui, vitals, entries, targetSelection, selectEntity, selectContext, activeState, activeScope, communication, shop, practice, dismissOutputs, setInspecting, requestWhois, requestRoomReport, requestWeatherReport, requestPersonalReport, requestExamine, setActivePopoverState, closeDetails, capture, hasCapturedDetails, isHelpMode, toggleHelpMode, executeHelp, handleSelfStateButton, isBerserkConfirmationPending, toggleFavorite, closePanel, menuButtons } = controller;
+const tutorialCommand = useTutorialHintCommand();
+const tutorialHighlight = !isHelpMode && (targetState
+    ? isTutorialTarget(button.command, tutorialCommand, targetState.context, targetState.keyword, targetLabel)
+    : matchesTutorialCommand(button.command, tutorialCommand));
 const targetColor = targetLabel ? isCommandTreeSelfTarget({
     id: targetState?.entityId, category: targetState?.category, label: targetLabel,
     context: targetState?.context, keyword: targetState?.keyword
@@ -48,7 +54,7 @@ const displayContent = targetGearRow && targetState?.category
                                 ? { ...targetState, context: targetState.context?.replace(/^exit\s+/i, '').trim() }
                                 : targetState;
 
-                            const action = <PopoverActionButton treeRow selected={selected} displayLabel={targetLabel} displayContent={displayContent} displayColor={displayColor} key={button.id} button={actionButton} favorites={game.favorites} toggleFavorite={toggleFavorite}
+                            const action = <PopoverActionButton treeRow selected={selected} tutorialHighlight={tutorialHighlight} displayLabel={targetLabel} displayContent={displayContent} displayColor={displayColor} key={button.id} button={actionButton} favorites={game.favorites} toggleFavorite={toggleFavorite}
 
                                 onRequestShop={shop.handleButton} onRequestPractice={practice.handleButton} onRequestCommunication={command => communication.handleCommand(command, false, targetState?.context)} popoverState={actionPopoverState || activeState} setPopoverState={setActivePopoverState} setButtons={game.btn.setButtons}
 

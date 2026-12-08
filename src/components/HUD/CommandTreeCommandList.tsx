@@ -4,7 +4,7 @@ import { Crosshair } from 'lucide-react';
 import type { CustomButton } from '../../types';
 import { useCommandTree } from '../../hooks/useCommandTree';
 import { useCommandTreeController } from '../../hooks/useCommandTreeController';
-import { getCommandTextColor } from '../../utils/swipeCommandColors';
+import { getCommandTextColor, isOffensiveCombatCommand } from '../../utils/swipeCommandColors';
 import { isCommandTreeMoveAction } from '../../utils/commandTreeMovement';
 import { isCommandTreeObservationCommand } from '../../utils/commandTreeGroups';
 import { CommandTreeAction } from './CommandTreeAction';
@@ -16,6 +16,8 @@ import { isCommandTreeSocial } from '../../utils/commandTreeSocial';
 import { useDesktopCommandDefaultsStore } from '../../stores/useDesktopCommandDefaultsStore';
 import { executeDesktopRememberedTarget, resolveDesktopRememberedTarget } from '../../hooks/desktopRememberedTarget';
 import { getOnlineCommunicationTargets } from '../../utils/commandCommunication';
+import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
+import { isTutorialCommandChoice } from '../../utils/tutorialHintCommands';
 
 // --- Render Section ---
 export const CommandTreeCommandList = ({buttons, tree, controller, onCommandExecuted, explicitTargetSelection, onTouchHoldStart, onTouchHoldEnd, beforeChooseCommand, renderCommandRow}: {
@@ -30,6 +32,7 @@ export const CommandTreeCommandList = ({buttons, tree, controller, onCommandExec
     renderCommandRow?: (button: CustomButton, row: React.ReactNode) => React.ReactNode;
 }) => {
     const isMobile = controller.game?.viewport?.isMobile === true;
+    const tutorialCommand = useTutorialHintCommand();
     const rememberedTargets = useDesktopCommandDefaultsStore(state => state.targets?.[controller.game.characterName?.toLowerCase() || 'guest']);
     const touchHold = usePressAndHold(onTouchHoldStart ?? (() => undefined), onTouchHoldEnd ?? (() => undefined), Boolean(onTouchHoldStart && onTouchHoldEnd));
     const chooseCommand = (button:CustomButton) => {beforeChooseCommand?.(button);tree.chooseCommand(button);};
@@ -42,11 +45,15 @@ export const CommandTreeCommandList = ({buttons, tree, controller, onCommandExec
             const isSocialCommand = isCommandTreeSocial(button);
             const usesTargetRow = Boolean(/%n/.test(button.command) || isCommandTreeMoveAction(button) || isSocialCommand
                 || (hasHoldTargetMenu && isObservationCommand));
+            const combatReady = Boolean(controller.game?.inCombat && isOffensiveCombatCommand(button.command, button.setId));
+            const tutorialChoice = !controller.isHelpMode && isTutorialCommandChoice(button.command, tutorialCommand);
 
             const row = usesTargetRow
                 ? <button className={`command-tree-row${controller.isHelpMode ? ' is-help-mode' : ''}${hasHoldTargetMenu ? ' is-touch-hold-enabled' : ''}`} title={button.command}
                     key={button.id} data-menu-item="true" data-command-tree-selection="true"
+                    data-combat-ready={combatReady || undefined}
                     data-help-mode={controller.isHelpMode || undefined}
+                    data-tutorial-highlight={tutorialChoice && (!tutorialCommand?.includes(' ') || tree.command?.id !== button.id) || undefined}
                     aria-expanded={!controller.isHelpMode && tree.command?.id === button.id}
                     onPointerDown={event => {if (hasHoldTargetMenu) touchHold.onPointerDown(button,event);}}
                     onPointerMove={touchHold.onPointerMove}
@@ -90,6 +97,16 @@ export const CommandTreeCommandList = ({buttons, tree, controller, onCommandExec
                         }
                         else if (selectTargetOnTap) chooseCommand(button);
                         else if (executeDefaultCommandTarget(controller, button, targets, event)) onCommandExecuted?.();
+                        else if (!isMobile && controller.game.gameState === 'playing' && !controller.game.isSpectateMode) {
+                            if (isCommandTreeTransfer(button)) executeUntargetedTransferCommand(controller, button, event);
+                            else if (button.setId === 'trait-communication') {
+                                controller.communication.handleCommand(button.command.replace(/%n(?:\|[^\s]+)?/g, '').replace(/\s+/g, ' ').trim());
+                            } else {
+                                const bareCommand = button.command.replace(/%n(?:\|[^\s]+)?/g, '').replace(/\s+/g, ' ').trim();
+                                controller.game.handleButtonClick({...button, command: bareCommand}, event);
+                            }
+                            onCommandExecuted?.();
+                        }
                         else chooseCommand(button);
                     }}>
                     <span className="command-tree-row-label" style={{color:getCommandTextColor(button.command, button.setId)}}>
@@ -99,7 +116,7 @@ export const CommandTreeCommandList = ({buttons, tree, controller, onCommandExec
                         className="command-tree-target-crosshair" aria-label="Uses current target"/>}
                     <span className="command-tree-row-chevron" aria-hidden="true">&#8249;</span>
                 </button>
-                : <div key={button.id} onPointerEnter={event => {if (event.pointerType === 'mouse') chooseCommand(button);}}
+                : <div key={button.id} data-combat-ready={combatReady || undefined} onPointerEnter={event => {if (event.pointerType === 'mouse') chooseCommand(button);}}
                     onFocus={event => {if (!isMobile && event.target instanceof Element && event.target.matches(':focus-visible')) chooseCommand(button);}}>
                     <CommandTreeAction controller={controller} button={button}/>
                 </div>;

@@ -58,7 +58,7 @@ export const EFFECT_TIMER_CATALOG: EffectTimerCatalogEntry[] = [
         name: 'Detect Magic',
         kind: 'spell',
         aliases: ['detect magic'],
-        startPatterns: [/You feel a strange power surrounding you/i],
+        startPatterns: [/You feel a strange power surrounding you/i, /You become sensitive (?:to|of) magical auras/i],
         endPatterns: [/Your perception of magical auras wears off/i, /(?:your|the) detect magic wears off/i]
     },
     {

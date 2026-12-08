@@ -7,10 +7,19 @@ import { useRoomStore } from '../stores/useRoomStore';
 import { getVisibleRoomSubject } from './roomVisibleOrder';
 
 export const useVisibleRoomOrder = (isSpectateSession = false) => {
+    const scouting = useRef(false);
     const captureRef = useRef<{ roomNum: number; subjects: VisibleRoomSubject[] } | null>(null);
 
     const observeRoomLine = useCallback((message: Message) => {
         if (isSpectateSession || message.isSnoop) return;
+        const line = (message.textOnly || message.textRaw).trim();
+        if (/^you quietly scout\b/i.test(line)) {
+            scouting.current = true;
+            captureRef.current = null;
+        } else if (/^you stop scouting\b/i.test(line)) {
+            scouting.current = false;
+        }
+        if (scouting.current) return;
         if (message.isRoomName) {
             captureRef.current = { roomNum: useRoomStore.getState().roomNum, subjects: [] };
             return;
@@ -18,14 +27,13 @@ export const useVisibleRoomOrder = (isSpectateSession = false) => {
 
         const capture = captureRef.current;
         if (!capture) return;
-        const line = (message.textOnly || message.textRaw).trim();
         const isEnd = message.type === 'prompt' || /^(?:exits:|obvious exits\b)/i.test(line);
-        if (isEnd || message.type !== 'game' || message.isCombat || message.isComm) {
-            useRoomStore.getState().setVisibleRoomSubjects(capture.subjects, capture.roomNum);
+        if (isEnd || message.isCombat || message.isComm) {
+            if (isEnd) useRoomStore.getState().setVisibleRoomSubjects(capture.subjects, capture.roomNum);
             captureRef.current = null;
             return;
         }
-        if (line) capture.subjects.push(getVisibleRoomSubject(message));
+        if (line && (message.type === 'game' || message.type === 'room-description')) capture.subjects.push(getVisibleRoomSubject(message));
     }, [isSpectateSession]);
 
     return observeRoomLine;

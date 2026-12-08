@@ -28,11 +28,21 @@ const hasObjectToken = (tokens: Token[] | undefined): boolean => (tokens || []).
 );
 
 export const isLikelyCargoLine = (line: DrawerLine): boolean => {
+    if (/^\s*(?:<[^>]+>|&lt;[^&]+&gt;)\s+/.test(line.text)) return false;
     const text = line.text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     if (!text || /^(?:nothing\.?|it is empty\.?|you see|you notice)\b/i.test(text)) return false;
     if (/\b(?:is|are|was|were|carrying|holding|looks|seems|says|tells)\b/i.test(text)) return false;
     if (/<object\b/i.test(line.rawText || '') || hasObjectToken(line.tokens)) return true;
     return /^(?:a|an|the|some|several|one|two|three|four|five|\d+)\b/i.test(text) && !/[.!?]$/.test(text);
+};
+
+export const getMountCargoLines = (lines: DrawerLine[] | undefined): DrawerLine[] => {
+    const list = lines || [];
+    const carryingIdx = list.findIndex(line => /\bis carrying:/i.test(line.text) || /\bis carrying:/i.test(line.rawText || ''));
+    if (carryingIdx >= 0) return list.slice(carryingIdx + 1).filter(isLikelyCargoLine);
+    const usingIdx = list.findIndex(line => /\bis using:/i.test(line.text) || /\bis using:/i.test(line.rawText || ''));
+    if (usingIdx >= 0) return [];
+    return list.filter(isLikelyCargoLine);
 };
 
 const isCurrencyLine = (line: DrawerLine): boolean =>
@@ -57,7 +67,7 @@ const isValuableLootLine = (line: DrawerLine): boolean => {
         || /\b(?:metal|iron|steel|mithril|silver|gold|copper|bronze|brass|ore|nugget|adamant|mail)\b/i.test(name);
 };
 
-export const getValuableLootTargets = (lines: DrawerLine[] | undefined): ValuableLootTarget[] => {
+export const getValuableLootTargets = (lines: DrawerLine[] | undefined, includeAll = false): ValuableLootTarget[] => {
     const seen = new Map<string, number>();
     const targets: ValuableLootTarget[] = [];
     let includesCoins = false;
@@ -75,7 +85,7 @@ export const getValuableLootTargets = (lines: DrawerLine[] | undefined): Valuabl
         if (!keyword) return;
         const ordinal = (seen.get(keyword) || 0) + 1;
         seen.set(keyword, ordinal);
-        if (isValuableLootLine(line)) targets.push({
+        if (includeAll || isValuableLootLine(line)) targets.push({
             keyword,
             ordinal,
             label: line.text.replace(/<[^>]*>/g, '').trim()
@@ -85,8 +95,8 @@ export const getValuableLootTargets = (lines: DrawerLine[] | undefined): Valuabl
 };
 
 // --- Safe bulk selection ---
-export const getValuableLootGroups = (lines: DrawerLine[] | undefined): ValuableLootGroup[] => {
-    const targets = getValuableLootTargets(lines);
+export const getValuableLootGroups = (lines: DrawerLine[] | undefined, includeAll = false): ValuableLootGroup[] => {
+    const targets = getValuableLootTargets(lines, includeAll);
     const allItems = (lines || []).filter(line => line.isItem && !line.isHeader && !isCurrencyLine(line) && isLikelyCargoLine(line));
     const mailTargets = targets.filter(target => !target.isCurrency && /\bmail\b/i.test(target.label));
     const allMail = allItems.filter(line => /\bmail\b/i.test(`${line.text} ${line.context || ''}`));

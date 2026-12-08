@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { perfMonitor } from '../../utils/perfMonitor';
 import { useMessageStore } from '../../stores/useMessageStore';
 import { getFastMapMetrics } from '../Mapper/performance/fastMapTelemetry';
+import { resetLogStabilityTelemetry, sampleLogStabilityTelemetry } from '../../utils/logStabilityTelemetry';
+import { logJitterDetector } from '../../utils/logJitterDetector';
 
 // --- Logic Section ---
 const PERF_FLAG = 'mume_perf_hud';
@@ -25,6 +27,8 @@ export const PerfHUD: React.FC = () => {
     });
     const [snap, setSnap] = useState<ReturnType<typeof perfMonitor.getSnapshot> | null>(null);
 
+    const [logStability, setLogStability] = useState<ReturnType<typeof sampleLogStabilityTelemetry> | null>(null);
+
     // Toggle: Ctrl+Shift+P (desktop) or window.__PERF__.toggle()
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -42,18 +46,24 @@ export const PerfHUD: React.FC = () => {
     // Drive the collector on/off with visibility so it costs nothing when hidden.
     useEffect(() => {
         perfMonitor.enabled = isVisible;
+        logJitterDetector.setEnabled(isVisible);
         window.dispatchEvent(new CustomEvent('mume-perf-hud-toggle', { detail: { enabled: isVisible } }));
         try {
             if (isVisible) localStorage.setItem(PERF_FLAG, '1');
             else localStorage.removeItem(PERF_FLAG);
         } catch { }
         if (!isVisible) return;
-        const id = setInterval(() => setSnap(perfMonitor.getSnapshot()), 500);
+        const id = setInterval(() => {
+            // Never force style/layout reads from a React render during socket updates.
+            setLogStability(sampleLogStabilityTelemetry());
+            setSnap(perfMonitor.getSnapshot());
+        }, 500);
         return () => clearInterval(id);
     }, [isVisible]);
 
     const userMsgCount = useMessageStore(s => s.user.length);
     const fastMap = getFastMapMetrics();
+    const jitterEpisodes = isVisible && snap ? logJitterDetector.getEpisodes().length : 0;
 
     if (!isVisible || !snap) return null;
 
@@ -73,7 +83,7 @@ export const PerfHUD: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
                 <strong style={{ letterSpacing: '0.08em', color: '#7dd3fc' }}>PERF</strong>
                 <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={() => perfMonitor.resetPeaks()} style={btn}>reset</button>
+                    <button onClick={() => { perfMonitor.resetPeaks(); resetLogStabilityTelemetry(); logJitterDetector.clear(); }} style={btn}>reset</button>
                     <button onClick={() => setIsVisible(false)} style={btn}>×</button>
                 </div>
             </div>
@@ -86,6 +96,11 @@ export const PerfHUD: React.FC = () => {
             <Row label="last press → log commit" value={fmtMs(snap.latency.last?.pressToCommitMs)}/>
             {snap.ui.work.map(work => <Row key={work.name} label={`JS ${work.name} p95/max`}
                 value={`${fmtMs(work.p95Ms)} / ${fmtMs(work.maxMs)}`} warn={work.maxMs > 16}/>)}
+            {logStability && <>
+                <Row label="log row drift count/max" value={`${logStability.rowDriftCount} / ${logStability.rowDriftMaxPx.toFixed(1)}px`} warn={logStability.rowDriftMaxPx > 4} />
+                <Row label="log jitter episodes" value={jitterEpisodes} warn={jitterEpisodes > 0} />
+                <Row label="log active anims / btn filters" value={`${logStability.activeAnimations} / ${logStability.filteredButtons}`} warn={logStability.activeAnimations > 0 || logStability.filteredButtons > 0} />
+            </>}
             {snap.ui.renders.length ? snap.ui.renders.map(render => <Row key={render.name}
                 label={`React ${render.name} p95/max`}
                 value={`${fmtMs(render.p95Ms)} / ${fmtMs(render.maxMs)}`} warn={render.maxMs > 16}/>)

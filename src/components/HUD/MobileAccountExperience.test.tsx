@@ -88,6 +88,116 @@ describe('MobileAccountExperience', () => {
         expect((reservedButton as HTMLButtonElement).disabled).toBe(true);
     });
 
+    it('renders new-account name, password, and verify prompts without saved credential autofill or login actions', () => {
+        useSettingsStore.setState({ loginName: 'Ellessar', loginPassword: 'saved-secret' });
+        const { rerender } = renderAccount(makeAccountState({
+            stage: 'login',
+            isCreatingAccount: true,
+            currentPrompt: 'Enter new account name:'
+        }));
+
+        expect(screen.getByText('New Account · Step 1 of 3')).toBeTruthy();
+        expect((screen.getByPlaceholderText('Choose a new account name') as HTMLInputElement).value).toBe('');
+        expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Create new account' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Login' })).toBeNull();
+        expect(screen.getByText('Save new login')).toBeTruthy();
+
+        mockUseGame.mockReturnValue({
+            status: 'connected',
+            gameState: 'account',
+            accountState: makeAccountState({
+                stage: 'login',
+                isCreatingAccount: true,
+                currentPrompt: 'Account Password:'
+            }),
+            setAccountState: vi.fn(),
+            isPasswordMode: true,
+            executeCommand: mockExecuteCommand,
+            triggerHaptic: vi.fn()
+        });
+        rerender(<MobileAccountExperience />);
+
+        expect(screen.getByText('New Account · Step 2 of 3')).toBeTruthy();
+        expect((screen.getByPlaceholderText('Choose a new password') as HTMLInputElement).value).toBe('');
+        expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Create new account' })).toBeNull();
+
+        mockUseGame.mockReturnValue({
+            status: 'connected',
+            gameState: 'account',
+            accountState: makeAccountState({
+                stage: 'login',
+                isCreatingAccount: true,
+                currentPrompt: 'Verify:'
+            }),
+            setAccountState: vi.fn(),
+            isPasswordMode: true,
+            executeCommand: mockExecuteCommand,
+            triggerHaptic: vi.fn()
+        });
+        rerender(<MobileAccountExperience />);
+
+        expect(screen.getByText('New Account · Step 3 of 3')).toBeTruthy();
+        expect((screen.getByPlaceholderText('Re-enter your new password') as HTMLInputElement).value).toBe('');
+        expect(screen.getByRole('button', { name: 'Create Account' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Create new account' })).toBeNull();
+    });
+
+    it('displays server login error text and prevents double submission until the next prompt arrives', () => {
+        useSettingsStore.setState({ loginName: 'Ellessar', loginPassword: 'wrong-password' });
+        const { rerender } = renderAccount(makeAccountState({
+            stage: 'login',
+            promptSeq: 1,
+            currentPrompt: 'Account Password:',
+            loginError: 'Wrong password.'
+        }), true);
+
+        expect(screen.getByRole('alert').textContent).toBe('Wrong password.');
+        // Should not re-fill a rejected saved password when an error is shown.
+        expect((screen.getByPlaceholderText('Enter password') as HTMLInputElement).value).toBe('');
+
+        fireEvent.change(screen.getByPlaceholderText('Enter password'), { target: { value: 'better-secret' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Login' }));
+        expect(mockExecuteCommand).toHaveBeenCalledTimes(1);
+        expect((screen.getByRole('button', { name: 'Sending…' }) as HTMLButtonElement).disabled).toBe(true);
+
+        mockUseGame.mockReturnValue({
+            status: 'connected',
+            gameState: 'account',
+            accountState: makeAccountState({
+                stage: 'login',
+                promptSeq: 2,
+                currentPrompt: 'Account Password:'
+            }),
+            setAccountState: vi.fn(),
+            isPasswordMode: true,
+            executeCommand: mockExecuteCommand,
+            triggerHaptic: vi.fn()
+        });
+        rerender(<MobileAccountExperience />);
+
+        expect(screen.getByRole('button', { name: 'Login' })).toBeTruthy();
+    });
+
+    it('submits passwords verbatim without putting them in the shared input or history', () => {
+        useInputStore.getState().clearHistory();
+        renderAccount(makeAccountState({ stage: 'login', promptSeq: 4, currentPrompt: 'Account Password:' }), true);
+        const field = screen.getByPlaceholderText('Enter password');
+        expect(field.id).toBe('mume-login-password');
+        expect(field.getAttribute('name')).not.toBe('mud-input');
+        const password = ' test; &amp; password ';
+        fireEvent.change(field, { target: { value: password } });
+        expect(useInputStore.getState().input).toBe('');
+        useInputStore.getState().setInput(password); // stale shared credential from another surface
+        fireEvent.submit(field.closest('form')!);
+        expect(useInputStore.getState().input).toBe('');
+        fireEvent.submit(field.closest('form')!);
+        expect(mockExecuteCommand).toHaveBeenCalledTimes(1);
+        expect(mockExecuteCommand.mock.calls[0][0]).toBe(password);
+        expect(useInputStore.getState().history).toEqual([]);
+    });
+
     it('renders the server-provided creation choices as large command buttons', () => {
         renderAccount(makeAccountState({
             stage: 'character-creation',

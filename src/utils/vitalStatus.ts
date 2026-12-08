@@ -7,8 +7,23 @@
 export type VitalKind = 'health' | 'mana' | 'move';
 export type VitalInput = number | string | null | undefined;
 export const LOW_VITAL_THRESHOLD_PERCENT = 25;
+export const PROMPT_BLINK_THRESHOLD_PERCENT = 40;
 export const isVitalLow = (percent: number | null | undefined): boolean =>
     percent !== null && percent !== undefined && percent < LOW_VITAL_THRESHOLD_PERCENT;
+
+/**
+ * Returns an accelerating CSS pulse duration (e.g. `1.4s` down to `0.35s`) as a vital drops
+ * below 40%, or `null` when the vital is healthy enough not to blink.
+ */
+export const getLowVitalPulseDuration = (percent: number | null | undefined): string | null => {
+    if (percent === null || percent === undefined || percent >= PROMPT_BLINK_THRESHOLD_PERCENT) {
+        return null;
+    }
+    const clamped = Math.max(0, Math.min(PROMPT_BLINK_THRESHOLD_PERCENT, percent));
+    const ratio = clamped / PROMPT_BLINK_THRESHOLD_PERCENT; // 1 near 40%, 0 at 0%
+    const seconds = 0.35 + ratio * 1.25; // 0.35s (critical) -> 1.60s (early low)
+    return `${seconds.toFixed(2)}s`;
+};
 
 // --- Logic Section ---
 const STATUS_PERCENT: Record<VitalKind, Record<string, number>> = {

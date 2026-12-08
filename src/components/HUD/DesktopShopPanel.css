@@ -6,6 +6,9 @@
 }
 .desktop-shop-heading { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 10px 24px; color: var(--accent); }
 .desktop-shop-heading button { border: 0; background: transparent; color: inherit; font-size: 22px; cursor: pointer; }
+.desktop-shop-heading .shop-sell-loot, .mobile-terminal-picker-header .shop-sell-loot { margin-left:auto; margin-right:12px; border:0; background:transparent; color:var(--accent, #eab308); font:inherit; cursor:pointer; white-space:nowrap; }
+.shop-sell-loot:disabled { opacity:.5; cursor:default; }
+.shop-cargo-status { padding:4px 12px; color:var(--text-dim); font:11px var(--font-mono,monospace); }
 .desktop-shop-views { display:flex; gap:4px; padding:4px 12px; }
 .desktop-shop-views button { flex:1; min-height:36px; padding:6px 9px; border:0; background:transparent; color:var(--text-dim); font:11px var(--font-mono,monospace); cursor:pointer; }
 .desktop-shop-views button:is(:hover,:focus-visible,[aria-pressed="true"]) { color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); }

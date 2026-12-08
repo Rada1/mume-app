@@ -122,16 +122,20 @@ export const useCommandTreeController = (initialScope: UnifiedCommandActionScope
         const stateGroup = button.inlineSubgroup;
         const commandValue = button.command.trim().toLowerCase().split(/\s+/).at(-1) || '';
         const positionValues: Record<string, string> = {
-            stand: 'standing', sit: 'sitting', rest: 'resting', sleep: 'sleeping'
+            wake: 'resting', stand: 'standing', sit: 'sitting', rest: 'resting', sleep: 'sleeping'
         };
-        const value = stateGroup === 'Position' ? positionValues[button.command.trim().toLowerCase()] : commandValue;
+        const cmdLower = button.command.trim().toLowerCase();
+        const value = stateGroup === 'Position' ? positionValues[cmdLower] : commandValue;
         if (stateGroup !== 'Mood' || value !== 'berserk') clearBerserkConfirmation();
         if (stateGroup === 'Position') {
-            if (!useTacticalCommandPrefixStore.getState().prefix) {
-                if ((game.playerPosition || '').toLowerCase() === 'sleeping' && value !== 'sleeping') game.executeCommand('wake');
-                game.setPlayerPosition(value);
+            const hasPrefix = Boolean(useTacticalCommandPrefixStore.getState().prefix);
+            if (!hasPrefix) {
+                if ((game.playerPosition || '').toLowerCase() === 'sleeping' && cmdLower !== 'wake' && value !== 'sleeping') game.executeCommand('wake');
+                if (cmdLower === 'wake') game.setPlayerPosition('standing');
+                else if (value) game.setPlayerPosition(value);
             }
             game.executeCommand(applyTacticalCommandPrefix(button.command));
+            if (!hasPrefix && cmdLower === 'wake') game.executeCommand('stand');
         } else if (stateGroup === 'Mood') {
             if (value === 'berserk' && (game.mood || '').toLowerCase() !== 'berserk') {
                 if (!isBerserkConfirmationPending) {

@@ -1,0 +1,285 @@
+/* CommandIntentHeader.css — Compact colored intent section headers inside command menus */
+
+.desktop-command-category-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 8px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid rgba(212, 162, 52, 0.22);
+    color: var(--text-primary, #f4f1e8);
+    user-select: none;
+    pointer-events: none;
+}
+
+.desktop-command-category-header .desktop-command-category-icon {
+    display: block !important;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    color: #f0c966;
+    opacity: 1;
+}
+
+.desktop-command-category-header-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    color: #f4f1e8;
+}
+
+.app-container.light-mode .desktop-command-category-header {
+    border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+
+.app-container.light-mode .desktop-command-category-header .desktop-command-category-icon {
+    color: inherit;
+    opacity: 0.8;
+}
+
+.mobile-tile-command-picker header.mobile-tile-picker-header {
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 4px 6px 6px;
+    margin-bottom: 2px;
+}
+
+.command-tree-branches:has(> .is-social-branch) .mobile-tile-picker-header {
+    display: none;
+}
+
+.held-direction-actions-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.held-direction-actions-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode) .command-tree-mobile-readability-popup .command-tree-held-direction-actions {
+    display: flex !important;
+    flex-direction: column;
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 12px !important;
+    padding: 6px !important;
+    overflow: hidden;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode) .command-tree-mobile-readability-popup .command-tree-held-direction-actions .command-tree-section-commands > .command-tree-row {
+    height: auto !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    background: #1c1c22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    justify-content: center;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode) .command-tree-mobile-readability-popup .command-tree-held-direction-actions .command-tree-section-commands > .command-tree-row:is(:active, :focus-visible, .mobile-target-held-hover, .mobile-target-command-sent) {
+    background: rgba(212, 162, 52, 0.26) !important;
+    border-color: rgba(240, 201, 102, 0.65) !important;
+    box-shadow: 0 0 12px -3px rgba(212, 162, 52, 0.55) !important;
+}
+
+.command-intent-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.command-intent-group + .command-intent-group {
+    margin-top: 6px;
+}
+
+.command-intent-group-header {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px 1px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--intent-color, #a1a1aa);
+    opacity: 0.85;
+    user-select: none;
+    pointer-events: none;
+}
+
+.command-intent-group-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--intent-color, #a1a1aa);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--intent-color, #a1a1aa) 60%, transparent);
+    flex: 0 0 auto;
+}
+
+.mobile-tile-command-choices .command-intent-group {
+    width: 100%;
+    gap: 4px;
+}
+
+.mobile-tile-command-choices .command-intent-group + .command-intent-group {
+    margin-top: 8px;
+}
+
+.mobile-tile-command-choices .command-intent-group-header {
+    padding: 2px 4px 1px;
+    font-size: 9px;
+}
+
+.mobile-tile-extra-commands .command-intent-group {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.mobile-tile-extra-commands .command-intent-group-header {
+    grid-column: 1 / -1;
+}
+
+.command-intent-grid-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 10px;
+    padding: 2px 4px 0;
+    flex: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+.command-intent-grid-key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--intent-color, #a1a1aa);
+    opacity: 0.85;
+}
+
+/* --- Combat-ready crimson glow for offensive orbs, menu buttons, and dots --- */
+@keyframes combat-ready-orb-glow {
+    0%, 100% { box-shadow: 0 0 10px -1px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.16); }
+    50% { box-shadow: 0 0 17px 0 rgba(239, 68, 68, 0.72), inset 0 0 12px rgba(239, 68, 68, 0.28); }
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[data-combat-ready="true"] .desktop-command-category-icon,
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell[data-combat-ready="true"]:not(.is-unavailable) .desktop-command-category-icon {
+    border-color: rgba(248, 113, 113, 0.68) !important;
+    background: radial-gradient(circle at 50% 40%, rgba(239, 68, 68, 0.18), rgba(20, 20, 24, 0.94)) !important;
+    color: #fca5a5 !important;
+    animation: combat-ready-orb-glow 2.6s ease-in-out infinite;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-command-category-list .desktop-command-pin-row:has([data-combat-ready="true"]),
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-choices button[data-combat-ready="true"]:not([aria-pressed="true"]):not(:active) {
+    border-color: rgba(248, 113, 113, 0.46) !important;
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(28, 28, 34, 0.96) 65%) !important;
+    box-shadow: 0 0 12px -3px rgba(239, 68, 68, 0.52) !important;
+}
+
+:is(.command-intent-group-header, .command-intent-grid-key-item)[data-combat-ready="true"] {
+    opacity: 1;
+}
+
+:is(.command-intent-group-header, .command-intent-grid-key-item)[data-combat-ready="true"] .command-intent-group-dot {
+    background: #f87171;
+    box-shadow: 0 0 8px 1px rgba(239, 68, 68, 0.92);
+}
+
+[data-combat-ready="true"] :is(.mobile-command-target-indicator, .command-tree-target-crosshair) {
+    color: #f87171;
+    filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.88));
+}
+
+.app-container.performance-mode [data-combat-ready="true"] .desktop-command-category-icon {
+    animation: none !important;
+    box-shadow: 0 0 12px -1px rgba(239, 68, 68, 0.55) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-combat-ready="true"] .desktop-command-category-icon,
+    .mobile-orb-swipe-dot[data-combat-ready="true"] {
+        animation: none !important;
+        box-shadow: 0 0 12px -1px rgba(239, 68, 68, 0.55) !important;
+    }
+}
+
+/* --- Live per-direction mobile orb swipe dots (glow crimson when offensive in combat) --- */
+.mobile-orb-swipe-dots { display: none; }
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-orb-swipe-dots {
+    display: block;
+    position: absolute;
+    top: 17px;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.mobile-orb-swipe-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.34);
+    transform: translate(-50%, -50%) translate(var(--dot-x, 0px), var(--dot-y, 0px));
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, width 0.14s ease, height 0.14s ease;
+}
+
+.mobile-orb-swipe-dot[data-dir="up"]    { --dot-x: 0px;   --dot-y: -21px; }
+.mobile-orb-swipe-dot[data-dir="ne"]    { --dot-x: 15px;  --dot-y: -15px; }
+.mobile-orb-swipe-dot[data-dir="right"] { --dot-x: 21px;  --dot-y: 0px; }
+.mobile-orb-swipe-dot[data-dir="se"]    { --dot-x: 15px;  --dot-y: 15px; }
+.mobile-orb-swipe-dot[data-dir="down"]  { --dot-x: 0px;   --dot-y: 21px; }
+.mobile-orb-swipe-dot[data-dir="sw"]    { --dot-x: -15px; --dot-y: 15px; }
+.mobile-orb-swipe-dot[data-dir="left"]  { --dot-x: -21px; --dot-y: 0px; }
+.mobile-orb-swipe-dot[data-dir="nw"]    { --dot-x: -15px; --dot-y: -15px; }
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tile:is(:active, .is-swipe-feedback) .mobile-orb-swipe-dot:not([data-combat-ready="true"]):not([data-swiped="true"]) {
+    background: rgba(240, 201, 102, 0.65);
+}
+
+.mobile-orb-swipe-dot[data-combat-ready="true"] {
+    width: 3.5px; height: 3.5px; background: #f87171;
+    box-shadow: 0 0 5px 0.5px rgba(239, 68, 68, 0.75);
+}
+
+@keyframes mobile-orb-dot-swipe-pop {
+    0%   { transform: translate(-50%, -50%) translate(var(--dot-x, 0px), var(--dot-y, 0px)) scale(1); }
+    45%  { transform: translate(-50%, -50%) translate(calc(var(--dot-x, 0px) * 1.12), calc(var(--dot-y, 0px) * 1.12)) scale(2.6); }
+    100% { transform: translate(-50%, -50%) translate(calc(var(--dot-x, 0px) * 1.08), calc(var(--dot-y, 0px) * 1.08)) scale(2.0); }
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-orb-swipe-dot[data-swiped="true"] {
+    width: 3.5px; height: 3.5px;
+    background: var(--dot-color, #f0c966);
+    box-shadow: 0 0 10px 2px var(--dot-color, #f0c966), 0 0 3px 0.5px #fff;
+    animation: mobile-orb-dot-swipe-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    z-index: 3;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-swipe-edge {
+    display: none !important;
+}

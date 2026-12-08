@@ -8,9 +8,9 @@ import { useGame, useUI, useVitals } from '../../context/GameContext';
 import { KeywordEditModal } from '../Modals/KeywordEditModal';
 import { LibraryModal } from '../Modals/LibraryModal';
 import { extractMumeKeyword } from '../../utils/gameUtils';
+import { isDesktopTargetWorkspaceRequest } from '../../utils/popoverPanelUtils';
 
 
-import { useSettingsStore } from '../../stores/useSettingsStore';
 
 const SettingsModal = React.lazy(() => import('../Modals/SettingsModal'));
 const SetManagerModal = React.lazy(() => import('../Modals/SetManagerModal'));
@@ -130,16 +130,20 @@ export const ModalsLayer: React.FC<ModalsLayerProps> = ({
     // Global click-outside to close popovers
     React.useEffect(() => {
         const handleClickOutside = (event: PointerEvent) => {
-            if (!popoverState) return;
+            if (!popoverState || popoverState.sceneInlineTarget) return;
             if (popoverState.type === 'help-card') return; // Exclude help card from global click-outside closure
             // Floating inspection reports stay open while other client panels are used.
             if (document.querySelector('[data-floating-panel="details"]')) return;
             const target = event.target as Node;
 
+            if (isDesktopTargetWorkspaceRequest(popoverState) && target instanceof Element &&
+                (!target.closest('.message-log') || target.closest('.command-dock-row, .command-tree-v2, .mobile-terminal-top-rows, .mobile-terminal-grid, .movement-pad'))) return;
+
             // Don't close if clicking inside the popover
             // Don't close if clicking inside the popover or on an inline button
             if (popoverRef.current && popoverRef.current.contains(target)) return;
-            if (target instanceof Element && target.closest('.desktop-target-workspace')) return;
+            if (target instanceof Element && target.closest('.desktop-target-workspace, .mobile-inline-prediction-actions, .mobile-prediction-inline-actions')) return;
+            if (target instanceof Element && (target.closest('.mobile-terminal-strip') || target.closest('.mobile-terminal-entity-sheet'))) return;
             if (target instanceof HTMLElement && target.closest('.unified-command-panel')) return;
             if (target instanceof HTMLElement && (target.closest('.inline-btn') || target.closest('.popover-inspection-panel'))) return;
 
@@ -278,7 +282,7 @@ export const ModalsLayer: React.FC<ModalsLayerProps> = ({
 
             <DesktopTargetWorkspaceHost/>
             <PopoverManager
-                popoverState={popoverState}
+                popoverState={popoverState?.sceneInlineTarget ? null : popoverState}
                 setPopoverState={setPopoverState}
                 popoverRef={popoverRef}
                 buttons={btn.buttons}

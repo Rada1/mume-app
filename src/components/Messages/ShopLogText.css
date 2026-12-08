@@ -1,6 +1,21 @@
 /** @file ShopLogText.css — Overrides narrative dimming for structured shop stock text. */
 
 /* --- Shop Row Emphasis --- */
+.message-content .shop-log-stock {
+    display: grid;
+    grid-template-columns: 4.5ch minmax(0, 1fr) 4ch auto;
+    align-items: baseline;
+    gap: 1ch;
+    width: 100%;
+    max-width: 80ch;
+}
+.message-content .shop-log-stock .shop-log-number { text-align: right; }
+.message-content .shop-log-stock .shop-log-name { grid-column: 2; min-width: 0; }
+.message-content .shop-log-stock .shop-log-quantity { grid-column: 3; text-align: right; }
+.message-content .shop-log-stock .shop-log-price { grid-column: 4; white-space: nowrap; }
+.message-content .shop-log-row .shop-coin-g { color: #eab308; }
+.message-content .shop-log-row .shop-coin-s { color: #94a3b8; }
+.message-content .shop-log-row .shop-coin-c { color: #c27848; }
 .message-content .shop-log-row,
 .message-content .shop-log-row span {
     opacity: 1 !important;
@@ -8,7 +23,7 @@
 
 .message-content .shop-log-row .shop-log-name {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: 400;
 }
 
 .message-content .shop-log-row .shop-log-price {

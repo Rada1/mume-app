@@ -1,0 +1,62 @@
+/** @file DesktopStatsOrganization.css - Organize desktop character status into readable groups. */
+
+/* --- Desktop state and movement groups --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .obsidian-quick-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start;
+    gap: 8px 14px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-state-row,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-movement-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 4px 8px;
+    min-width: 0;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-state-row > button,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-movement-row > button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    width: 100%;
+    height: 32px;
+    min-width: 0;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--desktop-control-panel, #141418) 84%, white 4%);
+    box-shadow: none;
+    font-size: 10px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-state-row > button > span,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-movement-row > button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 10px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-state-row > button > strong,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings-movement-row > button > strong {
+    flex: none;
+    font-size: 10px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .retro-condition-groups-row {
+    grid-column: 1 / -1;
+    padding: 5px 2px 0;
+    border-top: 1px solid var(--character-dock-line, #ffffff14);
+}
+
+/* --- Lower the desktop prompt within its reserved command row --- */
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) .command-dock-shell:has(#command-dock-bar) .command-dock-input-main {
+    padding: 12px 12px 0 !important;
+}

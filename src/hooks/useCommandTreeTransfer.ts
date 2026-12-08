@@ -99,7 +99,13 @@ export const useCommandTreeTransfer = (controller: ReturnType<typeof useCommandT
             : `${verb} ${selected!.value} ${destination.value}`;
         controller.game.handleButtonClick({...command, actionType: 'command', command: syntax}, event);
     };
-    return {sources, selected, sections, chooseSource, previewDestination, recipientColor, transfer, disabled, label, preposition: give ? 'to' : 'into',
+    const transferDirect = (source: CommandTargetSuggestion, destination: CommandTargetSuggestion, event: MouseEvent) => {
+        if (controller.isHelpMode) { controller.executeHelp(verb); return; }
+        if (disabled || source.key === destination.key || (source.objectId && source.objectId === destination.objectId)) return;
+        controller.dismissOutputs();
+        controller.game.handleButtonClick({...command, actionType: 'command', command: `${verb} ${source.value} ${destination.value}`}, event);
+    };
+    return {sources, selected, containers, sections, chooseSource, previewDestination, recipientColor, transfer, transferDirect, disabled, label, preposition: give ? 'to' : 'into',
         currencies: give ? GIVE_CURRENCIES : [], currency, chooseCurrency, amount, amountValid,
         amountSelected, updateAmount, chooseAmount, confirmAmount,
         destinationLabel: give ? 'Give recipients in this room' : 'Put destination containers',

@@ -28,7 +28,12 @@ function composite(foreground: FastMapBackground, alpha: number, background: Fas
 }
 
 export function readMapBackground(canvas: HTMLCanvasElement): FastMapBackground {
-  const appBackground = parseColor(getComputedStyle(canvas).getPropertyValue('--bg-app'))?.color ?? DEFAULT_MAP_BACKGROUND;
+  const styles = getComputedStyle(canvas);
+  const retroBg = canvas.closest('.app-container.retro-mode:not(.light-mode)')
+    ? parseColor(styles.getPropertyValue('--retro-bg'))?.color
+    : null;
+  const appBackground = retroBg ?? parseColor(styles.getPropertyValue('--bg-app'))?.color ?? DEFAULT_MAP_BACKGROUND;
+  if (canvas.closest('.app-container.obsidian-mode:not(.light-mode):not(.is-mobile)')) return appBackground;
   const logBackdrop = document.querySelector<HTMLElement>('.log-opaque-backdrop');
   if (!logBackdrop) return appBackground;
   const logColor = parseColor(getComputedStyle(logBackdrop).backgroundColor);

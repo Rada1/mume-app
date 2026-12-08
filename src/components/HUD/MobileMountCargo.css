@@ -1,0 +1,10 @@
+/** @file MobileMountCargo.css - Compact cargo chooser for the right picker column. */
+.mobile-mount-cargo {display:flex; flex-direction:column; flex:1; min-height:0; height:100%;}
+.mobile-mount-cargo-top,.mobile-mount-cargo-footer {display:flex; gap:4px; flex:none; align-items:center;}
+.mobile-mount-cargo-footer {border-top:1px solid var(--retro-border, #24211c); padding:4px 2px 0;}
+.mobile-mount-cargo-top button,.mobile-mount-cargo-items button {min-height:30px; padding:4px 8px; background:transparent; border:0; color:inherit; font:inherit; font-size:11px; text-align:left;}
+.mobile-mount-cargo-footer button {min-height:30px; padding:4px 6px; background:transparent; border:1px solid var(--retro-border, #24211c); color:inherit; font:inherit; font-size:10px; white-space:nowrap;}
+.mobile-mount-cargo-footer button[aria-pressed=true],.mobile-mount-cargo-items button[aria-pressed=true] {color:var(--retro-accent,#e4c774); background:var(--retro-surface-active,#292620); border-color:var(--retro-accent,#e4c774);}
+.mobile-mount-cargo-footer .mobile-mount-cargo-run {margin-left:auto;}
+.mobile-mount-cargo-items {display:flex; flex-direction:column; overflow-y:auto; flex:1; min-height:0;}
+.mobile-mount-cargo-empty,.mobile-mount-cargo-status {padding:6px 8px; font-size:11px; color:var(--retro-dim,#888);}

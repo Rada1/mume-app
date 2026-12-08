@@ -27,6 +27,7 @@ export function useViewport(
     // Viewport measurement refs
     const lastWidthRef = useRef<number>(0);
     const baseHeightRef = useRef<number>(0);
+    const lastFullscreenRef = useRef<boolean>(Boolean(typeof document !== 'undefined' && document.fullscreenElement));
 
     useEffect(() => {
         const handleResize = () => setWindowWidth(window.innerWidth);
@@ -137,20 +138,25 @@ export function useViewport(
         const currentWidth = viewport.width;
 
         // --- Robust Base Height Detection ---
+        const isFullscreen = Boolean(document.fullscreenElement);
+        const fullscreenChanged = isFullscreen !== lastFullscreenRef.current;
+        if (fullscreenChanged) {
+            lastFullscreenRef.current = isFullscreen;
+            baseHeightRef.current = 0;
+        }
         const widthChanged = Math.abs(currentWidth - lastWidthRef.current) > 50;
         const isFocusableActive = document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA';
 
-        if (!isFocusableActive || baseHeightRef.current === 0 || widthChanged) {
-            if (currentHeight > 500 || widthChanged || baseHeightRef.current === 0) {
+        if (!isFocusableActive || baseHeightRef.current === 0 || widthChanged || fullscreenChanged) {
+            if (currentHeight > 500 || widthChanged || fullscreenChanged || baseHeightRef.current === 0) {
                 const screenHeight = window.screen.height;
                 const isProbablyKeyboardOpenAtMount = isFocusableActive && currentHeight < screenHeight * 0.7;
 
                 if (isProbablyKeyboardOpenAtMount) {
                     baseHeightRef.current = screenHeight - 100;
-                } else {
-                    if (widthChanged || currentHeight > baseHeightRef.current) {
-                        baseHeightRef.current = currentHeight;
-                    }
+                } else if (widthChanged || fullscreenChanged || baseHeightRef.current === 0 || currentHeight > baseHeightRef.current
+                    || (!isFocusableActive && baseHeightRef.current - currentHeight <= 200)) {
+                    baseHeightRef.current = currentHeight;
                 }
                 lastWidthRef.current = currentWidth;
             }
@@ -158,7 +164,10 @@ export function useViewport(
 
         const heightDrop = baseHeightRef.current - currentHeight;
         const threshold = isPhysicalLandscape ? 40 : 60;
-        const isKeyboardPhysicallyPresent = heightDrop > threshold || (baseHeightRef.current > 0 && currentHeight < baseHeightRef.current * 0.8) || (isFocusableActive && currentHeight < window.screen.height * 0.65);
+        const isKeyboardPhysicallyPresent = (isFocusableActive && heightDrop > threshold)
+            || heightDrop > 200
+            || (baseHeightRef.current > 0 && currentHeight < baseHeightRef.current * 0.72)
+            || (isFocusableActive && currentHeight < window.screen.height * 0.65);
 
         const targetState = isKeyboardPhysicallyPresent;
 
@@ -175,13 +184,22 @@ export function useViewport(
             window.visualViewport.addEventListener('scroll', updateHeight);
         }
 
+        let fullscreenTimer: number | null = null;
+        const onFullscreenChange = () => {
+            baseHeightRef.current = 0;
+            updateHeight();
+            if (fullscreenTimer !== null) window.clearTimeout(fullscreenTimer);
+            fullscreenTimer = window.setTimeout(() => { fullscreenTimer = null; baseHeightRef.current = 0; updateHeight(); }, 180);
+        };
         window.addEventListener('resize', updateHeight);
         window.addEventListener('orientationchange', updateHeight);
         window.addEventListener('focusin', updateHeight);
         window.addEventListener('focusout', updateHeight);
+        document.addEventListener('fullscreenchange', onFullscreenChange);
         updateHeight();
 
         return () => {
+            if (fullscreenTimer !== null) window.clearTimeout(fullscreenTimer);
             if (window.visualViewport) {
                 window.visualViewport.removeEventListener('resize', updateHeight);
                 window.visualViewport.removeEventListener('scroll', updateHeight);
@@ -190,6 +208,7 @@ export function useViewport(
             window.removeEventListener('orientationchange', updateHeight);
             window.removeEventListener('focusin', updateHeight);
             window.removeEventListener('focusout', updateHeight);
+            document.removeEventListener('fullscreenchange', onFullscreenChange);
         };
     }, [updateHeight]);
 

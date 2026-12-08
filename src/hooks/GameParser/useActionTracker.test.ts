@@ -143,4 +143,52 @@ describe('useActionTracker - onGet and onDrop', () => {
             rawText: '<worn across back> an elven longbow'
         });
     });
+
+    it('adds removed boots to inventory even when equipment has not been synced yet', () => {
+        let inventoryLines: DrawerLine[] = [];
+        let eqLines: DrawerLine[] = [];
+        const setInventoryLines = vi.fn((update: DrawerLine[] | ((previous: DrawerLine[]) => DrawerLine[])) => {
+            inventoryLines = typeof update === 'function' ? update(inventoryLines) : update;
+        });
+        const setEqLines = vi.fn((update: DrawerLine[] | ((previous: DrawerLine[]) => DrawerLine[])) => {
+            eqLines = typeof update === 'function' ? update(eqLines) : update;
+        });
+        const deps = createDeps({ inventoryLines, eqLines, setInventoryLines, setEqLines });
+        const { result } = renderHook(() => useActionTracker(deps));
+        const response = 'You stop using a fine pair of soft leather boots.';
+
+        result.current.trackAction(response, response, response.toLowerCase());
+
+        expect(inventoryLines).toHaveLength(1);
+        expect(inventoryLines[0]).toMatchObject({
+            text: 'a fine pair of soft leather boots',
+            context: 'boots',
+            isItem: true,
+            cmd: 'inventorylist'
+        });
+        expect(eqLines).toHaveLength(0);
+    });
+
+    it('matches worn boots with condition suffixes and clears worn prefix on remove', () => {
+        let inventoryLines: DrawerLine[] = [];
+        let eqLines: DrawerLine[] = [{
+            id: 'boots-1', stableId: 'boots-1', text: 'a fine pair of soft leather boots (flawless)',
+            html: 'a fine pair of soft leather boots (flawless)', isItem: true, prefix: '<worn on feet>', context: 'boots'
+        }];
+        const setInventoryLines = vi.fn((update: DrawerLine[] | ((previous: DrawerLine[]) => DrawerLine[])) => {
+            inventoryLines = typeof update === 'function' ? update(inventoryLines) : update;
+        });
+        const setEqLines = vi.fn((update: DrawerLine[] | ((previous: DrawerLine[]) => DrawerLine[])) => {
+            eqLines = typeof update === 'function' ? update(eqLines) : update;
+        });
+        const deps = createDeps({ inventoryLines, eqLines, setInventoryLines, setEqLines });
+        const { result } = renderHook(() => useActionTracker(deps));
+        const response = 'You stop using a fine pair of soft leather boots.';
+
+        result.current.trackAction(response, response, response.toLowerCase());
+
+        expect(eqLines).toHaveLength(0);
+        expect(inventoryLines).toHaveLength(1);
+        expect(inventoryLines[0]).toMatchObject({ id: 'boots-1', cmd: 'inventorylist', prefix: undefined });
+    });
 });

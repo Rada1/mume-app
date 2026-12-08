@@ -7,6 +7,8 @@
 import React, { FC, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { StateOption } from '../../utils/playerStateOptions';
+import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
+import { matchesTutorialCommand } from '../../utils/tutorialHintCommands';
 import './ThisIsYouStatePill.css';
 
 export type { StateOption } from '../../utils/playerStateOptions';
@@ -43,6 +45,7 @@ export const ThisIsYouStatePill: FC<ThisIsYouStatePillProps> = ({
     confirmMessage
 }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const tutorialCommand = useTutorialHintCommand();
     const [pendingConfirmationValue, setPendingConfirmationValue] = useState<string | null>(null);
     const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -158,6 +161,7 @@ export const ThisIsYouStatePill: FC<ThisIsYouStatePillProps> = ({
                                 return <div className="this-is-you-option-anchor" key={option.value}>
                                     <button
                                         type="button"
+                                        data-tutorial-highlight={!disabled && matchesTutorialCommand(option.command, tutorialCommand) || undefined}
                                         className={`disposition-option${isActive ? ' active' : ''}${isPending ? ' is-confirmation-pending' : ''}`}
                                         aria-pressed={isActive}
                                         disabled={disabled}
@@ -172,6 +176,7 @@ export const ThisIsYouStatePill: FC<ThisIsYouStatePillProps> = ({
             ) : <>
             <button
                 type="button"
+                data-tutorial-highlight={!disabled && !isOpen && options.some(option => matchesTutorialCommand(option.command, tutorialCommand)) || undefined}
                 className={`this-is-you-pill accent-${accentColor}${isOpen ? ' is-active' : ''}`}
                 onClick={() => {
                     onInteract?.();
@@ -197,6 +202,7 @@ export const ThisIsYouStatePill: FC<ThisIsYouStatePillProps> = ({
                             <div className="this-is-you-option-anchor" key={option.value}>
                             <button
                                 type="button"
+                                data-tutorial-highlight={!disabled && matchesTutorialCommand(option.command, tutorialCommand) || undefined}
                                 role="option"
                                 aria-selected={isSelected}
                                 className={`this-is-you-popover-item${isSelected ? ' is-selected' : ''}${isPending ? ' is-confirmation-pending' : ''}`}

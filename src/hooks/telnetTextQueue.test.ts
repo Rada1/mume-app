@@ -43,10 +43,11 @@ it('keeps cheap short replies synchronous without scheduling timers', async () =
 
 it('preserves line order when worker tokenization fails during a large reply', async () => {
     vi.spyOn(parserWorkerClient, 'tokenize').mockRejectedValue(new Error('unavailable'));
-    const lines = Array.from({length: 30}, (_, index) => `line ${index}`);
+    const lines = Array.from({length: 80}, (_, index) => `line ${index}`);
     const received: string[] = [];
     await processIncomingTextChunk(lines, () => ({}), line => received.push(line), false);
     expect(received).toEqual(lines);
+    expect(parserWorkerClient.tokenize).toHaveBeenCalled();
 });
 
 it('measures direct tokenization and line handlers and clears their samples on reset', async () => {
@@ -64,4 +65,13 @@ it('measures direct tokenization and line handlers and clears their samples on r
     perfMonitor.resetPeaks();
     expect(perfMonitor.getSnapshot().lineHandlingMaxMs).toBe(0);
     expect(perfMonitor.getSnapshot().parserSyncMaxMs).toBe(0);
+});
+
+it('avoids worker round trips for ordinary room bursts', async () => {
+    const worker = vi.spyOn(parserWorkerClient, 'tokenize');
+    const lines = Array.from({length: 24}, (_, index) => `line ${index}`);
+    const received: string[] = [];
+    await processIncomingTextChunk(lines, () => ({}), line => received.push(line), false);
+    expect(received).toEqual(lines);
+    expect(worker).not.toHaveBeenCalled();
 });

@@ -186,6 +186,8 @@ export interface MapData {
   byServerId: Map<number, number>;
   /** nameDescHash(name, desc) → room indices (see `roomsByNameDesc`). */
   byNameDesc: Map<number, number[]>;
+  /** Normalized group location name/description; -1 denotes ambiguity. */
+  byGroupLocationText?: Map<string, number>;
   /** Whole-map bounds (count = roomCount). */
   bounds: Bounds & { minZ: number; maxZ: number };
   /** Bounds of every layer that has rooms. */

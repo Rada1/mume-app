@@ -18,6 +18,7 @@ import HelpGuides from '../Settings/HelpGuides';
 import ReplaySettings from '../Settings/ReplaySettings';
 import { SpectateSettings } from '../Settings/SpectateSettings';
 import { SoundTrigger } from '../../types';
+import './RetroSettings.css';
 
 // --- Interface ---
 

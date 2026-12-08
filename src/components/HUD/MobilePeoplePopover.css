@@ -1,0 +1,41 @@
+/* --- Full-width people lists and contextual actions --- */
+.mobile-people-popover { position: relative; display: flex; flex-direction: column; height: auto; max-height: 100%; min-height: 0; background: var(--retro-bg, #080807); color: var(--retro-text, #ddd); font: var(--dynamic-log-size, 16px) var(--font-mono, monospace); }
+.mobile-people-popover .mobile-people-list { flex: 0 1 auto; padding: 4px 6px; }
+.mobile-people-tabs { display: flex; flex: none; padding: 4px; background: var(--retro-palette-panel, #12100d); }
+.mobile-people-tabs button, .mobile-people-row, .mobile-people-actions button { min-height: 36px; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.mobile-people-tabs button[aria-selected="true"], .mobile-people-tabs button[aria-pressed="true"] { color: var(--retro-accent, #e4c774); background: #302719; }
+.mobile-people-player-tabs { display: flex; margin-left: 6px; border-left: 1px solid var(--retro-palette-edge, #354a58); }
+.mobile-people-tabs .mobile-people-close { margin-left: auto; }
+.mobile-people-list { flex: 1; min-height: 0; overflow-y: auto; }
+.mobile-people-list.has-results { flex: 0 1 auto; max-height: 70%; }
+.mobile-people-results { flex: 1 1 30%; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 8px; }
+.mobile-people-result { margin-top: 1em; line-height: 1.5; }
+.mobile-people-result-command { display: inline-block; padding: 0 4px; color: var(--retro-accent, #e4c774); background: var(--retro-palette-panel, #222); }
+.mobile-people-heading { padding: 7px 10px; color: var(--retro-dim, #999); background: var(--retro-palette-panel, #12100d); }
+.mobile-people-row { display: block; width: 100%; border-bottom: 1px solid #ffffff12; }
+.mobile-people-empty { margin: 0; padding: 10px; color: var(--retro-dim, #999); }
+.mobile-people-where { padding: 8px; white-space: pre-wrap; font: inherit; }
+.mobile-people-who { white-space: pre-wrap; font: inherit; }
+.mobile-people-who-row { cursor: pointer; padding: 1px 4px; margin: 0 -4px; }
+.mobile-people-actions { position: absolute; z-index: 2; right: 8px; top: 42px; width: max-content; min-width: 110px; max-width: min(220px, 75%); max-height: calc(100% - 50px); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: var(--retro-bg, #000000); border: 1px solid var(--retro-palette-edge, #333333); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85); }
+.mobile-people-actions button { display: inline-flex; align-items: center; width: 100%; min-height: 34px; padding: 6px 4px; white-space: nowrap; }
+.mobile-people-actions button::before { content: '['; color: #555555; }
+.mobile-people-actions button::after { content: ']'; color: #555555; }
+.mobile-people-group-table { width: 100%; border-collapse: collapse; text-align: left; font: inherit; }
+.mobile-people-group-table th { padding: 5px 4px; color: var(--retro-accent, #e4c774); font-weight: normal; border-bottom: 1px solid var(--retro-palette-edge, #555); }
+.mobile-people-room-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mobile-people-group-table .mobile-people-add { border: 1px solid var(--retro-palette-edge, #354a58); padding: 3px 7px; background: var(--retro-palette-panel, #15222c); color: var(--retro-palette-text, #b9ccd6); font: inherit; cursor: pointer; }
+.mobile-people-group-table .mobile-people-add[aria-expanded="true"] { color: var(--retro-accent, #e4c774); border-color: var(--retro-accent, #e4c774); }
+.mobile-people-popover.is-group .mobile-people-actions { max-height: min(50vh, 320px); }
+.mobile-people-group-table tbody tr { cursor: pointer; }
+.mobile-people-group-table td { padding: 5px 4px; vertical-align: top; }
+.mobile-people-group-table tr.is-selected,
+.mobile-people-row.is-selected,
+.mobile-people-who-row.is-selected { background: rgba(230, 201, 110, 0.28) !important; box-shadow: inset 3px 0 0 #e6c96e; outline: 1px solid rgba(230, 201, 110, 0.85); }
+.mobile-people-group-table tr.is-selected td:first-child { color: var(--retro-accent, #e4c774); }
+.mobile-people-group-table td button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.mobile-people-group-table .mobile-people-vital { color: var(--ansi-green, #44ee44); white-space: nowrap; }
+
+/* --- Selected person actions --- */
+.mobile-people-selection-actions { display: flex; flex: none; gap: 4px; overflow-x: auto; border-top: 1px solid var(--retro-palette-edge, #334451); }
+.mobile-people-selection-actions button { min-height: 40px; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }

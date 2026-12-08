@@ -23,7 +23,7 @@
     font: 12px var(--font-mono, monospace);
 }
 .client-chrome > * { pointer-events: auto; }
-.client-time-chip, .client-menu-trigger {
+.client-time-chip, .client-menu-trigger, .client-fullscreen-trigger {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -36,6 +36,96 @@
     cursor: pointer;
 }
 .client-menu-trigger { width: 36px; flex: 0 0 36px; margin-left: 0; }
+.client-fullscreen-trigger { width: 36px; flex: 0 0 36px; margin-right: auto; }
+.client-chrome:has(.client-mobile-people-toggles) .client-fullscreen-trigger { margin-right: 0; }
+.client-mobile-people-toggles { display: flex; align-items: center; gap: 3px; margin-right: auto; }
+.client-mobile-gear-toggles { display: flex; align-items: center; gap: 3px; }
+.client-gear-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 4px 6px;
+    border: 1px solid var(--retro-border, rgba(255, 255, 255, 0.14));
+    border-radius: 0;
+    background: var(--retro-bg, var(--command-panel-surface, #211b16));
+    color: var(--retro-dim, #a79d89);
+    font: 11px var(--font-mono, monospace);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.client-gear-toggle[aria-pressed="true"] {
+    border-color: var(--retro-accent, #c9a84c);
+    background: linear-gradient(var(--retro-surface-active, #3e3020), var(--retro-surface-active, #3e3020)), #000;
+    color: var(--retro-accent, #c9a84c);
+}
+.app-container.is-mobile .client-gear-toggle { touch-action: none; }
+.mobile-log-map-info > .client-time-control.mobile-map-time-control {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 4px;
+    border: 1px solid var(--retro-border, rgba(255, 255, 255, 0.14));
+    background: var(--retro-bg, var(--command-panel-surface, #211b16));
+}
+.mobile-log-map-info > .client-time-control.mobile-map-time-control .client-time-chip {
+    min-height: 26px !important;
+    padding: 2px 6px !important;
+    justify-content: space-between;
+    font-size: 11px;
+}
+.mobile-log-map-info > .client-time-control.mobile-map-time-control .mobile-header-time {
+    gap: 4px;
+}
+.mobile-log-map-info > .client-time-control.mobile-map-time-control .mobile-header-time-current {
+    font-size: 11px;
+}
+.mobile-log-map-info > .client-time-control.mobile-map-time-control .mobile-header-time-solar {
+    display: none;
+}
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .client-time-chip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 12px;
+    gap: 2px 4px;
+}
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .mobile-header-time { grid-column: 1; grid-row: 1; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .mobile-header-time-icons { display: none; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .client-time-chevron { grid-column: 2; grid-row: 1; margin: 0; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-environment-strip--room-terrain { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-environment-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 5px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+    filter: none;
+    white-space: normal;
+}
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-room-name,
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-room-zone,
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-env-items {
+    color: #a79d89 !important;
+    font-size: 10px;
+    font-weight: 400;
+    opacity: 1;
+}
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-env-item span { display: inline !important; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-env-item .prompt-env-icon { display: none; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-room-info,
+.desktop-map-time-control:not([open]) .header-room-info { display: flex; min-width: 0; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-room-name,
+.desktop-map-time-control:not([open]) .header-room-name { flex: 0 1 auto; }
+.mobile-log-map-info > .mobile-map-time-control:not([open]) .header-room-zone,
+.desktop-map-time-control:not([open]) .header-room-zone {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.mobile-log-map-info > .mobile-map-time-control[open] .header-environment-strip--room-terrain { display: none; }
 .desktop-center-column { --client-chrome-height: 32px; }
 .client-time-chip .mobile-header-time { flex-direction: row; align-items: center; gap: 7px; }
 .client-time-chip .mobile-header-time-current { font-size: 12px; }
@@ -45,8 +135,8 @@
 .is-mobile.is-landscape .client-time-chip .mobile-header-time-solar { display: inline; }
 @media (pointer: coarse) {
     .desktop-center-column { --client-chrome-height: 40px; }
-    .client-menu-trigger, .client-time-chip { min-height: 40px; }
-    .client-menu-trigger { width: 40px; flex-basis: 40px; }
+    .client-menu-trigger, .client-time-chip, .client-fullscreen-trigger { min-height: 40px; }
+    .client-menu-trigger, .client-fullscreen-trigger { width: 40px; flex-basis: 40px; }
 }
 
 /* --- Native popovers escape log and panel clipping --- */
@@ -68,6 +158,104 @@
     scrollbar-width: thin;
 }
 .client-time-control { min-width: 0; max-width: calc(100% - 48px); background: var(--command-panel-surface, #211b16); }
+.desktop-map-time-control {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    z-index: 70010;
+    width: 460px;
+    max-width: min(460px, calc(100% - 12px));
+    border: 1px solid #383838;
+    transform: translateX(-50%);
+}
+.desktop-map-time-control:not([open]) .client-time-chip {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 6px;
+}
+.desktop-map-time-control:not([open]) {
+    position: relative;
+    inset: auto;
+    order: -1;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    transform: none;
+    border: 0;
+    border-bottom: 1px solid #383838;
+    background: #101012;
+}
+.app-container.is-desktop .left-drawer-stack .map-drawer-desktop .drawer-content:has(> .desktop-map-time-control) > .map-canvas-full-viewport {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+}
+.desktop-map-time-control:not([open]) .mobile-header-time {
+    order: 2;
+    flex: 0 0 auto;
+    min-width: 0;
+    margin-left: auto;
+}
+.desktop-map-time-control:not([open]) .mobile-header-time-icons {
+    display: none;
+}
+.desktop-map-time-control:not([open]) .client-time-chevron {
+    order: 3;
+    flex: 0 0 12px;
+}
+.desktop-map-time-control:not([open]) .header-environment-strip--room-terrain {
+    order: 1;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.desktop-map-time-control:not([open]) .header-environment-strip--room-terrain .header-environment-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    gap: 5px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+    filter: none;
+}
+.desktop-map-time-control:not([open]) .header-environment-strip--room-terrain .header-room-zone {
+    color: #a79d89 !important;
+    opacity: 1;
+    font-size: 0.65rem;
+    font-weight: 400;
+}
+.desktop-map-time-control:not([open]) .header-environment-strip--room-terrain .header-room-name {
+    color: #a79d89 !important;
+    font-weight: 400;
+}
+.desktop-map-time-control:not([open]) .header-environment-strip--room-terrain .header-env-items {
+    color: #a79d89;
+    font-size: 0.65rem;
+    font-weight: 400;
+}
+.desktop-map-time-control:not([open]) .header-environment-strip--room-terrain .header-env-item span {
+    display: inline !important;
+}
+.desktop-map-time-control:not([open]) .header-environment-strip--room-terrain .header-env-item .prompt-env-icon {
+    display: none;
+}
+.desktop-map-time-control[open] {
+    border: 1px solid #383838 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+.desktop-map-time-control[open] .client-time-chip:focus-visible {
+    outline: 0 !important;
+}
 .client-time-control[open] { width: min(360px, calc(100% - 48px)); }
 .client-time-control[open] .client-time-chip { position: relative; justify-content: center; width: 100%; padding: 14px 30px 4px; }
 .client-time-control[open] .client-time-chip .mobile-header-time-current { font-size: 22px; line-height: 1.25; }
@@ -102,6 +290,12 @@
 .client-time-expanded .header-env-item { font-size: 12px; }
 .client-time-expanded .header-room-name { font-size: 14px; white-space: normal; }
 .client-time-expanded .header-room-zone { font-size: 12px; white-space: normal; }
+.client-time-expanded .header-env-item .prompt-env-icon { display: none; }
+.client-time-expanded .header-environment-card :is(.header-room-name, .header-room-zone, .header-env-items) {
+    color: #a79d89 !important;
+    font-weight: 400 !important;
+    opacity: 1 !important;
+}
 .client-time-expanded .mobile-header-time { margin: 4px 0 0; gap: 5px; align-items: center; line-height: 1.4; }
 .client-time-expanded .mobile-header-time-current { font-size: 16px; }
 .client-time-expanded .mobile-header-time-solar { display: block; font-size: 11px; margin-top: 5px; }
@@ -143,3 +337,75 @@
     .client-menu-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .client-menu-section h3 { grid-column: 1 / -1; }
 }
+/* Shop shortcut is visible only while a shop is available. */
+:root .app-container.is-mobile .client-gear-toggle.client-shop-toggle {
+    border: 1px solid #d4a83e !important;
+    color: #f3d477 !important;
+    background: rgba(177, 120, 17, .16) !important;
+    box-shadow: 0 0 8px rgba(212, 168, 62, .3) !important;
+}
+
+/* --- Mobile Retro unified top bar with evenly spaced | dividers --- */
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome {
+    position: absolute !important;
+    inset: 0 0 auto 0 !important;
+    top: 0 !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    background: var(--retro-bg, #070709) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    gap: 0 !important;
+    align-items: center !important;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.is-landscape):not(.light-mode) .client-chrome {
+    position: fixed !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome :is(.client-mobile-people-toggles, .client-mobile-gear-toggles) {
+    display: contents !important;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome .client-gear-toggle {
+    position: relative !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    text-align: center !important;
+    justify-content: center !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--retro-deck-dim, #9c968b) !important;
+    padding: 8px 4px !important;
+    font-family: var(--font-mono, ui-monospace, monospace) !important;
+    font-size: 12px !important;
+    box-shadow: none !important;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome .client-gear-toggle.client-shop-toggle {
+    color: #f4f4f6 !important;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome .client-gear-toggle::after {
+    content: '|';
+    position: absolute;
+    right: -2px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome .client-mobile-gear-toggles > .client-gear-toggle:last-child::after {
+    content: none;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome .client-gear-toggle[aria-pressed="true"] {
+    color: var(--retro-accent, #e4c36c) !important;
+    box-shadow: inset 0 -2px 0 var(--retro-accent, #e4c36c) !important;
+}
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome :is(.client-fullscreen-trigger, .client-menu-trigger) {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-height: 36px !important;
+}
+
+

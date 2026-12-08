@@ -31,9 +31,10 @@ export const useCommandPractice = (activeState: PopoverState, visible: boolean, 
         game.executeCommand, detectedGuildmaster, open);
     const [search, setSearch] = useState('');
     const [outputOpen, setOutputOpen] = useState(false);
+    const [selectedSkillName, setSelectedSkillName] = useState<string | null>(null);
     const roomKey = `${room.mapId ?? room.roomNum}:${room.roomName}`;
     useEffect(() => {
-        setOutputOpen(false); setSearch('');
+        setOutputOpen(false); setSearch(''); setSelectedSkillName(null);
         if (activeState.entityId?.startsWith('command-ability:')) ui.setPopoverState({
             x: 0, y: 0, type: 'menu', entityId: 'command-panel-room', category: 'cat-room', setId: 'cat-room',
             isRoomDescription: true, context: room.roomName, displayName: room.roomName || 'Room'
@@ -44,9 +45,12 @@ export const useCommandPractice = (activeState: PopoverState, visible: boolean, 
     }, [open, guild.hasGuildmaster, roomKey, panelData.request]);
     const skills = useMemo(() => ((guild.hasGuildmaster ? guild.available : !data?.isAtGuildmaster) ? [...(data?.skills || [])] : [])
         .sort((a, b) => a.name.localeCompare(b.name)), [data, guild.available, guild.hasGuildmaster]);
-    const isAbilitySelected = Boolean(activeState.entityId?.startsWith('command-ability:'));
-    const selected = isAbilitySelected
-        ? skills.find(skill => skill.name.toLowerCase() === activeState.context?.toLowerCase()) || null : null;
+    const abilitySource = activeState.entityId?.startsWith('command-ability:')
+        ? activeState
+        : (ui.popoverState?.entityId?.startsWith('command-ability:') ? ui.popoverState : null);
+    const selected = (selectedSkillName ? skills.find(skill => skill.name.toLowerCase() === selectedSkillName.toLowerCase()) || null : null)
+        || (abilitySource ? skills.find(skill => skill.name.toLowerCase() === abilitySource.context?.toLowerCase()) || null : null);
+    const isAbilitySelected = Boolean(selected || abilitySource);
     const groups = useMemo(() => {
         const query = search.trim().toLowerCase();
         const classes = ['Ranger', 'Thief', 'Warrior', 'Mage', 'Cleric', 'Other'];
@@ -72,6 +76,7 @@ export const useCommandPractice = (activeState: PopoverState, visible: boolean, 
     };
     const selectSkill = (skill: PracticeSkill) => {
         if (!skills.some(known => known.name === skill.name)) return;
+        setSelectedSkillName(skill.name);
         activate(); game.clearObjectSelection();
         ui.setPopoverState({ x: 0, y: 0, type: 'menu', category: 'command-ability', setId: 'command-ability',
             entityId: `command-ability:${skill.name.toLowerCase()}`, context: skill.name, displayName: skill.name });

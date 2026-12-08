@@ -1,0 +1,38 @@
+/** @file retroDesktopCommands.css — Plain terminal surfaces for desktop command menus. */
+
+/* --- Command panels and their portaled movement menus --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile) :is(.command-tree-dock-popup, .desktop-command-category-branch, .command-tree-branch, .desktop-swipe-grid-wrap),
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile)) :is(.desktop-map-movement-menu, .desktop-command-slot-picker) {
+    background: var(--retro-palette-panel, #08080a) !important;
+    background-image: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    text-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile) :is(.desktop-command-category-branch, .command-tree-branch),
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile)) .desktop-map-movement-menu {
+    border: 1px solid #555 !important;
+}
+
+/* --- Flat command slots and movement controls --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile) :is(.desktop-swipe-cell, .desktop-swipe-overflow-list > button, .desktop-swipe-overflow-list > div, .desktop-command-arrange-toggle, .command-tree-direction-cell),
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile)) .desktop-map-movement-menu .command-tree-direction-cell {
+    border: 1px solid #333 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile) :is(.desktop-swipe-cell, .desktop-swipe-overflow-list > button, .desktop-swipe-overflow-list > div, .desktop-command-arrange-toggle, .command-tree-direction-cell):is(:hover, :focus-visible, :focus-within, .is-selected, [aria-pressed="true"]),
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile)) .desktop-map-movement-menu .command-tree-direction-cell:not(.is-unavailable):is(:hover, :focus-visible, :active) {
+    background: #242424 !important;
+    border-color: #888 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile) .desktop-swipe-overflow {
+    border-top: 1px solid #444;
+}

@@ -64,6 +64,24 @@ export function exitSources(map: MapData, room: number, dir: Dir): Uint32Array {
   return map.inFrom.subarray(map.inStart[slot]!, map.inStart[slot + 1]!);
 }
 
+/** Group packets may supply either a room name or description. */
+export function normalizeGroupLocationText(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+export function buildGroupLocationIndex(map: MapData): Map<string, number> {
+  const index = new Map<string, number>();
+  for (let room = 0; room < map.roomCount; room++) {
+    for (const text of [map.names[room] ?? '', map.descs[room] ?? '']) {
+      const key = normalizeGroupLocationText(text);
+      if (!key) continue;
+      const previous = index.get(key);
+      index.set(key, previous === undefined || previous === room ? room : -1);
+    }
+  }
+  return index;
+}
+
 /** Builds the derived indexes (incoming exits, server ids, name hash, bounds) in place. */
 export function buildIndexes(map: MapData): void {
   const n = map.roomCount;
@@ -134,4 +152,5 @@ export function buildIndexes(map: MapData): void {
     }
   }
   map.bounds = b;
+  map.byGroupLocationText = buildGroupLocationIndex(map);
 }

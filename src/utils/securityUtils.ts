@@ -39,8 +39,8 @@ export const sanitizeMumeHtml = (html: string): string => {
     const ALLOWED_TAGS = ['span', 'div', 'p', 'br', 'strong', 'em', 'b', 'i', 'code', 'a', 'img', 'h1', 'h2', 'li'];
     const STRIP_TAGS = ['header', 'object', 'roomname', 'prompt', 'mume', 'ansi'];
     const ALLOWED_ATTRS = [
-        'class', 'style', 'href', 'src', 'alt', 'title', 'draggable',
-        'data-id', 'data-mid', 'data-cmd', 'data-context', 'data-action',
+        'class', 'style', 'href', 'target', 'rel', 'src', 'alt', 'title', 'draggable',
+        'data-id', 'data-mid', 'data-cmd', 'data-context', 'data-action', 'data-help-topic',
         'data-menu-display', 'data-icon', 'data-label', 'data-color',
         'data-spit', 'data-duration', 'data-swipes', 'data-swipe-actions'
     ];

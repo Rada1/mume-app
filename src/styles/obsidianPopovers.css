@@ -1,0 +1,224 @@
+/** @file obsidianPopovers.css — Tactile Obsidian Focus Mode styling for inline target and floating popover menus. */
+
+/* --- Inline target popover shell --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-floating.is-mobile-target-workspace.is-inline-target-popover {
+    padding: 10px !important;
+    background: radial-gradient(circle at 50% 0%, #191922 0%, #111116 78%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 16px !important;
+    outline: none !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+/* --- Frameless target header & circular ghost close button --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .desktop-target-workspace-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .desktop-target-workspace-header .desktop-target-workspace-name {
+    min-height: 26px !important;
+    height: auto !important;
+    padding: 2px 4px !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--popover-entity-color, #f4f4f5);
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .desktop-target-workspace-header > button {
+    flex: 0 0 28px;
+    width: 28px;
+    min-height: 28px !important;
+    height: 28px;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #71717a;
+    font-size: 16px;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .desktop-target-workspace-header > button:is(:hover, :focus-visible) {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #f4f4f5;
+}
+
+/* --- Tactile obsidian action pills matching the command orbs --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target {
+    gap: 6px;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-actions {
+    gap: 6px;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-actions button {
+    min-height: 36px;
+    padding: 7px 11px;
+    gap: 6px;
+    border-radius: 10px !important;
+    background: radial-gradient(circle at 50% 0%, #22222b 0%, #15151a 82%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+    color: #e4e4e7;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 500;
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.18s ease, background 0.16s ease;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-actions button:is(:hover, :focus-visible) {
+    transform: translateY(-1px);
+    background: radial-gradient(circle at 50% 0%, #282834 0%, #191921 82%) !important;
+    border-color: color-mix(in srgb, currentColor 52%, rgba(255, 255, 255, 0.18)) !important;
+    box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.55),
+        0 0 14px -4px color-mix(in srgb, currentColor 45%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-actions button:active,
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-actions button[aria-expanded="true"] {
+    transform: translateY(0);
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #141925 82%) !important;
+    border-color: color-mix(in srgb, currentColor 65%, white) !important;
+}
+
+/* Semantic action colors now come directly from getCommandTextColor() on each button */
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-actions .desktop-command-category-icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+}
+
+/* --- Inspection details & equipment rows --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-details {
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    color: #d4d4d8;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-equipment-item {
+    padding: 5px 8px;
+    margin-top: 3px;
+    border-radius: 7px;
+    background: #1a1a21;
+}
+
+/* --- Desktop movement-pad hover menu & command/target menu rounded obsidian rows --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 {
+    padding: 6px !important;
+    border-radius: 12px !important;
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu .command-tree-held-direction-actions .command-tree-row {
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    background: #1a1a20 !important;
+    color: #e6e2d8 !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu .command-tree-held-direction-actions .command-tree-row:is(:hover, :active, :focus-visible) {
+    background: rgba(212, 162, 52, 0.22) !important;
+    border-color: rgba(240, 201, 102, 0.48) !important;
+    color: #fef3c7 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .command-tree-branch {
+    padding: 7px !important;
+    border-radius: 14px !important;
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .desktop-command-pin-row {
+    border-radius: 8px !important;
+    background: #1a1a20 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    overflow: hidden;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .desktop-command-pin-row:hover,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .desktop-command-pin-row:has([aria-expanded="true"], :focus-visible) {
+    background: rgba(212, 162, 52, 0.18) !important;
+    border-color: rgba(240, 201, 102, 0.42) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .command-tree-branch:not(.desktop-command-category-branch) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row) {
+    border-radius: 8px !important;
+    background: #1a1a20 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .command-tree-branch:not(.desktop-command-category-branch) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row):is(:hover, :active, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+    background: rgba(212, 162, 52, 0.2) !important;
+    border-color: rgba(240, 201, 102, 0.46) !important;
+    color: #fef3c7 !important;
+}
+
+/* Keep buttons inside a pin-row frameless so only the outer pin-row owns the single border */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .command-tree-branch .desktop-command-pin-row :is(.command-tree-row, .popover-action-button, .terminal-inspect-row, .desktop-command-pin) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+/* --- Quick state popovers (Stance / Mood / Cast / Alert) on desktop & mobile --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-quick-options,
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-tree-quick-options {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4px !important;
+    padding: 6px !important;
+    border-radius: 14px !important;
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-quick-options .command-tree-row,
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-tree-quick-options .command-tree-row {
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    background: #1a1a20 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    color: #e6e2d8 !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-quick-options .command-tree-row .command-tree-row-label,
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-tree-quick-options .command-tree-row .command-tree-row-label {
+    color: inherit !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-quick-options :is(.command-tree-row:is(:hover, :active, :focus-visible, [aria-pressed="true"], [aria-current="true"], .selected, .is-selected), [data-quick-state-hovered="true"] .command-tree-row),
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-tree-quick-options :is(.command-tree-row:is(:hover, :active, :focus-visible, [aria-pressed="true"], [aria-current="true"], .selected, .is-selected), [data-quick-state-hovered="true"] .command-tree-row) {
+    background: rgba(212, 162, 52, 0.22) !important;
+    border-color: rgba(240, 201, 102, 0.5) !important;
+    color: #fef3c7 !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-equipment-slot {
+    color: #71717a;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) .is-inline-target-popover .mobile-quick-target-channels {
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}

@@ -5,6 +5,8 @@
 
 import { useCallback } from 'react';
 import { CombatHealthStatus, CaptureStage, GameStats } from '../../types';
+import { parsePromptLayout } from '../../utils/promptLineFormat';
+import { useSpectateLiveCombatStore } from '../../stores/spectate/useSpectateLiveCombatStore';
 
 export interface PromptParserDeps {
     capture: import('../../types/capture').CaptureController;
@@ -26,9 +28,9 @@ export interface PromptParserDeps {
 // --- Logic Section ---
 
 export function usePromptParser(deps: PromptParserDeps) {
-    const { capture } = deps;
+    const { capture, setSpectateOpponentName } = deps;
 
-    const parsePrompt = useCallback((textOnly: string, _isSnoop: boolean = false) => {
+    const parsePrompt = useCallback((textOnly: string, isSnoop: boolean = false) => {
         // Prompt text is only a boundary signal here. Character vitals,
         // opponent identity, tank/buffer status, and combat state come from GMCP.
         const promptRegex = /^(([^\r\n<>]*[>])\s*|^([\[\!\*\(](?=[^\]\)\>]*\d)[0-9hHmMvVspSP%/\(\)\[\]\s,:+-]{3,}[\]\)\>]\s*))/;
@@ -61,8 +63,28 @@ export function usePromptParser(deps: PromptParserDeps) {
 
         const isGameplayPrompt = /HP:\w+|MA:\w+|MV:\w+|SP:\w+/i.test(promptPart);
 
+        if (isSnoop && setSpectateOpponentName) {
+            const layout = parsePromptLayout(promptPart);
+            const extractName = (start: number, end: number) => {
+                const segment = promptPart.slice(start, end).trim();
+                const colonIdx = segment.lastIndexOf(':');
+                return (colonIdx > 0 ? segment.slice(0, colonIdx) : segment).trim() || null;
+            };
+            if (layout.combatSeparatorIndex !== null) {
+                const oppEnd = layout.bufferStartIndex ?? layout.trailingStart;
+                setSpectateOpponentName(extractName(layout.combatSeparatorIndex, oppEnd));
+                const parsedBuffer = layout.bufferStartIndex !== null
+                    ? extractName(layout.bufferStartIndex, layout.trailingStart)
+                    : null;
+                useSpectateLiveCombatStore.getState().setBufferName(parsedBuffer);
+            } else if (isGameplayPrompt) {
+                setSpectateOpponentName(null);
+                useSpectateLiveCombatStore.getState().setBufferName(null);
+            }
+        }
+
         return { isMatch: true, promptPart, attachedText, isEndPrompt, isGameplayPrompt };
-    }, [capture]);
+    }, [capture, setSpectateOpponentName]);
 
     return { parsePrompt };
 }

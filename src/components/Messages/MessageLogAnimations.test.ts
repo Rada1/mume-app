@@ -35,15 +35,17 @@ describe('MessageLog animations in Immersion Mode', () => {
     });
 
     it('gates runtime decorative animation states and layout effects by isImmersionMode in MessageLog.tsx', () => {
-        expect(tsxContent).toContain('const isImmersionMode = useSettingsStore(s => s.isImmersionMode);');
-        expect(tsxContent).toContain('isImmersionMode && isRecent && (msg.isHitImpact || msg.isDamageImpact)');
-        expect(tsxContent).toContain('isImmersionMode && (msg.isHitImpact || msg.isDamageImpact || msg.isRipMessage)');
-        expect(tsxContent).toContain('!isImmersionMode || !msg.audioSheen');
+        expect(tsxContent).toContain('isImmersionMode: s.isImmersionMode');
+        expect(tsxContent).toContain('isImmersionMode && !isPerformanceMode && isRecent && (msg.isHitImpact || msg.isDamageImpact)');
+        expect(tsxContent).toContain('isImmersionMode && !isPerformanceMode && (msg.isHitImpact || msg.isDamageImpact || msg.isRipMessage)');
+        expect(tsxContent).toContain('!isImmersionMode || !isImmersionTextAnimationsEnabled || isPerformanceMode || !msg.audioSheen');
         expect(tsxContent).toContain('isImmersionMode && msg.audioSheen');
     });
 
     const hookPath = path.resolve(__dirname, '../../hooks/useMessageLog.ts');
     const hookContent = fs.readFileSync(hookPath, 'utf8');
+    const roomBlockBatchPath = path.resolve(__dirname, '../../utils/roomBlockBatch.ts');
+    const roomBlockBatchContent = fs.readFileSync(roomBlockBatchPath, 'utf8');
 
     it('keeps room arrival grouping without text stagger metadata', () => {
         expect(cssContent).toContain('.immersion-mode .message.movement .message-content .log-text-word');
@@ -55,7 +57,7 @@ describe('MessageLog animations in Immersion Mode', () => {
         expect(tsxContent).not.toContain('roomContentCount');
 
         // Room arrival grouping remains available for the room card layout.
-        expect(hookContent).toContain('isRoomArrival');
+        expect(`${hookContent}\n${roomBlockBatchContent}`).toContain('isRoomArrival');
     });
 
     it('ensures chat panel text does not receive ripple or undulation animations', () => {

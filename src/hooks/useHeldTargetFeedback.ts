@@ -17,7 +17,7 @@ export const useHeldTargetFeedback = (haptic:(duration:number) => void) => {
  const recordClick = useCallback((event:React.MouseEvent<HTMLElement>) => {
   const target=event.target instanceof Element ? event.target.closest<HTMLElement>('button,[data-menu-item="true"]') : null;
   const branch=target?.closest('.command-tree-branch');
-  if (!target || target.hasAttribute('disabled') || !branch || branch.matches('.command-tree-main-branch:not(.is-follow-target-branch),.is-movement-branch')) return;
+  if (!target || target.hasAttribute('disabled') || !branch || branch.matches('.command-tree-main-branch:not(.is-follow-target-branch, .command-tree-held-direction-actions), .is-movement-branch')) return;
   clicked.current=target;consumed.current=false;
  },[]);
  const sent = useCallback((alreadyHaptic=false) => {

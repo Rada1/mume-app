@@ -1,12 +1,21 @@
 /** @file TargetArgumentChip.css — Accepted arguments retain the suggestion target's highlight colors. */
 
 /* --- Shared Target Highlight Profiles --- */
+.docked-input-highlight .docked-target-badge.docked-argument-chip {
+    display: inline;
+    height: auto;
+    min-height: 0;
+    padding: 0 !important;
+    vertical-align: baseline;
+    font-size: inherit !important;
+    line-height: inherit !important;
+}
 .docked-argument-chip[data-target-kind] { --argument-chip-color: #dfbf6c; }
 .docked-argument-chip[data-target-kind="enemy"] { --argument-chip-color: #f87171; }
 .docked-argument-chip[data-target-kind="ally"] { --argument-chip-color: #61c290; }
 .docked-argument-chip[data-target-kind="room"] { --argument-chip-color: #f8fafc; }
 .docked-target-badge.has-target.docked-argument-chip[data-target-kind] {
-    color: var(--argument-target-color, var(--text-primary, #f8fafc));
+    color: var(--argument-target-color, var(--text-primary, #f8fafc)) !important;
     background: color-mix(in srgb, var(--argument-chip-color) 12%, transparent);
     border: 0 !important;
     border-radius: 0;

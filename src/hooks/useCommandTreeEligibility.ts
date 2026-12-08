@@ -134,7 +134,7 @@ export const useCommandTreeEligibility = (
     if (!entry.gearRow || !['inventory','worn'].includes(entry.group)) return false;
     const line = entry.gearRow.line;
     const slot = (line.prefix || '').replace(/[<>]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
-    if (entry.group === 'worn' && /^(?:wielded|held(?: in weapon hand)?)$/.test(slot)) return false;
+    if (entry.group === 'worn' && /^(?:wielded(?:\s+two-handed)?|held(?:\s+in\s+(?:weapon\s+hand|both\s+hands))?|used\s+with\s+both\s+hands)$/.test(slot)) return false;
     return isDrawBow(line) || (entry.group === 'worn' && hasObjectTrait(line, 'trait-sheath'))
      || (entry.group === 'inventory' && hasObjectTrait(line, 'trait-weapon'));
    });
@@ -202,7 +202,13 @@ export const useCommandTreeEligibility = (
   const resolvedMatches = candidates.filter(entry => {
    if (isDoorPresenceSpellCommand(button.command)
     && (entry.scope !== 'room' || entry.category !== 'cat-exit' || entry.hasDoor !== true)) return false;
-   if (isOffensiveTargetAction && isCommandTreeSelfTarget(entry, controller.game.characterName)) return false;
+   if (isOffensiveTargetAction && (
+    isCommandTreeSelfTarget(entry, controller.game.characterName)
+    || entry.category === 'cat-ally'
+    || entry.category === 'cat-ally-remote'
+    || entry.group === 'group'
+    || Boolean(entry.groupMember)
+   )) return false;
    if (['ride','lead','abandon','dismount'].includes(verb)
     && (entry.scope !== 'room' || entry.group !== 'npcs')) return false;
    if (isMessage && (entry.id === 'command-panel-self' || entry.keyword.toLowerCase() === 'self'

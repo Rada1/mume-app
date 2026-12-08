@@ -2,12 +2,15 @@
 /** @file RoomLootPanel.test.tsx — Direct ground and corpse loot actions. */
 import React from 'react';
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
-import {afterEach, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {RoomLootPanel} from './RoomLootPanel';
+import {useSettingsStore} from '../../stores/useSettingsStore';
 import type {DrawerLine} from '../../types';
 
 // --- Direct Get workflow ---
-afterEach(cleanup);
+const originalRetro = useSettingsStore.getState().isRetroMode;
+beforeEach(() => useSettingsStore.setState({isRetroMode:false}));
+afterEach(() => { cleanup(); useSettingsStore.setState({isRetroMode:originalRetro}); });
 it('gets ground objects directly and navigates to numbered corpse contents', () => {
  const corpse = {id:'corpse-2',label:'corpse of a rider',commandTarget:'2.rider-corpse',containerId:'body-2'};
  const groundLootItems = [{id:'ground-2',label:'piece of cheese',commandTarget:'2.cheese'}];
@@ -47,4 +50,23 @@ it('gets ground objects directly and navigates to numbered corpse contents', () 
  fireEvent.click(screen.getByRole('button',{name:'All'}));
  expect(transferLootToMount).toHaveBeenCalledWith(expect.arrayContaining([{id:'two',target:'2.cheese',label:'a piece of cheese'}]), 'mount', corpse);
  expect(screen.queryByText(/<.*>/)).toBeNull();
+});
+
+it('embeds the corpse-only loot controls with valuables and mount transfer', () => {
+ const corpse = {id:'corpse',label:'corpse of a guard',commandTarget:'guard-corpse',containerId:'body'};
+ const examineCorpse=vi.fn(), lootAllValuables=vi.fn(), transferLootToMount=vi.fn(), executeCommand=vi.fn();
+ const props = {isMobile:true, embedded:true, roomCorpses:[corpse], groundLootItems:[], cargoBusy:false,
+  corpseContents:{body:[{id:'one',text:'a steel knife',html:'',context:'knife',isItem:true}]},
+  examineCorpse, lootCorpse:vi.fn(), lootAllValuables, executeCorpseCommand:vi.fn(), executeCommand, onClose:vi.fn(),
+  transferLootToMount, giveLootToMount:true, setGiveLootToMount:vi.fn(), recipientTarget:'mount', setRecipientTarget:vi.fn(), mounts:[]};
+ render(<RoomLootPanel {...props}/>);
+ expect(screen.getByRole('region',{name:'Get items'})).toBeTruthy();
+ expect(screen.queryByRole('button',{name:'Get All'})).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'Valuables'}));
+ expect(lootAllValuables).toHaveBeenCalledOnce();
+ fireEvent.click(screen.getByRole('button',{name:'corpse of a guard'}));
+ expect(examineCorpse).toHaveBeenCalledWith(corpse);
+ fireEvent.click(screen.getByRole('button',{name:'Get All'}));
+ expect(transferLootToMount).toHaveBeenCalledWith(expect.arrayContaining([{id:'one',target:'knife',label:'a steel knife'}]),'mount',corpse);
+ expect(executeCommand).not.toHaveBeenCalled();
 });

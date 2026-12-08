@@ -163,11 +163,15 @@ export const useUnifiedCommandActions = (
         return [...byId.values()];
     }, [communicationButtons, game.btn.buttons, learnedAbilities]);
 
+    const traitTargetName = useMemo(
+        () => [activeState.displayName, targetContext].filter(Boolean).join(' ').trim() || null,
+        [activeState.displayName, targetContext]
+    );
     const sections = useMemo(() => {
         if (!includeActionGroups) return [];
-        const resolved = getResolvedTraitSections(categoryId, targetContext, game.inlineCategories || [])
+        const resolved = getResolvedTraitSections(categoryId, traitTargetName, game.inlineCategories || [])
             .filter(section => categoryId !== 'cat-exit' || activeState.hasDoor !== false || section.trait.id !== 'trait-door-actions');
-        if (isSelectedGroupMember) {
+        if (isSelectedGroupMember || getInlineCategoryAxes(categoryId).isMount) {
             const withGroupActions = [...resolved];
             const addActionToSection = (traitId: string, buttonId: string) => {
                 const existingIndex = withGroupActions.findIndex(section => section.trait.id === traitId);
@@ -182,8 +186,12 @@ export const useUnifiedCommandActions = (
                 const trait = getTraitConfig(traitId);
                 if (trait) withGroupActions.push({ trait, buttonIds: [buttonId] });
             };
-            addActionToSection('trait-combat', 'btn-assist');
-            addActionToSection('trait-group', 'btn-ungroup');
+            if (isSelectedGroupMember) {
+                addActionToSection('trait-combat', 'btn-assist');
+                addActionToSection('trait-group', 'btn-ungroup');
+            } else {
+                addActionToSection('trait-group', 'btn-group');
+            }
             return withGroupActions;
         }
         if (activeState.entityId !== 'command-panel-self') return resolved;
@@ -197,7 +205,7 @@ export const useUnifiedCommandActions = (
             ...(stateTrait ? [{ trait: stateTrait, buttonIds: stateTrait.buttonIds }] : []),
             ...otherSections
         ];
-    }, [activeState.entityId, categoryId, game.inlineCategories, game.isSpectateMode, includeActionGroups, isSelectedGroupMember, targetContext]);
+    }, [activeState.entityId, categoryId, game.inlineCategories, game.isSpectateMode, includeActionGroups, isSelectedGroupMember, traitTargetName]);
     const traitButtonIds = useMemo(
         () => new Set(getButtonIdsForTraits(sections.map(section => section.trait))),
         [sections]
@@ -217,7 +225,7 @@ export const useUnifiedCommandActions = (
             currentTerrain: game.currentTerrain
         };
         const traitButtons = getEligibleActionButtonIds(categoryId,
-            game.entities[activeState.entityId || '']?.name || targetContext || null, filterDeps);
+            game.entities[activeState.entityId || '']?.name || traitTargetName, filterDeps);
         const seen = new Set<string>();
         const actions = menuButtons.filter(button => {
             if (button.id === 'btn-follow' || button.id === 'btn-unfollow' || /^follow(?:\s|$)/i.test(button.command.trim())) return false;
@@ -227,9 +235,9 @@ export const useUnifiedCommandActions = (
             if (isRiding && mountButtonIds.has(button.id) && MOUNT_COMMANDS_HIDDEN_WHILE_RIDING.has(commandVerb)) return false;
             if (!isRiding && mountButtonIds.has(button.id) && MOUNT_COMMANDS_HIDDEN_WHILE_NOT_RIDING.has(commandVerb)) return false;
             if (categoryId === 'cat-ally-remote' && button.id === 'btn-converse') return false;
-            const isGroupOnlyAction = ['btn-assist', 'btn-ungroup'].includes(button.id);
+            const isGroupOnlyAction = ['btn-assist', 'btn-ungroup', 'btn-group'].includes(button.id);
             if (button.id === 'btn-group' && (isSelectedGroupMember || activeState.entityId === 'command-panel-self')) return false;
-            if (isGroupOnlyAction && !isSelectedGroupMember) return false;
+            if (isGroupOnlyAction && !isSelectedGroupMember && !(button.id === 'btn-group' && getInlineCategoryAxes(categoryId).isMount)) return false;
             if (seen.has(button.command) || (!traitButtonIds.has(button.id) && !isGroupOnlyAction)) return false;
             const isPersonalInformationButton = button.id.startsWith('command-personal-');
             const isSelfStateButton = button.setId === 'trait-state';
@@ -237,7 +245,7 @@ export const useUnifiedCommandActions = (
             if (isSelfStateButton && (activeState.entityId !== 'command-panel-self' || game.isSpectateMode)) return false;
             if (isSelfOnlySpellCommand(button.command) && activeState.entityId !== 'command-panel-self') return false;
             if (!isPersonalInformationButton && !isSelfStateButton && !isGroupOnlyAction
-                && !isButtonValidForEntity(button, activeState.entityId || '', categoryId, filterDeps, activeState.setId, targetContext || undefined, traitButtons)) return false;
+                && !isButtonValidForEntity(button, activeState.entityId || '', categoryId, filterDeps, activeState.setId, traitTargetName || undefined, traitButtons)) return false;
             seen.add(button.command);
             return true;
         }).filter(button => !isInformationButton(button) || /^(?:whois|examine|info|stat|score)(?:\s|$)/i.test(button.command));
@@ -268,9 +276,9 @@ export const useUnifiedCommandActions = (
         const targetGroups = isSelectedGroupMember
             ? groups.filter(group => group.section.key !== 'trait-offense')
             : groups;
-        if (isHostile) return targetGroups.filter(group => HOSTILE_TRAITS.has(group.section.key));
+        if (isHostile) return targetGroups.filter(group => HOSTILE_TRAITS.has(group.section.key) || group.section.key === 'trait-group');
         return isNonGroupNpc ? targetGroups.filter(group => !FRIENDLY_TRAITS.has(group.section.key)) : targetGroups;
-    }, [activeState.entityId, activeState.setId, categoryId, game.currentTerrain, game.entities, game.inlineCategories, game.roomNpcs, game.isRiding, game.isSpectateMode, game.playerPosition, includeActionGroups, isHostile, isNonGroupNpc, isSelectedGroupMember, menuButtons, scope, sections, skillsReady, targetContext, traitButtonIds, vitals.characterInfo]);
+    }, [activeState.entityId, activeState.setId, categoryId, game.currentTerrain, game.entities, game.inlineCategories, game.roomNpcs, game.isRiding, game.isSpectateMode, game.playerPosition, includeActionGroups, isHostile, isNonGroupNpc, isSelectedGroupMember, menuButtons, scope, sections, skillsReady, targetContext, traitButtonIds, traitTargetName, vitals.characterInfo]);
 
     return { menuButtons, actionGroups, communicationActionGroup };
 };

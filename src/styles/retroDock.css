@@ -1,0 +1,310 @@
+/** @file retroDock.css — Desktop Retro command, movement, and character controls. */
+
+/* --- Equal-height left dock (COMMANDS + 1:1 square MOVE) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) {
+    --desktop-command-category-height: 164px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-dock-action-bar {
+    align-items: stretch !important;
+    gap: 10px;
+    padding: 0 8px 8px 12px;
+}
+
+/* --- Desktop command categories --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions {
+    gap: 8px 6px;
+    padding: 12px 10px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-content: center;
+    justify-content: stretch;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 46px;
+    padding: 4px 2px !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row .desktop-command-category-icon {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 7px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    color: var(--command-action-color, var(--retro-dim));
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row .desktop-command-category-action svg {
+    display: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row :is(.desktop-command-category-name, .desktop-command-category-action) {
+    font-family: var(--retro-mono);
+    font-size: 11px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--command-action-color, var(--retro-text)) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[data-has-action="true"] .desktop-command-category-action::after {
+    content: '▾';
+    color: var(--retro-muted);
+    font-size: 9.5px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row:is(:hover, :focus-visible, [aria-pressed="true"]) .desktop-command-category-action::after {
+    color: var(--retro-accent);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row:is(:hover, :focus-visible, [aria-pressed="true"], [data-swiping="true"]) {
+    background: var(--retro-surface-active) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row:is(:hover, :focus-visible, [aria-pressed="true"], [data-swiping="true"]) .desktop-command-category-icon {
+    transform: none !important;
+    box-shadow: none !important;
+    color: var(--retro-accent) !important;
+}
+
+/* --- Desktop movement pad --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .desktop-movement-pad-slot:not(:empty) {
+    flex: 0 0 156px;
+    width: 156px;
+    min-width: 156px;
+    max-width: 156px;
+    height: 156px;
+    max-height: 156px;
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    align-self: flex-end;
+    display: flex;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked {
+    width: 100%;
+    height: 100%;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    gap: 2px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .command-dock-shell .command-tree-desktop-category-actions,
+    .desktop-map-movement-pad.is-docked .movement-pad-menu
+) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .command-dock-shell .command-tree-desktop-category-actions,
+    .desktop-map-movement-pad.is-docked .movement-pad-menu
+) > .compact-prompt-frame {
+    display: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell {
+    border-radius: 0 !important;
+    border: 1px solid color-mix(in srgb, var(--retro-readout-border) 70%, transparent) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 2px !important;
+    gap: 2px;
+    font-family: var(--retro-mono);
+    color: var(--retro-text);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell svg {
+    display: block !important;
+    width: 13px;
+    height: 13px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-label {
+    font-family: var(--retro-mono);
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell.is-valid-exit { color: #86efac; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell.is-closed-door { color: var(--retro-accent); }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell.is-no-exit { color: #9ca3af; opacity: 1; }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell:is(:hover, :focus-visible, :active, .is-key-pressed):not(:disabled) {
+    background: var(--retro-surface-active) !important;
+    color: var(--retro-accent) !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-cell:is(:hover, :focus-visible):not(:disabled) .movement-pad-label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* --- Desktop character status and modes --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-dock-summary:has(.obsidian-character-dock) {
+    padding: 0 12px 6px 8px;
+    transform: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-you-summary.obsidian-character-dock {
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .retro-character-dock-inner {
+    padding: 17px 14px 14px;
+}
+
+.command-dock-shell .command-dock-summary:has(.retro-character-status) {
+    grid-area: 1 / 3 / span 2 / 4;
+}
+
+.command-dock-shell:has(.retro-character-status) .command-dock-controls:empty {
+    display: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .retro-character-dock-inner.retro-character-status {
+    padding: 5px 8px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-top-row {
+    margin-bottom: 0;
+    align-items: center;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-identity-btn {
+    border-radius: 0 !important;
+    border: 0 !important;
+    padding: 2px 4px;
+    margin-left: 0;
+    font-family: var(--retro-mono);
+    color: var(--retro-text);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-identity-btn strong { font-size: 12.5px; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-identity-btn span { font-size: 11px; color: var(--retro-muted); }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-identity-btn:hover:not([aria-expanded="true"]) {
+    background: var(--retro-surface-hover) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-identity-btn[aria-expanded="true"] {
+    background: var(--retro-surface-active) !important;
+    color: var(--retro-accent) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-tabs {
+    gap: 10px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-tabs > button {
+    border-radius: 0 !important;
+    min-height: 0;
+    padding: 2px 4px;
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--retro-dim) !important;
+    font-family: var(--retro-mono);
+    font-size: 12px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-tabs > button:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    background: var(--retro-surface-active) !important;
+    color: var(--retro-accent) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* --- Desktop quick settings --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-dock-controls {
+    align-items: stretch;
+    padding: 0 12px 8px 8px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .obsidian-quick-settings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    gap: 4px;
+    padding: 15px 12px 11px;
+    margin: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings > button {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 3px;
+    height: auto;
+    min-height: 26px;
+    padding: 4px 5px;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: 1px solid var(--retro-readout-border) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    font-family: var(--retro-mono);
+    font-size: 11.5px;
+    color: var(--retro-text);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings > button:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    transform: none !important;
+    background: var(--retro-surface-active) !important;
+    color: var(--retro-accent) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings > button span {
+    color: var(--retro-muted);
+    font-size: 11px;
+    text-transform: lowercase;
+    letter-spacing: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings > button span::after { content: ':'; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings > button strong { font-size: 11.5px; font-weight: 500; gap: 2px; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings > button .obsidian-state-dot { width: auto; height: auto; background: transparent !important; box-shadow: none !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings > button .obsidian-state-dot::before { content: '*'; color: var(--state-dot, var(--retro-accent)); font-style: normal; }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .retro-character-status .obsidian-quick-settings {
+    min-height: 0;
+    margin-top: 3px;
+    padding: 3px 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11ch), 1fr));
+}

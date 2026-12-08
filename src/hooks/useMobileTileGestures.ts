@@ -16,7 +16,9 @@ export const useMobileTileGestures = (
  execute: (button: CustomButton, event: React.MouseEvent) => void,
  haptic: (duration: number) => void,
  commandSent:React.MutableRefObject<boolean>,
- heldSocialRelease?:React.MutableRefObject<(() => void) | null>
+ heldSocialRelease?:React.MutableRefObject<(() => void) | null>,
+ tutorialTileId?: string,
+ onRememberAction?: (tileId: string, button: CustomButton) => void
 ) => {
  const [activeTileId,setActiveTileId] = useState<string | null>(null);
  const [selected,setSelected] = useState<CustomButton | null>(null);
@@ -29,7 +31,7 @@ export const useMobileTileGestures = (
  const needsGear=['gear','consume','interact','observe','mounts'].includes(activeTileId || '');
  useGearPanelData(needsGear,needsGear);
  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
- const session = useRef<{id:number;x:number;y:number;lastX:number;lastY:number;revealX:number;revealY:number;scrollArmed:boolean;time:number;tile:typeof tiles[number];button:CustomButton;direction?:SwipeDirection;revealed:boolean;laneRight:number} | null>(null);
+ const session = useRef<{id:number;x:number;y:number;lastX:number;lastY:number;revealX:number;revealY:number;scrollArmed:boolean;time:number;tile:typeof tiles[number];button:CustomButton;direction?:SwipeDirection;emptySwipe?:boolean;revealed:boolean;laneRight:number} | null>(null);
  const clearFeedback = () => {if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current);feedbackTimer.current=null;setSwipeFeedback(null);};
  const clearTimer = () => {if (timer.current !== null) clearTimeout(timer.current); timer.current = null;};
  const close = () => {targetHover.clear();clearFeedback();arrangingRef.current=false;setArranging(false);setHoveredControl(null);edgeScroll.stop();clearTimer();session.current = null;setActiveTileId(null);setSelected(null);onTargetCommand(null);};
@@ -44,6 +46,9 @@ export const useMobileTileGestures = (
   if (arrangingRef.current) return;
   if (session.current) session.current.button = button;
   setActiveTileId(tile.id);setSelected(button);onTargetCommand(button);haptic(15);
+ };
+ const browseTutorialTile = (tile: typeof tiles[number]) => {
+  setActiveTileId(tile.id);setSelected(null);onTargetCommand(null);haptic(15);
  };
  const edgeScroll = useHeldCommandEdgeScroll(command => {
   const current=session.current;
@@ -70,7 +75,8 @@ export const useMobileTileGestures = (
     const current = session.current;
     if (!current) return;
     clearFeedback();current.revealX=current.lastX;current.revealY=current.lastY;current.revealed = true;
-    select(current.tile,current.tile.id === 'social' ? COMMAND_TREE_SOCIAL_BUTTON : current.button);
+    if (current.tile.id === tutorialTileId && !current.direction) browseTutorialTile(current.tile);
+    else select(current.tile,current.tile.id === 'social' ? COMMAND_TREE_SOCIAL_BUTTON : current.button);
    },220);
   },
   onPointerMove:(event: React.PointerEvent<HTMLButtonElement>) => {
@@ -96,6 +102,7 @@ export const useMobileTileGestures = (
    const command = current.revealed ? hoveredCommand : current.tile.button.swipeCommands?.[direction];
    const currentTile = tiles.find(entry => entry.id === current.tile.id) || current.tile;
    const button = currentTile.commands.find(entry => entry.command === command);
+   if (!current.revealed) current.emptySwipe = !button;
    if (!button || (current.revealed && current.button.command === command)) return;
    if (!current.revealed && current.direction !== direction) {
     current.direction=direction;
@@ -117,10 +124,13 @@ export const useMobileTileGestures = (
    if (current.revealed) {
     try {
      // Target execution already completed this hold; releasing must never repeat it.
-     if (commandSent.current) {close();return;}
-     const target = document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-menu-item="true"],button');
+     if (commandSent.current) {onRememberAction?.(current.tile.id,current.button);close();return;}
+     const hit = document.elementFromPoint(event.clientX,event.clientY);
+     if (hit?.closest('.mobile-tile-empty-swipe')) {close();return;}
+     const target = hit?.closest<HTMLElement>('[data-menu-item="true"],button');
      if (target?.hasAttribute('data-mobile-tile-cancel')) {cancel();return;}
      if (target?.hasAttribute('data-mobile-tile-arrange')) {target.click();return;}
+     if (current.tile.id === tutorialTileId && (target === event.currentTarget || !target)) {browseTutorialTile(current.tile);return;}
      const heldTarget = getHeldTarget(target || null);
      if (heldTarget && isHeldTargetNavigation(heldTarget) && !heldSocialRelease?.current) {close();return;}
      if (heldTarget && isHeldTargetNavigation(heldTarget)) {
@@ -130,7 +140,7 @@ export const useMobileTileGestures = (
      if (heldTarget) {
       if (target.hasAttribute('disabled')) {close();return;}
       target.click();
-      if (commandSent.current) {close();return;}
+      if (commandSent.current) {onRememberAction?.(current.tile.id,current.button);close();return;}
       close();return;
      }
      const hoveredCommand = target?.dataset.mobileTileCommand;
@@ -143,6 +153,7 @@ export const useMobileTileGestures = (
        if (!commandSent.current && isCommandTreeSocial(button)) heldSocialRelease?.current?.();
        else if (!commandSent.current && button.command.trim()) {
         commandSent.current = true;
+        onRememberAction?.(current.tile.id,button);
         execute(button,event);
        }
       } finally {close();}
@@ -153,7 +164,11 @@ export const useMobileTileGestures = (
     }
     return;
    }
-   if (current.button.command.trim()) execute(current.button,event);
+   if (current.tile.id === tutorialTileId && !current.direction) {browseTutorialTile(current.tile);return;}
+   if (!current.emptySwipe && current.button.command.trim()) {
+    if (current.direction) onRememberAction?.(current.tile.id,current.button);
+    execute(current.button,event);
+   }
    close();
    if (current.direction) {
     setSwipeFeedback({tileId:current.tile.id,direction:current.direction,button:current.button});
@@ -163,7 +178,9 @@ export const useMobileTileGestures = (
   onPointerCancel:() => {if (!arrangingRef.current) close();},
   onLostPointerCapture:() => {if (session.current) close();},
   onClick:(event: React.MouseEvent<HTMLButtonElement>) => {
-   if (arrangingRef.current || event.detail !== 0 || !tile.button.command.trim()) return;
+   if (arrangingRef.current || event.detail !== 0) return;
+   if (tile.id === tutorialTileId) {browseTutorialTile(tile);return;}
+   if (!tile.button.command.trim()) return;
    const button=tile.commands.find(entry => entry.command === tile.button.command) || tile.button;
    execute(button,event);
   },

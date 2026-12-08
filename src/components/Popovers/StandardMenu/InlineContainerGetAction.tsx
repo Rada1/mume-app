@@ -2,7 +2,8 @@
 import React from 'react';
 import type { CustomButton } from '../../../types';
 import { useGame, useUI } from '../../../context/GameContext';
-import { getContainerTargetSuggestions, getGearTargetSuggestions } from '../../../objects/gearTargetSuggestions';
+import { getContainerTargetSuggestions } from '../../../objects/gearTargetSuggestions';
+import { getContainerContentSuggestions } from '../../../objects/containerContentSuggestions';
 import type { CommandTargetSuggestion } from '../../../objects/targetSuggestionTypes';
 import type { InlineCommandDisplayParts } from './inlineCommandDisplay';
 
@@ -49,9 +50,9 @@ export const InlineContainerGetAction: React.FC<InlineContainerGetActionProps> =
     const items = React.useMemo(() => [
         { key: `inline-get-blank:${containerKey}`, label: '', value: '', meta: 'container' },
         { key: `inline-get-all:${containerKey}`, label: 'All', value: 'all', meta: 'container' },
-        ...(contents ? getGearTargetSuggestions(contents.filter(line =>
+        ...(contents ? getContainerContentSuggestions(contents.filter(line =>
             !isNothingLine(line.text) && !isNothingLine(line.rawText || '')
-        ), 'inventory') : [])
+        )) : [])
     ], [contents, containerKey]);
     const selectedItem = selection?.key === containerKey
         ? items.find(item => item.key === selection.itemKey)

@@ -6,6 +6,7 @@
 import React, { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MapCanvasProps } from '../MapCanvas';
 import { perfMonitor } from '../../../utils/perfMonitor';
+import { uiPerformance } from '../../../utils/uiPerformance';
 import { FastMapWorkerClient } from './client';
 import { centerPixelCameraOnRoom, mapWheelTarget, snapPixelCamera } from './cameraAdapter';
 import { adaptMumeMap } from './mapAdapter';
@@ -13,6 +14,7 @@ import { adaptWebCockpitMap } from './adaptWebCockpitMap';
 import { labelsFrom } from './canvasDataAdapters';
 import { clearFastMapMetrics, setFastMapMetrics } from './fastMapTelemetry';
 import { DEFAULT_MAP_BACKGROUND, readMapBackground } from './mapBackground';
+import { useSettingsStore } from '../../../stores/useSettingsStore';
 import { createDoorStateSnapshot, updateDoorStateSnapshot, type DoorStateSnapshot } from './doorStateAdapter';
 import { buildSearchOverlay } from './searchOverlayAdapter';
 import { FastMapGroupMemberSync } from './FastMapGroupMemberSync';
@@ -46,8 +48,19 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
   mapPropsRef.current = props.mapProps;
 
   const sendLatestFrame = useCallback(() => {
-    sendFastMapFrame(mapPropsRef.current, canvasRef.current, clientRef.current, backgroundRef.current);
+    const finish = uiPerformance.startWork("Map frame preparation");
+    try { sendFastMapFrame(mapPropsRef.current, canvasRef.current, clientRef.current, backgroundRef.current); }
+    finally { finish(); }
   }, []);
+  // Coalesce geometry reads and frame construction, not just worker messages.
+  const pendingCameraFrame = useRef<number | null>(null);
+  const scheduleCameraFrame = useCallback(() => {
+    if (pendingCameraFrame.current !== null) return;
+    pendingCameraFrame.current = requestAnimationFrame(() => {
+      pendingCameraFrame.current = null;
+      sendLatestFrame();
+    });
+  }, [sendLatestFrame]);
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
@@ -94,12 +107,18 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
       clearFastMapMetrics();
     };
   }, [canvasRef, sendLatestFrame]);
+  const retroPalette = useSettingsStore(state => state.retroColorPalette);
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    backgroundRef.current = readMapBackground(canvas);
-    sendLatestFrame();
-  }, [canvasRef, props.mapProps.isDarkMode, sendLatestFrame]);
+    const sync = () => {
+      backgroundRef.current = readMapBackground(canvas);
+      sendLatestFrame();
+    };
+    sync();
+    const frame = requestAnimationFrame(sync);
+    return () => cancelAnimationFrame(frame);
+  }, [canvasRef, props.mapProps.isDarkMode, retroPalette, sendLatestFrame]);
 
   useEffect(() => {
     const tryLoadMap = (): boolean => {
@@ -171,17 +190,19 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
     };
     canvas?.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('mume-perf-hud-toggle', onPerfToggle);
-    window.addEventListener('mume-mapper-camera-change', sendLatestFrame);
+    window.addEventListener('mume-mapper-camera-change', scheduleCameraFrame);
     window.addEventListener('mume-mapper-wake', sendLatestFrame);
     clientRef.current?.setMetricsEnabled(perfMonitor.enabled);
     return () => {
       canvas?.removeEventListener('wheel', onWheel);
       if (pendingFrame) cancelAnimationFrame(pendingFrame);
       window.removeEventListener('mume-perf-hud-toggle', onPerfToggle);
-      window.removeEventListener('mume-mapper-camera-change', sendLatestFrame);
+      window.removeEventListener('mume-mapper-camera-change', scheduleCameraFrame);
+      if (pendingCameraFrame.current !== null) cancelAnimationFrame(pendingCameraFrame.current);
+      pendingCameraFrame.current = null;
       window.removeEventListener('mume-mapper-wake', sendLatestFrame);
     };
-  }, [canvasRef, sendLatestFrame]);
+  }, [canvasRef, sendLatestFrame, scheduleCameraFrame]);
 
   useEffect(() => {
     const roomId = props.mapProps.currentRoomId;
@@ -264,8 +285,8 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
 
   const callHandler = useCallback(<T extends React.MouseEvent | React.PointerEvent>(handler: ((event: T) => void) | undefined) => (event: T) => {
     handler?.(event);
-    sendLatestFrame();
-  }, [sendLatestFrame]);
+    scheduleCameraFrame();
+  }, [scheduleCameraFrame]);
   return (
     <>
       <FastMapGroupMemberSync mapProps={props.mapProps} clientRef={clientRef} workerReady={workerReady} />

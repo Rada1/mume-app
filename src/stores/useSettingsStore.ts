@@ -64,6 +64,8 @@ export const DEFAULT_MAP_BACKGROUND_VISUALS: MapBackgroundVisualAdjustments = {
 const DEFAULT_FONT_FAMILY = 'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
 const LEGACY_DEFAULT_FONT_FAMILY = "'Roboto Mono', monospace";
 
+export type RetroColorPalette = 'black' | 'parchment' | 'slate';
+
 interface SettingsState {
     connectionUrl: string;
     autoConnect: boolean;
@@ -71,6 +73,27 @@ interface SettingsState {
     loginPassword?: string;
     rememberLogin: boolean;
     theme: 'dark' | 'light';
+    isObsidianMode: boolean;
+    isRetroMode: boolean;
+    retroColorPalette: RetroColorPalette;
+    retroUseEnhancedPrompt: boolean;
+    retroKeepOnlyLatestPrompt: boolean;
+    retroCompactRoomDetails: boolean;
+    retroCollapseRoomDescriptions: boolean;
+    retroCollapseCombatDetails: boolean;
+    retroCompactCombatMessages: boolean;
+    retroLargeRoomNames: boolean;
+    retroStickyRoomName: boolean;
+    retroPanelContainers: boolean;
+    retroShowCharacterStatus: boolean;
+    retroInlineButtonDottedUnderlines: boolean;
+    retroShowResourceGains: boolean;
+    retroEquipmentColors: boolean;
+    retroVanillaEntityColors: boolean;
+    retroMatchCombatEntityColor: boolean;
+    retroMobileTerminalDeck: boolean;
+    isMumeTwoMode: boolean;
+    setIsMumeTwoMode: (enabled: boolean) => void;
     drawerZoom: number;
     isImmersionMode: boolean;
     isEdgeLightingEnabled: boolean;
@@ -109,6 +132,10 @@ interface SettingsState {
     roomColor: string;
     disableSmoothScroll: boolean;
     isTimestampEnabled: boolean;
+    keepOnlyLatestPrompt: boolean;
+    useEnhancedPrompt: boolean;
+    collapseRoomDescriptions: boolean;
+    collapseCombatDetails: boolean;
     keepLogTextOnOneLine: boolean;
     oneHandedMode: boolean;
     showDebugEchoes: boolean;
@@ -172,6 +199,25 @@ interface SettingsState {
     setRememberLogin: (val: boolean) => void;
     setAutoConnect: (val: boolean) => void;
     setTheme: (val: 'dark' | 'light') => void;
+    setIsObsidianMode: (val: boolean) => void;
+    setIsRetroMode: (val: boolean) => void;
+    setRetroColorPalette: (val: RetroColorPalette) => void;
+    setRetroUseEnhancedPrompt: (val: boolean) => void;
+    setRetroKeepOnlyLatestPrompt: (val: boolean) => void;
+    setRetroCompactRoomDetails: (val: boolean) => void;
+    setRetroCollapseRoomDescriptions: (val: boolean) => void;
+    setRetroCollapseCombatDetails: (val: boolean) => void;
+    setRetroCompactCombatMessages: (val: boolean) => void;
+    setRetroLargeRoomNames: (val: boolean) => void;
+    setRetroStickyRoomName: (val: boolean) => void;
+    setRetroPanelContainers: (val: boolean) => void;
+    setRetroShowCharacterStatus: (val: boolean) => void;
+    setRetroInlineButtonDottedUnderlines: (val: boolean) => void;
+    setRetroShowResourceGains: (val: boolean) => void;
+    setRetroEquipmentColors: (val: boolean) => void;
+    setRetroVanillaEntityColors: (val: boolean) => void;
+    setRetroMatchCombatEntityColor: (val: boolean) => void;
+    setRetroMobileTerminalDeck: (val: boolean) => void;
     setDrawerZoom: (val: number) => void;
     setIsImmersionMode: (val: boolean) => void;
     setIsEdgeLightingEnabled: (val: boolean) => void;
@@ -209,6 +255,10 @@ interface SettingsState {
     setTargetColor: (val: string) => void;
     setRoomColor: (val: string) => void;
     setIsTimestampEnabled: (val: boolean) => void;
+    setKeepOnlyLatestPrompt: (val: boolean) => void;
+    setUseEnhancedPrompt: (val: boolean) => void;
+    setCollapseRoomDescriptions: (val: boolean) => void;
+    setCollapseCombatDetails: (val: boolean) => void;
     setKeepLogTextOnOneLine: (val: boolean) => void;
     setOneHandedMode: (val: boolean) => void;
     setShowDebugEchoes: (val: boolean) => void;
@@ -351,6 +401,27 @@ export const useSettingsStore = create<SettingsState>()(
             rememberLogin: true,
             
             theme: 'dark',
+            isObsidianMode: true,
+            isRetroMode: true,
+            retroColorPalette: 'black',
+            retroUseEnhancedPrompt: false,
+            retroKeepOnlyLatestPrompt: true,
+            retroCompactRoomDetails: false,
+            retroCollapseRoomDescriptions: false,
+            retroCollapseCombatDetails: false,
+            retroCompactCombatMessages: false,
+            retroLargeRoomNames: true,
+            retroStickyRoomName: false,
+            retroPanelContainers: false,
+            retroShowCharacterStatus: true,
+            retroInlineButtonDottedUnderlines: false,
+            retroShowResourceGains: true,
+            retroEquipmentColors: true,
+            retroVanillaEntityColors: false,
+            retroMatchCombatEntityColor: false,
+            retroMobileTerminalDeck: true,
+            isMumeTwoMode: false,
+            setIsMumeTwoMode: (isMumeTwoMode) => set({ isMumeTwoMode }),
             drawerZoom: 1.0,
             isImmersionMode: false,
             isEdgeLightingEnabled: true,
@@ -389,8 +460,12 @@ export const useSettingsStore = create<SettingsState>()(
             
             disableSmoothScroll: false,
             isTimestampEnabled: false,
+            keepOnlyLatestPrompt: false,
+            useEnhancedPrompt: true,
+            collapseRoomDescriptions: false,
+            collapseCombatDetails: false,
             keepLogTextOnOneLine: false,
-            oneHandedMode: false,
+            oneHandedMode: true,
             showDebugEchoes: false,
             showLegacyButtons: false,
             showDeveloperTools: false,
@@ -462,7 +537,40 @@ export const useSettingsStore = create<SettingsState>()(
             setRememberLogin: (rememberLogin) => set({ rememberLogin }),
             setAutoConnect: (autoConnect) => set({ autoConnect }),
             setTheme: (theme) => set(state => ({ theme,
+                ...(theme === 'light' ? { isObsidianMode: false, isRetroMode: false } : {}),
                 mapBrightness: theme === 'light' ? state.mapBrightnessLight : state.mapBrightnessDark })),
+            setIsObsidianMode: (isObsidianMode) => set(state => ({
+                isObsidianMode,
+                isRetroMode: false,
+                ...(isObsidianMode && state.theme === 'light'
+                    ? { theme: 'dark' as const, mapBrightness: state.mapBrightnessDark }
+                    : {})
+            })),
+            setIsRetroMode: (isRetroMode) => set(state => ({
+                isRetroMode,
+                isObsidianMode: isRetroMode,
+                ...(isRetroMode && state.theme === 'light' ? { theme: 'dark' as const, mapBrightness: state.mapBrightnessDark } : {})
+            })),
+            setRetroColorPalette: (retroColorPalette) => set({ retroColorPalette }),
+            setRetroUseEnhancedPrompt: (retroUseEnhancedPrompt) => set({ retroUseEnhancedPrompt }),
+            setRetroKeepOnlyLatestPrompt: (retroKeepOnlyLatestPrompt) => set({ retroKeepOnlyLatestPrompt }),
+            setRetroCompactRoomDetails: (retroCompactRoomDetails) => set({
+                retroCompactRoomDetails,
+                retroCollapseRoomDescriptions: retroCompactRoomDetails
+            }),
+            setRetroCollapseRoomDescriptions: (retroCollapseRoomDescriptions) => set({ retroCollapseRoomDescriptions }),
+            setRetroCollapseCombatDetails: (retroCollapseCombatDetails) => set({ retroCollapseCombatDetails }),
+            setRetroCompactCombatMessages: (retroCompactCombatMessages) => set({ retroCompactCombatMessages, retroCollapseCombatDetails: retroCompactCombatMessages }),
+            setRetroLargeRoomNames: (retroLargeRoomNames) => set({ retroLargeRoomNames }),
+            setRetroStickyRoomName: (retroStickyRoomName) => set({ retroStickyRoomName }),
+            setRetroPanelContainers: (retroPanelContainers) => set({ retroPanelContainers }),
+            setRetroShowCharacterStatus: (retroShowCharacterStatus) => set({ retroShowCharacterStatus }),
+            setRetroInlineButtonDottedUnderlines: (retroInlineButtonDottedUnderlines) => set({ retroInlineButtonDottedUnderlines }),
+            setRetroShowResourceGains: (retroShowResourceGains) => set({ retroShowResourceGains }),
+            setRetroEquipmentColors: (retroEquipmentColors) => set({ retroEquipmentColors }),
+            setRetroVanillaEntityColors: (retroVanillaEntityColors) => set({ retroVanillaEntityColors }),
+            setRetroMatchCombatEntityColor: (retroMatchCombatEntityColor) => set({ retroMatchCombatEntityColor }),
+            setRetroMobileTerminalDeck: (retroMobileTerminalDeck) => set({ retroMobileTerminalDeck }),
             setDrawerZoom: (drawerZoom) => set({ drawerZoom }),
             setIsImmersionMode: (isImmersionMode) => set({ isImmersionMode }),
             setIsEdgeLightingEnabled: (isEdgeLightingEnabled) => set({ isEdgeLightingEnabled }),
@@ -503,6 +611,10 @@ export const useSettingsStore = create<SettingsState>()(
             setRoomColor: (roomColor) => set({ roomColor }),
             setDisableSmoothScroll: (disableSmoothScroll) => set({ disableSmoothScroll }),
             setIsTimestampEnabled: (isTimestampEnabled) => set({ isTimestampEnabled }),
+            setKeepOnlyLatestPrompt: (keepOnlyLatestPrompt) => set({ keepOnlyLatestPrompt }),
+            setUseEnhancedPrompt: (useEnhancedPrompt) => set({ useEnhancedPrompt }),
+            setCollapseRoomDescriptions: (collapseRoomDescriptions) => set({ collapseRoomDescriptions }),
+            setCollapseCombatDetails: (collapseCombatDetails) => set({ collapseCombatDetails }),
             setKeepLogTextOnOneLine: (keepLogTextOnOneLine) => set({ keepLogTextOnOneLine }),
             setOneHandedMode: (oneHandedMode) => set({ oneHandedMode }),
             setShowDebugEchoes: (showDebugEchoes) => set({ showDebugEchoes }),
@@ -644,7 +756,7 @@ export const useSettingsStore = create<SettingsState>()(
         }),
         {
             name: 'mume-settings-storage',
-            version: 44,
+            version: 46,
             migrate: (persistedState: any, version: number) => {
                 if (version < 42 && persistedState.mapBackgroundVisuals?.brightness === 0.18) {
                     persistedState.mapBackgroundVisuals.brightness = DEFAULT_MAP_BACKGROUND_VISUALS.brightness;
@@ -962,9 +1074,23 @@ export const useSettingsStore = create<SettingsState>()(
                     }
                 }
 
+                if (version < 46) {
+                    const isPreviousAllyDefault = (color: unknown) => String(color || '').toLowerCase() === '#55b054';
+                    if (isPreviousAllyDefault(persistedState.playerColor)) persistedState.playerColor = COLOR_ALLY;
+                    if (Array.isArray(persistedState.categoryOverrides)) {
+                        persistedState.categoryOverrides = persistedState.categoryOverrides.map((override: CategoryOverride) => {
+                            const id = toCategoryId(override.id) || override.id;
+                            return (id === 'cat-ally' || id === 'cat-ally-remote') && isPreviousAllyDefault(override.color)
+                                ? { ...override, color: COLOR_ALLY }
+                                : override;
+                        });
+                    }
+                }
+
                 return persistedState;
             },
             merge: (persistedState: any, currentState) => {
+                if (!persistedState) return currentState;
                 const merged = { ...currentState, ...(persistedState || {}) } as SettingsState;
                 merged.customTraits = normalizeCustomTraits(merged.customTraits || []);
                 if (typeof persistedState?.uiVolume !== 'number') {
@@ -1029,6 +1155,30 @@ export const useSettingsStore = create<SettingsState>()(
                 merged.useImmersionBackgroundSidePanel = merged.useImmersionBackgroundSidePanel ?? false;
                 merged.isImmersionTextAnimationsEnabled = merged.isImmersionTextAnimationsEnabled ?? false;
                 merged.isEdgeLightingEnabled = merged.isEdgeLightingEnabled ?? true;
+                merged.isObsidianMode = merged.theme === 'light' ? false : (persistedState.isObsidianMode ?? false);
+                merged.isRetroMode = merged.theme === 'light' ? false : (persistedState.isRetroMode ?? false);
+                if (merged.isRetroMode) merged.isObsidianMode = true;
+                merged.retroColorPalette = persistedState.retroColorPalette ?? 'black';
+                if (merged.retroColorPalette !== 'parchment' && merged.retroColorPalette !== 'slate') merged.retroColorPalette = 'black';
+                merged.retroUseEnhancedPrompt = persistedState?.retroUseEnhancedPrompt ?? merged.useEnhancedPrompt ?? true;
+                merged.retroKeepOnlyLatestPrompt = persistedState?.retroKeepOnlyLatestPrompt ?? merged.keepOnlyLatestPrompt ?? false;
+                merged.retroCompactRoomDetails = persistedState?.retroCompactRoomDetails
+                    ?? persistedState?.retroCollapseRoomDescriptions
+                    ?? merged.collapseRoomDescriptions
+                    ?? false;
+                merged.retroCollapseRoomDescriptions = persistedState?.retroCollapseRoomDescriptions ?? merged.collapseRoomDescriptions ?? false;
+                merged.retroCollapseCombatDetails = persistedState?.retroCollapseCombatDetails ?? merged.collapseCombatDetails ?? false;
+                merged.retroCompactCombatMessages = persistedState?.retroCompactCombatMessages ?? persistedState?.retroCollapseCombatDetails ?? merged.collapseCombatDetails ?? false;
+                merged.retroLargeRoomNames = persistedState?.retroLargeRoomNames ?? true;
+                merged.retroStickyRoomName = persistedState?.retroStickyRoomName === true;
+                merged.retroPanelContainers = persistedState?.retroPanelContainers ?? true;
+                merged.retroInlineButtonDottedUnderlines = persistedState?.retroInlineButtonDottedUnderlines ?? true;
+                merged.retroShowResourceGains = persistedState?.retroShowResourceGains ?? true;
+                merged.retroEquipmentColors = persistedState?.retroEquipmentColors ?? false;
+                merged.retroVanillaEntityColors = persistedState?.retroVanillaEntityColors ?? false;
+                merged.retroMatchCombatEntityColor = persistedState?.retroMatchCombatEntityColor ?? true;
+                merged.retroMobileTerminalDeck = persistedState?.retroMobileTerminalDeck ?? true;
+                merged.keepOnlyLatestPrompt = merged.keepOnlyLatestPrompt ?? false;
                 let validFilters = merged.zoneFilters;
                 if (validFilters) {
                     const firstKey = Object.keys(validFilters)[0];

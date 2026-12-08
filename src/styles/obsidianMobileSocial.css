@@ -1,0 +1,93 @@
+/** @file obsidianMobileSocial.css — Portrait mobile Obsidian Social top theme bar + 2-column Socials/Targets split (landscape untouched). */
+
+/* --- Shared (portrait + landscape): keep tile picker overlay transparent so Social shows through --- */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-branches:has(> .is-social-branch) .mobile-tile-command-picker {
+    background: transparent !important;
+    border: 0 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-branches:has(> .is-social-branch) .mobile-tile-command-picker footer {
+    background: #141418 !important;
+    border-radius: 0 0 11px 11px;
+}
+
+/* Landscape keeps Themes in column 1 with bottom clearance for Arrange / Close */
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode) .command-tree-branches:has(> .is-social-branch) > .is-social-themes-branch {
+    padding-bottom: 48px !important;
+}
+
+/* --- Portrait mobile only: full-width 1-row Themes bar above 2-column Socials | Targets --- */
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .is-social-branch) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    row-gap: 6px !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .is-social-branch) > .command-tree-branch.is-social-branch.is-social-themes-branch {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 4px !important;
+    overflow: hidden !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.is-social-branch.is-social-themes-branch .command-tree-target-header {
+    display: none !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.is-social-branch.is-social-themes-branch .command-tree-section-commands.is-social-themes-list {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    width: 100% !important;
+    overflow: hidden !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.is-social-branch.is-social-themes-branch .command-tree-section-commands.is-social-themes-list .command-tree-row {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 3px 2px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    border-radius: 999px !important;
+    background: #1c1c22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    color: #a1a1aa !important;
+    font-size: 9.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.is-social-branch.is-social-themes-branch .command-tree-section-commands.is-social-themes-list .command-tree-row .command-tree-row-label {
+    text-align: center !important;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.is-social-branch.is-social-themes-branch .command-tree-section-commands.is-social-themes-list .command-tree-row:is([aria-pressed="true"], [aria-expanded="true"], .mobile-target-held-hover) {
+    background: rgba(212, 162, 52, 0.26) !important;
+    border-color: rgba(240, 201, 102, 0.6) !important;
+    color: #fef3c7 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .is-social-branch) > .command-tree-branch.is-social-branch.is-social-list-branch {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    padding-bottom: 48px !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .is-social-branch) > .mobile-command-tiles-branch {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:is(.readability-mode,.mobile-command-tiles-mode):not(.light-mode):not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .is-social-branch) > .command-tree-branch.is-social-branch.is-social-targets-branch {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+}

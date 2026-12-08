@@ -1,0 +1,4 @@
+/* --- Anchored people and chat workspaces --- */
+.mobile-terminal-utility-popover { position: fixed; z-index: 10000; height: min(360px, 50vh); background: var(--retro-bg, #080807); box-shadow: var(--floating-menu-shadow, 0 8px 24px #0009); overflow: hidden; pointer-events: auto; }
+.mobile-terminal-utility-popover .mobile-terminal-picker { height: 100% !important; }
+.mobile-terminal-utility-popover.is-chat { height: auto; overflow: visible; }

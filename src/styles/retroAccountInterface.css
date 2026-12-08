@@ -1,0 +1,287 @@
+/** @file retroAccountInterface.css — DOS/Roguelike ASCII styling for post-login account tabs, character list, actions, and creation (desktop & mobile). */
+
+/* --- Pure black account canvas & header --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience {
+    background: var(--retro-bg, #000000) !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    color: #c8c8c8 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-header {
+    background: var(--retro-bg, #000000) !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f) !important;
+    padding: 6px 10px !important;
+    gap: 8px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-brand {
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-brand::before { content: '*** '; color: inherit; }
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-brand::after { content: ' ***'; color: inherit; }
+
+/* --- Bracketed top tabs ([Account Menu] [Characters] [Create]) --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 1.5ch !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tabs button {
+    flex: 0 0 auto !important;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #8a9199 !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tabs button::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tabs button::after { content: ']'; color: #4a4a4a; }
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tabs button:is(:hover, .is-active, [aria-selected="true"]) {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+    text-decoration: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tabs button:is(:hover, .is-active, [aria-selected="true"])::before,
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tabs button:is(:hover, .is-active, [aria-selected="true"])::after {
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+}
+
+/* --- Open terminal character list, summary, and data panels --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-character-list,
+    .mobile-account-character-data,
+    .mobile-account-data,
+    .mobile-account-character-summary
+) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: inherit !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-more-menu {
+    background: var(--retro-bg, #000000) !important;
+    border: 1px solid var(--retro-palette-edge, #2e3440) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: inherit !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-head {
+    background: var(--retro-bg, #000000) !important;
+    border-bottom: 1px dashed var(--retro-palette-edge, #2e3440) !important;
+    color: #8a9199 !important;
+    font-size: clamp(9.5px, 2.75vw, 12px) !important;
+    letter-spacing: 0 !important;
+    padding: 8px 6px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-row {
+    background: transparent !important;
+    border-bottom: 0 !important;
+    color: #d4d8dc !important;
+    font-family: inherit !important;
+    font-size: clamp(9.5px, 2.75vw, 12px) !important;
+    letter-spacing: 0 !important;
+    line-height: 1.35 !important;
+    padding: 8px 6px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-row:hover {
+    background: var(--retro-palette-hover, #141414) !important;
+    color: #f5e6b3 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-row.is-selected {
+    background: var(--retro-palette-hover, #141414) !important;
+    color: #f5e6b3 !important;
+    box-shadow: inset 2px 0 var(--ansi-bright-yellow, #e5a93c) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-summary strong {
+    display: block;
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+    font-weight: 700 !important;
+    padding-bottom: 0;
+    margin-bottom: 6px;
+    border-bottom: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-summary strong::before { content: '*** '; color: inherit; }
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-summary strong::after { content: ' ***'; color: inherit; }
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-summary small {
+    color: #666666 !important;
+}
+
+/* --- Bracketed account actions ([Play], [More], [Info], [Practice], [Time], [Link], [Lag], etc.) --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.mobile-account-action, .creation-option-btn, .account-btn, .account-menu-btn) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #c8c8c8 !important;
+    white-space: nowrap !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-login-card .mobile-account-action {
+    width: 100% !important;
+    justify-content: center !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-action svg {
+    display: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.mobile-account-action, .account-btn, .account-menu-btn:not(.creation-option-btn))::before {
+    content: '[';
+    color: #4a4a4a;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.mobile-account-action, .account-btn, .account-menu-btn:not(.creation-option-btn))::after {
+    content: ']';
+    color: #4a4a4a;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience .creation-option-btn {
+    width: 100% !important;
+    gap: 1ch !important;
+    padding: 6px 4px !important;
+    min-height: 34px !important;
+    white-space: normal !important;
+    text-align: left !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.cmd-action-panel, .creation-options-list, .account-creation-panel, .creation-nav-buttons) {
+    background: transparent !important;
+    border-color: var(--retro-palette-edge, #26221c) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience .creation-nav-buttons {
+    border-top: 0 !important;
+    padding: 8px 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience .creation-nav-buttons .account-menu-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience .creation-options-list {
+    gap: 4px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-action {
+    align-self: flex-start !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-action.is-primary {
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.mobile-account-action, .creation-option-btn, .account-btn, .account-menu-btn):is(:hover, :focus-visible, .is-active):not(:disabled) {
+    background: transparent !important;
+    color: #f5e6b3 !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.mobile-account-action, .creation-option-btn, .account-btn, .account-menu-btn):is(:hover, :focus-visible, .is-active):not(:disabled)::before,
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.mobile-account-action, .creation-option-btn, .account-btn, .account-menu-btn):is(:hover, :focus-visible, .is-active):not(:disabled)::after {
+    color: #d4af37 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-actions,
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-menu-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 1.5ch !important;
+    align-items: center !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-more-menu {
+    left: 0 !important;
+    right: auto !important;
+    width: max-content !important;
+    min-width: 140px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 4px 8px 5px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}
+
+/* --- Mobile 44px touch targets for account interface --- */
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-tabs button {
+    min-height: 44px !important;
+    padding: 8px 4px !important;
+    font-size: 14px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-character-head,
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-character-row {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: clamp(9px, 2.55vw, 11.5px) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-character-row {
+    min-height: 40px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-character-terminal {
+    display: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-character-cells {
+    display: grid !important;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1.3fr) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    align-items: center !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-character-cells > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(.mobile-account-action, .creation-option-btn, .account-btn, .account-menu-btn) {
+    min-height: 44px !important;
+    padding: 10px 6px !important;
+    font-size: 14px !important;
+}

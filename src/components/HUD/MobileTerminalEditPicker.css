@@ -1,0 +1,6 @@
+/* --- Tile and command editing --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-edit-picker { grid-column: 1 !important; grid-row: 2 !important; z-index: 7 !important; width: 100% !important; height: 100% !important; min-height: 0; padding: 4px 4px 4px 0; overflow: hidden; pointer-events: auto !important; background: var(--retro-bg, #080807) !important; }
+.mobile-terminal-edit-list { height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; display: flex; flex-direction: column; }
+.mobile-terminal-edit-list > button { flex: none; min-height: 36px; padding: 6px; text-align: left; background: transparent; color: var(--retro-text, #eee); border: 0; font: inherit; }
+.mobile-terminal-edit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; height: 100%; flex: none; }
+:root .app-container.is-mobile .mobile-terminal-edit-grid button { min-width: 0; padding: 3px; border: 1px solid var(--retro-border, #334653) !important; background: var(--retro-bg, #080807); font: inherit; font-size: 10px; overflow-wrap: anywhere; }

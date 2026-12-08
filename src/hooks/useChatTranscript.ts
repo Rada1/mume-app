@@ -37,7 +37,7 @@ export const useChatTranscript = ({ chat, isVisible = true, focusRequest = 0, on
         triggerHaptic?.(20);
         playClickSound?.();
         focusComposer();
-        onReplyPrepared?.();
+        onReplyPrepared?.(message);
     };
     return { rootRef, scrollRef, atBottom, onScroll, scrollToLatest, reply };
 };

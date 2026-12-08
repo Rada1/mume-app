@@ -10,6 +10,7 @@ import { extractMumeKeyword, isItemContainer } from '../../utils/gameUtils';
 import { ansiConvert } from '../../utils/ansi';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { COLOR_OBJ } from '../../utils/categorizationUtils';
+import { classifyItemTier } from '../../utils/itemTier';
 import { getPracticeClassKey } from '../../utils/practiceClassCatalog';
 import { rememberLastPracticedSkill } from '../../utils/practiceLastSkillMemory';
 import { TokenRenderer } from '../Messages/TokenRenderer';
@@ -119,11 +120,12 @@ export const LineItem: React.FC<LineItemProps> = ({
             const entityId = line.entityId || line.stableId || line.id;
             const itemCategory = parentNoun ? 'inline-container-item' : category;
             const isSelected = entityId ? isObjectSelected(selectedObjectIds, entityId, itemCategory) : false;
+            const itemTier = classifyItemTier(objectName).tier;
 
             parts.push(
                 <span
                     key={`obj-${match.index}`}
-                    className={`inline-btn${isSelected ? ' selected' : ''}`}
+                    className={`inline-btn${itemTier ? ` inline-item-tier inline-item-tier-${itemTier}` : ''}${isSelected ? ' selected' : ''}`}
                     data-id={entityId}
                     data-cmd={parentNoun ? 'inline-container-item' : (line.cmd || category || 'inline-inventory')}
                     data-context={objectContext}
@@ -131,11 +133,11 @@ export const LineItem: React.FC<LineItemProps> = ({
                     data-action={isCommandLine ? 'command' : 'menu'}
                     data-from-drawer={isCommandLine ? 'true' : undefined}
                     data-parent-noun={parentNoun}
-                    style={{
+                    style={(itemTier ? { fontWeight: 800 } : {
                         '--glow-color': objectColor,
                         color: 'var(--glow-color)',
                         fontWeight: 800
-                    } as React.CSSProperties}
+                    }) as React.CSSProperties}
                 >
                     {objectName}
                 </span>
@@ -278,9 +280,10 @@ export const LineItem: React.FC<LineItemProps> = ({
                             const entityId = line.entityId || line.stableId || line.id;
                             const itemCategory = parentNoun ? 'inline-container-item' : category;
                             const isSelected = entityId ? isObjectSelected(selectedObjectIds, entityId, itemCategory) : false;
+                            const itemTier = classifyItemTier(line.text).tier;
                             return (
                                 <span
-                                    className={`inline-btn${isSelected ? ' selected' : ''}`}
+                                    className={`inline-btn${itemTier ? ` inline-item-tier inline-item-tier-${itemTier}` : ''}${isSelected ? ' selected' : ''}`}
                                     data-id={entityId}
                                     data-cmd={parentNoun ? 'inline-container-item' : (line.cmd || category || 'inline-inventory')}
                                     data-context={lineContext}
@@ -288,11 +291,11 @@ export const LineItem: React.FC<LineItemProps> = ({
                                     data-action={isCommandLine ? 'command' : 'menu'}
                                     data-from-drawer={isCommandLine ? 'true' : undefined}
                                     data-parent-noun={parentNoun}
-                                    style={{
+                                    style={(itemTier ? { fontWeight: 800 } : {
                                         '--glow-color': objectColor,
                                         color: 'var(--glow-color)',
                                         fontWeight: 800
-                                    } as React.CSSProperties}
+                                    }) as React.CSSProperties}
                                 >
                                     {line.text}
                                 </span>

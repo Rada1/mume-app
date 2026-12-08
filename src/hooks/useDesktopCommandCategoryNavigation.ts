@@ -21,9 +21,10 @@ export const useDesktopCommandCategoryNavigation = (tree:ReturnType<typeof useCo
  },[selectedId,prepareAnchor,tree.grouped,tree.group,tree.clearCommand,tree.chooseCommand,openGroup]);
  useEffect(()=>{
   if(isMobile)return;
+  if(tree.group===null){if(selectedId!==null)setSelectedId(null);return;}
   if(tree.command?.command.trim().toLowerCase()==='practice')setSelectedId('information');
   else if(tree.command&&/^(buy|sell|value|mend|list|compare|show)\b/i.test(tree.command.command.trim()))setSelectedId('shop');
   else if(!atShop&&selectedId==='shop')setSelectedId('gear');
- },[isMobile,tree.command?.id,tree.command?.command,atShop,selectedId]);
+ },[isMobile,tree.group,tree.command?.id,tree.command?.command,atShop,selectedId]);
  return {categories,visibleCategories:categories.filter(category=>category.id!=='shop'),selectedId,select};
 };

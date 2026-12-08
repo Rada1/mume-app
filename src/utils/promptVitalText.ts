@@ -26,7 +26,7 @@ export const PROMPT_MANA_STATUS_PERCENT: Record<string, number> = {
 };
 
 export const PROMPT_MOVE_STATUS_PERCENT: Record<string, number> = {
-    unwearied: 100, steadfast: 85, rested: 71, tired: 57,
+    fresh: 100, unwearied: 100, steadfast: 85, rested: 71, tired: 57,
     slow: 42, weak: 28, fainting: 14, exhausted: 0
 };
 
@@ -78,6 +78,15 @@ export const getPromptVitalValueRanges = (text: string): PromptTextRange[] => {
             vitalType: percent === undefined ? undefined : getVitalType(field)
         });
     }
+
+    // Target names precede their health condition directly in the original prompt.
+    for (const match of text.matchAll(/:\s*(healthy|fine|hurt|wounded|bad|awful|dying|stunned|none)(?=\s|>|$)/gi)) {
+        const start = (match.index ?? 0) + match[0].lastIndexOf(match[1]);
+        if (ranges.some(range => range.start === start)) continue;
+        ranges.push({ start, end: start + match[1].length, percent: PROMPT_HEALTH_STATUS_PERCENT[match[1].toLowerCase()], vitalType: 'opponentHealth' });
+    }
+
+    ranges.sort ( ( a, b ) => a.start - b.start );
 
     return ranges;
 };

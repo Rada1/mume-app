@@ -1,0 +1,762 @@
+/** @file obsidianLandscapeLayout.css — Unified 1-row bottom bar in mobile landscape Obsidian Mode, matching portrait Obsidian styling. */
+
+/* --- 2-row landscape grid: Row 1 = Orbs | Log | Minimap (full height above 46px unified footer) --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) {
+    --landscape-safe-left: env(safe-area-inset-left, 0px);
+    --landscape-safe-right: env(safe-area-inset-right, 0px);
+    --landscape-inner-w: calc(100vw - var(--landscape-safe-left) - var(--landscape-safe-right));
+    --landscape-side-w: max(128px, calc(var(--landscape-inner-w) * 9 / 37));
+    --landscape-prediction-square: min(var(--landscape-side-w), calc(100dvh - 160px));
+    --landscape-status-card-height: var(--landscape-prediction-square);
+}
+
+:fullscreen .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) {
+    --landscape-safe-left: 0px;
+    --landscape-safe-right: 0px;
+}
+
+@media (display-mode: fullscreen) {
+    :root .app-container.obsidian-mode.is-mobile.is-landscape.display-standalone:not(.light-mode):not(.state-account) {
+        --landscape-safe-left: 0px;
+        --landscape-safe-right: 0px;
+    }
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split {
+    grid-template-rows: minmax(0, 1fr) calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split > .desktop-center-column {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split::before,
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split::after {
+    grid-row: 1 !important;
+    background: #070709 !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* --- Full-height Row 1 popup for Left Orbs & Right Minimap/Targets --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .command-tree-mobile-focus-popup {
+    top: 0 !important;
+    bottom: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:is(.readability-mode, .mobile-command-tiles-mode):not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > :is(.command-tree-main-branch, .is-ability-side-branch, .is-movement-branch, .command-tree-movement-map-slot, .command-tree-landscape-target-lane) {
+    transform: none !important;
+    height: 100% !important;
+}
+
+/* --- Row 2 Left (tucked under left panel): Frameless exception-driven state strip --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls {
+    position: fixed !important;
+    left: var(--landscape-safe-left) !important;
+    bottom: 0 !important;
+    z-index: 2147483002 !important;
+    width: var(--landscape-side-w) !important;
+    height: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    background: #0b0b0f !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-dock-controls-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 2px !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: transparent !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 1px !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 2px 4px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: #71717a !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button .obsidian-mobile-state-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--state-dot, #93c5fd);
+    flex: none;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button[data-tone] { background: rgba(255, 255, 255, 0.045) !important; }
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button[data-tone="combat"] { color: #fecaca !important; --state-dot: #f87171; }
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button[data-tone="warn"] { color: #fde68a !important; --state-dot: #fbbf24; }
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button[data-tone="magic"] { color: #e9d5ff !important; --state-dot: #c084fc; }
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button[data-tone="info"] { color: #bae6fd !important; --state-dot: #38bdf8; }
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button[data-tone="alert"] { color: #a7f3d0 !important; --state-dot: #34d399; }
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button .desktop-control-label {
+    color: #52525b !important;
+    font-size: 7.5px !important;
+    line-height: 1 !important;
+    text-transform: none !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) #command-dock-controls .command-tree-quick-state > button small {
+    color: inherit !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- Row 2 Center (full width of center log): Wide Obsidian command composer directly beneath the log --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .command-dock-input-main {
+    position: fixed !important;
+    left: calc(var(--landscape-safe-left) + var(--landscape-side-w)) !important;
+    bottom: 0 !important;
+    z-index: 2147483002 !important;
+    width: calc(var(--landscape-inner-w) - 2 * var(--landscape-side-w)) !important;
+    max-width: calc(var(--landscape-inner-w) - 2 * var(--landscape-side-w)) !important;
+    height: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    background: #111116 !important;
+    box-shadow: none !important;
+}
+
+/* --- Row 2 Right (tucked under right panel): Mobile character and gear footer --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay {
+    top: auto !important;
+    bottom: 0 !important;
+    right: var(--landscape-safe-right) !important;
+    left: auto !important;
+    width: var(--landscape-side-w) !important;
+    height: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 0 5px env(safe-area-inset-bottom, 0px) !important;
+    background: #0b0b0f !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    justify-content: center !important;
+    pointer-events: auto !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-summary {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 3px !important;
+    width: 100% !important;
+    padding: 0 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-toggle {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-height: 30px !important;
+    padding: 2px 2px !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-identity {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-identity strong {
+    color: #f4f4f5 !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay :is(.command-tree-you-identity > span:nth-of-type(1), .command-tree-you-gold, .command-tree-you-progression) {
+    display: none !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-header > .command-tree-gear-controls {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-quick-gear {
+    width: auto !important;
+    flex: none !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-quick-gear > button {
+    min-height: 28px !important;
+    padding: 2px 4px !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: #a1a1aa !important;
+    font-size: 9.5px !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-quick-gear > button .desktop-control-label {
+    text-transform: none !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-header > .command-tree-quick-state {
+    flex: 0 0 auto !important;
+    width: auto !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .group-state-button {
+    flex: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    gap: 3px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 28px !important;
+    padding: 2px 4px !important;
+    white-space: nowrap !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    color: #a1a1aa !important;
+    font-size: 9.5px !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .group-state-button small {
+    display: none !important;
+}
+
+/* --- Keyboard open: full-width command bar above keyboard --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape.kb-open:not(.light-mode):not(.state-account) :is(#command-dock-controls, .landscape-character-summary-overlay) {
+    display: none !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile.is-landscape.kb-open:not(.light-mode):not(.state-account) .command-dock-input-main {
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+}
+
+/* --- Landscape bottom row: Left = Stats/Modes, Center = Command Bar, Right = Report Buttons --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .landscape-character-summary-overlay {
+    display: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split > .desktop-center-column {
+    grid-row: 1 / -1 !important;
+    padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape:not(.kb-open):not(.light-mode):not(.state-account) .command-dock-input-main {
+    position: fixed !important;
+    left: var(--message-log-left, calc(var(--landscape-safe-left) + var(--landscape-side-w))) !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: var(--message-log-width, calc(var(--landscape-inner-w) - 2 * var(--landscape-side-w))) !important;
+    max-width: var(--message-log-width, calc(var(--landscape-inner-w) - 2 * var(--landscape-side-w))) !important;
+    box-sizing: border-box !important;
+    z-index: 2147483003 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) #command-dock-controls {
+    display: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) #retro-character-footer {
+    position: fixed !important;
+    left: var(--landscape-safe-left) !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: var(--landscape-side-w) !important;
+    max-width: var(--landscape-side-w) !important;
+    max-height: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+    padding: 3px 6px calc(3px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    z-index: 2147483004 !important;
+    background: #111114 !important;
+    border: 1px solid rgba(201, 168, 76, 0.26) !important;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+    box-sizing: border-box !important;
+    font-size: 10px !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches {
+    grid-template-rows: auto minmax(0, 1fr) !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
+    grid-column: 3 !important;
+    grid-row: 1 / -1 !important;
+    align-self: stretch !important;
+    height: 100% !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    box-sizing: border-box !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .mobile-terminal-footer-bar {
+    position: fixed !important;
+    right: var(--landscape-safe-right) !important;
+    left: auto !important;
+    bottom: 0 !important;
+    width: var(--landscape-side-w) !important;
+    max-width: var(--landscape-side-w) !important;
+    min-height: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 2147483002 !important;
+    background: var(--retro-bg, #070709) !important;
+    border: 0 !important;
+    box-sizing: border-box !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .mobile-terminal-footer-bar .prompt-character-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    justify-items: center !important;
+    align-items: center !important;
+    row-gap: 4px !important;
+    column-gap: 4px !important;
+    width: 100% !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .mobile-terminal-footer-bar .prompt-character-actions > button {
+    grid-column: auto !important;
+    text-align: center !important;
+    width: 100% !important;
+}
+
+/* --- Landscape terminal: deck and movement above their status/prediction panels --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    top: auto !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    height: var(--landscape-status-card-height) !important;
+    max-height: var(--landscape-status-card-height) !important;
+    overflow-y: auto !important;
+    padding: 6px 10px !important;
+    background: #111114 !important;
+    border: 1px solid rgba(201, 168, 76, 0.26) !important;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-dock-inner.retro-character-status {
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-status :is(button, span, strong, small) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-overview {
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 2px !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-footer-controls {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    gap: 3px !important;
+    overflow: hidden !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-identity {
+    width: 100% !important;
+    justify-content: center !important;
+    border-inline-end: 0 !important;
+    padding-inline-end: 0 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-identity-anchor,
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-info-action {
+    justify-content: center !important;
+    text-align: center !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-vitals-bars-line {
+    width: 100% !important;
+    justify-content: space-evenly !important;
+    gap: 0 0.5ch !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-section {
+    width: 100% !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-combat-stats-line {
+    width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 1px 1ch !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-combat-stats-line > button {
+    flex: 0 0 auto !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-condition-groups-row {
+    justify-content: center !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .obsidian-quick-settings {
+    width: 100% !important;
+    min-width: 0 !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    font-size: 10px !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .obsidian-quick-settings-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-evenly !important;
+    align-items: baseline !important;
+    gap: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .obsidian-quick-settings-row > button {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    gap: 0.25ch !important;
+    white-space: nowrap !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-footer-bar {
+    display: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup {
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-top-rows) {
+    grid-template-rows: 40px minmax(0, 1fr) !important;
+    bottom: 0 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-top-rows {
+    grid-template-rows: minmax(0, 1fr) !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-top-rows .mobile-terminal-prediction-row {
+    position: fixed !important;
+    top: auto !important;
+    right: var(--landscape-safe-right, 0px) !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    z-index: 2147483005 !important;
+    width: var(--landscape-side-w) !important;
+    height: var(--landscape-prediction-square, min(var(--landscape-side-w), calc(100dvh - 160px))) !important;
+    max-height: var(--landscape-prediction-square, min(var(--landscape-side-w), calc(100dvh - 160px))) !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: 48px !important;
+    align-content: start !important;
+    gap: 4px !important;
+    align-self: start !important;
+    height: var(--landscape-prediction-square, min(var(--landscape-side-w), calc(100dvh - 160px))) !important;
+    min-height: 0 !important;
+    max-height: var(--landscape-prediction-square, min(var(--landscape-side-w), calc(100dvh - 160px))) !important;
+    overflow-y: auto !important;
+    pointer-events: auto !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-top-rows .mobile-terminal-prediction-row > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: auto !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(36px, auto) !important;
+    align-content: start !important;
+    overflow: auto !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(36px, auto) !important;
+    align-content: start !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-pinned-mount {
+    display: contents !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll {
+    display: contents !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row :is(.mobile-terminal-pinned-mount, .mobile-terminal-prediction-scroll) > .mobile-terminal-suggestion {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-top-rows .mobile-terminal-prediction-row > #mobile-terminal-inline-actions-slot {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #mobile-terminal-inline-actions-slot .mobile-inline-prediction-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 4px !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #mobile-terminal-inline-actions-slot .mobile-quick-target-actions {
+    display: flex !important;
+    flex: 1 1 100% !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 4px !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-top-rows .mobile-terminal-strip {
+    grid-row: 1 !important;
+    align-self: end !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
+    position: fixed !important;
+    top: 0 !important;
+    right: var(--landscape-safe-right, 0px) !important;
+    bottom: calc(var(--landscape-prediction-square, min(var(--landscape-side-w), calc(100dvh - 160px))) + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 2147483010 !important;
+    width: var(--landscape-side-w) !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
+    grid-row: 1 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    align-self: start !important;
+}
+
+/* Match the deck and D-pad from the top edge down to equal lower panels. */
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup {
+    top: 0 !important;
+    bottom: calc(var(--landscape-status-card-height) + env(safe-area-inset-bottom, 0px)) !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-top-rows) {
+    grid-template-rows: minmax(0, 1fr) !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-top-rows {
+    position: absolute !important;
+    inset: 0 0 auto !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    grid-row: 1 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-top-rows .mobile-terminal-strip {
+    display: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay {
+    display: flex !important;
+    position: fixed !important;
+    top: auto !important;
+    left: var(--landscape-safe-left, 0px) !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: var(--landscape-side-w) !important;
+    height: var(--landscape-status-card-height) !important;
+    max-height: var(--landscape-status-card-height) !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    padding: 6px 10px !important;
+    background: #111114 !important;
+    border: 1px solid rgba(201, 168, 76, 0.26) !important;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+    z-index: 2147483010 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .command-tree-you-summary {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    border: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .retro-character-dock-inner.retro-character-status {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .retro-character-overview {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .retro-character-identity {
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .retro-vitals-bars-line {
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+    gap: 0 0.5ch !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay .retro-character-section {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
+    grid-row: 1 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+}
+
+/* Use the same opaque slate-gray log surface as desktop Obsidian mode. */
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .message-log-container > .log-opaque-backdrop {
+    background-color: #161618 !important;
+}
+
+/* --- Landscape character controls above the left deck --- */
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay:has(#landscape-panel-toggles) {
+    top: env(safe-area-inset-top, 0px) !important;
+    bottom: auto !important;
+    height: auto !important;
+    max-height: 46dvh !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    padding: 0 4px !important;
+    overflow: auto !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #landscape-panel-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #landscape-panel-toggles > div {
+    display: contents;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #landscape-panel-toggles .client-gear-toggle {
+    flex: 1 1 auto;
+    padding: 2px 3px;
+    min-height: 28px;
+    border: 0;
+    background: transparent;
+    font-size: 10px;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer {
+    width: 100%;
+    padding: 2px 4px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .command-tree-you-summary,
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .retro-character-status,
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .retro-character-footer-controls {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .retro-character-overview {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .obsidian-quick-settings {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .obsidian-quick-settings-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .obsidian-quick-settings-row > button {
+    justify-content: flex-start !important;
+    overflow: hidden;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .obsidian-state-value {
+    color: var(--ansi-bright-green, var(--ansi-green, #4ade80)) !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #portrait-character-footer .retro-status-actions-row {
+    display: none !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
+    position: fixed !important;
+    top: 46dvh !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    left: var(--landscape-safe-left, 0px) !important;
+    width: var(--landscape-side-w) !important;
+    height: auto !important;
+}

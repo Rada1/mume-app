@@ -131,6 +131,7 @@ export const ConnectionDetails: React.FC<ConnectionDetailsProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '0.8rem', color: autoConnect ? 'var(--accent)' : '#64748b' }}>{autoConnect ? 'ON' : 'OFF'}</span>
                     <div
+                        className="connection-auto-connect-toggle"
                         onClick={() => setAutoConnect(!autoConnect)}
                         style={{
                             width: '40px',

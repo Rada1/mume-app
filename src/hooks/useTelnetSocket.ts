@@ -8,7 +8,9 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 
 const RECONNECT_DELAY_MS = 800;
 
-export function useTelnetSocket() {
+export function useTelnetSocket(onSocketOpened?: () => void) {
+    const openedRef = useRef(onSocketOpened);
+    openedRef.current = onSocketOpened;
     const [isConnected, setIsConnected] = useState(false);
     const [lastError, setLastError] = useState<string | null>(null);
     const socketRef = useRef<WebSocket | null>(null);
@@ -53,11 +55,14 @@ export function useTelnetSocket() {
             socketRef.current = ws;
 
             ws.onopen = () => {
+                if (socketRef.current !== ws) return;
+                openedRef.current?.();
                 setIsConnected(true);
                 setLastError(null);
             };
 
             ws.onmessage = (event) => {
+                if (socketRef.current !== ws) return;
                 if (event.data instanceof ArrayBuffer) {
                     if (onDataRef.current) onDataRef.current(event.data);
                 } else if (typeof event.data === 'string') {
@@ -68,17 +73,20 @@ export function useTelnetSocket() {
             };
 
             ws.onerror = () => {
+                if (socketRef.current !== ws) return;
                 setLastError('WebSocket error');
             };
 
             ws.onclose = () => {
-                if (socketRef.current === ws) socketRef.current = null;
+                if (socketRef.current !== ws) return;
+                socketRef.current = null;
                 setIsConnected(false);
                 if (!wantsConnectionRef.current) return;
                 if (document.visibilityState !== 'visible') return;
                 clearReconnectTimer();
                 reconnectTimerRef.current = window.setTimeout(() => {
-                    if (urlRef.current && onDataRef.current && wantsConnectionRef.current) {
+                    reconnectTimerRef.current = null;
+                    if (!socketRef.current && urlRef.current && onDataRef.current && wantsConnectionRef.current) {
                         openSocket(urlRef.current, onDataRef.current);
                     }
                 }, RECONNECT_DELAY_MS);
@@ -106,13 +114,16 @@ export function useTelnetSocket() {
             const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
             socketRef.current.send(data);
             perfMonitor.recordSocketSend(socketRef.current.bufferedAmount);
+            return true;
         }
+        return false;
     }, []);
 
     useEffect(() => {
         const handleVisibilityChange = () => {
             if (document.visibilityState !== 'visible') return;
             if (!wantsConnectionRef.current || socketRef.current || !urlRef.current || !onDataRef.current) return;
+            clearReconnectTimer();
             openSocket(urlRef.current, onDataRef.current);
         };
 
@@ -124,7 +135,7 @@ export function useTelnetSocket() {
             window.removeEventListener('focus', handleVisibilityChange);
             closeSocket(true);
         };
-    }, [closeSocket, openSocket]);
+    }, [clearReconnectTimer, closeSocket, openSocket]);
 
     return {
         isConnected,

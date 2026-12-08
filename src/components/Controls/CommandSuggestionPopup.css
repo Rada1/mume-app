@@ -70,6 +70,45 @@
     transition: background 0.08s ease, color 0.08s ease;
 }
 
+.command-suggestion-action-row {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+.command-suggestion-action-row > .command-suggestion-option {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.command-suggestion-send {
+    flex: 0 0 auto;
+    min-width: 44px;
+    padding: 4px 7px;
+    border: 0;
+    background: transparent;
+    color: var(--retro-accent, #9bc3d1);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.command-suggestion-send:is(:hover, :focus-visible) {
+    background: rgba(201, 168, 76, 0.18);
+}
+
+.command-suggestion-heading {
+    padding: 6px 8px 4px;
+    color: #a99a7a;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .command-suggestion-option:hover,
 .command-suggestion-option:focus-visible {
     background: rgba(201, 168, 76, 0.12) !important;
@@ -120,6 +159,8 @@
     flex: 1 1 auto;
     min-width: 0;
 }
+.command-suggestion-portkey-row .command-suggestion-name { flex: 1 1 auto; min-width: 0; }
+.command-suggestion-portkey-row .command-suggestion-full { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .command-suggestion-portkey-favorite,
 .command-suggestion-portkey-clear {
@@ -275,4 +316,20 @@ body:has(.app-container.performance-mode:not(.immersion-mode):not(.classic-mode)
 }
 .command-suggestion-popup.immersion-glass .is-target-row[data-target-kind="enemy"]:is(:hover, :focus-visible, .is-selected) {
     background: var(--active-target-highlight-background, rgba(127, 29, 29, 0.24)) !important;
+}
+
+.command-recovery-explanation {
+    padding: 4px 8px;
+    color: var(--ansi-white, #d9cfbb);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.light-mode .command-recovery-explanation {
+    color: #5c4e38;
+}
+
+.is-recovery-row .command-suggestion-full {
+    flex: 0 1 auto;
+    overflow-wrap: anywhere;
 }

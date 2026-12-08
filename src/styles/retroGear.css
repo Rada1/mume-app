@@ -1,0 +1,125 @@
+/** @file retroGear.css — Compact, single-bordered Retro TUI styling for Character, Equipment, Inventory, and Item Action menus. */
+
+/* --- Outer character & item-action frames (single dashed border, zero combat glow) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .obsidian-character-panel,
+    .obsidian-dock-gear > .command-tree-gear-quick-details
+),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .obsidian-character-panel,
+    .obsidian-dock-gear > .command-tree-gear-quick-details
+):is(:hover, :focus-within) {
+    border-radius: 0 !important;
+    border: 1px solid var(--retro-border-strong) !important;
+    background: var(--retro-bg) !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-dock-gear > .command-tree-gear-quick-details {
+    right: calc(100% + 6px);
+    bottom: -1px;
+    width: min(210px, 32dvw);
+}
+
+/* --- Remove double nested borders & spotlight halos inside docked gear menus --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel :is(
+    .command-tree-gear-quick-list,
+    .command-tree-gear-quick-actions,
+    .command-tree-gear-quick-contents,
+    .command-tree-gear-quick-put-targets
+),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel :is(
+    .command-tree-gear-quick-list,
+    .command-tree-gear-quick-actions,
+    .command-tree-gear-quick-contents,
+    .command-tree-gear-quick-put-targets
+):is(:hover, :focus-within) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 4px 0 !important;
+    gap: 0 !important;
+}
+
+/* --- Compact TUI headers --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .obsidian-character-panel-heading,
+    .obsidian-gear-action-heading
+) {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--retro-border);
+    background: transparent;
+    font-family: var(--retro-mono);
+    font-size: 11px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel-heading strong,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-gear-action-heading strong {
+    color: var(--retro-accent);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel-heading small,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-gear-action-heading span {
+    color: var(--retro-muted);
+    font-size: 10.5px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel-heading button {
+    width: 24px;
+    height: 24px;
+    border-radius: 0 !important;
+    border: 0 !important;
+    color: var(--retro-dim);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel-heading button:hover {
+    background: var(--retro-surface-active) !important;
+    color: var(--retro-accent) !important;
+}
+
+/* --- High-density terminal rows with left accent selection bar --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel :is(
+    .command-tree-row,
+    .command-tree-object,
+    .command-tree-gear-empty-slot,
+    .popover-action-button,
+    .terminal-inspect-row
+) {
+    min-height: 26px !important;
+    height: auto !important;
+    padding: 3px 10px !important;
+    border: 0 !important;
+    border-left: 2px solid transparent !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel :is(
+    .command-tree-row,
+    .command-tree-object,
+    .popover-action-button,
+    .terminal-inspect-row
+):is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"]) {
+    background: var(--retro-surface-active) !important;
+    border-left-color: var(--retro-accent) !important;
+    color: var(--retro-accent);
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel .obsidian-inventory-item-type {
+    color: var(--retro-muted);
+    font-size: 10.5px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-character-panel .command-tree-gear-quick-put-targets {
+    border-top: 1px solid var(--retro-border) !important;
+}
+

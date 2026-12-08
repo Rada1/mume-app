@@ -1,10 +1,12 @@
 /** @file MainContentLayer.tsx — Main log, map, command and docked panel surfaces. */
 import React, { FC } from 'react';
+import { UiProfiler } from '../Utility/UiProfiler';
 import Header from '../HUD/Header';
 import { ConnectionStatusNotice } from '../HUD/ConnectionStatusNotice';
 import MessageLog from '../Messages/MessageLog';
 import GearPanel from '../GearPanel';
 import { LogDockedInput } from '../HUD/LogDockedInput';
+import { useDesktopObsidianDock } from '../../hooks/useObsidianCharacterDock';
 import InputArea from '../Controls/InputArea';
 import { RightActionPanel } from '../HUD/RightActionPanel';
 import { CommandGuidePanel } from '../HUD/CommandGuidePanel';
@@ -126,6 +128,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
     const useMobileAccountPanels = useSettingsStore(s => s.useMobileAccountPanels ?? true);
     const manualBgImage = useSettingsStore(s => s.bgImage);
     const isCommandPanelOpen = useCommandPanelStore(s => viewport.isMobile ? s.isMobileGuideOpen : s.isOpen);
+    const useObsidianCommandDock = useDesktopObsidianDock(viewport.isMobile) && gameState === 'playing';
     const isSkillsPanelOpen = useCommandPanelStore(s => viewport.isMobile ? s.isMobileOpen : s.isSkillsOpen);
     const setIsCommandPanelOpen = useCommandPanelStore(s => s.setIsOpen);
     const setIsMobileGuideOpen = useCommandPanelStore(s => s.setIsMobileGuideOpen);
@@ -354,28 +357,28 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
     const mobileDetailsLayout = viewport.isMobile && !viewport.isLandscape && !isAccountScreen;
     const shouldRenderDockedInput = !(isReplaying && gameState === 'account');
     const useMobileLogCommandSplit = viewport.isMobile && !isAccountScreen && shouldRenderDockedInput;
-    const useCommandDockToolbar = isLandscapeCommandLayout || (!viewport.isRotatedLandscape && !isAccountScreen && (isCommandPanelOpen || (!viewport.isMobile && isSkillsPanelOpen)));
+    const useCommandDockToolbar = isLandscapeCommandLayout || (!viewport.isRotatedLandscape && !isAccountScreen && (isCommandPanelOpen || useObsidianCommandDock || (!viewport.isMobile && isSkillsPanelOpen)));
     const dockedInput = shouldRenderDockedInput ? (
         useCommandDockToolbar ? (
             <div className={`command-tree-v2 command-dock-shell${viewport.isMobile ? ' command-dock-shell-mobile' : ''}`}>
                 <div id="command-dock-summary" className="command-dock-summary" />
-                <LogDockedInput
+                <UiProfiler id="Command input"><LogDockedInput
                     handleSend={handleSend}
                     handleInputSwipe={handleInputSwipe}
                     commandPreview={commandPreview}
                     commandDockActive
-                />
+                /></UiProfiler>
             </div>
         ) : (<>
-            <LogDockedInput
+            <UiProfiler id="Command input"><LogDockedInput
                 handleSend={handleSend}
                 handleInputSwipe={handleInputSwipe}
                 commandPreview={commandPreview}
-            />
+            /></UiProfiler>
             {viewport.isMobile && !viewport.isRotatedLandscape && !isAccountScreen && !isReadabilityMode && <MobileStateControls />}
         </>)
     ) : null;
-    const shouldShowCommandPanel = isCommandPanelOpen || isSkillsPanelOpen || isLandscapeCommandLayout;
+    const shouldShowCommandPanel = !showMobileAccountExperience && (isCommandPanelOpen || useObsidianCommandDock || isSkillsPanelOpen || isLandscapeCommandLayout);
     const commandPanel = shouldShowCommandPanel && (
         <aside className="docked-panel command-docked-panel" style={getPanelStyle('commands')} aria-label={viewport.isMobile ? (isSkillsPanelOpen ? 'Skills and Practice panel' : isReadabilityMode ? 'Command panel' : 'Command Guide panel') : 'Action panel'}>
             {!viewport.isMobile && isAccountScreen && <DrawerResizeHandle handleType="left" widthVar="--desktop-character-width" minWidth={14} maxWidth={50} />}
@@ -486,7 +489,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
             <div className={`message-log-wrapper${hasDockedPanels && !isAccountScreen ? ' chat-window-active' : ''}${showImmersionBackgroundSidePanel ? ' has-immersion-background-side-panel' : ''}`} style={{ display: 'flex', flex: 1, minHeight: 0, position: 'relative', gap: '8px' }}>
                 {isCharacterCardOpen && !isAccountScreen && viewport.isMobile && <CharacterCard />}
                 <div className="mobile-log-command-split">
-                {mobileDetailsLayout && <ClientPanelStack mobileDetailsOnly />}
+                {mobileDetailsLayout && <UiProfiler id="Panel stack"><ClientPanelStack mobileDetailsOnly /></UiProfiler>}
                 <div
                     className="desktop-center-column"
                     style={{
@@ -501,7 +504,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                         margin: viewport.isMobile ? 0 : '0 auto'
                     }}
                 >
-                    <Header />
+                    <UiProfiler id="Header">{!(viewport.isMobile && isAccountScreen) && <Header />}</UiProfiler>
                     <ConnectionStatusNotice />
                     {!isAccountScreen && (
                         <RoomLootQueue
@@ -548,7 +551,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                         {/* Room card hidden for now */}
                         {false && !isAccountScreen && roomName && isImmersionMode && (
                             <div className="desktop-log-room-card-wrapper">
-                                <MapperRoomInfo section="details" />
+                                <UiProfiler id="Room details"><MapperRoomInfo section="details" /></UiProfiler>
                             </div>
                         )}
                         <StickyRoomHeader
@@ -566,7 +569,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                             onPointerUp={handleLogPointerUp}
                         />
                         <TimerExpiryToast />
-                        {!isAccountScreen && <QuickButtonBar />}
+                        {!isAccountScreen && <UiProfiler id="Quick buttons"><QuickButtonBar /></UiProfiler>}
                         {!useMobileLogCommandSplit && !isLandscapeCommandLayout && dockedInput}
                         </CounterRotatedContent>
                     </div>
@@ -586,7 +589,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                 )}
                 </div>
                 {showImmersionBackgroundSidePanel && <ImmersionBackgroundSidePanel />}
-                {!viewport.isMobile && !isAccountScreen && <ClientPanelStack />}
+                {!viewport.isMobile && !isAccountScreen && <UiProfiler id="Panel stack"><ClientPanelStack /></UiProfiler>}
                 {!useMobileLogCommandSplit && !isLandscapeCommandLayout && commandPanel}
                 {isGearPanelOpen && !isAccountScreen && (
                     <GearPanel style={getPanelStyle('gear')} />
@@ -617,7 +620,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                 (shouldShowAccountInput && isLandscape && !showMobileAccountExperience) && (
                     <div className="control-card-wrapper">
                         {(shouldShowAccountInput && isLandscape) && (
-                            <InputArea
+                            <UiProfiler id="Legacy input"><InputArea
                                 onSend={handleSend}
                                 onSwipe={handleInputSwipe}
                                 isMobile={isMobile}
@@ -633,7 +636,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                                 setParley={setParley}
                                 whoList={whoList}
                                 gameState={gameState}
-                            />
+                            /></UiProfiler>
                         )}
                     </div>
                 )

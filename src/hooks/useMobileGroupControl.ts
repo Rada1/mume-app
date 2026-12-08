@@ -5,13 +5,15 @@ import { useRoomEntitiesPanel } from './useRoomEntitiesPanel';
 import { useDesktopHoverPreview } from './useDesktopHoverPreview';
 
 // --- Interaction Section ---
-export function useMobileGroupControl(active = true) {
+export function useMobileGroupControl(active = true, panel?: { open: boolean; setOpen: (open: boolean) => void }) {
     const game = useGame();
     const entities = useRoomEntitiesPanel();
-    const [open, setOpen] = useState(false);
-    const preview = useDesktopHoverPreview(game.viewport?.isMobile === false && !game.isSpectateMode);
+    const [localOpen, setLocalOpen] = useState(false);
+    const open = panel?.open ?? localOpen;
+    const setOpen = panel?.setOpen ?? setLocalOpen;
+    const preview = useDesktopHoverPreview(!panel && game.viewport?.isMobile === false && !game.isSpectateMode);
     const visible = active && (open || preview.open);
-    useEffect(() => { if (!active) { setOpen(false); preview.clear(); } }, [active, preview.clear]);
+    useEffect(() => { if (!active) { setLocalOpen(false); preview.clear(); } }, [active, preview.clear]);
     const [heldTarget, setHeldTarget] = useState<string | null>(null);
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const anchor = useRef<HTMLButtonElement>(null);
@@ -30,8 +32,9 @@ export function useMobileGroupControl(active = true) {
     };
     const clear = () => { window.clearTimeout(timer.current); timer.current = undefined; };
     useEffect(() => () => clear(), []);
+    const isPopover = visible && !panel;
     useLayoutEffect(() => {
-        if (!visible) return;
+        if (!isPopover) return;
         const update = () => {
             const rect = anchor.current?.getBoundingClientRect();
             if (!rect || !menu.current) return;
@@ -42,17 +45,17 @@ export function useMobileGroupControl(active = true) {
         window.addEventListener('resize', update);
         window.addEventListener('scroll', update, true);
         return () => { window.removeEventListener('resize', update); window.removeEventListener('scroll', update, true); };
-    }, [visible, game.viewport?.isMobile]);
+    }, [isPopover, game.viewport?.isMobile]);
     useEffect(() => {
-        if (!visible) return;
+        if (!isPopover) return;
         const outside = (event: PointerEvent) => {
-            if (!anchor.current?.contains(event.target as Node) && !menu.current?.contains(event.target as Node)) { setOpen(false); preview.clear(); }
+            if (!anchor.current?.contains(event.target as Node) && !menu.current?.contains(event.target as Node)) { setLocalOpen(false); preview.clear(); }
         };
-        const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); preview.clear(); } };
+        const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setLocalOpen(false); preview.clear(); } };
         document.addEventListener('pointerdown', outside);
         document.addEventListener('keydown', escape);
         return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
-    }, [visible, preview.clear]);
+    }, [isPopover, preview.clear]);
     const pointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
         if (game.isSpectateMode || event.button !== 0) return;
         suppressClick.current = false;
@@ -81,7 +84,11 @@ export function useMobileGroupControl(active = true) {
     };
     const click = () => {
         if (suppressClick.current) { suppressClick.current = false; return; }
-        if (!game.isSpectateMode) { setOpen(value => !value); preview.clear(); game.triggerHaptic(15); }
+        if (game.isSpectateMode) return;
+        if (panel) panel.setOpen(!open);
+        else setLocalOpen(value => !value);
+        preview.clear();
+        game.triggerHaptic(15);
     };
     return { entities, open: visible, position, anchor, menu, heldTarget, select, pointerDown, pointerMove, pointerEnd, click,
         hoverEnter: preview.enter, hoverLeave: preview.leave, disabled: game.isSpectateMode };

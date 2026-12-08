@@ -9,7 +9,7 @@ import { commandTreeGroup } from '../utils/commandTreeGroups';
 import { getCommandTreeSection, getCommandTreeSectionLabels } from '../utils/commandTreeSections';
 
 // --- Selection and Action Sections ---
-export const useCommandGearQuickMenu = (controller: ReturnType<typeof useCommandTreeController>, kind: 'Inventory' | 'Equipment' | 'Room', initialTarget?: CommandActionTargetEntry, persistent = false, onSelect?: (entry: CommandActionTargetEntry) => void) => {
+export const useCommandGearQuickMenu = (controller: ReturnType<typeof useCommandTreeController>, kind: 'Inventory' | 'Equipment' | 'Room', initialTarget?: CommandActionTargetEntry, persistent = false, onSelect?: (entry: CommandActionTargetEntry) => void, rememberedTargetId?: string) => {
  const getFrom = useCommandTreeGetFrom(controller);
  const [contentKey, setContentKey] = useState<string | null>(null);
  const allContent = getFrom.items.find(item => item.value === 'all') || null;
@@ -17,7 +17,7 @@ export const useCommandGearQuickMenu = (controller: ReturnType<typeof useCommand
   id: `${getFrom.selected?.key}:content:${item.key}`, label: item.label,
   keyword: item.value, context: item.value, category: 'cat-container-item',
   group: 'objects', scope: 'self', parentNoun: getFrom.selected?.value,
-  parentId: getFrom.selected?.containerId
+  parentId: getFrom.selected?.containerId, count: item.count
  }));
  const selectedContent = contentItems.find(item => item.id === contentKey) || null;
  const items = useCommandTreeItems(controller, kind, selectedContent, persistent || kind !== 'Room');
@@ -45,6 +45,11 @@ export const useCommandGearQuickMenu = (controller: ReturnType<typeof useCommand
  useEffect(() => {
   if (initialTarget && items.selected?.id !== initialTarget.id) chooseObject(initialTarget);
  }, [kind, initialTarget?.id]);
+ useEffect(() => {
+  if (!rememberedTargetId || !items.ready || items.selected?.id === rememberedTargetId) return;
+  const target = items.objects.find(entry => entry.id === rememberedTargetId);
+  if (target) chooseObject(target);
+ }, [kind, rememberedTargetId, items.ready]);
  const chooseContent = (entry: CommandActionTargetEntry) => {
   setContentKey(entry.id);
   controller.previewEntity(entry);

@@ -4,13 +4,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { getChatTranscriptPhrase, getWhoPlayerNames, parseOutgoingChatCommand, getChatChannelColor, getChatMessageDetails } from './chatWindowUtils';
+import { CHAT_PARLEY_CHANNELS, getChatTranscriptPhrase, getWhoPlayerNames, parseOutgoingChatCommand, getChatChannelColor, getChatMessageDetails, getChatTargetSuggestions, normalizeChatChannel } from './chatWindowUtils';
 
 // --- Logic Section ---
 
 describe('chat transcript', () => {
     it('uses the requested colors for whisper and pray', () => {
-        expect(getChatChannelColor('whisper')).toContain('green');
+        expect(getChatChannelColor('whisper')).toBe('#78BDE8');
         expect(getChatChannelColor('pray')).toContain('white');
     });
     it('recognizes prompted outgoing tells and preserves their recipient', () => {
@@ -25,16 +25,21 @@ describe('chat transcript', () => {
         expect(getChatTranscriptPhrase({ channel: 'group', sender: 'Thalion', text: 'Ready.', isOutgoing: false })).toBe('Thalion tells the group:');
     });
 
-    it('assigns correct ANSI colors to communication channels', () => {
-        expect(getChatChannelColor('tell')).toContain('green');
-        expect(getChatChannelColor('say')).toContain('cyan');
-        expect(getChatChannelColor('yell')).toContain('magenta');
-        expect(getChatChannelColor('shout')).toContain('magenta');
-        expect(getChatChannelColor('whisper')).toContain('green');
-        expect(getChatChannelColor('narrate')).toContain('yellow');
+    it('assigns distinct colors to communication channels', () => {
+        expect(getChatChannelColor('tell')).toBe('#6FC9A6');
+        expect(getChatChannelColor('say')).toBe('#78BDE8');
+        expect(getChatChannelColor('act')).toBe('#78BDE8');
+        expect(getChatChannelColor('emote')).toBe('#78BDE8');
+        expect(getChatChannelColor('yell')).toBe('#C6A0F6');
+        expect(getChatChannelColor('shout')).toBe('#C6A0F6');
+        expect(getChatChannelColor('whisper')).toBe('#78BDE8');
+        expect(getChatChannelColor('narrate')).toBe('#F2D06B');
         expect(getChatChannelColor('pray')).toContain('white');
-        expect(getChatChannelColor('sing')).toContain('magenta');
-        expect(getChatChannelColor('group')).toContain('cyan');
+        expect(getChatChannelColor('sing')).toBe('#C6A0F6');
+        expect(getChatChannelColor('group')).toBe(getChatChannelColor('tell'));
+        expect(CHAT_PARLEY_CHANNELS).not.toContain('group');
+        expect(normalizeChatChannel('tell group')).toBe('tell');
+        expect(getChatTargetSuggestions([])).toContainEqual({ key:'tell-group', label:'Group', value:'group', meta:'target' });
     });
 
     it('extracts color in getChatMessageDetails from commColor or falls back to channel', () => {
@@ -59,6 +64,6 @@ describe('chat transcript', () => {
             commText: 'Welcome'
         };
         const sayDetails = getChatMessageDetails(sayMsg);
-        expect(sayDetails?.color).toContain('cyan');
+        expect(sayDetails?.color).toBe('#78BDE8');
     });
 });

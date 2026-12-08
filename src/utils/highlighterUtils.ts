@@ -171,7 +171,7 @@ export const applyColorTaggedObjects = (
         location = 'carried';
     }
 
-    return html.replace(OBJECT_COLOR_RE, (_match, _open, innerHtml: string, _close) => {
+    return html.replace(OBJECT_COLOR_RE, (_match, _open, innerHtml: string, _close, offset: number) => {
         const displayName = decodeHtmlEntities(innerHtml);
         const name = displayName.toLowerCase();
         const keywordBase = name.replace(/^(a|an|some)\s+/, '').replace(/^pair\s+of\s+/, '');
@@ -203,7 +203,7 @@ export const applyColorTaggedObjects = (
         }
         
         const category = getCategoryIdForKindLocation(kind, location);
-        const buttonId = `auto-obj-${keyword}`;
+        const buttonId = `auto-obj-${keyword}${/\bcorpse\b/i.test(displayName) ? `-${mid}-${offset}` : ''}`;
         const isSelected = isObjectSelected(selectedObjectIds, buttonId, kind);
         const { glow, classExtra } = getTargetAwareStyles(
             displayName,

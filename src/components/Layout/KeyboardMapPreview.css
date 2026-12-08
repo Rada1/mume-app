@@ -4,7 +4,7 @@
 
 /* --- Keyboard Map Preview --- */
 @media (max-width: 1024px) {
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel {
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) {
         display: flex !important;
         position: fixed !important;
         top: calc(env(safe-area-inset-top, 0px) + 48px) !important;
@@ -26,18 +26,18 @@
         z-index: 7900 !important;
     }
 
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel::before {
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel)::before {
         display: none !important;
     }
 
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel .mobile-map-command-overlay,
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel .mobile-map-bottom-actions,
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel .mapper-container > :not(.map-canvas) {
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .mobile-map-command-overlay,
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .mobile-map-bottom-actions,
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .mapper-container > :not(.map-canvas) {
         display: none !important;
         pointer-events: none !important;
     }
 
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel .mobile-mapper-touch-surface {
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .mobile-mapper-touch-surface {
         display: block !important;
         position: absolute !important;
         top: 0 !important;
@@ -54,8 +54,8 @@
         pointer-events: auto !important;
     }
 
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel .mapper-container,
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel .map-canvas {
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .mapper-container,
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .map-canvas {
         pointer-events: auto !important;
     }
 
@@ -66,19 +66,19 @@ body:has(.app-container.is-mobile.kb-open) .mapper-context-menu-backdrop[data-mo
         display: none !important;
     }
 
-.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel .map-canvas {
+.app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .map-canvas {
         mask-image: none !important;
         -webkit-mask-image: none !important;
     }
 
     /* --- Readability Map Sizing --- */
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel),
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop {
         width: clamp(136px, 38vw, 168px) !important;
         height: clamp(136px, 38vw, 168px) !important;
     }
 
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel .movement-pad-map,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .movement-pad-map,
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop .movement-pad-map {
         z-index: 25;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -86,7 +86,7 @@ body:has(.app-container.is-mobile.kb-open) .mapper-context-menu-backdrop[data-mo
         padding: 5px;
     }
 
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel .movement-pad-map .movement-pad-cell,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .movement-pad-map .movement-pad-cell,
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop .movement-pad-map .movement-pad-cell {
         width: clamp(34px, 10vw, 40px);
         height: clamp(34px, 10vw, 40px);
@@ -97,26 +97,26 @@ body:has(.app-container.is-mobile.kb-open) .mapper-context-menu-backdrop[data-mo
         border-radius: 8px;
     }
 
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel .movement-pad-map .movement-pad-cell svg,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .movement-pad-map .movement-pad-cell svg,
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop .movement-pad-map .movement-pad-cell svg {
         width: 20px;
         height: 20px;
     }
 
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel .movement-pad-map .movement-pad-label,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .movement-pad-map .movement-pad-label,
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop .movement-pad-map .movement-pad-label,
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel .movement-pad-door-actions,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .movement-pad-door-actions,
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop .movement-pad-door-actions {
         display: none;
     }
 
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel .movement-pad-map .movement-pad-flee-group,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .movement-pad-map .movement-pad-flee-group,
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop .movement-pad-map .movement-pad-flee-group {
         width: clamp(34px, 10vw, 40px);
         height: clamp(34px, 10vw, 40px);
     }
 
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel .movement-pad-map .movement-pad-wimpy,
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) .movement-pad-map .movement-pad-wimpy,
     .app-container.is-mobile.is-landscape.readability-mode:not(.kb-open) .map-drawer-desktop .movement-pad-map .movement-pad-wimpy {
         top: -2px;
         right: -4px;
@@ -189,7 +189,7 @@ body:has(.app-container.is-mobile.kb-open) .mapper-context-menu-backdrop[data-mo
 }
 
 @media (max-width: 1024px) and (orientation: portrait) {
-    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel {
+    .app-container.is-mobile.readability-mode:not(.kb-open) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) {
         top: calc(env(safe-area-inset-top, 0px) + 48px) !important;
         right: 0 !important;
         left: auto !important;
@@ -200,20 +200,14 @@ body:has(.app-container.is-mobile.kb-open) .mapper-context-menu-backdrop[data-mo
     }
 }
 
-/* --- Minimap Frame Edge Fade --- */
+/* --- Minimap Square Frame (no edge fade) --- */
 @media (max-width:1024px) {
-    .app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel,
+    .app-container.is-mobile:is(.kb-open, .readability-mode) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel),
     .app-container.is-mobile.is-landscape:is(.kb-open, .readability-mode) .map-drawer-desktop {
-        outline:none !important;
-        border-radius:0 !important;
-        mask-image:
-            linear-gradient(to right, transparent, black 12%, black 88%, transparent),
-            linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
-        mask-composite:intersect;
-        -webkit-mask-image:
-            linear-gradient(to right, transparent, black 12%, black 88%, transparent),
-            linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
-        -webkit-mask-composite:source-in;
+        outline: none !important;
+        border-radius: 0 !important;
+        mask-image: none !important;
+        -webkit-mask-image: none !important;
     }
 }
 
@@ -231,11 +225,11 @@ body:has(.app-container.is-mobile.kb-open) .mapper-context-menu-backdrop[data-mo
 
 /* --- Movement Branch Minimap --- */
 @media (max-width: 1024px) and (orientation: portrait) {
-    .app-container.is-mobile.readability-mode:has(.command-tree-mobile-readability-popup) .mobile-map-panel {
+    .app-container.is-mobile.readability-mode:has(.command-tree-mobile-readability-popup) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) {
         display: none !important;
     }
 
-    .app-container.is-mobile.readability-mode:has(.command-tree-mobile-readability-popup .is-movement-branch) .mobile-map-panel {
+    .app-container.is-mobile.readability-mode:has(.command-tree-mobile-readability-popup .is-movement-branch) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) {
         display: flex !important;
         visibility: visible !important;
         pointer-events: auto !important;
@@ -256,13 +250,13 @@ body:has(.app-container.is-mobile.kb-open) .mapper-context-menu-backdrop[data-mo
 
 /* Keep the minimap hidden for other docked panels, but leave Movement's side column visible. */
 @media (max-width: 1024px) {
-    .app-container.is-mobile.readability-mode:not(:has(.command-tree-mobile-readability-popup .is-movement-branch)) .mobile-map-panel {
+    .app-container.is-mobile.readability-mode:not(:has(.command-tree-mobile-readability-popup .is-movement-branch)) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) {
         display: none !important;
         visibility: hidden !important;
         pointer-events: none !important;
     }
 
-    .app-container.is-mobile:has(.content-layer.has-docked-panels):not(:has(.command-tree-mobile-readability-popup .is-movement-branch)) .mobile-map-panel {
+    .app-container.is-mobile:has(.content-layer.has-docked-panels):not(:has(.command-tree-mobile-readability-popup .is-movement-branch)) .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) {
         display: none !important;
         visibility: hidden !important;
         pointer-events: none !important;

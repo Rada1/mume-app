@@ -17,6 +17,7 @@ interface PopoverActionButtonProps {
     displayContent?: React.ReactNode;
     displayColor?: string;
     treeRow?: boolean;
+    tutorialHighlight?: boolean;
     selected?: boolean;
     depth?: number;
     isSubButton?: boolean;
@@ -59,6 +60,7 @@ interface PopoverActionButtonProps {
 }
 
 export const PopoverActionButton: React.FC<PopoverActionButtonProps> = ({
+    tutorialHighlight,
     button, displayLabel, displayContent, displayColor, treeRow = false, selected, depth = 0, isSubButton = false, compact = false, terminal = false, inlineCommandOnly = false, inlineCommandParts, showFavorite = true, glowDelay, favorites, toggleFavorite, popoverState, setPopoverState, setButtons, handleButtonClick, executeCommand, addMessage, handleTabClick, setGearTab, selectedObjectIds, clearObjectSelection, entities, keywordOverrides, direction, onRequestShop, onRequestPractice, onRequestSelfState, onRequestCommunication, onRequestWhois, onRequestRoomReport, onRequestWeatherReport, onRequestPersonalReport, onRequestCommandReport, onRequestExamine, onRequestLook, onRequestPut, directObservation = false, isHelpMode = false, onRequestHelp
 }) => {
     const isFav = favorites.includes(button.command);
@@ -197,6 +199,7 @@ export const PopoverActionButton: React.FC<PopoverActionButtonProps> = ({
     if (treeRow) {
         return <button type="button" className={`command-tree-row${isHelpMode ? ' is-help-mode' : ''}`}
             aria-pressed={selected}
+            data-tutorial-highlight={tutorialHighlight || undefined}
             title={`${label}\n${commandPreview}`} data-menu-item="true" data-help-mode={isHelpMode || undefined}
             onPointerDown={event => event.stopPropagation()} onClick={handleClick}>
             <span className={`command-tree-row-label${displayContent ? ' is-gear-target' : ''}`} style={{color:displayColor || (displayLabel || displayContent ? undefined : getCommandTextColor(button.command, button.setId))}}>{displayContent ?? label}</span>

@@ -6,6 +6,7 @@
 
 import { GmcpCharVitals, CombatHealthStatus, WeatherType, GmcpCharInfo, LightingType } from '../../types';
 import { normalizeGmcpWeather } from '../../utils/weatherUtils';
+import { unchangedVitalsUpdate } from './vitalsUpdate';
 
 export interface CharacterInfo {
     name: string | null;
@@ -59,6 +60,7 @@ export interface VitalsState {
     activePrompt: any;
     wimpy: number;
     conditions?: Record<string, boolean>;
+    gmcpAffects: string[];
     carrying: string | null;
     isRidden: boolean;
     climb: string | null;
@@ -145,6 +147,7 @@ export const initialVitalsState = {
     activePrompt: null,
     wimpy: 0,
     conditions: {},
+    gmcpAffects: [],
     carrying: null,
     isRiding: false,
     isRidden: false,
@@ -215,7 +218,10 @@ const getWaitingCondition = (data: GmcpCharVitals): boolean | undefined => {
  * @param set The Zustand set function
  * @param get The Zustand get function
  */
-export const createVitalsActions = (set: any, get: any) => ({
+export const createVitalsActions = (write: (update: (state: VitalsState) => Partial<VitalsState>) => void, _get: () => VitalsState) => {
+    const set = (update: (state: VitalsState) => Partial<VitalsState>) =>
+        write(state => unchangedVitalsUpdate(state, update(state)));
+    return ({
     applyCharVitals: (data: GmcpCharVitals) => {
         set((state: VitalsState) => {
             const updates: Partial<VitalsState> = {};
@@ -340,6 +346,18 @@ export const createVitalsActions = (set: any, get: any) => ({
             const waiting = getWaitingCondition(data);
             if (typeof waiting === 'boolean') {
                 updates.conditions = { ...state.conditions, waiting };
+            }
+
+            if (data.conditions !== undefined) {
+                const rawConditions = data.conditions;
+                const gmcpAffects = Array.isArray(rawConditions)
+                    ? rawConditions.filter((name): name is string => typeof name === 'string')
+                    : typeof rawConditions === 'string'
+                        ? rawConditions.split(/[,;]+/).map(name => name.trim()).filter(Boolean)
+                        : rawConditions && typeof rawConditions === 'object'
+                            ? Object.entries(rawConditions).filter(([, active]) => Boolean(active)).map(([name]) => name)
+                            : [];
+                updates.gmcpAffects = [...new Set(gmcpAffects)];
             }
 
             // Strict clearing signal: if opponent is null/empty, we ARE NOT fighting
@@ -517,3 +535,4 @@ export const createVitalsActions = (set: any, get: any) => ({
         }));
     }
 });
+};

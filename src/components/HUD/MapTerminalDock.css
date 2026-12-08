@@ -133,6 +133,10 @@
 }
 
 /* --- Map Canvas Layout --- */
+.app-container.is-desktop:has(.desktop-terminal-deck) .left-drawer-stack .map-canvas-full-viewport {
+    top: var(--desktop-map-status-inset, 0px) !important;
+    height: calc(100% - var(--desktop-map-status-inset, 0px)) !important;
+}
 @media (min-width: 1025px) {
     .app-container .left-drawer-stack .map-drawer-desktop .drawer-content {
         display: flex !important;
@@ -148,6 +152,12 @@
         height: auto !important;
         min-height: 0 !important;
         overflow: hidden;
+    }
+
+    .app-container.is-desktop:has(.desktop-terminal-deck) .left-drawer-stack .map-canvas-full-viewport {
+        top: auto !important;
+        margin-top: var(--desktop-map-status-inset, 0px) !important;
+        height: auto !important;
     }
 
 }

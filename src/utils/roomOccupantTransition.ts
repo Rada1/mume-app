@@ -13,7 +13,7 @@ export const tagRiddenMountForRoom = (chars:Record<number,GmcpOccupant>,room:str
  for (const [key,occupant] of Object.entries(chars)) {
   const description=[occupant.desc,occupant.short,occupant.shortdesc,occupant.name].filter(Boolean).join(' ');
   if (!/\bridden by you\b/i.test(description)) continue;
-  const {_visibleRoomOrder,_visibleRoomLabel,...identity}=occupant;
+  const {_visibleRoomOrder,_visibleRoomLabel,_visibleRoomPresence,...identity}=occupant;
   next[Number(key)]={...identity,_roomNum:room};changed=true;
  }
  return changed ? next : chars;

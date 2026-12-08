@@ -1,0 +1,35 @@
+/** @file AsciiFrame.css — Shared ASCII border. */
+.compact-prompt-frame {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1ch minmax(0, 1fr) 1ch;
+    grid-template-rows: 1em minmax(0, 1fr) 1em;
+    color: color-mix(in srgb, var(--text-secondary) 38%, transparent);
+    font-weight: 400;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+}
+
+.compact-prompt-frame-edge {
+    grid-column: 1 / -1;
+    display: flex;
+    white-space: nowrap;
+}
+
+.ascii-rule {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.compact-prompt-frame-side {
+    grid-row: 2;
+    overflow: hidden;
+    white-space: pre;
+}
+
+.compact-prompt-frame-side:nth-child(3) {
+    grid-column: 3;
+}

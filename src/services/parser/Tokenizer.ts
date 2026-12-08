@@ -6,11 +6,13 @@
  */
 
 import type React from 'react';
-import { Token, EntityToken, AnsiToken, TextToken, InlineCategoryConfig, GmcpOccupant } from '../../types';
+import { Token, EntityToken, AnsiToken, TextToken, UrlToken, InlineCategoryConfig, GmcpOccupant } from '../../types';
 import { getOccupantCommandKeyword } from '../../utils/occupantKeywordUtils';
 import { toCategoryId } from '../../utils/inlineActionModel';
 import { extractMumeKeyword } from '../../utils/gameUtils';
 import { ANSI_PALETTE, isAnsiGreenColor, stripNonSgrAnsiSequences } from '../../utils/ansi';
+import { parseExitTokenInfo, tokenizeExitTextSegment } from '../../utils/exitInlineUtils';
+import { sanitizeMumeLinkHref } from '../../utils/mumeLinkXml';
 
 export interface TokenizerContext {
     target?: string | null;
@@ -37,7 +39,7 @@ export class Tokenizer {
         'weather', 'achievement', 'gratuitous', 'move_in', 'move_out', 'social',
         'emote', 'narrate', 'pray', 'say', 'shout', 'song', 'tell', 'yell',
         'hit', 'damage', 'avoid_damage', 'miss', 'code', 'em', 'status', 
-        'highlight', 'familiar', 'snoop', 'xml', 'prompt'
+        'highlight', 'familiar', 'snoop', 'xml', 'link'
     ]);
 
     // Stateful Context for cross-line persistence
@@ -107,6 +109,25 @@ export class Tokenizer {
             stack?: string[];
         } | null = null;
         
+        let activeLink: {
+            href: string;
+            content: string;
+            style: React.CSSProperties;
+            isMagic?: boolean;
+        } | null = null;
+
+        const emitLink = (link: { href: string; content: string; style: React.CSSProperties; isMagic?: boolean }) => {
+            if (!link.content) return;
+            const classes = link.isMagic ? ['magic-text'] : undefined;
+            tokens.push({
+                type: 'url',
+                content: link.content,
+                href: link.href,
+                ...(Object.keys(link.style).length > 0 ? { style: { ...link.style } } : {}),
+                ...(classes ? { classes } : {})
+            } as UrlToken);
+        };
+        
         // Active tag stack for nested classification
         const tagStack: string[] = [];
 
@@ -120,10 +141,23 @@ export class Tokenizer {
 
             if (match.index > lastIndex) {
                 const content = textToScan.substring(lastIndex, match.index);
-                const tokenStart = tokens.length;
-                this.handleText(content, tokens, this.currentStyle, activeEntity, context, tagStack.includes('magic'));
-                if (tagStack.some(tag => tag === 'exit' || tag === 'exits')) {
-                    this.markExitXmlText(tokens, tokenStart);
+                if (activeLink && !activeEntity) {
+                    activeLink.content += this.decodeEntities(content);
+                    activeLink.isMagic = activeLink.isMagic || tagStack.includes('magic');
+                } else {
+                    const tokenStart = tokens.length;
+                    const inExitTag = tagStack.some(tag => tag === 'exit' || tag === 'exits');
+                    const exitTokens = inExitTag && !activeEntity
+                        ? tokenizeExitTextSegment(this.decodeEntities(content), this.currentStyle, tagStack.includes('magic'))
+                        : null;
+                    if (exitTokens) {
+                        tokens.push(...exitTokens);
+                    } else {
+                        this.handleText(content, tokens, this.currentStyle, activeEntity, context, tagStack.includes('magic'));
+                        if (inExitTag) {
+                            this.markExitXmlText(tokens, tokenStart);
+                        }
+                    }
                 }
             }
             lastIndex = scanner.lastIndex;
@@ -133,12 +167,19 @@ export class Tokenizer {
                 if (activeEntity && activeEntity.content.trim().length === 0) {
                     activeEntity.style = { ...this.currentStyle };
                 }
+                if (activeLink && activeLink.content.trim().length === 0) {
+                    activeLink.style = { ...this.currentStyle };
+                }
             } else if (tagName) {
                 const isClosing = tagName.startsWith('/');
                 const baseName = (isClosing ? tagName.substring(1) : tagName).toLowerCase();
                 
                 if (Tokenizer.KNOWN_XML_TAGS.has(baseName)) {
                     if (isClosing) {
+                        if (baseName === 'link' && activeLink) {
+                            emitLink(activeLink);
+                            activeLink = null;
+                        }
                         if (activeEntity && activeEntity.tag.toLowerCase() === baseName) {
                             this.emitEntity(activeEntity, tokens, context);
                             activeEntity = null;
@@ -155,7 +196,18 @@ export class Tokenizer {
                             this.currentParent = null;
                         }
 
-                        if (kind !== 'none') {
+                        if (baseName === 'link' && !activeEntity && !fullMatch.endsWith('/>')) {
+                            const safeHref = sanitizeMumeLinkHref(metadata.href);
+                            if (safeHref) {
+                                if (activeLink) emitLink(activeLink);
+                                activeLink = {
+                                    href: safeHref,
+                                    content: '',
+                                    style: { ...this.currentStyle },
+                                    isMagic: tagStack.includes('magic'),
+                                };
+                            }
+                        } else if (kind !== 'none') {
                             if (!activeEntity) {
                                 activeEntity = { 
                                     tag: baseName, 
@@ -180,10 +232,14 @@ export class Tokenizer {
                     }
                 } else {
                     if (!this.isPresentationOnlyTag(fullMatch)) {
-                        const tokenStart = tokens.length;
-                        this.handleText(fullMatch, tokens, this.currentStyle, activeEntity, context, tagStack.includes('magic'));
-                        if (tagStack.some(tag => tag === 'exit' || tag === 'exits')) {
-                            this.markExitXmlText(tokens, tokenStart);
+                        if (activeLink && !activeEntity) {
+                            activeLink.content += this.decodeEntities(fullMatch);
+                        } else {
+                            const tokenStart = tokens.length;
+                            this.handleText(fullMatch, tokens, this.currentStyle, activeEntity, context, tagStack.includes('magic'));
+                            if (tagStack.some(tag => tag === 'exit' || tag === 'exits')) {
+                                this.markExitXmlText(tokens, tokenStart);
+                            }
                         }
                     }
                 }
@@ -191,14 +247,28 @@ export class Tokenizer {
         }
 
         if (lastIndex < textToScan.length) {
-            const tokenStart = tokens.length;
-            this.handleText(textToScan.substring(lastIndex), tokens, this.currentStyle, activeEntity, context, tagStack.includes('magic'));
-            if (tagStack.some(tag => tag === 'exit' || tag === 'exits')) {
-                this.markExitXmlText(tokens, tokenStart);
+            const tail = textToScan.substring(lastIndex);
+            if (activeLink && !activeEntity) {
+                activeLink.content += this.decodeEntities(tail);
+            } else {
+                const tokenStart = tokens.length;
+                const inExitTag = tagStack.some(tag => tag === 'exit' || tag === 'exits');
+                const exitTokens = inExitTag && !activeEntity
+                    ? tokenizeExitTextSegment(this.decodeEntities(tail), this.currentStyle, tagStack.includes('magic'))
+                    : null;
+                if (exitTokens) {
+                    tokens.push(...exitTokens);
+                } else {
+                    this.handleText(tail, tokens, this.currentStyle, activeEntity, context, tagStack.includes('magic'));
+                    if (inExitTag) {
+                        this.markExitXmlText(tokens, tokenStart);
+                    }
+                }
             }
         }
         
         this.flushPendingEquipment(tokens, true);
+        if (activeLink) emitLink(activeLink);
         if (activeEntity) this.emitEntity(activeEntity, tokens, context);
 
         return tokens;
@@ -289,7 +359,7 @@ export class Tokenizer {
             const validNames = players.filter(n => n.length > 2);
             if (validNames.length > 0) {
                 const namePattern = `(${validNames.map(n => this.escapeRegExp(n)).join('|')})`;
-                const nameRegex = new RegExp(namePattern, 'g');
+                const nameRegex = new RegExp(namePattern, 'gi');
                 
                 let lastIdx = 0;
                 let m;
@@ -342,7 +412,7 @@ export class Tokenizer {
     }
 
     private isEquipmentSlotMarker(content: string): boolean {
-        return /^<\s*(?:wielded|held in (?:weapon|shield) hand|worn (?:as|on|about|across|around))\b[^>]*>\s*$/i.test(content);
+        return /^<\s*(?:wielded(?:\s+[^>]*)?|held in (?:weapon|shield|both) hands?|used (?:as light|with both hands)|worn (?:as|on|about|across|around))\b[^>]*>\s*$/i.test(content);
     }
 
     private flushPendingEquipment(tokens: Token[], asEntity: boolean) {
@@ -636,6 +706,19 @@ export class Tokenizer {
         // character name ("Elletestmage"). The GMCP name is the canonical keyword.
         let resolvedContext = content;
         let resolvedEntityId = metadata.id || `auto-${content.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+        let exitDoorMeta: { hasDoor?: boolean; isClosed?: boolean; extraClasses?: string[] } = {};
+        if (kind === 'exit') {
+            const exitInfo = parseExitTokenInfo(content, metadata.dir);
+            if (exitInfo) {
+                resolvedContext = exitInfo.shortDir;
+                resolvedEntityId = `room-exit:${exitInfo.shortDir}`;
+                exitDoorMeta = {
+                    ...(exitInfo.hasDoor !== undefined ? { hasDoor: exitInfo.hasDoor } : {}),
+                    ...(exitInfo.isClosed !== undefined ? { isClosed: exitInfo.isClosed } : {}),
+                    extraClasses: [...new Set([...(metadata.extraClasses || []), 'exit-inline-btn'])]
+                };
+            }
+        }
         const isCharacterKind = kind === 'player' || kind === 'npc' || kind === 'ally' || kind === 'enemy' || kind === 'neutral';
         if (isCharacterKind && context.currentOccupants?.length) {
             // Resolve GMCP occupant using ID first (unambiguous), then GMCP name.
@@ -665,8 +748,9 @@ export class Tokenizer {
                 glowColor,
                 occupantId: resolvedEntityId,
                 ...metadata,
+                ...exitDoorMeta,
                 ...(activeEntity.isMagic ? {
-                    extraClasses: [...new Set([...(metadata.extraClasses || []), 'magic-text'])]
+                    extraClasses: [...new Set([...(exitDoorMeta.extraClasses || metadata.extraClasses || []), 'magic-text'])]
                 } : {})
             }
         } as EntityToken);
@@ -678,10 +762,11 @@ export class Tokenizer {
 
     private parseAttributes(attrStr: string): any {
         const attrs: any = {};
-        const attrRegex = /([a-zA-Z0-9\-]+)=["']?([^"'\s>]+)["']?/g;
+        const attrRegex = /([a-zA-Z0-9\-]+)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
         let match;
         while ((match = attrRegex.exec(attrStr)) !== null) {
-            attrs[match[1]] = this.decodeEntities(match[2]);
+            const rawValue = match[2] ?? match[3] ?? match[4] ?? '';
+            attrs[match[1]] = this.decodeEntities(rawValue);
         }
         return attrs;
     }
@@ -697,7 +782,7 @@ export class Tokenizer {
         if (fullStack.includes('player')) return 'player';
         if (fullStack.includes('object')) return 'object';
         if (lowerTag === 'name' && fullStack.includes('room')) return 'room';
-        if (fullStack.includes('exit')) return 'none';
+        if (lowerTag === 'exit') return 'exit';
 
         return 'none';
     }

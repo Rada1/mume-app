@@ -49,11 +49,14 @@ export const getActiveVitals = (): VitalsStore => {
  */
 export const useActiveCharacter = () => {
     const mode = useModeStore(state => state.mode);
-    const activeVitals = useActiveVitals();
+    const viewingSpectateTarget = useModeStore(state => state.isSpectating && state.activeView === 'target');
+    const playerName = useVitalsStore(state => state.characterInfo.name);
+    const spectateName = useSpectateVitalsStore(state => state.characterInfo.name);
+    const spectateTarget = useModeStore(state => state.spectateTarget);
     const replayName = useReplayVitalsStore(state => state.characterInfo.name);
     
     if (mode === 'replay' || mode === 'scrubbing') return replayName;
-    return activeVitals.characterInfo.name;
+    return viewingSpectateTarget ? spectateTarget || spectateName : playerName;
 };
 
 /**

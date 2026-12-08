@@ -41,5 +41,5 @@ export const getOccupantCommandKeyword = (
         return `${marker}${word}${marker}`;
     }
 
-    return normalizeCommandKeyword(source);
+    return normalizeCommandKeyword(occupant.keyword || source);
 };

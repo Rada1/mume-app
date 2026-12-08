@@ -1,6 +1,7 @@
 /** @file useCommandTreeGetFrom.ts — Get targets from local containers and corpses. */
 import { executeCommandPanelInput } from './executeCommandPanelInput';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getContainerContentSuggestions } from '../objects/containerContentSuggestions';
 import { getGearTargetSuggestions } from '../objects/gearTargetSuggestions';
 import { getCommandTreeGetFromTargets } from '../utils/commandTreeGet';
 import type { CommandTargetSuggestion } from '../objects/targetSuggestionTypes';
@@ -40,7 +41,7 @@ export const useCommandTreeGetFrom = (controller: ReturnType<typeof useCommandTr
     const contentLines = selected?.category === 'corpse'
         ? corpseContents[selected.containerId]
         : selected?.containerId ? controller.game.containerContents[selected.containerId] : undefined;
-    const items = useMemo(() => contentLines ? getGearTargetSuggestions(contentLines, 'inventory') : [], [contentLines]);
+    const items = useMemo(() => contentLines ? getContainerContentSuggestions(contentLines) : [], [contentLines]);
     const loading = Boolean(selected && contentLines === undefined);
 
     const selectContainer = (target: GetFromTarget) => {
@@ -94,7 +95,8 @@ export const useCommandTreeGetFrom = (controller: ReturnType<typeof useCommandTr
     const allItems: CommandTargetSuggestion[] = selected
         ? [{key: `get-all-from:${selected?.key || ''}`, label: 'All', value: 'all', meta: 'container'}, ...items]
         : items;
-    return {fromSections, selected, items: allItems, loading, selectContainer, getContainer, getItem, previewItem,
+    const individualItems = useMemo(() => contentLines ? getGearTargetSuggestions(contentLines, 'inventory') : [], [contentLines]);
+    return {fromSections, selected, items: allItems, individualItems, loading, selectContainer, getContainer, getItem, previewItem,
         clearSelection: () => { setSelectedKey(null); controller.game.setCommandPreview?.('get'); },
         disabled: controller.game.gameState !== 'playing' || controller.game.isSpectateMode};
 };

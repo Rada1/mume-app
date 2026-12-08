@@ -1,7 +1,8 @@
 import { Tokenizer, TokenizerContext } from './Tokenizer';
-import { MessageType, Message, Token, EntityToken, AnsiToken, TextToken } from '../../types';
+import { MessageType, Message, Token, EntityToken, AnsiToken, TextToken, UrlToken } from '../../types';
 import { gmcpBus } from '../../events/gmcpBus';
 import { renderInlineSpan } from '../../utils/inlineSpanRenderer';
+import { renderMumeLinkAnchorHtml } from '../../utils/mumeLinkXml';
 
 // The Orchestrator handles processing the raw Telnet buffer chunks
 // resolving network racing conditions
@@ -126,8 +127,11 @@ export class PipelineOrchestrator {
                     textColor: (metadata.style as any)?.color,
                     innerHtml: entity.content
                 });
+            } else if (token.type === 'url') {
+                const urlToken = token as UrlToken;
+                return renderMumeLinkAnchorHtml(urlToken.href, this.escapeHtml(urlToken.content));
             }
-            return token.content;
+            return '';
         }).join('');
     }
 }

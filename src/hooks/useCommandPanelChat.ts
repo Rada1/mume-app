@@ -9,6 +9,7 @@ import { useInputStore } from '../stores/useInputStore';
 import { getInlineCategoryAxes } from '../utils/inlineCategoryAxes';
 import { getCommandCommunicationIntent, getCommunicationCommands } from '../utils/commandCommunication';
 import type { CommandCommunicationIntent } from '../types';
+import { focusVisibleCommandInput } from '../utils/focusVisibleCommandInput';
 
 // --- Logic Section ---
 type PendingRecipientCommand = Extract<CommandCommunicationIntent['command'], 'tell' | 'whisper' | 'ask'>;
@@ -42,11 +43,14 @@ export const useCommandPanelChat = (activeState: PopoverState) => {
         if (viewport?.isMobile) {
             useInputStore.getState().setInput(text);
             setParley({ active: true, mode: 'parley', command, target, message: text });
-            if (typeof document !== 'undefined') document.getElementById('mud-input')?.focus();
+            focusVisibleCommandInput();
             return;
         }
         useChatComposerRequestStore.getState().requestComposer(command, target, text);
-        useSettingsStore.getState().setShowChatWindow(true);
+        const settings = useSettingsStore.getState();
+        if (!(settings.isRetroMode && settings.theme === 'dark' && !settings.isClassicMode)) {
+            settings.setShowChatWindow(true);
+        }
     };
     useEffect(() => {
         if (!focusRequest) return;

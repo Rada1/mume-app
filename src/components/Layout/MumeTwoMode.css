@@ -1,0 +1,264 @@
+/** @file MumeTwoMode.css — Room-first typography, controls, and activity. */
+
+/* --- Shared room surface --- */
+.app-container > .mume-two-shell {
+    --scene-shade: #080808;
+    --scene-ink: #eee8d9;
+    --scene-muted: #bac1ac;
+    --scene-link: #d9ce9c;
+    --scene-rule: #ffffff26;
+    --scene-focus: #fff6d2;
+    --scene-hover: #ffffff12;
+    --scene-danger: #ffb2a3;
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    isolation: isolate;
+    box-sizing: border-box;
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: #080808;
+    color: var(--scene-ink);
+}
+
+.mume-two-footer {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--scene-rule);
+    padding-top: .45rem;
+}
+
+.mume-two-toolbar, .mume-two-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem .75rem;
+    color: var(--scene-muted);
+    font: 600 .75rem/1.4 system-ui, sans-serif;
+}
+
+.mume-two-toolbar { margin-bottom: .45rem; }
+.mume-two-tools { justify-content: flex-end; margin-inline-start: auto; }
+
+.mume-two-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(60%, 48rem)) minmax(0, 1fr);
+    gap: clamp(1rem, 2vw, 2rem);
+    align-content: start;
+    align-items: start;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 2.75rem clamp(.25rem, 1.2vw, 1.25rem) 1rem;
+}
+
+.mume-two-spread.showing-transcript { align-content: stretch; }
+.mume-two-spread > :is(.mume-two-scene, .mume-two-transcript) { grid-area: 1 / 2; min-width: 0; }
+.mume-two-shell .mume-two-transcript { height: 100%; border: 0; background: transparent; box-shadow: none; }
+.mume-two-shell .mume-two-transcript .message-log { padding-top: 0; }
+
+.mume-two-scene, .mume-two-target-actions { font: 1rem/1.55 Georgia, 'Times New Roman', serif; }
+.mume-two-scene {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mume-two-shell .mume-two-scene > * {
+    margin-inline: 0;
+    text-align: start;
+}
+
+.app-container .mume-two-shell .mume-two-scene h1 {
+    margin: .25rem 0 0;
+    color: #55ff55;
+    font: 400 clamp(1.35rem, 2vw, 1.65rem)/1.24 Georgia, 'Times New Roman', serif !important;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.mume-two-weather, .mume-two-map-caption {
+    color: var(--scene-muted);
+    font-size: .92rem;
+    margin-block: 0 .25rem;
+}
+
+.mume-two-weather, .mume-two-room-notice { min-height: 1.55em; font-style: italic; }
+.mume-two-prose { margin-block: .5rem 1rem; white-space: pre-line; }
+.mume-two-room-notice { margin-block: .25rem; color: var(--scene-muted); }
+.mume-two-room-hint {
+    margin-block: .5rem .85rem;
+    padding: .45rem .7rem;
+    border-inline-start: 2px solid var(--scene-link);
+    background: var(--scene-hover);
+    font-size: .92rem;
+}
+.mume-two-room-hint strong { color: var(--scene-link); font: 600 .72rem/1.4 ui-monospace, monospace; }
+.mume-two-room-hint p { margin: .2rem 0; }
+
+/* --- Cartographic margin --- */
+.mume-two-map { grid-area: 1 / 1; min-width: 0; }
+.mume-two-map-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: .25rem .55rem;
+    font: italic .88rem/1.45 Georgia, 'Times New Roman', serif;
+    text-align: center;
+}
+.mume-two-map-caption .mobile-header-time { display: inline-flex; flex-direction: row; gap: .35rem; }
+.mume-two-map-caption .mobile-header-time-current { font: inherit; color: inherit; }
+.mume-two-map-caption :is(.mobile-header-time-solar, .mobile-header-time-icons) { display: none !important; }
+.mume-two-map-canvas { height: clamp(200px, 36vh, 370px); }
+
+@media (max-width: 800px) {
+    .mume-two-spread { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .mume-two-spread > :is(.mume-two-scene, .mume-two-transcript, .mume-two-map) { grid-area: auto; }
+    .mume-two-spread.showing-transcript { grid-template-rows: minmax(180px, 1fr) auto; }
+    .mume-two-map-canvas { height: clamp(150px, 24vh, 230px); }
+    .mume-two-map-caption { justify-content: flex-start; }
+}
+
+/* --- In-place room actions --- */
+.mume-two-toolbar button, .mume-two-scene button {
+    padding: .25rem .35rem;
+    border: 0;
+    color: var(--scene-link);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.mume-two-toolbar button { display: inline-flex; align-items: center; gap: .4rem; }
+.mume-two-tools > button { border: 1px solid var(--scene-rule); border-radius: 999px; padding: .37rem .72rem; }
+.mume-two-scene button:hover, .mume-two-toolbar button:hover { background: var(--scene-hover); }
+.mume-two-scene button:focus-visible, .mume-two-toolbar button:focus-visible { outline: 2px solid var(--scene-focus); }
+
+.mume-two-exits {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .15rem .4rem;
+    margin-block: .7rem;
+    color: var(--scene-muted);
+    font: .78rem/1.45 ui-monospace, monospace;
+}
+
+.mume-two-exits button { font-weight: 600; }
+.mume-two-closed-exit, .mume-two-closed-exit button { display: inline-flex; align-items: center; gap: .4rem; }
+.mume-two-closed-exit { flex-wrap: wrap; padding-inline: .35rem; }
+.mume-two-closed-exit strong { color: var(--scene-ink); }
+.mume-two-closed-exit button { padding: .27rem .55rem; border: 1px solid var(--scene-link); border-radius: .35rem; }
+.mume-two-objects button { padding: 0; text-decoration: underline; text-underline-offset: .18em; }
+
+.mume-two-characters, .mume-two-activity ul {
+    padding: 0;
+    list-style: none;
+}
+
+.mume-two-arrival {
+    color: var(--scene-muted);
+    font: italic .85rem/1.45 Georgia, 'Times New Roman', serif;
+}
+.mume-two-arrival { animation: mume-two-fade 4s ease both; }
+.mume-two-objects button[data-arrived] { animation: mume-two-object-arrival 4s ease both; }
+@keyframes mume-two-object-arrival { 0%, 50% { background: var(--scene-hover); } 100% { background: transparent; } }
+.mume-two-combat { margin: 0 .35rem .25rem; color: var(--scene-link); font-size: .9rem; font-style: italic; animation: mume-two-fade 3.2s ease both; }
+.mume-two-remote-speech { color: var(--scene-muted); margin-block: .5rem; }
+.mume-two-scene .mume-two-remote-speech button { padding: 0; color: inherit; text-align: start; }
+.mume-two-character-speech {
+    margin: .35rem 0;
+    color: var(--scene-muted);
+    font: italic .9rem/1.45 Georgia, 'Times New Roman', serif;
+    overflow-wrap: anywhere;
+}
+.mume-two-character-speech { margin-inline-start: .85rem; animation: mume-two-fade 9s ease both; }
+.mume-two-combat[data-impact='hit'] { color: #89e5ff; }
+.mume-two-combat[data-impact='damage'], .mume-two-combat[data-incoming='true'], .mume-two-activity li[data-urgent] { color: var(--scene-danger); }
+@keyframes mume-two-fade { 0%, 100% { opacity: 0; } 5%, 68% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .mume-two-combat, .mume-two-character-speech,
+    .mume-two-arrival, .mume-two-objects button[data-arrived] { animation: none; }
+}
+
+/* --- Recent activity --- */
+.mume-two-activity {
+    margin-block: 1.1rem 0;
+    padding-block: .7rem 0;
+    border-top: 1px solid var(--scene-rule);
+}
+
+.mume-two-activity h2 { margin: 0; color: var(--scene-muted); font: 600 .78rem/1.5 system-ui, sans-serif; }
+.mume-two-activity ul { margin: .35rem 0 0; color: var(--scene-muted); font-size: .9rem; }
+.mume-two-activity li + li { margin-top: .3rem; }
+.mume-two-activity li[data-speech] { color: var(--scene-ink); }
+
+/* --- Player condition --- */
+.mume-two-vitals {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .15rem .65rem;
+    margin: 0 0 0 auto;
+}
+.mume-two-self-row { flex-wrap: wrap; }
+.mume-two-self-row > .mume-two-character-heading { flex-basis: 100%; }
+
+.mume-two-vitals div { display: flex; align-items: baseline; gap: .35rem; }
+.mume-two-vitals dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mume-two-vitals dd { margin: 0; }
+
+.mume-two-command-panel {
+    position: absolute;
+    z-index: 65001;
+    inset: auto 1rem 7rem auto;
+    width: min(365px, calc(100% - 2rem));
+    max-height: calc(100% - 9rem);
+    overflow: auto;
+    background: var(--scene-shade);
+}
+
+/* --- Target actions and inspection --- */
+.mume-two-target-actions {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 70010;
+    margin: 0;
+    width: min(32rem, calc(100vw - 24px));
+    max-height: 100dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    color: var(--scene-ink);
+    border: 1px solid var(--scene-rule);
+    box-shadow: 0 8px 32px #000b;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) 1rem;
+    background: var(--scene-shade);
+}
+.mume-two-target-header { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.mume-two-player-list { list-style: none; margin: 0; padding: 0; }
+.mume-two-player-list li + li { margin-top: .3rem; }
+.mume-two-target-actions .mobile-quick-target-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.app-container .mume-two-target-actions button {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    gap: .3rem;
+    padding: .3rem .55rem;
+    border: 1px solid var(--scene-rule);
+    border-radius: 999px;
+    color: var(--scene-ink) !important;
+    background: transparent;
+    font: inherit;
+}
+.mume-two-target-actions button:disabled { opacity: .55; cursor: default; }
+.mume-two-target-actions button svg { width: .9rem; height: .9rem; }
+.mume-two-inspection { clear: both; margin-top: .55rem; padding-top: .45rem; border-top: 1px solid var(--scene-rule); }
+.mume-two-inspection-caption { color: var(--scene-muted); font-size: .8em; text-transform: uppercase; }
+.mume-two-inspection .mobile-quick-target-details { margin-block: .25rem; }

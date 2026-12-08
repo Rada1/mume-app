@@ -7,7 +7,7 @@
 import { GmcpRoomInfo, GmcpUpdateExits, GmcpOccupant, VisibleRoomSubject, WhereEntry } from '../../types';
 import { normalizeOccupantType } from '../../services/classification/normalizeOccupantType';
 import { getOccupantCommandKeyword } from '../../utils/occupantKeywordUtils';
-import { applyVisibleRoomOrder } from '../../hooks/roomVisibleOrder';
+import { applyVisibleRoomOrder, reconcileVisibleRoomRoster } from '../../hooks/roomVisibleOrder';
 import { mergeGmcpExitUpdate, normalizeExitMap } from '../../utils/gmcpExitUtils';
 import type { GmcpExitMap } from '../../utils/gmcpExitUtils';
 import { roomFieldUpdate } from './roomFieldUpdate';
@@ -249,7 +249,7 @@ export const createRoomActions = (set: (fn: (state: RoomState) => any) => void, 
     setVisibleRoomSubjects: (subjects: VisibleRoomSubject[], roomNum: number) =>
         set((state: RoomState) => roomNum === state.roomNum ? {
             visibleRoomSubjects: subjects,
-            chars: applyVisibleRoomOrder(state.chars, subjects)
+            chars: reconcileVisibleRoomRoster(state.chars, subjects)
         } : state),
 
     setItems: (items: GmcpOccupant[] | ((prev: GmcpOccupant[]) => GmcpOccupant[])) =>

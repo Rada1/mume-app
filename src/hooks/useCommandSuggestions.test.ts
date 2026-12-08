@@ -14,10 +14,22 @@ import { useRoomStore } from '../stores/useRoomStore';
 import { useCommunicationSuggestionComposer } from './useCommunicationSuggestionComposer';
 import { getMumeCommandMatch } from '../utils/mumeCommandCatalog';
 import type { ParleyState } from '../types';
+import { useInputStore } from '../stores/useInputStore';
 
 const stableEmptyDependencies = { abilities: {}, inventoryLines: [], wornLines: [], practiceSkills: [] };
 
 describe('useCommandSuggestions', () => {
+    it('submits the completed target through the normal input path', () => {
+        useInputStore.getState().setInput('hit ');
+        const submitted = vi.fn(() => useInputStore.getState().input);
+        const { result } = renderHook(() => {
+            const input = useInputStore(state => state.input);
+            return useCommandSuggestions({ ...stableEmptyDependencies, input, setInput: useInputStore.getState().setInput, gameState: 'playing', onSubmitSuggestion: submitted });
+        });
+        act(() => result.current.chooseTargetSuggestion('orc', true));
+        expect(submitted).toHaveReturnedWith('hit orc');
+        act(() => useInputStore.getState().setInput(''));
+    });
     it.each(['block door', 'break door'])('selects a current-room door for %s without replacing the spell name', spell => {
         useRoomStore.setState({rawExits: {n: {name: 'gate'}, s: 42}, chars: {}, items: []});
         const {result} = renderHook(() => {
@@ -29,6 +41,38 @@ describe('useCommandSuggestions', () => {
         act(() => result.current.suggestions.chooseTargetSuggestion('n'));
         expect(result.current.input).toBe(`cast '${spell}' n`);
     });
+    it('keeps social verb completion open while typing and reveals targets after acceptance', () => {
+        const { result } = renderHook(() => {
+            const [input, setInput] = useState('sm');
+            return { input, setInput, suggestions: useCommandSuggestions({
+                ...stableEmptyDependencies, input, setInput, gameState: 'playing'
+            }) };
+        });
+        act(() => result.current.suggestions.setIsFocused(true));
+        for (const text of ['sm', 'smi', 'smile']) {
+            act(() => result.current.setInput(text));
+            expect(result.current.suggestions.showCommandPopup).toBe(true);
+            expect(result.current.suggestions.showTargetPopup).toBe(false);
+            expect(result.current.suggestions.visibleCommandSuggestions.some(entry => entry.full === 'smile')).toBe(true);
+        }
+        act(() => result.current.suggestions.chooseCommandSuggestion(getMumeCommandMatch('smile').entry!));
+        expect(result.current.input).toBe('smile ');
+        expect(result.current.suggestions.showTargetPopup).toBe(true);
+        expect(result.current.suggestions.showCommandPopup).toBe(false);
+    });
+
+    it('switches the rail command without retaining the previous target argument', () => {
+        const { result } = renderHook(() => {
+            const [input, setInput] = useState('smile guard');
+            return { input, suggestions: useCommandSuggestions({
+                ...stableEmptyDependencies, input, setInput, gameState: 'playing'
+            }) };
+        });
+        act(() => result.current.suggestions.chooseRailCommand(getMumeCommandMatch('smirk').entry!));
+        expect(result.current.input).toBe('smirk ');
+        expect(result.current.suggestions.commandArgumentChips).toEqual([]);
+    });
+
     it('offers Look targets without a blank target option', () => {
         const { result } = renderHook(() => useCommandSuggestions({
             ...stableEmptyDependencies, input: 'look ', setInput: () => {}, gameState: 'playing'

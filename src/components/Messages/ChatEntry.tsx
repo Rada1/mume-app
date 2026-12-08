@@ -34,6 +34,8 @@ export const ChatEntry: React.FC<{ message: Message; triggerParley?: (event: Rea
     return (
         <article
             className={`chat-window-entry${details.isOutgoing ? ' chat-window-entry-outgoing' : ''}${triggerParley ? ' chat-window-entry-replyable' : ''}`}
+            data-comm-channel={details.channel}
+            style={details.color ? ({ '--comm-accent': `var(--retro-comm-accent, ${details.color})` } as React.CSSProperties) : undefined}
             onClick={triggerParley}
             onKeyDown={event => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -58,7 +60,7 @@ export const ChatEntry: React.FC<{ message: Message; triggerParley?: (event: Rea
                         </span>
                         <span
                             className="comm-action"
-                            style={details.color ? { color: details.color } : undefined}
+                            style={{ color: 'var(--retro-comm-accent, var(--comm-accent, inherit))' }}
                             dangerouslySetInnerHTML={{
                                 __html: getFallbackHtml(message.commAction
                                     ? ` ${message.commAction}: `

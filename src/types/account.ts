@@ -49,6 +49,9 @@ export interface AccountState {
     creationPrompt?: CreationPrompt;
     lastCreatedCharacterName?: string;
     currentPrompt?: string;
+    promptSeq?: number;
+    loginError?: string;
+    isCreatingAccount?: boolean;
     isGathering?: boolean;
     stats?: Record<string, number>;
     pointsLeft?: number;

@@ -1,0 +1,474 @@
+/** @file DesktopTerminalDeck.css - Compact retro command deck beside the transcript. */
+/* --- Deck surface and interaction states --- */
+.desktop-terminal-deck {
+    position: fixed;
+    z-index: 65004;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px;
+    background: var(--retro-deck-bg, #090909);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    color: var(--retro-deck-text, #dcd6ca);
+    font: 13px/1.25 var(--font-mono, ui-monospace, monospace);
+    overflow: visible;
+    pointer-events: auto !important;
+}
+.desktop-terminal-deck-header, .desktop-terminal-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--retro-deck-border, #25221e);
+    padding-bottom: 5px;
+}
+.desktop-terminal-deck-header button, .desktop-terminal-footer button {
+    color: var(--retro-deck-dim, #8c8479);
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 4px 2px;
+    font: inherit;
+    cursor: pointer;
+}
+.desktop-terminal-deck-header button[aria-pressed="true"], .desktop-terminal-footer button[aria-pressed="true"],
+.desktop-terminal-deck-header button:hover, .desktop-terminal-footer button:hover { color: var(--retro-deck-accent, #e4c36c); }
+.desktop-terminal-collapse { margin-left: auto; }
+.desktop-terminal-controls { display: flex; gap: 12px; align-items: stretch; min-height: 0; height: clamp(170px, 22vh, 198px); }
+.desktop-terminal-action-zone { display:flex; flex:1 1 0; flex-direction:column; min-width:0; min-height:0; }
+.desktop-terminal-zone-label { flex:none; padding:0 2px 6px; color:var(--retro-deck-dim, #8c8479); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+.desktop-terminal-movement-zone { display:flex; flex:0 0 clamp(140px, 44%, 186px); flex-direction:column; min-width:0; padding-left:12px; border-left:1px solid var(--retro-deck-border, #26221c); }
+.desktop-terminal-movement-zone[hidden] { display:none; }
+.desktop-terminal-movement-zone .desktop-terminal-movement-slot { flex:1 1 auto; }
+.desktop-terminal-grid { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; grid-auto-rows: minmax(44px, 1fr); overflow-y: auto; }
+.desktop-terminal-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 100%;
+    min-height: 44px;
+    gap: 2px;
+    padding: 5px 6px;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 3px !important;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+.desktop-terminal-tile strong, .desktop-terminal-tile small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.desktop-terminal-tile strong { font-size: 14px; font-weight: 700; }
+.desktop-terminal-tile small { font-size: 11px; color: var(--retro-deck-dim, #8c8479); }
+.desktop-terminal-tile:is(:hover,:focus-visible,.is-selected,.is-fired) { background: var(--retro-deck-tile-hover, #221c12) !important; border-color: var(--retro-deck-border-strong, #6b5634) !important; }
+.desktop-terminal-tile:disabled { opacity: .35; cursor: default; }
+.desktop-terminal-footer { justify-content: space-between; gap: 3px; font-size: 11px; }
+.desktop-terminal-report-footer {
+    display: flex;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.desktop-terminal-report-footer .prompt-character-actions {
+    width: 100%;
+    justify-content: space-around;
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+.desktop-terminal-report-footer .prompt-character-actions button {
+    border: 0 !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: var(--retro-deck-dim, #8c8479);
+    padding: 3px 4px;
+    font-size: 11.5px;
+    line-height: 1;
+    cursor: pointer;
+}
+.desktop-terminal-report-footer .prompt-character-actions button:hover {
+    color: var(--retro-deck-accent, #e4c36c);
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .retro-status-actions-row,
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #desktop-room-actions-slot {
+    display: none !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer {
+    position: fixed !important;
+    left: var(--desktop-left-column-left, 12px) !important;
+    top: 8px !important;
+    bottom: auto !important;
+    width: var(--desktop-left-column-width, 240px) !important;
+    max-width: var(--desktop-left-column-width, 240px) !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    z-index: 65003 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    padding: 6px 8px 8px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 1px solid rgba(201, 168, 76, 0.26) !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer > *,
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .obsidian-quick-settings,
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .prompt-condition-groups,
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .retro-combat-stats-line button {
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .obsidian-quick-settings {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 5px !important;
+    padding-top: 6px !important;
+    margin-top: 2px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .obsidian-quick-settings-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 12px !important;
+    row-gap: 4px !important;
+    width: 100% !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .obsidian-quick-settings-row > button {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .retro-combat-stats-line {
+    display: flex !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .retro-combat-stats-line {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px 12px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .obsidian-quick-settings-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .obsidian-quick-settings-row > button {
+    justify-content: flex-start !important;
+    gap: 4px !important;
+}
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer .obsidian-state-value {
+    color: var(--ansi-bright-green, #44ff70) !important;
+}
+.desktop-top-right-toggles {
+    position: fixed;
+    top: 42px;
+    right: 8px;
+    z-index: 65006;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.desktop-right-panel-toggle {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    z-index: 65007;
+    padding: 3px 8px;
+    color: var(--retro-deck-dim, #b8ad9b);
+    background: var(--retro-deck-bg, #090909);
+    border: 1px solid var(--retro-deck-border, #38332a);
+    border-radius: 3px;
+    font: 11px/1.3 var(--font-mono, ui-monospace, monospace);
+    cursor: pointer;
+}
+html.desktop-right-panel-hidden #retro-character-footer,
+html.desktop-right-panel-hidden .desktop-top-right-toggles,
+html.desktop-right-panel-hidden .app-container:not(.is-mobile) .client-panels-stack,
+html.desktop-right-panel-hidden .app-container:not(.is-mobile) .command-tree-dock-popup:has(.is-retro-practice) {
+    display: none !important;
+}
+.desktop-terminal-log-pins {
+    position: absolute;
+    right: calc(100% + 34px);
+    bottom: 58px;
+    pointer-events: none;
+    z-index: 2;
+}
+.desktop-terminal-log-pins .desktop-command-bar {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 0 !important;
+}
+.desktop-terminal-log-pins .desktop-command-bar-pinned {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    overflow: visible;
+    white-space: nowrap;
+    pointer-events: none;
+    font-size: var(--log-font-size, var(--dynamic-log-size, 13px));
+}
+.desktop-terminal-log-pins .desktop-command-bar-pinned button {
+    font-size: inherit !important;
+}
+.desktop-terminal-log-pins .desktop-command-bar-pinned > * {
+    pointer-events: auto;
+}
+.desktop-terminal-log-pins .desktop-command-bar-pinned-label {
+    display: none !important;
+}
+.desktop-terminal-chat-popover {
+    position: absolute;
+    right: calc(100% + 14px);
+    bottom: 54px;
+    width: min(560px, 55vw);
+    z-index: 65006;
+    background: var(--retro-bg, #080807);
+    border: 1px solid var(--retro-palette-edge, #333333);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+    overflow: visible;
+}
+.desktop-terminal-workspace { position: relative; min-height: 0; }
+.desktop-terminal-controls[hidden] { display: flex !important; visibility: hidden; pointer-events: none; }
+.desktop-terminal-picker { position: absolute; inset: 0; min-height: 0; z-index: 1; }
+.desktop-terminal-picker > .mobile-terminal-picker { position: relative; height: 100%; min-width: 0; }
+.desktop-terminal-picker .mobile-terminal-picker-cols-clean { grid-template-columns: minmax(120px, 29%) minmax(0, 1fr); }
+.desktop-terminal-picker .mobile-terminal-col-body { touch-action: auto !important; }
+.desktop-terminal-picker .mobile-terminal-row { min-height: 30px; font-size: 13px; line-height: 1.35; }
+.desktop-terminal-deck button:focus-visible { outline: 1px solid var(--retro-deck-accent, #c9a84c); outline-offset: -1px; }
+/* Existing chat, help and shop panels retain ownership of the right lane. */
+.app-container:has(.client-panels-stack[data-active="true"]:not(:has(.desktop-shop-panel))) .desktop-terminal-deck { visibility: hidden; pointer-events: none; }
+
+/* Existing mapper-owned movement controls, integrated within the deck. */
+.desktop-terminal-movement-slot {
+    flex: 0 0 clamp(140px, 44%, 186px);
+    box-sizing: border-box;
+    min-width: 0;
+    align-self: stretch;
+    justify-content: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+    background: transparent;
+    border: 0;
+}
+.desktop-terminal-movement-slot[hidden] { display: none !important; }
+.desktop-terminal-movement-slot > .desktop-map-movement-pad.is-docked { flex: 1 1 auto; width: 100%; min-height: 0; height: 100% !important; }
+.desktop-terminal-movement-slot .movement-pad-menu .movement-pad-cell { background: rgba(255, 255, 255, 0.045) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 3px !important; box-shadow: none !important; padding: 2px !important; }
+.desktop-terminal-predictions .desktop-terminal-prediction { background: rgba(255, 255, 255, 0.045) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 999px !important; }
+:root .app-container .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell svg,
+.desktop-terminal-movement-slot .movement-pad-menu .movement-pad-key { display: none !important; }
+.desktop-terminal-movement-slot .movement-pad-menu .movement-pad-label { font-size: 0 !important; }
+.desktop-terminal-movement-slot .movement-pad-label::after { font: 700 16px/1 var(--font-mono,monospace); }
+.desktop-terminal-movement-slot .pad-n .movement-pad-label::after { content: "N"; }
+.desktop-terminal-movement-slot .pad-s .movement-pad-label::after { content: "S"; }
+.desktop-terminal-movement-slot .pad-e .movement-pad-label::after { content: "E"; }
+.desktop-terminal-movement-slot .pad-w .movement-pad-label::after { content: "W"; }
+.desktop-terminal-movement-slot .pad-u .movement-pad-label::after { content: "U"; }
+.desktop-terminal-movement-slot .pad-d .movement-pad-label::after { content: "D"; }
+.desktop-terminal-movement-slot .pad-follow .movement-pad-label::after { content: "Follow"; font-size: 12px; }
+.desktop-terminal-movement-slot .pad-flee .movement-pad-label::after { content: "Flee"; font-size: 12px; color: #f87171; }
+.desktop-terminal-movement-slot .movement-pad-cell:is(:hover,:focus-visible) { background: var(--retro-deck-tile-hover, #221c12) !important; }
+.desktop-terminal-movement-slot .movement-pad-menu::after { content: none; }
+
+.desktop-terminal-tile-wrap { position: relative; min-width: 0; }
+.desktop-terminal-tile-wrap > .desktop-terminal-tile { width: 100%; padding-right: 18px; }
+.desktop-terminal-browse { position: absolute; top: 0; right: 0; bottom: 0; width: 19px; border: 0 !important; background: transparent !important; color: var(--retro-deck-dim, #8c8479); cursor: pointer; font: 15px/1 monospace; }
+.desktop-terminal-browse:hover, .desktop-terminal-browse:focus-visible { color: var(--retro-deck-accent, #f5e6b3); background: var(--retro-deck-tile-hover, #221c12) !important; }
+
+/* Desktop lists use the available width rather than mobile ellipsis. */
+.desktop-terminal-picker .mobile-terminal-row-main,
+.desktop-terminal-picker .mobile-terminal-item-name {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+}
+.desktop-terminal-picker .mobile-terminal-col-targets .mobile-terminal-row {
+    align-items: start;
+    gap: 8px;
+}
+.desktop-terminal-picker .mobile-terminal-row-equip {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: minmax(64px, 84px) minmax(0, 1fr);
+    gap: 8px;
+    overflow: visible;
+}
+.desktop-terminal-picker .mobile-terminal-slot {
+    font-size: 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.desktop-terminal-picker .mobile-terminal-cond { font-size: 11px; white-space: nowrap; }
+.desktop-terminal-gear-heading {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 5px 8px;
+    color: var(--retro-deck-dim, #777);
+    border-bottom: 1px solid var(--retro-deck-border, #26221c);
+    font-size: 10px;
+    letter-spacing: .07em;
+}
+.desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    grid-template-rows: repeat(3,minmax(0,1fr));
+}
+.desktop-terminal-movement-slot .movement-pad-menu .movement-pad-cell {
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--retro-deck-border, #26221c) !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+.desktop-terminal-movement-slot .movement-pad-menu .movement-pad-cell > :not(.movement-pad-label) { display: none !important; }
+
+.desktop-terminal-movement-slot .movement-pad-menu .pad-look { grid-area: 2 / 2; }
+.desktop-terminal-movement-slot .pad-look .movement-pad-label { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-right: 8px; }
+.desktop-terminal-movement-slot .pad-look .movement-pad-label::before { content: "View"; font: 700 13px/1 var(--font-mono,monospace); color: var(--retro-deck-text, #dcd6ca); }
+.desktop-terminal-movement-slot .pad-look .movement-pad-label::after { content: "look"; font: 400 10px/1 var(--font-mono,monospace); color: var(--retro-deck-dim, #8c8479); }
+.desktop-terminal-view-browse { grid-area: 2 / 2; justify-self: end; align-self: stretch; z-index: 2; width: 14px; border: 0 !important; background: transparent !important; color: var(--retro-deck-dim, #8c8479); cursor: pointer; padding: 0; }
+.desktop-terminal-view-browse:hover, .desktop-terminal-view-browse:focus-visible { color: var(--retro-deck-accent, #f5e6b3); background: var(--retro-deck-tile-hover, #221c12) !important; }
+
+/* Inventory candidates (e.g. Draw) have no worn slot; keep names in the ITEM column. */
+.desktop-terminal-picker .mobile-terminal-row-equip > .mobile-terminal-item-name {
+    grid-column: 2;
+    grid-row: 1;
+    overflow-wrap: break-word;
+}
+.desktop-terminal-picker .mobile-terminal-row-equip > .mobile-terminal-slot {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+/* Click-only browse affordances keep primary movement clicks intact. */
+.desktop-terminal-direction-browse {
+    justify-self: end; align-self: stretch; z-index: 2; width: 14px;
+    border: 0 !important; background: transparent !important; color: var(--retro-deck-dim, #8c8479);
+    cursor: pointer; padding: 0; pointer-events: auto;
+}
+.desktop-terminal-direction-browse:hover, .desktop-terminal-direction-browse:focus-visible {
+    color: var(--retro-deck-accent, #f5e6b3); background: var(--retro-deck-tile-hover, #221c12) !important;
+}
+
+/* Override legacy Obsidian/retro icon styling in the terminal deck only. */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell {
+    border: 1px solid var(--retro-deck-border, #26221c) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell svg {
+    display: none !important;
+}
+
+/* Context prediction row above the deck header, matching mobile's prediction strip. */
+.desktop-terminal-predictions {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--retro-deck-border, #25221e);
+    scrollbar-width: none;
+}
+.desktop-terminal-predictions::-webkit-scrollbar { display: none; }
+#desktop-terminal-inline-actions-slot .mobile-prediction-inline-actions,
+#mobile-terminal-inline-actions-slot .mobile-prediction-inline-actions {
+    position: static !important;
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+#desktop-terminal-inline-actions-slot .inline-action-compact,
+#mobile-terminal-inline-actions-slot .inline-action-compact {
+    display: flex !important;
+    flex-direction: row !important;
+    max-width: none !important;
+    gap: 8px;
+}
+#desktop-terminal-inline-actions-slot .mobile-prediction-inline-actions::after,
+#mobile-terminal-inline-actions-slot .mobile-prediction-inline-actions::after { display: none; }
+#desktop-terminal-inline-actions-slot .mobile-inline-prediction-actions button,
+#mobile-terminal-inline-actions-slot .mobile-inline-prediction-actions button {
+    appearance: none;
+    border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
+    border-radius: 999px !important;
+    background: var(--desktop-control-surface, #29231d) !important;
+    color: var(--text-primary, #e3d6ba);
+    font: inherit;
+    padding: 2px 9px !important;
+    cursor: pointer;
+}
+#desktop-terminal-inline-actions-slot .mobile-inline-prediction-actions button:is(:hover, :focus-visible),
+#mobile-terminal-inline-actions-slot .mobile-inline-prediction-actions button:is(:hover, :focus-visible) {
+    background: var(--desktop-control-hover, #493b27) !important;
+}
+.desktop-terminal-prediction-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    min-width: 96px;
+}
+.desktop-terminal-prediction {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 40px;
+    padding: 4px 18px 4px 6px;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid var(--retro-deck-border, #26221c) !important;
+    border-radius: 999px !important;
+    font: inherit;
+    cursor: pointer;
+}
+.desktop-terminal-prediction strong, .desktop-terminal-prediction small {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.desktop-terminal-prediction strong { font-size: 12px; font-weight: 700; }
+.desktop-terminal-prediction small { font-size: 10px; color: var(--retro-deck-dim, #8c8479); }
+.desktop-terminal-prediction:is(:hover, :focus-visible, .is-fired) {
+    background: var(--retro-deck-tile-hover, #221c12) !important;
+    border-color: var(--retro-deck-border-strong, #6b5634) !important;
+}
+
+/* --- Contextual prediction pills --- */
+:root .app-container .desktop-terminal-predictions button.desktop-terminal-prediction {
+    border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
+    border-radius: 999px !important;
+    box-sizing: border-box;
+}

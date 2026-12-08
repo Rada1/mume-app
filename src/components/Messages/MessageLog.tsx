@@ -6,42 +6,89 @@
 // --- Logic Section ---
 import React, { useCallback, useMemo, useEffect, useRef } from 'react';
 import { withUiProfiler } from '../Utility/UiProfiler';
+import { useCommandPanelStore } from '../../stores/useCommandPanelStore';
+import { focusVisibleCommandInput } from '../../utils/focusVisibleCommandInput';
 import { commandLatency } from '../../utils/commandLatency';
+import { recordLogRowDrift } from '../../utils/logStabilityTelemetry';
 import { 
     MessageSquare, CloudSun, Footprints,
     ArrowUp, ArrowDown, ArrowLeft, ArrowRight,
-    ChevronsUp, ChevronsDown, Heart, Zap,
+    ChevronsUp, ChevronsDown, ChevronDown, ChevronRight, Heart, Zap,
     ArrowUpLeft, ArrowUpRight, ArrowDownLeft, ArrowDownRight
 } from 'lucide-react';
-import { GmcpOccupant, Message, Token } from '../../types';
+import { GmcpOccupant, Message, Token, UrlToken } from '../../types';
 import { ansiConvert } from '../../utils/ansi';
 import { sanitizeMumeHtml } from '../../utils/securityUtils';
+import { buildMumeLinkTitle, extractMumeHelpTopicFromUrl, sanitizeMumeLinkHref } from '../../utils/mumeLinkXml';
 import { TokenRenderer } from './TokenRenderer';
+import { compactRoomContents } from '../../utils/compactRoomContents';
 import { hasInlinePromptModes, PromptInlineControls } from './PromptInlineControls';
-import { useVirtualizer, defaultRangeExtractor } from '@tanstack/react-virtual';
+import { PromptLineDisplay } from './PromptLineDisplay';
+import { useVirtualizer, defaultRangeExtractor, measureElement } from '@tanstack/react-virtual';
 import PracticeSkillCard from '../Practice/PracticeSkillCard';
 import PracticeHeaderCard from '../Practice/PracticeHeaderCard';
 import PracticeClassHeaderCard from '../Practice/PracticeClassHeaderCard';
 import PracticeColumnHeaderCard from '../Practice/PracticeColumnHeaderCard';
 import { useMessageLogPlayback, useMessageLogRender, useMessageLogShell } from '../../context/GameContext';
 import { useMessageStore } from '../../stores/useMessageStore';
-import { useRoomStore } from '../../stores/useRoomStore';
-import { formatZoneDisplayName } from '../../utils/zoneName';
 import { useModeStore } from '../../stores/useModeStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
+import { useShallow } from 'zustand/react/shallow';
 import { decodeCommandEntities } from '../../utils/commandTextUtils';
 import { SentCommandText } from './SentCommandText';
+import { getRetroScoreReadings, RetroScoreReadout } from './RetroScoreReadout';
+import { isScoreVitalsLine, ScoreVitalsRegenLine } from './ScoreVitalsRegenLine';
 import { useActionTimerStore } from '../../stores/useActionTimerStore';
 import { getRoomTerrainVisualKey, getRoomTerrainGlowColor } from '../../utils/roomTerrainVisuals';
 import { formatMovementArrow, getMovementDirectionLabel, normalizeMovementDirection } from '../../utils/movementDirections';
 import { RunnerIcon } from '../HUD/PromptBox';
+import { MobileHeaderTime } from '../HUD/MobileHeaderTime';
+import { HeaderEnvironmentStrip } from '../HUD/HeaderEnvironmentStrip';
 import { useLiveLogPaneResize } from '../../hooks/useLiveLogPaneResize';
+import { useLogJitterMonitor } from '../../hooks/useLogJitterMonitor';
+import { useStickyRoomName } from '../../hooks/useStickyRoomName';
+import { getLatestRoomHeadingIndex, getRoomDescriptionEndIndex } from '../../utils/stickyRoomName';
+import { useRoomStore } from '../../stores/useRoomStore';
+import { StickyRoomDescription } from './StickyRoomDescription';
+import { RoomTitleBadge } from './RoomTitleBadge';
+import { MobileMapInfoControls } from './MobileMapInfoControls';
+import { PinnedGearReport } from './PinnedGearReport';
+import { ContainerSelectAllInline, GearSelectAllInline } from './GearSelectAllInline';
 import { useCurrentMapRoomNote } from '../../hooks/useCurrentMapRoomNote';
 import { parseEntityCountPrompt } from './entityCountPrompt';
+import { getCollapsedCombatTokens } from '../../utils/combatMessageCollapse';
+import { groupObsidianLogHints, isAudibleLogNotice } from '../../utils/obsidianLogHints';
+import { getLogGrayscale, getRecentLogColors } from '../../utils/logRecency';
+import { buildLogInspectionDisplay, type InspectionRow } from '../../utils/logInspectionRows';
+import { getLatestSpectatePromptIndex } from '../../utils/spectateLogPrompt';
+import { getZoneColor } from '../../utils/zoneColors';
+import { ObsidianLogHint } from './ObsidianLogHint';
+import {
+    buildCollapsibleRoomDisplay,
+    hasMergedRoomDescription,
+    extractRoomDescriptionPreview
+} from '../../utils/roomDescriptionCollapse';
 
 const formatTimestamp = (ts: number) => {
     const date = new Date(ts);
     return `[${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}]`;
+};
+
+const getGearHeaderLocation = (message: Message): 'inventory' | 'worn' | null => {
+    const text = (message.textOnly || message.textRaw || '').replace(/[\u001b\x1b]\[[0-9;]*[a-zA-Z]/g, '').trim();
+    if (/^you are carrying:?$/i.test(text)) return 'inventory';
+    if (/^you are using:?$/i.test(text)) return 'worn';
+    return null;
+};
+
+const entityCountPromptCache = new WeakMap<Message, boolean>();
+const isEntityCountPromptMessage = (message: Message): boolean => {
+    if (message.type !== 'game') return false;
+    const cached = entityCountPromptCache.get(message);
+    if (cached !== undefined) return cached;
+    const matched = Boolean(parseEntityCountPrompt(message.textOnly || message.textRaw || ''));
+    entityCountPromptCache.set(message, matched);
+    return matched;
 };
 
 type ItemActionAnimation = 'get' | 'drop' | 'wear' | 'remove';
@@ -98,6 +145,26 @@ const getMovementDisplay = (raw: string) => {
 const renderClassicMessage = (msg: Message): React.ReactNode => {
     if (msg.tokens?.length) {
         return msg.tokens.map((token, index) => {
+            if (token.type === 'url') {
+                const urlToken = token as UrlToken;
+                const safeHref = sanitizeMumeLinkHref(urlToken.href);
+                if (!safeHref) return <span key={`url-${index}`} style={urlToken.style}>{urlToken.content}</span>;
+                const helpTopic = extractMumeHelpTopicFromUrl(safeHref);
+                return (
+                    <a
+                        key={`url-${index}`}
+                        className="mume-link"
+                        href={safeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-help-topic={helpTopic || undefined}
+                        title={buildMumeLinkTitle(safeHref, helpTopic)}
+                        style={urlToken.style}
+                    >
+                        {urlToken.content}
+                    </a>
+                );
+            }
             const style = token.type === 'entity'
                 ? token.metadata?.style
                 : token.type === 'ansi' || token.type === 'text'
@@ -177,6 +244,10 @@ interface MessageLogProps {
 
 const MessageItem = React.memo(({
     msg,
+    useCompactPrompt = false,
+    useOriginalPrompt = false,
+    frameSpectatePrompt = false,
+    alignCombatVitals = false,
     showCurrentRoomNote = false,
     inCombat,
     scrollToBottom,
@@ -191,9 +262,27 @@ const MessageItem = React.memo(({
     isAwaitingResponse,
     batchOffset = 0,
     colors,
-    lineIndex,
+
+    isDescriptionCollapsed = false,
+    roomDescriptionPreview,
+    roomHasContents = false,
+    followsRoomName = false,
+    followsUserCommand = false,
+    followsEmptyLine = false,
+    onToggleRoomDescription,
+    isCombatDetailsCollapsed = false,
+    onToggleCombatDetails,
+    hintLines,
+    inspectionRow,
+    inspectionColumns,
+    isGearInspection,
+    showRetroScore,
 }: {
     msg: Message,
+    useCompactPrompt?: boolean,
+    useOriginalPrompt?: boolean,
+    frameSpectatePrompt?: boolean,
+    alignCombatVitals?: boolean,
     showCurrentRoomNote?: boolean,
     executeCommand: (cmd: string, silent?: boolean) => void,
     inCombat: boolean,
@@ -207,7 +296,21 @@ const MessageItem = React.memo(({
     isTextRevealEnabled: boolean;
     isAwaitingResponse?: boolean;
     batchOffset?: number;
-    lineIndex?: number;
+
+    isDescriptionCollapsed?: boolean;
+    roomDescriptionPreview?: string;
+    roomHasContents?: boolean;
+    followsRoomName?: boolean;
+    followsUserCommand?: boolean;
+    followsEmptyLine?: boolean;
+    onToggleRoomDescription?: () => void;
+    isCombatDetailsCollapsed?: boolean;
+    onToggleCombatDetails?: () => void;
+    hintLines?: string[];
+    inspectionRow?: InspectionRow;
+    inspectionColumns?: number;
+    isGearInspection?: boolean;
+    showRetroScore?: boolean;
     colors?: {
         targetColor?: string;
         playerColor?: string;
@@ -218,14 +321,42 @@ const MessageItem = React.memo(({
         roomColor?: string;
     };
 }) => {
-    const showBlockHeaders = useSettingsStore(s => s.showBlockHeaders);
+    const {
+        showBlockHeaders,
+        showRoomDetailsToggle,
+        showCombatDetailsToggle,
+        usePlainRetroOutput,
+        isImmersionMode,
+        isImmersionTextAnimationsEnabled,
+        isPerformanceMode,
+        isClassicMode,
+        theme,
+    } = useSettingsStore(useShallow(s => ({
+        showBlockHeaders: s.showBlockHeaders,
+        showRoomDetailsToggle: !s.isRetroMode || s.retroCompactRoomDetails,
+        showCombatDetailsToggle: !s.isRetroMode || s.retroCompactCombatMessages,
+        usePlainRetroOutput: s.isRetroMode && !s.retroPanelContainers,
+        isImmersionMode: s.isImmersionMode,
+        isImmersionTextAnimationsEnabled: s.isImmersionTextAnimationsEnabled,
+        isPerformanceMode: s.isPerformanceMode || s.isClassicMode,
+        isClassicMode: s.isClassicMode,
+        theme: s.theme,
+    })));
+    const collapsedCombat = useMemo(() => getCollapsedCombatTokens(msg), [msg]);
+    const roomContentsTokens = useMemo(() =>
+        isDescriptionCollapsed && msg.isRoomContentsLine && msg.roomSection !== 'exits' && msg.tokens
+            ? compactRoomContents(msg.tokens) : msg.tokens,
+    [isDescriptionCollapsed, msg]);
+    const displayTokens = (collapsedCombat.isCollapsible && isCombatDetailsCollapsed)
+        ? collapsedCombat.collapsedTokens
+        : roomContentsTokens;
     React.useLayoutEffect(() => commandLatency.recordCommit(msg.id), [msg.id]);
-    const isImmersionMode = useSettingsStore(s => s.isImmersionMode);
-    const isImmersionTextAnimationsEnabled = useSettingsStore(s => s.isImmersionTextAnimationsEnabled);
-    const isPerformanceMode = useSettingsStore(s => s.isPerformanceMode || s.isClassicMode);
-    const isClassicMode = useSettingsStore(s => s.isClassicMode);
-    const theme = useSettingsStore(s => s.theme);
     const { gameState, inlineCategories } = useMessageLogRender();
+    const scoreReadings = showRetroScore && !usePlainRetroOutput && !msg.isComm && !msg.isRoomName && !msg.isCombat
+        ? getRetroScoreReadings(msg.textOnly ?? msg.textRaw)
+        : null;
+    const scoreVitalsLine = !scoreReadings && msg.type !== 'prompt' && !msg.isComm && !msg.isRoomName && !msg.isCombat
+        && isScoreVitalsLine(msg.textOnly || msg.textRaw || '');
     const content = msg.html;
     // TokenRenderer renders token text through React; only HTML-only lines need
     // the DOM sanitizer fallback. Avoid parsing every tokenized line during bursts.
@@ -235,6 +366,7 @@ const MessageItem = React.memo(({
         ? wrapHtmlWordsForRipple(sanitizedContent)
         : sanitizedContent;
     const isLoginNamePrompt = /\bby what name do you wish to be known\?/i.test(msg.textRaw || msg.textOnly || '');
+    const gearHeaderLocation = getGearHeaderLocation(msg);
     const isStatAffectLine = /^\s*-\s+\S+/.test(msg.textOnly || msg.textRaw || '');
     const statusNotice = (msg.textOnly || msg.textRaw || '').trim().toLowerCase();
     const weatherGlowText = statusNotice.replace(/\s+/g, ' ');
@@ -250,7 +382,7 @@ const MessageItem = React.memo(({
         : isThirstyNotice
             ? 'Regeneration of all vitals slowed! Find something to drink quickly.'
             : undefined;
-    const entityCountPrompt = msg.type === 'game' ? parseEntityCountPrompt(msg.textOnly || msg.textRaw || '') : null;
+    const entityCountPrompt = isEntityCountPromptMessage(msg);
     const [isRecent] = React.useState(() => Date.now() - msg.timestamp < 3500);
     const itemActionAnimation = getItemActionAnimation(msg.textOnly || msg.textRaw || '');
     const isImpactRumble = isImmersionMode && !isPerformanceMode && isRecent && (msg.isHitImpact || msg.isDamageImpact) && isImmersionTextAnimationsEnabled;
@@ -345,8 +477,10 @@ const MessageItem = React.memo(({
         e.stopPropagation();
         const directed = msg.replyCommand === 'tell' || msg.replyCommand === 'whisper';
         setParley({ active: true, command: msg.replyCommand!, target: directed ? (msg.replyTarget ?? null) : null });
+        useCommandPanelStore.getState().requestUtilityToggle('chat', true);
         triggerHaptic(20);
         playClickSound();
+        focusVisibleCommandInput();
 
 
         // Trigger keyboard on mobile
@@ -366,6 +500,14 @@ const MessageItem = React.memo(({
     }, [msg.replyCommand, msg.replyTarget, setParley, triggerHaptic, playClickSound]);
 
     const showTimestamp = isTimestampEnabled && msg.type !== 'gmcp-event';
+    const framedSpectatePrompt = useCompactPrompt && frameSpectatePrompt;
+    const observedStatuses = framedSpectatePrompt ? {
+        health: msg.promptHPStatus,
+        mana: msg.promptManaStatus,
+        move: msg.promptMoveStatus
+    } : undefined;
+    const showInlinePromptModes = msg.type === 'prompt' && !viewport.isMobile && !framedSpectatePrompt && hasInlinePromptModes(msg.textOnly || msg.textRaw || '');
+    const compactPrompt = useCompactPrompt && !showInlinePromptModes;
     const promptVitalPercentages = React.useMemo(() => ({
         health: msg.promptHPPercent,
         opponentHealth: msg.promptOpponentHealthPercent ?? undefined,
@@ -399,15 +541,31 @@ const MessageItem = React.memo(({
         <div
             ref={messageRootRef}
             data-subdued-action={msg.isSubduedAction || undefined}
-            className={`message ${msg.type}${msg.isSnoop ? ' is-snoop' : ''}${entityCountPrompt ? ' entity-prompt' : ''}${msg.isRoomName ? ' is-room-name' : ''}${msg.isRoomBlock ? ' is-room-block' : ''}${msg.isRoomBlockStart ? ' room-block-start' : ''}${msg.isRoomBlockEnd ? ' room-block-end' : ''}${msg.isRoomContentsLine ? ' room-contents-line' : ''}${msg.isRoomContentsStart ? ' room-contents-start' : ''}${msg.isRoomBlockStart && msg.terrain ? ` room-terrain-${getRoomTerrainVisualKey(msg.terrain)}` : ''}${msg.isCombatBlockStart ? ' combat-block-start' : ''}${msg.isCommBlockStart ? ' comm-block-start' : ''}${msg.isSocialBlockStart ? ' social-block-start' : ''}${msg.isWeatherBlockStart ? ' weather-block-start' : ''}${msg.isMovementBlockStart ? ' movement-block-start' : ''}${msg.isStatusBlockStart ? ' status-block-start' : ''}${msg.isCombat && inCombat ? ' is-combat' : ''}${msg.isComm ? ' is-comm' : ''}${msg.isNarrate ? ' is-narrate' : ''}${msg.isEmpty ? ' is-empty' : ''}${msg.isSpacer ? ' is-spacer' : ''}${msg.isBatchEnd ? ' batch-end' : ''}${msg.combatSide ? ` combat-${msg.combatSide}` : ''}${showTimestamp ? ' has-timestamp' : ' no-timestamp'}${msg.isWelcomeBlock ? ' welcome-block' : ''}${msg.isWelcomeTitle ? ' welcome-title' : ''}${isLoginNamePrompt ? ' login-name-prompt' : ''}${isStatAffectLine ? ' stat-affect-line' : ''}${regenSlowTooltip ? ' regen-slow-notice' : ''}${!isPerformanceMode && isImmersionMode && msg.audioSheen && Date.now() - msg.timestamp < 1000 ? ' audio-sheen-active' : ''}${!isPerformanceMode && isMagicRippleActive ? ' magic-ripple-active' : ''}${!isPerformanceMode && isRedWeatherRippleActive ? ' red-weather-ripple-active' : ''}${!isPerformanceMode && isItemActionActive && itemActionAnimation ? ` item-action-${itemActionAnimation}` : ''}`}
+            data-audible-notice={isAudibleLogNotice(msg) || undefined}
+            data-social-action={msg.isSocial || undefined}
+            data-movement-event={msg.movementEvent || undefined}
+            data-inspection-row={inspectionRow}
+            data-gear-inspection={isGearInspection || undefined}
+            data-server-compact={msg.serverCompact || undefined}
+            data-follows-room-name={followsRoomName || undefined}
+            data-follows-user={followsUserCommand || undefined}
+            data-follows-empty={followsEmptyLine || undefined}
+            className={`message ${msg.type}${msg.isSnoop ? ' is-snoop' : ''}${entityCountPrompt ? ' entity-prompt' : ''}${msg.isRoomName ? ' is-room-name' : ''}${msg.isRoomBlock ? ' is-room-block' : ''}${msg.isRoomBlockStart ? ' room-block-start' : ''}${msg.isRoomBlockEnd ? ' room-block-end' : ''}${msg.isRoomContentsLine ? ' room-contents-line' : ''}${msg.isRoomContentsStart ? ' room-contents-start' : ''}${msg.isRoomBlockStart && msg.terrain ? ` room-terrain-${getRoomTerrainVisualKey(msg.terrain)}` : ''}${msg.isCombatBlockStart ? ' combat-block-start' : ''}${msg.isCommBlockStart ? ' comm-block-start' : ''}${msg.isSocialBlockStart ? ' social-block-start' : ''}${msg.isWeatherBlockStart ? ' weather-block-start' : ''}${msg.isMovementBlockStart ? ' movement-block-start' : ''}${msg.isStatusBlockStart ? ' status-block-start' : ''}${msg.isCombat && inCombat ? ' is-combat' : ''}${msg.isCombat || msg.isHitImpact || msg.isDamageImpact || msg.isMissImpact || msg.isAvoidDamageImpact ? ' is-combat-line' : ''}${msg.isMissImpact || msg.isAvoidDamageImpact ? ' is-combat-miss' : ''}${msg.isHitImpact ? ' is-combat-hit-tag' : ''}${msg.isDamageImpact ? ' is-combat-damage-tag' : ''}${msg.isMissImpact ? ' is-combat-player-miss' : ''}${msg.isAvoidDamageImpact ? ' is-combat-avoid-damage' : ''}${msg.isComm ? ' is-comm' : ''}${msg.isNarrate ? ' is-narrate' : ''}${msg.isEmpty ? ' is-empty' : ''}${msg.isSpacer ? ' is-spacer' : ''}${msg.isBatchEnd ? ' batch-end' : ''}${msg.combatSide ? ` combat-${msg.combatSide}` : ''}${showTimestamp ? ' has-timestamp' : ' no-timestamp'}${msg.isWelcomeBlock ? ' welcome-block' : ''}${msg.isWelcomeTitle ? ' welcome-title' : ''}${isLoginNamePrompt ? ' login-name-prompt' : ''}${isStatAffectLine ? ' stat-affect-line' : ''}${regenSlowTooltip ? ' regen-slow-notice' : ''}${!isPerformanceMode && isImmersionMode && msg.audioSheen && Date.now() - msg.timestamp < 1000 ? ' audio-sheen-active' : ''}${!isPerformanceMode && isMagicRippleActive ? ' magic-ripple-active' : ''}${!isPerformanceMode && isRedWeatherRippleActive ? ' red-weather-ripple-active' : ''}${!isPerformanceMode && isItemActionActive && itemActionAnimation ? ` item-action-${itemActionAnimation}` : ''}`}
             data-regeneration-tooltip={regenSlowTooltip}
             title={regenSlowTooltip}
             style={{ 
                 '--reveal-delay': `${batchOffset * 15}ms`,
+                '--inspection-text-width': inspectionColumns ? `${inspectionColumns}ch` : undefined,
                 '--terrain-glow-color': msg.isRoomBlock && !msg.isRoomContentsLine ? getRoomTerrainGlowColor(msg.terrain) : undefined,
+                '--room-zone-color': (msg.isRoomName || msg.type === 'room-name') ? getZoneColor(msg.roomZone || '') : undefined,
             } as React.CSSProperties}
         >
-            {isClassicMode ? (
+            {hintLines ? (
+                <div className="content-row">
+                    {timestampEl}
+                    <ObsidianLogHint lines={hintLines} />
+                </div>
+            ) : isClassicMode ? (
                 <div className="content-row classic-message-text">
                     <span className="message-content">{renderClassicMessage(msg)}</span>
                 </div>
@@ -431,7 +589,7 @@ const MessageItem = React.memo(({
                 </div>
             )}
             {msg.type === 'user' ? (
-                <div className="content-row user-command-row" style={{ justifyContent: 'flex-end', width: '100%', paddingRight: '8px', alignItems: 'center' }}>
+                <div className="content-row user-command-row" style={{ width: '100%', paddingRight: '8px', alignItems: 'center' }}>
                     {timestampEl}
                     <div className={`user-command-bubble${isAwaitingResponse ? ' awaiting-response' : ''}`}>
                         <span className="message-content user-command-text">
@@ -443,13 +601,25 @@ const MessageItem = React.memo(({
                 <div className="snoop-command-bubble">
                     <TokenRenderer tokens={msg.tokens} fallbackHtml={decodeCommandEntities(msg.textRaw || '')} splitFirstWord={true} />
                 </div>
-            ) : msg.type === 'prompt' ? (
+            ) : scoreReadings && msg.type !== 'prompt' ? (
                 <div className="content-row">
                     {timestampEl}
+                    <RetroScoreReadout readings={scoreReadings} />
+                </div>
+            ) : scoreVitalsLine ? (
+                <div className="content-row">
+                    {timestampEl}
+                    <ScoreVitalsRegenLine tokens={msg.tokens} fallbackHtml={sanitizedContent} />
+                </div>
+            ) : msg.type === 'prompt' ? (
+                <div className={`content-row${useOriginalPrompt ? ' original-prompt-row' : compactPrompt ? ' compact-prompt-row' : ''}`}>
+                    {timestampEl}
                     <span className="message-content prompt-text">
-                        {!viewport.isMobile && hasInlinePromptModes(msg.textOnly || msg.textRaw || '')
+                        {useOriginalPrompt
+                            ? <TokenRenderer tokens={msg.tokens} fallbackHtml={sanitizedContent} highlightPromptVitals promptVitalPercentages={promptVitalPercentages} />
+                            : showInlinePromptModes
                             ? <PromptInlineControls text={msg.textOnly || msg.textRaw || ''} tokens={msg.tokens} promptVitalPercentages={promptVitalPercentages} />
-                            : <TokenRenderer tokens={msg.tokens} fallbackHtml={sanitizedContent} highlightPromptVitals promptVitalPercentages={promptVitalPercentages} />}
+                            : <PromptLineDisplay compact={compactPrompt} frameFallback={framedSpectatePrompt} observedStatuses={observedStatuses} alignCombatVitals={alignCombatVitals} text={msg.textOnly || msg.textRaw || ''} tokens={msg.tokens} fallbackHtml={sanitizedContent} promptVitalPercentages={promptVitalPercentages} opponentName={msg.promptOpponentName} bufferName={msg.promptBufferName} inCombat={inCombat} executeCommand={framedSpectatePrompt ? undefined : executeCommand} triggerHaptic={triggerHaptic} />}
                     </span>
                 </div>
             ) : entityCountPrompt ? (
@@ -461,22 +631,22 @@ const MessageItem = React.memo(({
                         {timestampEl}
                         <span className="message-content">
                             <span className="log-text-word" style={{ '--word-idx': 0 } as any}>You </span>
-                            <span className="log-text-word" style={{ '--word-idx': 1 } as any}>move </span>
+                            <span className="log-text-word movement-event-verb" style={{ '--word-idx': 1 } as any}>leave </span>
                             <span className="log-text-word" style={{ '--word-idx': 2 } as any}>{movement.label}.</span>
                         </span>
                     </div>
                 );
-            })() : msg.type === 'practice-skill' && msg.practiceSkill ? (
+            })() : !usePlainRetroOutput && msg.type === 'practice-skill' && msg.practiceSkill ? (
                 <PracticeSkillCard skill={msg.practiceSkill} />
-            ) : msg.type === 'practice-header' && msg.practiceHeader ? (
+            ) : !usePlainRetroOutput && msg.type === 'practice-header' && msg.practiceHeader ? (
                 <PracticeHeaderCard sessionsLeft={msg.practiceHeader.sessionsLeft} />
-            ) : msg.type === 'practice-column-header' ? (
+            ) : !usePlainRetroOutput && msg.type === 'practice-column-header' ? (
                 <PracticeColumnHeaderCard sessionsLeft={msg.practiceHeader?.sessionsLeft} />
-            ) : msg.type === 'practice-class-header' ? (
+            ) : !usePlainRetroOutput && msg.type === 'practice-class-header' ? (
                 <PracticeClassHeaderCard label={ansiConvert.toHtml(msg.textRaw || '')} />
             ) : ((msg.type === 'comm' || msg.type === 'comm-continue' || msg.isComm)
                 && msg.commSender && msg.commAction && msg.commText) ? (
-                <div className={`content-row comm-row${msg.type === 'comm-continue' ? ' continuation' : ''}`} ref={impactRowRef}>
+                <div className={`content-row comm-row${msg.type === 'comm-continue' ? ' continuation' : ''}`} data-comm-channel={msg.replyCommand} style={msg.commColor ? ({ '--comm-accent': `var(--retro-comm-accent, ${msg.commColor})` } as React.CSSProperties) : undefined} ref={impactRowRef}>
                     {timestampEl}
                     <div
                         className="message-content comm-content"
@@ -485,15 +655,19 @@ const MessageItem = React.memo(({
                         {msg.type !== 'comm-continue' && (
                             <>
                                 <span className="comm-sender"><TokenRenderer tokens={msg.commSenderTokens} fallbackHtml={sanitizeMumeHtml(ansiConvert.toHtml(msg.commSender || ''))} preferSettingsEntityColor /></span>
-                                <span className="comm-action" style={{ color: msg.commColor }} dangerouslySetInnerHTML={{ __html: sanitizeMumeHtml(ansiConvert.toHtml(` ${msg.commAction}: `)) }} />
+                                <span className="comm-action" style={{ color: 'var(--retro-comm-accent, var(--comm-accent, inherit))' }} dangerouslySetInnerHTML={{ __html: sanitizeMumeHtml(ansiConvert.toHtml(` ${msg.commAction}: `)) }} />
                             </>
                         )}
                         <span
                             className={`comm-text comm-message-highlight${msg.replyCommand === 'tell' ? ' tell-body' : ''}`}
-                            dangerouslySetInnerHTML={{ __html: sanitizeMumeHtml(ansiConvert.toHtml(msg.commText || '')) }}
-                        />
+                            title={msg.replyCommand ? (msg.replyTarget ? `Reply to ${msg.replyTarget}` : `Reply on ${msg.replyCommand}`) : undefined}
+                        >
+                            <span className="comm-message-text" dangerouslySetInnerHTML={{ __html: sanitizeMumeHtml(ansiConvert.toHtml(msg.commText || '')) }} />
+                        </span>
+
+
                     </div>
-                    <ReplyButton msg={msg} setParley={setParley || (() => {})} onReply={triggerParley} />
+
                 </div>
             ) : (
                 <div className="content-row" ref={impactRowRef}>
@@ -502,24 +676,53 @@ const MessageItem = React.memo(({
                         <div className="combat-bubble">
                             <div className="message-content hit-sheen-container">
                                 <TokenRenderer
-                                    tokens={msg.tokens}
+                                    tokens={displayTokens}
                                     fallbackHtml={sanitizedContent}
                                     splitFirstWord={true}
+                                    disableWordWrap={viewport.isMobile}
                                 />
+        
+                                {showCombatDetailsToggle && collapsedCombat.isCollapsible && !msg.isRoomName && !statusCondition && (
+                                    <button
+                                        type="button"
+                                        className={`room-desc-toggle combat-detail-toggle${isCombatDetailsCollapsed ? ' is-collapsed' : ''}`}
+                                        aria-expanded={!isCombatDetailsCollapsed}
+                                        aria-label={isCombatDetailsCollapsed ? 'Show combat details' : 'Collapse combat details'}
+                                        title={isCombatDetailsCollapsed ? 'Show full combat messages' : 'Hide body-part and damage details'}
+                                        onMouseDown={e => {
+                                            e.stopPropagation();
+                                            const inputEl = document.querySelector('.input-field');
+                                            if (inputEl && document.activeElement === inputEl) e.preventDefault();
+                                        }}
+                                        onPointerDown={e => {
+                                            e.stopPropagation();
+                                            const inputEl = document.querySelector('.input-field');
+                                            if (inputEl && document.activeElement === inputEl) e.preventDefault();
+                                        }}
+                                        onClick={e => {
+                                            e.stopPropagation();
+                                            onToggleCombatDetails?.();
+                                        }}
+                                    >
+                                        {isCombatDetailsCollapsed
+                                            ? <ChevronRight size={13} strokeWidth={2.4} aria-hidden="true" />
+                                            : <ChevronDown size={13} strokeWidth={2.4} aria-hidden="true" />}
+                                    </button>
+                                )}
                                 <ResourceGainBadge gain={msg.resourceGain} />
                                 {msg.isHitImpact && sheenActive && !isPerformanceMode && (
                                     <div className="hit-sheen-overlay" aria-hidden="true">
-                                        <TokenRenderer tokens={msg.tokens} fallbackHtml={sanitizedContent} splitFirstWord={true} />
+                                        <TokenRenderer tokens={displayTokens} fallbackHtml={sanitizedContent} splitFirstWord={true} />
                                     </div>
                                 )}
                                 {msg.isDamageImpact && sheenActive && !isPerformanceMode && (
                                     <div className="damage-sheen-overlay" aria-hidden="true">
-                                        <TokenRenderer tokens={msg.tokens} fallbackHtml={sanitizedContent} splitFirstWord={true} />
+                                        <TokenRenderer tokens={displayTokens} fallbackHtml={sanitizedContent} splitFirstWord={true} />
                                     </div>
                                 )}
                                 {msg.isRipMessage && sheenActive && !isPerformanceMode && (
                                     <div className="rip-sheen-overlay" aria-hidden="true">
-                                        <TokenRenderer tokens={msg.tokens} fallbackHtml={sanitizedContent} splitFirstWord={true} />
+                                        <TokenRenderer tokens={displayTokens} fallbackHtml={sanitizedContent} splitFirstWord={true} />
                                     </div>
                                 )}
                             </div>
@@ -527,58 +730,73 @@ const MessageItem = React.memo(({
                     ) : (
                         <>
                             <div className="message-content hit-sheen-container">
-                                {msg.isRoomName ? (() => {
-                                    const rawZone = msg.isXmlRoomName
-                                        ? (msg.roomZone || useRoomStore.getState().roomZone)?.trim()
-                                        : undefined;
-                                    const formatted = rawZone ? `(${formatZoneDisplayName(rawZone)})` : null;
-                                    const rawTitleHtml = sanitizeMumeHtml(content.split(/<div class="room-desc-line">/i, 1)[0]);
-                                    const titleHtml = rawZone
-                                        ? rawTitleHtml.replace(
-                                            new RegExp(
-                                                `\\s*\\((?:${rawZone.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|${formatZoneDisplayName(rawZone).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\)\\s*((?:<\\/span>\\s*)*)$`,
-                                                'i'
-                                            ),
-                                            '$1'
-                                        )
-                                        : rawTitleHtml;
-                                    return (
-                                        <span className="room-title-badge">
-                                            <span dangerouslySetInnerHTML={{ __html: titleHtml }} />
-                                            {formatted && <span className="room-zone-name">{formatted}</span>}
-                                        </span>
-                                    );
-                                })() : statusCondition ? (
+                                {msg.isRoomName ? <RoomTitleBadge msg={msg} roomColor={colors?.roomColor}
+                                    hasRoomDetails={roomHasContents || Boolean(roomDescriptionPreview) || hasMergedRoomDescription(msg.html)}
+                                    showRoomDetailsToggle={showRoomDetailsToggle} isDescriptionCollapsed={isDescriptionCollapsed}
+                                    onToggleRoomDescription={onToggleRoomDescription} />
+                                : statusCondition ? (
                                     <>
                                         <span>{statusNotice.startsWith('you begin') ? 'You begin to feel ' : 'You are '}</span>
                                         <span className="regen-slow-word">{statusCondition}</span>
                                         <span>.</span>
-                                        {regenSlowTooltip && <span className="regen-slow-note">(regen slowed!)</span>}
                                     </>
                                 ) : (
+                                    <>
                                     <TokenRenderer
-                                        tokens={msg.tokens}
+                                        tokens={displayTokens}
                                         fallbackHtml={accountRippleHtml}
                                         splitFirstWord={true}
+                                        disableWordWrap={viewport.isMobile}
                                         disableRoomInline={false}
                                         isRoomContentsLine={msg.isRoomContentsLine}
                                     />
+                                    {gearHeaderLocation && <GearSelectAllInline location={gearHeaderLocation} />}
+                                    <ContainerSelectAllInline header={(msg.textOnly || msg.textRaw || '').replace(/[\u001b\x1b]\[[0-9;]*[a-zA-Z]/g, '').trim()} id={String(msg.id)} />
+                                    </>
+                                )}
+                                {showCombatDetailsToggle && collapsedCombat.isCollapsible && !msg.isRoomName && !statusCondition && (
+                                    <button
+                                        type="button"
+                                        className={`room-desc-toggle combat-detail-toggle${isCombatDetailsCollapsed ? ' is-collapsed' : ''}`}
+                                        aria-expanded={!isCombatDetailsCollapsed}
+                                        aria-label={isCombatDetailsCollapsed ? 'Show combat details' : 'Collapse combat details'}
+                                        title={isCombatDetailsCollapsed ? 'Show full combat messages' : 'Hide body-part and damage details'}
+                                        onMouseDown={e => {
+                                            e.stopPropagation();
+                                            const inputEl = document.querySelector('.input-field');
+                                            if (inputEl && document.activeElement === inputEl) e.preventDefault();
+                                        }}
+                                        onPointerDown={e => {
+                                            e.stopPropagation();
+                                            const inputEl = document.querySelector('.input-field');
+                                            if (inputEl && document.activeElement === inputEl) e.preventDefault();
+                                        }}
+                                        onClick={e => {
+                                            e.stopPropagation();
+                                            onToggleCombatDetails?.();
+                                        }}
+                                    >
+                                        {isCombatDetailsCollapsed
+                                            ? <ChevronRight size={13} strokeWidth={2.4} aria-hidden="true" />
+                                            : <ChevronDown size={13} strokeWidth={2.4} aria-hidden="true" />}
+                                    </button>
                                 )}
                                 <ResourceGainBadge gain={msg.resourceGain} />
                                 {msg.isHitImpact && sheenActive && !isPerformanceMode && (
                                     <div className="hit-sheen-overlay" aria-hidden="true">
                                         <TokenRenderer
-                                            tokens={msg.tokens}
+                                            tokens={displayTokens}
                                             fallbackHtml={msg.isRoomName && msg.tokens ? undefined : sanitizedContent}
                                             splitFirstWord={msg.isRoomName ? false : true}
                                             disableRoomInline={msg.isRoomName}
                                             isRoomContentsLine={msg.isRoomContentsLine}
-                                        />
+                                    />
+                
                                     </div>
                                 )}
                                 {msg.isDamageImpact && sheenActive && !isPerformanceMode && (
                                     <div className="damage-sheen-overlay" aria-hidden="true">
-                                        <TokenRenderer tokens={msg.tokens} fallbackHtml={msg.isRoomName && msg.tokens ? undefined : sanitizedContent} splitFirstWord={msg.isRoomName ? false : true} disableRoomInline={msg.isRoomName} isRoomContentsLine={msg.isRoomContentsLine} />
+                                        <TokenRenderer tokens={displayTokens} fallbackHtml={msg.isRoomName && msg.tokens ? undefined : sanitizedContent} splitFirstWord={msg.isRoomName ? false : true} disableRoomInline={msg.isRoomName} isRoomContentsLine={msg.isRoomContentsLine} />
                                     </div>
                                 )}
                                 {msg.isRipMessage && sheenActive && !isPerformanceMode && (
@@ -586,14 +804,39 @@ const MessageItem = React.memo(({
                                     <TokenRenderer tokens={msg.tokens} fallbackHtml={msg.isRoomName && msg.tokens ? undefined : sanitizedContent} splitFirstWord={msg.isRoomName ? false : true} disableRoomInline={msg.isRoomName} isRoomContentsLine={msg.isRoomContentsLine} />
                                     </div>
                                 )}
-                                {msg.isRoomName && msg.tokens && msg.html?.includes('room-desc-line') && (
+                                {msg.isRoomName && isDescriptionCollapsed && roomDescriptionPreview && (
+                                    <div
+                                        role="button"
+                                        tabIndex={0}
+                                        className="room-description-preview"
+                                        aria-label="Show room descriptions"
+                                        title="Click to show full room descriptions"
+                                        onMouseDown={e => e.stopPropagation()}
+                                        onPointerDown={e => e.stopPropagation()}
+                                        onKeyDown={e => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                onToggleRoomDescription?.();
+                                            }
+                                        }}
+                                        onClick={e => {
+                                            e.stopPropagation();
+                                            onToggleRoomDescription?.();
+                                        }}
+                                    >
+                                        {roomDescriptionPreview}
+                                    </div>
+                                )}
+                                {msg.isRoomName && !isDescriptionCollapsed && hasMergedRoomDescription(msg.html) && (
                                     <div 
                                         className="room-description-merged" 
                                         dangerouslySetInnerHTML={{ __html: extractRoomDescription(msg.html) }}
                                     />
+            
                                 )}
                             </div>
-                            <ReplyButton msg={msg} setParley={setParley || (() => {})} onReply={triggerParley} />
+        
                         </>
                     )}
                 </div>
@@ -622,8 +865,31 @@ const MessageLog: React.FC<MessageLogProps> = ({
     } = useMessageLogShell();
     const isSpectateMode = useModeStore(s => s.isSpectating);
     const activeView = useModeStore(s => s.activeView);
+    const retroMode = useSettingsStore(state => state.isRetroMode);
+    const stickyRoomName = useSettingsStore(state => state.retroStickyRoomName);
+    const currentRoomDescription = useRoomStore(state => stickyRoomName ? state.roomDesc : '');
+    const currentRoomName = useRoomStore(state => stickyRoomName ? state.roomName : '');
+    const collapseRoomDescriptions = useSettingsStore(state => state.isRetroMode
+        ? state.retroCollapseRoomDescriptions
+        : state.collapseRoomDescriptions);
+    const collapseRoomDescriptionsRef = useRef(collapseRoomDescriptions);
+    collapseRoomDescriptionsRef.current = collapseRoomDescriptions;
+    const collapseCombatDetails = useSettingsStore(state => state.isRetroMode
+        ? state.retroCollapseCombatDetails
+        : state.collapseCombatDetails);
+    const handleToggleCombatDetails = useCallback(() => {
+        const settings = useSettingsStore.getState();
+        if (settings.isRetroMode) settings.setRetroCollapseCombatDetails(!settings.retroCollapseCombatDetails);
+        else settings.setCollapseCombatDetails(!settings.collapseCombatDetails);
+    }, []);
+    const handleToggleRoomDescription = useCallback(() => {
+        const settings = useSettingsStore.getState();
+        if (settings.isRetroMode) settings.setRetroCollapseRoomDescriptions(!settings.retroCollapseRoomDescriptions);
+        else settings.setCollapseRoomDescriptions(!settings.collapseRoomDescriptions);
+    }, []);
     const { isShaperOpen, replayer, spectateBuffer } = useMessageLogPlayback();
     const userMessages = useMessageStore(s => s.user);
+    const retainedRoomHeading = useMessageStore(s => s.latestUserRoomHeading);
     const spectateMessages = useMessageStore(s => s.spectate);
     const messages = (isSpectateMode && activeView === 'target') ? spectateMessages : userMessages;
     // NOTE: MessageLog intentionally does NOT subscribe to vitals (target/opponent) or the
@@ -667,8 +933,30 @@ const MessageLog: React.FC<MessageLogProps> = ({
     const {
         targetColor, playerColor, enemyColor, neutralColor, npcColor, objectColor, roomColor,
         keepLogTextOnOneLine,
-        hidePrompt, showBlockHeaders, isTextRevealEnabled
-    } = useSettingsStore();
+        isObsidianMode, theme,
+        showBlockHeaders, isTextRevealEnabled
+    } = useSettingsStore(useShallow(s => ({
+        targetColor: s.targetColor,
+        playerColor: s.playerColor,
+        enemyColor: s.enemyColor,
+        neutralColor: s.neutralColor,
+        npcColor: s.npcColor,
+        objectColor: s.objectColor,
+        roomColor: s.roomColor,
+        keepLogTextOnOneLine: s.keepLogTextOnOneLine,
+        isObsidianMode: s.isObsidianMode,
+        theme: s.theme,
+        showBlockHeaders: s.showBlockHeaders,
+        isTextRevealEnabled: s.isTextRevealEnabled,
+    })));
+    const keepOnlyLatestPrompt = useSettingsStore(state => state.isRetroMode
+        ? state.retroKeepOnlyLatestPrompt
+        : state.keepOnlyLatestPrompt);
+    const useEnhancedPrompt = useSettingsStore(state => state.isRetroMode
+        ? state.retroUseEnhancedPrompt
+        : state.useEnhancedPrompt);
+    const showObsidianHints = isObsidianMode && theme !== 'light';
+    const alignCombatVitals = viewport.isMobile && showObsidianHints;
 
     const colors = useMemo(() => ({
         targetColor, playerColor, enemyColor, neutralColor, npcColor, objectColor, roomColor
@@ -706,6 +994,7 @@ const MessageLog: React.FC<MessageLogProps> = ({
                         roomZone: data.roomZone,
                         isCombat: data.isCombat,
                         isComm: data.isComm,
+                        isSocial: data.isSocial,
                         isNarrate: data.isNarrate,
                         commSender: data.commSender,
                         commAction: data.commAction,
@@ -740,8 +1029,10 @@ const MessageLog: React.FC<MessageLogProps> = ({
 
 
 
-    const displayMessages = useMemo(() => {
-        let list: Message[] = [];
+    const dockSpectatePrompt = useEnhancedPrompt && retroMode && theme !== 'light' && sessionMode === 'live' &&
+        isSpectateMode && activeView === 'target' && showSpectatePromptInLog;
+    const baseDisplayMessages = useMemo(() => {
+        const cleaned: Message[] = [];
         if (sessionMode === 'replay') {
             // Filter replay messages to only show what has been "played" according to currentTime.
             const now = replayer.state.currentTime;
@@ -752,21 +1043,69 @@ const MessageLog: React.FC<MessageLogProps> = ({
                 if (replayMessages[mid].timestamp <= now) low = mid + 1;
                 else high = mid;
             }
-            list = replayMessages.slice(0, low);
+            for (let i = 0; i < low; i++) {
+                const message = replayMessages[i];
+                if (!isEntityCountPromptMessage(message)) cleaned.push(message);
+            }
         } else {
-            const base = messages.filter(m => m.type !== 'prompt' || !m.isSnoop || showSpectatePromptInLog);
-
-            // Spectate DVR buffer: hide messages newer than displayCutoff so the user
-            // can watch from an earlier point in the session and advance in real-time.
-            if (isSpectateMode && activeView === 'target' && !spectateBuffer.isLive) {
-                list = base.filter(m => m.timestamp <= spectateBuffer.displayCutoff);
-            } else {
-                list = base;
+            const filterSpectateDvr = isSpectateMode && activeView === 'target' && !spectateBuffer.isLive;
+            const cutoff = spectateBuffer.displayCutoff;
+            for (let i = 0; i < messages.length; i++) {
+                const message = messages[i];
+                if (message.type === 'prompt' && message.isSnoop && !showSpectatePromptInLog) continue;
+                if (filterSpectateDvr && message.timestamp > cutoff) continue;
+                if (isEntityCountPromptMessage(message)) continue;
+                cleaned.push(message);
             }
         }
 
-        return list.filter(message => !(message.type === 'game' && parseEntityCountPrompt(message.textOnly || message.textRaw || '')));
-    }, [messages, replayMessages, sessionMode, showSpectatePromptInLog, replayer.state.currentTime, isSpectateMode, activeView, spectateBuffer.isLive, spectateBuffer.displayCutoff, hidePrompt]);
+        if (!keepOnlyLatestPrompt && !dockSpectatePrompt) return cleaned;
+        let lastPromptIndex = -1;
+        if (dockSpectatePrompt) {
+            lastPromptIndex = getLatestSpectatePromptIndex(cleaned);
+        } else {
+            for (let i = cleaned.length - 1; i >= 0; i--) {
+                if (cleaned[i].type === 'prompt') { lastPromptIndex = i; break; }
+            }
+        }
+        if (lastPromptIndex < 0) return cleaned;
+        const latestPrompt = cleaned[lastPromptIndex];
+        const log: Message[] = [];
+        for (let i = 0; i < cleaned.length; i++) {
+            const message = cleaned[i];
+            if (keepOnlyLatestPrompt ? message.type !== 'prompt' : i !== lastPromptIndex) {
+                log.push(message);
+            }
+        }
+        log.push(latestPrompt);
+        return log;
+    }, [messages, replayMessages, sessionMode, showSpectatePromptInLog, replayer.state.currentTime, isSpectateMode, activeView, spectateBuffer.isLive, spectateBuffer.displayCutoff, keepOnlyLatestPrompt, dockSpectatePrompt]);
+
+    const { visibleMessages, roomDescriptionPreviews, roomsWithContents } = useMemo(
+        () => buildCollapsibleRoomDisplay(baseDisplayMessages, collapseRoomDescriptions, retroMode),
+        [baseDisplayMessages, collapseRoomDescriptions, retroMode]
+    );
+    const { visibleMessages: messagesWithHints, hintsById } = useMemo(
+        () => showObsidianHints ? groupObsidianLogHints(visibleMessages) : { visibleMessages, hintsById: undefined },
+        [visibleMessages, showObsidianHints]
+    );
+    const hintsByIdRef = useRef(hintsById);
+    hintsByIdRef.current = hintsById;
+    const inspectionPanelsEnabled = useSettingsStore(state => state.isRetroMode && !state.isClassicMode);
+    const inspection = useMemo(
+        () => inspectionPanelsEnabled && isObsidianMode && theme !== 'light' ? buildLogInspectionDisplay(messagesWithHints) : undefined,
+        [messagesWithHints, inspectionPanelsEnabled, isObsidianMode, theme]
+    );
+    const liveDisplayMessages = inspection?.visibleMessages ?? messagesWithHints;
+    const [isReadingHistory, setIsReadingHistory] = React.useState(false);
+    const frozenHistory = useRef<typeof liveDisplayMessages | null>(null);
+    if (!isReadingHistory) frozenHistory.current = null;
+    else if (!frozenHistory.current) frozenHistory.current = liveDisplayMessages;
+    const displayMessages = frozenHistory.current ?? liveDisplayMessages;
+    const recentLogColors = useMemo(
+        () => retroMode && sessionMode === 'live' ? getRecentLogColors(displayMessages, messages) : undefined,
+        [displayMessages, messages, retroMode, sessionMode]
+    );
 
     const roomNoteEndIndex = useMemo(() => {
         if (sessionMode === 'replay' || isSpectateMode) return -1;
@@ -775,13 +1114,6 @@ const MessageLog: React.FC<MessageLogProps> = ({
         }
         return -1;
     }, [displayMessages, sessionMode, isSpectateMode]);
-
-    const lastUserMsgIndex = useMemo(() => {
-        for (let i = displayMessages.length - 1; i >= 0; i--) {
-            if (displayMessages[i].type === 'user') return i;
-        }
-        return -1;
-    }, [displayMessages]);
 
     const awaitingResponseUserId = useMemo(() => {
         for (let i = displayMessages.length - 1; i >= 0; i--) {
@@ -802,7 +1134,15 @@ const MessageLog: React.FC<MessageLogProps> = ({
     }, [onPointerUp, onMouseUp]);
 
     const isUserScrollingRef = React.useRef(false);
-    const [isReadingHistory, setIsReadingHistory] = React.useState(false);
+    const stickyRoomEnabled = stickyRoomName && inspectionPanelsEnabled && isObsidianMode && theme !== 'light'
+        && sessionMode === 'live' && !(isSpectateMode && activeView === 'target') && !isReadingHistory
+        && (!accountState || accountState.stage === 'none');
+    const stickyRoomCandidate = useMemo(() => {
+        if (!stickyRoomEnabled) return null;
+        const index = getLatestRoomHeadingIndex(displayMessages);
+        const message = index >= 0 ? displayMessages[index] : (displayMessages.length ? retainedRoomHeading : null);
+        return message ? { message, index, descriptionEndIndex: getRoomDescriptionEndIndex(displayMessages, index) } : null;
+    }, [displayMessages, retainedRoomHeading, stickyRoomEnabled]);
     const liveLogRef = useRef<HTMLDivElement>(null);
     const {
         layoutRef,
@@ -816,6 +1156,8 @@ const MessageLog: React.FC<MessageLogProps> = ({
     } = useLiveLogPaneResize();
     const userScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const lastScrollTopRef = useRef(0);
+    const lastUserScrollIntentAtRef = useRef(0);
+    const isScrollbarDraggingRef = useRef(false);
 
     const handleScroll = useCallback(() => {
         const container = scrollContainerRef.current;
@@ -823,6 +1165,21 @@ const MessageLog: React.FC<MessageLogProps> = ({
 
         if (viewport.isAutoScrollingRef.current) {
             lastScrollTopRef.current = container.scrollTop;
+            return;
+        }
+
+        const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
+        const isScrollingUp = container.scrollTop < lastScrollTopRef.current;
+        const isScrollingDown = container.scrollTop > lastScrollTopRef.current;
+        const hasUserScrollIntent = isScrollbarDraggingRef.current
+            || (Date.now() - lastUserScrollIntentAtRef.current < 400);
+
+        lastScrollTopRef.current = container.scrollTop;
+
+        // Ignore browser/virtualizer layout-induced scrollTop clamps during rapid output
+        // (e.g. spamming `look`) when the user has not initiated any scroll gesture.
+        if (viewport.isLockedToBottomRef.current && !isNearBottom && !hasUserScrollIntent) {
+            viewport.scrollToBottom(true, true, 'ClampRecover');
             return;
         }
 
@@ -835,17 +1192,17 @@ const MessageLog: React.FC<MessageLogProps> = ({
             document.body.classList.remove('ui-scrolling');
         }, 150);
 
-        const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
-        const isScrollingUp = container.scrollTop < lastScrollTopRef.current;
-
-        lastScrollTopRef.current = container.scrollTop;
-
         // Only update lock state if we aren't currently auto-scrolling
         if (viewport.isLockedToBottomRef.current !== isNearBottom) {
             // If we are scrolling UP and move away from bottom, unlock.
             // If we are scrolling DOWN and hit the threshold, relock.
-            if (isScrollingUp || isNearBottom) {
+            if (viewport.isLockedToBottomRef.current && isScrollingUp && hasUserScrollIntent) {
                 viewport.isLockedToBottomRef.current = isNearBottom;
+            } else if (!viewport.isLockedToBottomRef.current && isScrollingDown && isNearBottom && hasUserScrollIntent) {
+                viewport.isLockedToBottomRef.current = true;
+                setIsReadingHistory(false);
+                requestAnimationFrame(() => viewport.scrollToBottom(true, true, 'ScrollReturnToLive'));
+                return;
             }
         }
         setIsReadingHistory(!viewport.isLockedToBottomRef.current);
@@ -856,6 +1213,12 @@ const MessageLog: React.FC<MessageLogProps> = ({
         viewport.isLockedToBottomRef.current = true;
         setIsReadingHistory(false);
         requestAnimationFrame(() => viewport.scrollToBottom(true, true, 'ReturnToLive'));
+    }, [viewport]);
+
+    const pauseForHistory = useCallback(() => {
+        if (!viewport.isLockedToBottomRef.current) return;
+        viewport.isLockedToBottomRef.current = false;
+        setIsReadingHistory(true);
     }, [viewport]);
 
     const onWheelRef = useRef(onWheel);
@@ -875,6 +1238,8 @@ const MessageLog: React.FC<MessageLogProps> = ({
             // scroll-chain occasionally fails to reach this container from
             // deeply-nested text nodes in the virtualizer.
             if (e.ctrlKey) return; // let browser handle zoom
+            lastUserScrollIntentAtRef.current = Date.now();
+            if (e.deltaY < 0) pauseForHistory();
             e.preventDefault();
             container.scrollTop += e.deltaY;
 
@@ -882,14 +1247,62 @@ const MessageLog: React.FC<MessageLogProps> = ({
             
             // Only unlock if we are explicitly wheeling UP. 
             // Wheeling down should maintain the lock if near bottom.
-            if (e.deltaY < 0 && viewport.isLockedToBottomRef.current) {
-                viewport.isLockedToBottomRef.current = false;
+        };
+
+        let touchStartY: number | null = null;
+        const markTouchStart = (event: TouchEvent) => {
+            lastUserScrollIntentAtRef.current = Date.now();
+            touchStartY = event.touches.length === 1 ? event.touches[0].clientY : null;
+        };
+        const markTouchMove = (event: TouchEvent) => {
+            lastUserScrollIntentAtRef.current = Date.now();
+            if (touchStartY !== null && event.touches.length === 1 && event.touches[0].clientY - touchStartY > 10) {
+                pauseForHistory();
+                touchStartY = null;
+            }
+        };
+        const clearTouch = () => { touchStartY = null; };
+        const handlePointerDown = (e: PointerEvent) => {
+            if (e.pointerType === 'touch') { lastUserScrollIntentAtRef.current = Date.now(); return; }
+            if (e.target === container) {
+                isScrollbarDraggingRef.current = true;
+                lastUserScrollIntentAtRef.current = Date.now();
+            }
+        };
+        const handlePointerEnd = () => {
+            if (isScrollbarDraggingRef.current) {
+                isScrollbarDraggingRef.current = false;
+                lastUserScrollIntentAtRef.current = Date.now();
+            }
+        };
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'PageUp' || e.key === 'ArrowUp' || e.key === 'Home') {
+                lastUserScrollIntentAtRef.current = Date.now();
+                pauseForHistory();
             }
         };
 
         container.addEventListener('wheel', handleWheelInternal, { passive: false });
-        return () => container.removeEventListener('wheel', handleWheelInternal);
-    }, [scrollContainerRef, viewport]);
+        container.addEventListener('touchstart', markTouchStart, { passive: true });
+        container.addEventListener('touchmove', markTouchMove, { passive: true });
+        container.addEventListener('touchend', clearTouch, { passive: true });
+        container.addEventListener('touchcancel', clearTouch, { passive: true });
+        container.addEventListener('pointerdown', handlePointerDown, { passive: true });
+        container.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('pointerup', handlePointerEnd, { passive: true });
+        window.addEventListener('pointercancel', handlePointerEnd, { passive: true });
+        return () => {
+            container.removeEventListener('wheel', handleWheelInternal);
+            container.removeEventListener('touchstart', markTouchStart);
+            container.removeEventListener('touchmove', markTouchMove);
+            container.removeEventListener('touchend', clearTouch);
+            container.removeEventListener('touchcancel', clearTouch);
+            container.removeEventListener('pointerdown', handlePointerDown);
+            container.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('pointerup', handlePointerEnd);
+            window.removeEventListener('pointercancel', handlePointerEnd);
+        };
+    }, [scrollContainerRef, viewport, pauseForHistory]);
 
     const [selectionRange, setSelectionRange] = React.useState<{ start: number; end: number } | null>(null);
 
@@ -947,12 +1360,33 @@ const MessageLog: React.FC<MessageLogProps> = ({
     const messagesRef = React.useRef(displayMessages);
     messagesRef.current = displayMessages;
 
+    // Keep the latest prompt outside the virtual range so bursts of output cannot unmount it.
+    const tailMessage = liveDisplayMessages[liveDisplayMessages.length - 1];
+    const latestPrompt = (keepOnlyLatestPrompt || dockSpectatePrompt) && tailMessage?.type === 'prompt' ? tailMessage : undefined;
+    const keepRetroPromptDocked = useEnhancedPrompt && inspectionPanelsEnabled && isObsidianMode && theme !== 'light';
+    const hasLatestPrompt = latestPrompt !== undefined;
+    const dockedPrompt = !isReadingHistory || keepRetroPromptDocked ? latestPrompt : undefined;
+    const hasDockedPrompt = dockedPrompt !== undefined;
+    const latestPromptKey = sessionMode === 'replay' ? 'latest-prompt-replay'
+        : messages === spectateMessages ? 'latest-prompt-spectate' : 'latest-prompt-player';
+    const latestPromptRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const prompt = latestPromptRef.current;
+        if (!hasDockedPrompt || !prompt) return;
+        const observer = new ResizeObserver(() => {
+            if (isLockedToBottomRef.current) scrollToBottom(true, true, 'LatestPromptResize');
+        });
+        observer.observe(prompt);
+        return () => observer.disconnect();
+    }, [hasDockedPrompt, latestPromptKey, isLockedToBottomRef, scrollToBottom]);
+
     const rangeExtractor = useCallback((range: any) => {
         const defaultIndices = defaultRangeExtractor(range);
         if (!selectionRange) return defaultIndices;
         
         const extraIndices = [];
-        for (let i = selectionRange.start; i <= selectionRange.end; i++) {
+        for (let i = selectionRange.start; i <= selectionRange.end && i < range.count; i++) {
             extraIndices.push(i);
         }
         
@@ -960,15 +1394,35 @@ const MessageLog: React.FC<MessageLogProps> = ({
     }, [selectionRange]);
 
     const virtualizer = useVirtualizer({
-        count: displayMessages.length,
+        count: displayMessages.length - Number(displayMessages.at(-1)?.type === 'prompt' && (keepOnlyLatestPrompt || dockSpectatePrompt)),
         getScrollElement: () => scrollContainerRef.current,
+        // The capped mobile log shifts IDs even when its length stays unchanged.
+        // Refresh index mappings while preserving measured sizes by message ID.
         getItemKey: useCallback((index: number) => displayMessages[index]?.id || index, [displayMessages]),
+        measureElement: (row, entry, instance) => {
+            const index = instance.indexFromElement(row);
+            if (entry) {
+                const previous = instance.measurementsCache[index]?.size;
+                const measured = entry.borderBoxSize?.[0]?.blockSize ?? measureElement(row, entry, instance);
+                if (entry) recordLogRowDrift(previous, measured);
+                return measured;
+            }
+            // The mount ref registers the row with ResizeObserver. Keep its
+            // current size until delivery instead of forcing layout in commit.
+            return instance.measurementsCache[index]?.size ?? instance.options.estimateSize(index);
+        },
         estimateSize: useCallback((index: number) => {
             // Read from ref, not reactive state — avoids blowing the virtualizer's
             // size cache (and causing every visible item to re-estimate) on each
             // new message arrival.
             const msg = messagesRef.current[index];
             if (!msg) return 24;
+            const hintLines = hintsByIdRef.current?.get(msg.id);
+            if (hintLines) {
+                const columns = Math.max(1, (viewport.columns || 80) - 4);
+                const bodyRows = hintLines.reduce((rows, line) => rows + Math.ceil(line.length / columns), 0);
+                return Math.round(viewport.logFontSizePx * (1 + bodyRows * 1.4)) + 14;
+            }
             const isComm = msg.type === 'comm' || msg.isComm;
             if (isComm && msg.commSender) {
                 // Comm bubbles are narrower than the full column width (~60%).
@@ -990,33 +1444,46 @@ const MessageLog: React.FC<MessageLogProps> = ({
                 return promptLines * Math.round(viewport.logFontSizePx * 1.4) + 6;
             }
 
-            if (msg.isEmpty) return Math.round(viewport.logFontSizePx * 1.5);
+            const lineHeightMult = retroMode ? 1.4 : 1.5;
+            if (msg.isEmpty) return Math.round(viewport.logFontSizePx * lineHeightMult);
 
-            const charCount = (msg.textRaw || msg.commText || '').length;
-            const cols = viewport.columns || 80;
-            const lineCount = Math.max(1, Math.ceil(charCount / cols));
-            let h = lineCount * Math.round(viewport.logFontSizePx * 1.5) + (isComm ? 48 : 0);
-            if (msg.type === 'user') h += 24;
-            if (
+            const charCount = (msg.textOnly || msg.textRaw || msg.commText || '').length;
+            const cols = Math.max(1, viewport.columns || 80);
+            let lineCount = Math.max(1, Math.ceil(charCount / cols));
+            if (msg.isRoomName && hasMergedRoomDescription(msg.html)) {
+                if (collapseRoomDescriptionsRef.current) {
+                    lineCount += 1;
+                } else {
+                    const descLines = (msg.html.match(/<div class="room-desc-line">/g) || []).length;
+                    lineCount += Math.max(1, descLines);
+                }
+            }
+            let h = lineCount * Math.round(viewport.logFontSizePx * lineHeightMult) + (isComm ? 48 : 0);
+            if (msg.type === 'user' && !msg.serverCompact) h += retroMode ? 14 : 24;
+            if (!msg.serverCompact && (
                 msg.isCombatBlockStart ||
                 msg.isCommBlockStart ||
                 msg.isSocialBlockStart ||
                 msg.isWeatherBlockStart ||
                 msg.isMovementBlockStart ||
                 msg.isStatusBlockStart ||
-                msg.isRoomBlockStart
-            ) {
-                h += Math.round(viewport.logFontSizePx * 1.2);
+                (msg.isRoomBlockStart && !messagesRef.current[index - 1]?.isEmpty)
+            )) {
+                const blockPad = Math.round(viewport.logFontSizePx * 1.2);
+                h += msg.isRoomBlockStart && messagesRef.current[index - 1]?.type === 'user'
+                    ? Math.max(0, blockPad - 8)
+                    : blockPad;
             }
             if (showBlockHeaders && msg.isCommBlockStart) h += 24;
             return h;
-        }, [viewport.columns, viewport.logFontSize, viewport.logFontSizePx, showBlockHeaders]),
+        }, [viewport.columns, viewport.logFontSize, viewport.logFontSizePx, showBlockHeaders, retroMode]),
         overscan: 6,
         rangeExtractor,
-        // When reading history, keep the viewport pinned to the same content even
-        // if a measured row above it changes height as new output arrives.
-        shouldAdjustScrollPositionOnItemSizeChange: () => viewport.isLockedToBottomRef.current,
     });
+    // The virtualizer exposes this on the instance, rather than in its options.
+    // Live follow owns the bottom edge. Scrollback only anchors rows above it.
+    virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) =>
+        !isLockedToBottomRef.current && item.start < (instance.scrollOffset ?? 0);
 
     const wasShaperOpenRef = useRef(isShaperOpen);
     useEffect(() => {
@@ -1038,48 +1505,17 @@ const MessageLog: React.FC<MessageLogProps> = ({
         });
     }, [isShaperOpen, virtualizer, viewport]);
 
-    const lastScrollCallRef = React.useRef(0);
-    const lastMessagesRef = React.useRef(messages);
-
+    // One follow request per output change; virtual size and viewport changes
+    // have their own observers. Avoid geometry reads on unrelated client renders.
     React.useLayoutEffect(() => {
-        const previousLastId = lastMessagesRef.current[lastMessagesRef.current.length - 1]?.id;
-        const lastMsg = messages[messages.length - 1];
-        const isNewMessage = !!lastMsg && lastMsg.id !== previousLastId;
-        let hasNewCommand = false;
-        if (isNewMessage) {
-            for (let index = messages.length - 1; index >= 0 && messages[index].id !== previousLastId; index--) {
-                if (messages[index].type === 'user') hasNewCommand = true;
-            }
-        }
-        lastMessagesRef.current = messages;
-
-        const now = Date.now();
-        const isThrottled = now - lastScrollCallRef.current < 16;
-
-        if (isNewMessage) {
-            // Follow new output only while the user is already following live.
-            // Sending a command or viewing replay/spectate output must not pull
-            // the history pane away from the position the user chose.
-            if (viewport.isLockedToBottomRef.current) {
-                viewport.isLockedToBottomRef.current = true;
-                lastScrollCallRef.current = now;
-                requestAnimationFrame(() => {
-                    viewport.scrollToBottom(true, hasNewCommand, 'NewMessage');
-                });
-            }
-        } else if (viewport.isLockedToBottomRef.current && !isThrottled) {
-            lastScrollCallRef.current = now;
-            requestAnimationFrame(() => {
-                viewport.scrollToBottom(true, false, 'LayoutEffect');
-            });
-        }
-    }, [messages, viewport, isNewbieMode, lastUserMsgIndex, virtualizer]);
+        if (isLockedToBottomRef.current) scrollToBottom(true, true, 'NewMessage');
+    }, [displayMessages, isLockedToBottomRef, scrollToBottom]);
 
     React.useLayoutEffect(() => {
         if (isReadingHistory && liveLogRef.current) {
             liveLogRef.current.scrollTop = liveLogRef.current.scrollHeight;
         }
-    }, [isReadingHistory, displayMessages, paneHeightPercent]);
+    }, [isReadingHistory, liveDisplayMessages, paneHeightPercent]);
 
     // The live eighth is a readout. Wheel input anywhere in the split log
     // should move history, while live output stays pinned to its newest line.
@@ -1098,33 +1534,82 @@ const MessageLog: React.FC<MessageLogProps> = ({
         return () => liveLog.removeEventListener('wheel', scrollHistory);
     }, [isReadingHistory, scrollContainerRef]);
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
+        virtualizer.measure();
         const container = scrollContainerRef.current;
         if (!container) return;
-
-        const observer = new ResizeObserver(() => {
-            if (viewport.isLockedToBottomRef.current) {
-                requestAnimationFrame(() => {
-                    viewport.scrollToBottom(true, false, 'ContainerResize');
-                });
-            }
-        });
-
-        observer.observe(container);
-        return () => observer.disconnect();
-    }, [viewport, scrollContainerRef]);
+        const nodes = container.querySelectorAll<HTMLElement>('[data-index]:not(.latest-log-prompt)');
+        // Read all row heights before resizing any cached item.
+        const sizes = Array.from(nodes, node => ({
+            index: virtualizer.indexFromElement(node),
+            size: node.getBoundingClientRect().height,
+        }));
+        sizes.forEach(({ index, size }) => virtualizer.resizeItem(index, size));
+    }, [collapseRoomDescriptions, collapseCombatDetails, showObsidianHints, virtualizer, scrollContainerRef]);
 
     const totalSize = virtualizer.getTotalSize();
+    useLogJitterMonitor({
+        scrollContainerRef,
+        latestPromptRef,
+        isLockedToBottomRef,
+        isAutoScrollingRef: viewport.isAutoScrollingRef,
+        isReadingHistory,
+        totalSize,
+    });
     React.useLayoutEffect(() => {
         if (viewport.isLockedToBottomRef.current && !isUserScrollingRef.current) {
             viewport.scrollToBottom(true, true, 'VirtualizerResize');
         }
-    }, [totalSize, viewport, virtualizer]);
+    }, [totalSize, isLockedToBottomRef, scrollToBottom]);
 
     const virtualItems = virtualizer.getVirtualItems();
+    // At the live edge, anchor the rendered tail by its actual bottom rather
+    // than by estimated heights above it. History retains normal offsets.
+    const anchorLiveTail = !isReadingHistory && isLockedToBottomRef.current
+        && (virtualItems[0]?.index ?? 0) > 0
+        && virtualItems[virtualItems.length - 1]?.index === virtualizer.options.count - 1;
+    const pinnedRoom = useStickyRoomName(stickyRoomEnabled, stickyRoomCandidate, scrollContainerRef, layoutRef,
+        virtualItems[0]?.index, virtualItems[virtualItems.length - 1]?.index, totalSize);
+    const pinnedRoomName = pinnedRoom?.message;
+    const pinnedRoomTitle = (pinnedRoomName?.textOnly || pinnedRoomName?.textRaw || '').trim().toLowerCase();
+    const matchingCurrentRoom = Boolean(currentRoomName.trim() && pinnedRoomTitle.startsWith(currentRoomName.trim().toLowerCase()));
+    const pinnedDescription = pinnedRoomName && pinnedRoom?.showDescription
+        ? roomDescriptionPreviews.get(pinnedRoomName.id) || extractRoomDescriptionPreview(pinnedRoomName.html)
+            || (matchingCurrentRoom ? currentRoomDescription : '')
+        : '';
 
     return (
         <div ref={layoutRef} className={`message-log-layout${isReadingHistory ? ' reading-history' : ''}`} style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', overflow: 'hidden', position: 'relative' }}>
+            <PinnedGearReport onLogClick={onLogClick} />
+            <div id="mobile-people-log-view-slot" />
+            {viewport.isMobile && <div className="mobile-log-map-widget">
+                <div className="mobile-log-map-info">
+                <details className="client-time-control mobile-map-time-control">
+                    <summary className="client-time-chip" aria-label="Time and environment details">
+                        <MobileHeaderTime />
+                        <HeaderEnvironmentStrip showTime={false} roomTerrainOnly />
+                        <ChevronDown className="client-time-chevron" size={11} strokeWidth={1.5} aria-hidden="true" />
+                    </summary>
+                    <div className="client-time-expanded">
+                        <MobileHeaderTime expanded showTime={false} />
+                        <HeaderEnvironmentStrip showTime={false} />
+                    </div>
+                </details>
+                {viewport.isLandscape && <MobileMapInfoControls execute={command => executeCommand(command)} haptic={triggerHaptic} />}
+                </div>
+                <div className="mobile-log-map-slot" data-map-visible="true" aria-label="Minimap" />
+                {!viewport.isLandscape && <MobileMapInfoControls execute={command => executeCommand(command)} haptic={triggerHaptic} />}
+            </div>}
+            {pinnedRoomName && (
+                <div className="retro-sticky-room-name" data-sticky-room-id={pinnedRoomName.id}
+                    onClick={onLogClick} onPointerDown={handlePointerDownInternal} onPointerUp={handlePointerUpInternal}>
+                    <div className="message is-room-name"><div className="message-content">
+                        <RoomTitleBadge msg={pinnedRoomName} roomColor={colors.roomColor} />
+                        {pinnedDescription && <StickyRoomDescription description={pinnedDescription}
+                            compact={collapseRoomDescriptions} />}
+                    </div></div>
+                </div>
+            )}
             <div
                 className={`message-log${inCombat ? ' combat-mode' : ''}${isSpectateMode ? ' spectate-mode' : ''}${keepLogTextOnOneLine ? ' keep-text-on-one-line' : ''}`}
                 ref={scrollContainerRef}
@@ -1149,58 +1634,91 @@ const MessageLog: React.FC<MessageLogProps> = ({
 
                 <div
                     style={{
-                        height: `${virtualizer.getTotalSize()}px`,
+                        height: `${totalSize}px`,
                         width: '100%',
                         position: 'relative',
                         pointerEvents: 'auto',
                     }}
                 >
+                    <div
+                        className="message-log-virtual-window"
+                        style={{
+                            position: 'absolute',
+                            top: anchorLiveTail ? undefined : 0,
+                            bottom: anchorLiveTail ? 0 : undefined,
+                            left: 0,
+                            width: '100%',
+                            transform: anchorLiveTail ? undefined : `translate3d(0, ${virtualItems[0]?.start ?? 0}px, 0)`,
+                            pointerEvents: 'auto',
+                        }}
+                    >
                     {(() => {
                         const nowMs = Date.now();
-                        const minRecentVIndex = virtualItems.reduce((min, vi) => {
+                        const minRecentVIndex = isTextRevealEnabled ? virtualItems.reduce((min, vi) => {
                             const m = displayMessages[vi.index];
                             return m && (nowMs - m.timestamp < 600) ? Math.min(min, vi.index) : min;
-                        }, Infinity);
-                        return virtualItems.map((virtualItem) => {
+                        }, Infinity) : Infinity;
+                        return virtualItems.map((virtualItem, itemIdx) => {
+                        const prevItem = itemIdx > 0 ? virtualItems[itemIdx - 1] : undefined;
+                        const gapPx = prevItem && prevItem.index + 1 !== virtualItem.index
+                            ? Math.max(0, virtualItem.start - prevItem.end)
+                            : 0;
                         const msg = displayMessages[virtualItem.index];
-                        const batchOffset = msg && (nowMs - msg.timestamp < 600) ? virtualItem.index - minRecentVIndex : 0;
+                        const batchOffset = isTextRevealEnabled && msg && (nowMs - msg.timestamp < 600) ? virtualItem.index - minRecentVIndex : 0;
+                        const grayscale = msg && recentLogColors ? getLogGrayscale(msg, recentLogColors) : undefined;
                         return (
-                            <div
-                                key={virtualItem.key}
-                                data-index={virtualItem.index}
-                                ref={virtualizer.measureElement}
-                                style={{
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0,
-                                    width: '100%',
-                                    transform: `translate3d(0, ${virtualItem.start}px, 0)`,
-                                    contain: 'layout paint style',
-                                    pointerEvents: 'auto',
-                                }}
-                            >
-                                <MessageItem
-                                    msg={msg as any}
-                                    showCurrentRoomNote={virtualItem.index === roomNoteEndIndex}
-                                    inCombat={inCombat}
-                                    scrollToBottom={scrollToBottom}
-                                    executeCommand={executeCommand}
-                                    setParley={setParley}
-                                    triggerHaptic={triggerHaptic}
-                                    playClickSound={playClickSound}
-                                    isTimestampEnabled={isTimestampEnabled}
-                                    isNewbieMode={isNewbieMode}
-                                    viewport={viewport}
-                                    isTextRevealEnabled={isTextRevealEnabled}
-                                    isAwaitingResponse={msg.type === 'user' && msg.id === awaitingResponseUserId}
-                                    batchOffset={batchOffset}
-                                    colors={colors}
-                                    lineIndex={virtualItem.index}
-                                />
-                            </div>
+                            <React.Fragment key={virtualItem.key}>
+                                {gapPx > 0 && <div style={{ height: `${gapPx}px`, pointerEvents: 'none' }} aria-hidden="true" />}
+                                <div
+                                    data-index={virtualItem.index}
+                                    data-log-grayscale={grayscale}
+                                    ref={virtualizer.measureElement}
+                                    style={{
+                                        width: '100%',
+                                        contain: 'layout style',
+                                        pointerEvents: 'auto',
+                                    }}
+                                >
+                                    <MessageItem
+                                        msg={msg as any}
+                                        inspectionRow={inspection?.rows.get(msg.id)}
+                                        inspectionColumns={inspection?.widths.get(msg.id)}
+                                        isGearInspection={inspection?.gearRows.has(msg.id)}
+                                        showRetroScore={inspection && !inspection.characterRows.has(msg.id)}
+                                        alignCombatVitals={alignCombatVitals}
+                                        useOriginalPrompt={msg.type === 'prompt' && !useEnhancedPrompt}
+                                        showCurrentRoomNote={virtualItem.index === roomNoteEndIndex}
+                                        inCombat={inCombat}
+                                        scrollToBottom={scrollToBottom}
+                                        executeCommand={executeCommand}
+                                        setParley={setParley}
+                                        triggerHaptic={triggerHaptic}
+                                        playClickSound={playClickSound}
+                                        isTimestampEnabled={isTimestampEnabled}
+                                        isNewbieMode={isNewbieMode}
+                                        viewport={viewport}
+                                        isTextRevealEnabled={isTextRevealEnabled}
+                                        isAwaitingResponse={msg.type === 'user' && msg.id === awaitingResponseUserId}
+                                        batchOffset={batchOffset}
+                                        colors={colors}
+
+                                        isDescriptionCollapsed={collapseRoomDescriptions && (msg.isRoomName || msg.isRoomContentsLine)}
+                                        roomHasContents={roomsWithContents.has(msg.id)}
+                                        followsRoomName={Boolean(msg.isRoomContentsStart && (displayMessages[virtualItem.index - 1]?.isRoomName || displayMessages[virtualItem.index - 1]?.type === 'room-description'))}
+                                        followsUserCommand={Boolean(msg.isRoomBlockStart && displayMessages[virtualItem.index - 1]?.type === 'user')}
+                                        followsEmptyLine={Boolean(msg.isRoomBlockStart && displayMessages[virtualItem.index - 1]?.isEmpty)}
+                                        roomDescriptionPreview={msg.isRoomName ? roomDescriptionPreviews.get(msg.id) : undefined}
+                                        onToggleRoomDescription={handleToggleRoomDescription}
+                                        isCombatDetailsCollapsed={collapseCombatDetails}
+                                        onToggleCombatDetails={handleToggleCombatDetails}
+                                        hintLines={hintsById?.get(msg.id)}
+                                    />
+                                </div>
+                            </React.Fragment>
                         );
                     });
                     })()}
+                    </div>
                 </div>
                 <div className="log-bottom-spacer" ref={messagesEndRef} style={{ height: '4px', flexShrink: 0 }} />
             </div>
@@ -1231,11 +1749,19 @@ const MessageLog: React.FC<MessageLogProps> = ({
                             ref={liveLogRef}
                             aria-label="Latest game events"
                         >
-                            {displayMessages.slice(-30).map((msg, index) => (
+                            {liveDisplayMessages.slice(-30).map((msg, index) => keepRetroPromptDocked && msg === latestPrompt ? null : (
                                 <MessageItem
-                                    key={msg.id}
+                                    key={msg === latestPrompt ? latestPromptKey : msg.id}
                                     msg={msg}
-                                    showCurrentRoomNote={displayMessages.length - Math.min(30, displayMessages.length) + index === roomNoteEndIndex}
+                                    inspectionRow={inspection?.rows.get(msg.id)}
+                                    inspectionColumns={inspection?.widths.get(msg.id)}
+                                    isGearInspection={inspection?.gearRows.has(msg.id)}
+                                    showRetroScore={inspection && !inspection.characterRows.has(msg.id)}
+                                    alignCombatVitals={alignCombatVitals}
+                                    useOriginalPrompt={msg.type === 'prompt' && !useEnhancedPrompt}
+                                    useCompactPrompt={useEnhancedPrompt && msg === latestPrompt && isObsidianMode && theme !== 'light'}
+                                    frameSpectatePrompt={msg === latestPrompt && dockSpectatePrompt}
+                                    showCurrentRoomNote={liveDisplayMessages.length - Math.min(30, liveDisplayMessages.length) + index === roomNoteEndIndex}
                                     inCombat={inCombat}
                                     scrollToBottom={returnToLive}
                                     executeCommand={executeCommand}
@@ -1249,15 +1775,60 @@ const MessageLog: React.FC<MessageLogProps> = ({
                                     isAwaitingResponse={msg.type === 'user' && msg.id === awaitingResponseUserId}
                                     batchOffset={0}
                                     colors={colors}
-                                    lineIndex={displayMessages.length - Math.min(30, displayMessages.length) + index}
+
+                                    isDescriptionCollapsed={collapseRoomDescriptions && (msg.isRoomName || msg.isRoomContentsLine)}
+                                    roomHasContents={roomsWithContents.has(msg.id)}
+                                    followsRoomName={Boolean(msg.isRoomContentsStart && (liveDisplayMessages[liveDisplayMessages.length - Math.min(30, liveDisplayMessages.length) + index - 1]?.isRoomName || liveDisplayMessages[liveDisplayMessages.length - Math.min(30, liveDisplayMessages.length) + index - 1]?.type === 'room-description'))}
+                                    followsUserCommand={Boolean(msg.isRoomBlockStart && liveDisplayMessages[liveDisplayMessages.length - Math.min(30, liveDisplayMessages.length) + index - 1]?.type === 'user')}
+                                    followsEmptyLine={Boolean(msg.isRoomBlockStart && liveDisplayMessages[liveDisplayMessages.length - Math.min(30, liveDisplayMessages.length) + index - 1]?.isEmpty)}
+                                    roomDescriptionPreview={msg.isRoomName ? roomDescriptionPreviews.get(msg.id) : undefined}
+                                    onToggleRoomDescription={handleToggleRoomDescription}
+                                    isCombatDetailsCollapsed={collapseCombatDetails}
+                                    onToggleCombatDetails={handleToggleCombatDetails}
+                                    hintLines={hintsById?.get(msg.id)}
                                 />
+        
                             ))}
                         </div>
                     </div>
                 </>
             )}
+            {dockedPrompt && (
+                <div
+                    key={latestPromptKey}
+                    ref={latestPromptRef}
+                    className="latest-log-prompt"
+                    data-index={displayMessages.length - 1}
+                    onClick={onLogClick}
+                >
+                    <MessageItem
+                        msg={dockedPrompt}
+                        alignCombatVitals={alignCombatVitals}
+                        useOriginalPrompt={!useEnhancedPrompt}
+                        useCompactPrompt={useEnhancedPrompt && isObsidianMode && theme !== 'light'}
+                        frameSpectatePrompt={dockSpectatePrompt}
+                        inCombat={inCombat}
+                        scrollToBottom={scrollToBottom}
+                        executeCommand={executeCommand}
+                        setParley={setParley}
+                        triggerHaptic={triggerHaptic}
+                        playClickSound={playClickSound}
+                        isTimestampEnabled={isTimestampEnabled}
+                        isNewbieMode={isNewbieMode}
+                        viewport={viewport}
+                        isTextRevealEnabled={isTextRevealEnabled}
+                        batchOffset={0}
+                        colors={colors}
+
+                    />
+                </div>
+            )}
+            {/* Keep the portal host mounted independently of prompt and history updates. */}
+            <div id="retro-character-footer" />
         </div>
     );
 };
 
 export default withUiProfiler('Log', React.memo(MessageLog));
+
+

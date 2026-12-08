@@ -11,6 +11,7 @@ import { useCommandPracticeStore } from '../../../stores/useCommandPracticeStore
 import { useUIStore } from '../../../stores/useUIStore';
 import { useClientPanelStackStore } from '../../../stores/useClientPanelStackStore';
 import { isGameplayPagerControl, useGameplayPagerStore } from '../../../stores/useGameplayPagerStore';
+import { usePinnedGearReportStore } from '../../../stores/usePinnedGearReportStore';
 
 const COMMAND_CAPTURE_TYPES: Record<string, import('../../../types/capture').CaptureType> = {
     eq: 'equipment',
@@ -69,7 +70,8 @@ export const CaptureMiddleware: CommandMiddleware = (cmd, context, { silent, isS
         const pendingHelp = useUIStore.getState().popoverState;
         const pendingCommandReport = pendingHelp?.isCapturingCommandReport &&
             pendingHelp.commandReportCommand?.trim().toLowerCase() === lowerCmd;
-        if (pendingCommandReport && !captureType && !['board', 'book', 'mail'].includes(pendingHelp.setId)) captureType = 'command_report';
+        const pendingViewReport = usePinnedGearReportStore.getState().pending?.command.trim().toLowerCase() === lowerCmd;
+        if (!captureType && ((pendingCommandReport && !['board', 'book', 'mail'].includes(pendingHelp.setId)) || pendingViewReport)) captureType = 'command_report';
         if (
             !captureType &&
             pendingHelp?.isCapturingHelp &&

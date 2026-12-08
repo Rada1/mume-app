@@ -15,8 +15,10 @@ import { useCommunicationSuggestionComposer } from '../../hooks/useCommunication
 import { CommandArgumentText } from './CommandArgumentText';
 import { useWhoListRefresh } from '../../hooks/useWhoListRefresh';
 import { CommandSuggestionPopup } from './CommandSuggestionPopup';
+import { SocialQuickTile } from './SocialQuickTile';
 import { TargetChipPicker } from '../HUD/TargetChipPicker';
 import { CHAT_PARLEY_CHANNELS, getChatChannelSuggestions, getChatTargetSuggestions } from '../../utils/chatWindowUtils';
+import { classifyAccountLoginPrompt } from '../../utils/accountLoginPrompt';
 
 
 
@@ -83,6 +85,7 @@ const InputArea: React.FC<InputAreaProps> = ({
     const containerRef = useRef<HTMLDivElement>(null);
     const commandInputWrapRef = useRef<HTMLDivElement>(null);
     const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const repeatPreservesInputFocusRef = useRef(false);
     const glowRafRef = useRef<number | null>(null);
     const startPos = useRef<{ x: number, y: number } | null>(null);
     const [offset, setOffset] = React.useState({ x: 0, y: 0 });
@@ -442,7 +445,14 @@ const InputArea: React.FC<InputAreaProps> = ({
         showCommandPopup,
         showTargetPopup,
         showSpellPopup,
+        showRecoveryPopup,
+        recoverySuggestions,
+        recoveryInput,
+        recoveryExplanation,
         visibleCommandSuggestions,
+        suggestionSelectionIndex,
+        targetRailSpells,
+        chooseRailCommand,
         targetSuggestions,
         commandArgumentChips,
         selectedTargetSuggestion,
@@ -455,6 +465,7 @@ const InputArea: React.FC<InputAreaProps> = ({
         chooseTargetSuggestion,
         chooseCommandArgumentSuggestion,
         chooseSpellSuggestion,
+        chooseRecoverySuggestion,
         toggleMagicKeyFavorite,
         clearMagicKey,
         handleSuggestionKeyDown,
@@ -462,6 +473,7 @@ const InputArea: React.FC<InputAreaProps> = ({
         clearCommandArgumentCaret
     } = useCommandSuggestions({
         openCommunicationComposer,
+        onSubmitSuggestion: () => { triggerHaptic?.(15); onSend(); },
         input,
         setInput,
         gameState,
@@ -519,10 +531,15 @@ const InputArea: React.FC<InputAreaProps> = ({
     }, []);
 
     if (isLoginStage) {
+        const loginPromptInfo = classifyAccountLoginPrompt(
+            accountState?.currentPrompt,
+            isPasswordMode,
+            Boolean(accountState?.isCreatingAccount)
+        );
         return (
             <div className="login-card-container">
-                <div className="login-card" onClick={handleCardClick}>
-                    <h2 className="login-card-title">MUME</h2>
+                <div className={`login-card${loginPromptInfo.isNewAccountFlow ? ' is-new-account' : ''}`} onClick={handleCardClick}>
+                    <h2 className="login-card-title">{loginPromptInfo.isNewAccountFlow ? 'New Account' : 'MUME'}</h2>
                     <div className="login-prompt-text">
                         {isLoginReady ? accountState?.currentPrompt : loginWaitingLabel}
                     </div>
@@ -530,8 +547,8 @@ const InputArea: React.FC<InputAreaProps> = ({
                         <div className="login-input-wrapper">
                             <textarea
                                 ref={inputRef}
-                                id="mud-input"
-                                name="mud-input"
+                                id={viewport?.isMobile ? 'mume-account-input' : 'mud-input'}
+                                name="mume-account-input"
                                 className="login-input-field"
                                 disabled={!isLoginReady}
                                 autoComplete="off"
@@ -554,7 +571,7 @@ const InputArea: React.FC<InputAreaProps> = ({
                                         handleSubmit();
                                     }
                                 }}
-                                placeholder={accountState?.currentPrompt || (isPasswordMode ? "Enter password..." : "Enter username...")}
+                                placeholder={loginPromptInfo.placeholder}
                                 autoFocus
                             />
                         </div>
@@ -565,7 +582,7 @@ const InputArea: React.FC<InputAreaProps> = ({
                                     checked={rememberLogin}
                                     onChange={e => setRememberLogin(e.target.checked)}
                                 />
-                                <span>Remember login</span>
+                                <span>{loginPromptInfo.rememberLabel}</span>
                             </label>
                             <button
                                 type="submit"
@@ -573,20 +590,20 @@ const InputArea: React.FC<InputAreaProps> = ({
                                 disabled={!isLoginReady || !input.trim()}
                                 onClick={() => { triggerHaptic?.(40); }}
                             >
-                                {isLoginReady ? 'Login' : status === 'connected' ? 'Waiting…' : status === 'connecting' ? 'Connecting…' : 'Offline'}
+                                {isLoginReady ? loginPromptInfo.primaryButtonLabel : status === 'connected' ? 'Waiting…' : status === 'connecting' ? 'Connecting…' : 'Offline'}
                             </button>
                         </div>
                         <div
                             className="login-card-new-account"
                             style={{
-                                visibility: accountState?.currentPrompt?.toLowerCase().includes('by what name') ? 'visible' : 'hidden'
+                                visibility: loginPromptInfo.canStartNewAccount ? 'visible' : 'hidden'
                             }}
                         >
                             <button
                                 type="button"
                                 className="login-new-acc-btn"
-                                disabled={!isLoginReady}
-                                onClick={() => { triggerHaptic?.(30); executeCommand('new'); }}
+                                disabled={!isLoginReady || !loginPromptInfo.canStartNewAccount}
+                                onClick={() => { triggerHaptic?.(30); setInput(''); executeCommand('new'); }}
                             >
                                 New Account
                             </button>
@@ -631,8 +648,8 @@ const InputArea: React.FC<InputAreaProps> = ({
                         <div className="login-input-wrapper">
                             <textarea
                                 ref={inputRef}
-                                id="mud-input"
-                                name="mud-input"
+                                id={viewport?.isMobile ? 'mume-account-input' : 'mud-input'}
+                                name="mume-account-input"
                                 className="login-input-field"
                                 autoComplete="off"
                                 autoCapitalize="none"
@@ -677,16 +694,26 @@ const InputArea: React.FC<InputAreaProps> = ({
                 placement={commandPlacement}
                 showSpellPopup={showSpellPopup}
                 showTargetPopup={showTargetPopup}
+                showRecoveryPopup={showRecoveryPopup}
+                recoverySuggestions={recoverySuggestions}
+                recoveryInput={recoveryInput}
+                recoveryExplanation={recoveryExplanation}
                 spellSuggestions={spellSuggestions}
                 targetSuggestions={targetSuggestions}
                 selectedTargetKey={selectedTargetSuggestion?.key}
                 commandSuggestions={visibleCommandSuggestions}
+                suggestionSelectionIndex={suggestionSelectionIndex}
                 selectedCommandFull={mumeCommandMatch.entry?.full}
+                targetRail={!viewport.isMobile}
+                activeInput={input}
+                railSpells={targetRailSpells}
+                onChooseRailCommand={chooseRailCommand}
                 onChooseSpell={chooseSpellSuggestion}
                 onChooseTarget={chooseTargetSuggestion}
                 onToggleMagicKeyFavorite={toggleMagicKeyFavorite}
                 onClearMagicKey={clearMagicKey}
                 onChooseCommand={chooseCommandSuggestion}
+                onChooseRecovery={chooseRecoverySuggestion}
             />
             {isLoginStage && (
                 <label className="remember-login-toggle">
@@ -903,6 +930,7 @@ const InputArea: React.FC<InputAreaProps> = ({
 
                     {gameState === 'playing' && (
                         <div className="input-actions-container">
+                            <SocialQuickTile character={characterName} execute={command => executeCommand(command, false, false, false, false, { shouldFocus: false })} haptic={triggerHaptic} />
                             {rightSlot && (
                                 <div className="input-right-slot">
                                     {rightSlot}
@@ -943,8 +971,36 @@ const InputArea: React.FC<InputAreaProps> = ({
                         <button
                             type="button"
                             className="msg-repeat-btn"
-                            onClick={() => executeCommand('!', false, false, true)}
-                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => {
+                                const shouldPreserveFocus = repeatPreservesInputFocusRef.current
+                                    || Boolean(inputRef.current && document.activeElement === inputRef.current);
+                                repeatPreservesInputFocusRef.current = false;
+                                triggerHaptic?.(20);
+                                executeCommand(
+                                    '!',
+                                    false,
+                                    false,
+                                    true,
+                                    false,
+                                    viewport.isMobile && shouldPreserveFocus ? { shouldFocus: true } : undefined
+                                );
+                                if (viewport.isMobile && shouldPreserveFocus && document.activeElement !== inputRef.current) {
+                                    inputRef.current?.focus();
+                                }
+                            }}
+                            onPointerDown={(e) => {
+                                e.stopPropagation();
+                                const isInputFocused = Boolean(inputRef.current && document.activeElement === inputRef.current);
+                                repeatPreservesInputFocusRef.current = isInputFocused;
+                                if (isInputFocused) e.preventDefault();
+                            }}
+                            onPointerCancel={() => { repeatPreservesInputFocusRef.current = false; }}
+                            onMouseDown={(e) => {
+                                if (inputRef.current && document.activeElement === inputRef.current) {
+                                    repeatPreservesInputFocusRef.current = true;
+                                    e.preventDefault();
+                                }
+                            }}
                             title="Repeat Last Command (!)"
                         >
                             <Repeat size={18} />

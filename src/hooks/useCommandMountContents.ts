@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { useCorpseContentsStore } from '../stores/useCorpseContentsStore';
 import { getResolvedTraitSections } from '../utils/inlineActionModel';
-import { isLikelyCargoLine } from '../utils/mountCargoUtils';
+import { getMountCargoLines } from '../utils/mountCargoUtils';
 import { toGearRow } from '../utils/gearPanelUtils';
 import type { GearRow } from '../types';
 import type { CommandActionTargetEntry } from '../objects/commandActionTargetModel';
@@ -19,16 +19,18 @@ export const useCommandMountContents = (entry: CommandActionTargetEntry) => {
     const isMount = entry.scope === 'room' && entry.group !== 'objects'
         && getResolvedTraitSections(entry.category, entry.label, game.inlineCategories || [])
             .some(section => section.trait.id === 'trait-mount');
-    const toggle = () => {
-        const nextOpen = !open;
-        setOpen(nextOpen);
-        if (!nextOpen) return;
+    const refresh = () => {
         const command = `examine ${entry.context}`;
         useCorpseContentsStore.getState().requestContents(containerId, entry.context);
         game.parser.setPendingFlags(true, true, command);
         game.executeCommand(command, true, true, false, true, { shouldFocus: false, fromUi: true });
     };
-    const rows = (lines || []).filter(isLikelyCargoLine).map(toGearRow)
+    const toggle = () => {
+        const nextOpen = !open;
+        setOpen(nextOpen);
+        if (nextOpen) refresh();
+    };
+    const rows = getMountCargoLines(lines).map(toGearRow)
         .filter((row): row is GearRow => row !== null);
-    return { isMount, open, toggle, rows, containerId, targets: getMountObjectTargets(entry, rows, containerId), loading: lines === undefined };
+    return { isMount, open, toggle, refresh, rows, containerId, targets: getMountObjectTargets(entry, rows, containerId), loading: lines === undefined };
 };

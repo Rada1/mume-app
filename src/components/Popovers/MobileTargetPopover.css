@@ -5,11 +5,14 @@
  position:fixed; inset:auto!important;
  left:var(--target-popover-left,8px)!important; top:var(--target-popover-top,8px)!important;
  right:auto!important; bottom:auto!important; margin:0!important;
- width:min(300px,var(--target-popover-max-width,calc(100vw - 16px)))!important;
+ width:min(460px,var(--target-popover-max-width,calc(100vw - 16px)))!important;
  max-width:var(--target-popover-max-width,calc(100vw - 16px))!important;
  height:auto!important; max-height:var(--target-popover-max-height,360px)!important;
  padding:6px!important; overflow:auto!important; overscroll-behavior:contain;
  visibility:hidden; box-shadow:0 8px 24px #000a!important;
+}
+.desktop-target-workspace.is-floating.is-mobile-target-workspace.is-inline-target-popover.is-desktop-inline-target {
+ width:min(340px,var(--target-popover-max-width,calc(100vw - 16px)))!important;
 }
 .is-inline-target-popover .desktop-target-workspace-header { gap:4px; padding-bottom:4px; }
 .is-inline-target-popover .desktop-target-workspace-header .desktop-target-workspace-name {
@@ -46,6 +49,7 @@
  flex:1 1 80px; min-height:40px; padding:8px 10px; border:0; border-radius:0;
  background:var(--command-panel-surface-raised,#2d271e); color:var(--command-tree-text,#e2d7ba); font:inherit; cursor:pointer;
 }
+.is-inline-target-popover .mobile-quick-target-actions .desktop-command-category-icon { width:15px; height:15px; flex:none; }
 .is-inline-target-popover .mobile-quick-target-actions button:active { background:var(--command-tree-surface-hover,#4a3d30); }
 .is-inline-target-popover .mobile-quick-target-actions [data-action="examine"] { color:#ddd7c8; }
 .is-inline-target-popover .mobile-quick-target-actions [data-action="hit"],
@@ -63,7 +67,7 @@
 .is-inline-target-popover .mobile-quick-target-actions [data-action="wear"],
 .is-inline-target-popover .mobile-quick-target-actions [data-action="remove"] { color:#94a3b8; }
 .is-inline-target-popover .mobile-quick-target-actions [data-action="wield"] { color:#818cf8; }
-.is-inline-target-popover .mobile-quick-target-details { max-height:160px; overflow:auto; padding:8px; color:#c9c1b1; font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+.is-inline-target-popover .mobile-quick-target-details { max-height:220px; overflow:auto; padding:8px; color:#c9c1b1; font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
 .is-desktop-inline-target .mobile-quick-target-details { max-height:calc(100vh - 120px); }
 .is-inline-target-popover .mobile-quick-target-equipment-heading { margin:10px 0 5px; color:#b4a381; }
 .is-inline-target-popover .mobile-quick-target-equipment-item { display:flex; align-items:baseline; gap:8px; padding:4px 6px; margin-top:2px; background:var(--command-panel-surface-raised,#2d271e); }

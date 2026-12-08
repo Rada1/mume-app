@@ -11,6 +11,7 @@ import { useModeStore } from '../../stores/useModeStore';
 import { escapeHtml, sanitizeMumeHtml } from '../../utils/securityUtils';
 import { ansiConvert } from '../../utils/ansi';
 import { appendCreationContextAnsiLine, appendCreationContextLine } from '../../utils/accountCreationContext';
+import { isAccountLoginErrorLine } from '../../utils/accountLoginPrompt';
 import { parseAccountCharacterRow } from './accountCharacterListParser';
 import { buildAccountCharacterLineHtml } from './accountCharacterListHtml';
 
@@ -60,6 +61,10 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
     const isSilentListingRef = useRef(false);
     const characterListDirtyRef = useRef(false);
     const hasSentGameEntrySetupRef = useRef(false);
+    const isCreatingAccountRef = useRef(Boolean(accountState.isCreatingAccount));
+    isCreatingAccountRef.current = Boolean(accountState.isCreatingAccount);
+    const hasLoginErrorRef = useRef(Boolean(accountState.loginError));
+    hasLoginErrorRef.current = Boolean(accountState.loginError);
 
     // --- Char Data Capture (info/practice/link/lag/time in account mode) ---
     const charCaptureModeRef = useRef<'info' | 'practice' | 'link' | 'lag' | 'time' | null>(null);
@@ -191,6 +196,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         // We use endsWith to catch cases where the prompt might follow some text without a newline.
         if (trimmedLine.endsWith('Account>') || trimmedLine === 'Account>') {
             console.log('[AccountParser] Main Account Menu detected');
+            if (accountStageRef.current === 'login') setInputRef.current?.('');
             accountStageRef.current = 'account-menu';
 
             // Commit any active char data capture (info/practice response finished)
@@ -249,12 +255,18 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         // Fire login setup commands regardless of current game state (handles reconnects too)
         if (trimmedLine.includes('Welcome to the land of Middle-earth') || trimmedLine.toLowerCase().includes('reconnecting')) {
             console.log('[AccountParser] Login detected via welcome line');
+            setInputRef.current?.('');
+            accountStageRef.current = 'none';
             useModeStore.getState().stopSpectate();
             setGameState('playing');
+            isCreatingAccountRef.current = false;
+            hasLoginErrorRef.current = false;
             setAccountState(prev => ({
                 ...prev,
                 stage: 'none',
                 currentPrompt: undefined,
+                loginError: undefined,
+                isCreatingAccount: false,
                 creationPrompt: undefined,
                 selectedMenuCommand: null,
                 selectedCharacter: null,
@@ -305,40 +317,59 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         // 1. Detect Login Prompts
         const lowerLine = trimmedLine.toLowerCase();
         const isNamePrompt = lowerLine.includes('by what name do you wish') || lowerLine.includes('enter new account name:');
-        const isPasswordPrompt = lowerLine.includes('account password:') || lowerLine.includes('verify:');
+        const isPasswordPrompt = lowerLine.includes('password:') || lowerLine.includes('passphrase:') || lowerLine.includes('verify:');
 
         if (isNamePrompt || isPasswordPrompt || isPrompt) {
             // Check if the trimmed line matches known prompts even if isPrompt is false (e.g. text line that is a prompt)
             const activePrompt = isNamePrompt || (isPrompt && (lowerLine.includes('by what name') || lowerLine.includes('enter new account name')));
-            const activePassPrompt = isPasswordPrompt || (isPrompt && (lowerLine.includes('password') || lowerLine.includes('verify')));
+            const activePassPrompt = isPasswordPrompt || (isPrompt && (lowerLine.includes('password') || lowerLine.includes('passphrase') || lowerLine.includes('verify')));
 
             if (activePrompt || activePassPrompt) {
                 if (activePrompt || gameStateRef.current !== 'playing') {
                     console.log(`[AccountParser] Detected prompt: ${activePrompt ? 'Name' : 'Password'}. Switching to account state.`);
                     setGameState('account');
 
-                    let promptText = "Account Password:";
+                    let promptText = lowerLine.includes('account password') ? "Account Password:" : (trimmedLine || "Password:");
+                    const isExistingLoginName = lowerLine.includes('by what name');
+                    const isNewAccountName = lowerLine.includes('enter new account name');
+                    const isVerifyPrompt = lowerLine.includes('verify:') || (isPrompt && lowerLine.includes('verify'));
                     if (activePrompt) promptText = "By what name do you wish to be known?";
-                    if (lowerLine.includes('enter new account name')) promptText = "Enter new account name:";
-                    if (lowerLine.includes('verify:')) promptText = "Verify:";
+                    if (isNewAccountName) promptText = "Enter new account name:";
+                    if (isVerifyPrompt) promptText = "Verify:";
+
+                    if (isExistingLoginName) {
+                        isCreatingAccountRef.current = false;
+                    } else if (isNewAccountName || isVerifyPrompt) {
+                        isCreatingAccountRef.current = true;
+                    }
+                    const isCreatingAccount = isCreatingAccountRef.current;
 
                     setAccountState(prev => ({
                         ...prev,
                         stage: 'login',
-                        currentPrompt: promptText
+                        currentPrompt: promptText,
+                        promptSeq: (prev.promptSeq ?? 0) + 1,
+                        isCreatingAccount
                     }));
                     captureStage.current = 'none';
                     hasSentGameEntrySetupRef.current = false;
 
+                    accountStageRef.current = 'login';
                     if (activePassPrompt) {
                         setIsPasswordMode(true);
-                        if (rememberLoginRef.current && loginPasswordRef.current) {
-                            queueMicrotask(() => setInputRef.current?.(loginPasswordRef.current!));
+                        if (isMobileRef.current) { setInputRef.current?.(''); }
+                        else if (isCreatingAccount || hasLoginErrorRef.current) {
+                            setInputRef.current?.('');
+                        } else if (rememberLoginRef.current && loginPasswordRef.current) {
+                            setInputRef.current?.(loginPasswordRef.current!);
                         }
                     } else if (activePrompt) {
                         setIsPasswordMode(false);
-                        if (rememberLoginRef.current && loginNameRef.current) {
-                            queueMicrotask(() => setInputRef.current?.(loginNameRef.current!));
+                        if (isMobileRef.current) { setInputRef.current?.(''); }
+                        else if (isCreatingAccount || hasLoginErrorRef.current) {
+                            setInputRef.current?.('');
+                        } else if (rememberLoginRef.current && loginNameRef.current) {
+                            setInputRef.current?.(loginNameRef.current!);
                         }
                     }
 
@@ -347,6 +378,23 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                     // exactly where the game sends it in the terminal stream.
                 }
             }
+        }
+
+        // Capture server login/registration feedback & error text so mobile login cards always show it.
+        if (
+            accountStageRef.current === 'login' &&
+            !isPrompt &&
+            !isNamePrompt &&
+            !isPasswordPrompt &&
+            isAccountLoginErrorLine(trimmedLine)
+        ) {
+            hasLoginErrorRef.current = true;
+            setAccountState(prev => ({
+                ...prev,
+                loginError: prev.loginError && prev.loginError !== trimmedLine
+                    ? `${prev.loginError} ${trimmedLine}`.slice(-260)
+                    : trimmedLine
+            }));
         }
 
         // --- Paginator Auto-Advance (silent listing only) ---
@@ -416,9 +464,11 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         // --- 0d. Detect Account Confirmation (New Account Flow) ---
         if (trimmedLine.includes('Do you have another account on MUME')) {
             accountStageRef.current = 'account-confirmation';
+            isCreatingAccountRef.current = true;
             setAccountState(prev => ({ 
                 ...prev, 
                 stage: 'account-confirmation', 
+                isCreatingAccount: true,
                 currentPrompt: trimmedLine,
                 creationPrompt: {
                     title: 'Account Confirmation',
@@ -444,9 +494,11 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
             trimmedLine.includes('Which side will you fight for') ||
             isCreationChoicePrompt) {
             accountStageRef.current = 'character-creation';
+            isCreatingAccountRef.current = false;
             setAccountState(prev => ({ 
                 ...prev, 
                 stage: 'character-creation', 
+                isCreatingAccount: false,
                 currentPrompt: undefined,
                 selectedMenuCommand: null,
                 creationPrompt: continuesExistingCreationPrompt
@@ -738,9 +790,12 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
 
         // 6. Detect Account Menu Header
         if (trimmedLine.includes('Available commands:')) {
+            if (accountStageRef.current === 'login') setInputRef.current?.('');
             setGameState('account');
             accountStageRef.current = 'account-menu';
-            setAccountState(prev => ({ ...prev, stage: 'account-menu', currentPrompt: undefined }));
+            isCreatingAccountRef.current = false;
+            hasLoginErrorRef.current = false;
+            setAccountState(prev => ({ ...prev, stage: 'account-menu', isCreatingAccount: false, loginError: undefined, currentPrompt: undefined }));
             setIsPasswordMode(false);
             return false;
         }

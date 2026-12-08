@@ -15,7 +15,8 @@ import { GmcpDecoder } from '../utils/telnet/GmcpDecoder';
 import { uiPerformance } from '../utils/uiPerformance';
 
 export function useTelnet(config: TelnetConfig) {
-    const { isConnected, lastError, sendBytes, connect, disconnect } = useTelnetSocket();
+    const resetSessionRef = React.useRef(() => {});
+    const { isConnected, lastError, sendBytes, connect, disconnect } = useTelnetSocket(() => resetSessionRef.current());
 
     const sendGmcp = React.useCallback((pkg: string, data?: unknown) => {
         const json = data ? JSON.stringify(data) : '';
@@ -25,7 +26,7 @@ export function useTelnet(config: TelnetConfig) {
 
     // --- Connection and Packet Routing Section ---
     const configRef = React.useRef(config);
-    const processText = useTelnetText(configRef);
+    const { processText, reset: resetText } = useTelnetText(configRef);
 
     const gmcpDecoder = React.useRef<GmcpDecoder | null>(null);
     if (!gmcpDecoder.current) {
@@ -63,6 +64,11 @@ export function useTelnet(config: TelnetConfig) {
         });
     }
     const protocolHandler = React.useRef<ProtocolHandler | null>(null);
+    resetSessionRef.current = () => {
+        protocolHandler.current?.reset();
+        resetText();
+        console.info('[Login] New socket session; stream state reset');
+    };
 
     React.useEffect(() => {
         configRef.current = config;
@@ -123,7 +129,9 @@ export function useTelnet(config: TelnetConfig) {
 
     const onData = React.useCallback((data: ArrayBuffer) => {
         if (configRef.current.recordEntry) {
-            configRef.current.recordEntry('rx', { length: data.byteLength });
+            const finish = uiPerformance.startWork('Socket recording');
+            try { configRef.current.recordEntry('rx', { length: data.byteLength }); }
+            finally { finish(); }
         }
         const finish = uiPerformance.startWork('Socket protocol');
         try { protocolHandler.current?.handleRawData(new Uint8Array(data)); }
@@ -133,7 +141,7 @@ export function useTelnet(config: TelnetConfig) {
     return { 
         isConnected, 
         lastError, 
-        connect: () => connect(configRef.current.connectionUrl, onData), 
+        connect: () => { resetSessionRef.current(); connect(configRef.current.connectionUrl, onData); }, 
         disconnect, 
         send: (text: string) => sendBytes(new TextEncoder().encode(text + '\n')),
         sendCommand: (text: string) => sendBytes(new TextEncoder().encode(text + '\n')),

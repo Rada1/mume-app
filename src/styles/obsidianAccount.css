@@ -1,0 +1,244 @@
+/** @file obsidianAccount.css — Obsidian Focus Mode styling for desktop and mobile login & account screens. */
+
+/* --- Obsidian Account Palette --- */
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode),
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience {
+    --account-bg: #070709;
+    --account-surface: #141419;
+    --account-surface-raised: #1c1c24;
+    --account-surface-deep: #0c0c10;
+    --account-border: rgba(255, 255, 255, 0.08);
+    --account-border-strong: rgba(218, 165, 32, 0.48);
+    --account-gold: #b8860b;
+    --account-gold-bright: #daa520;
+    --account-gold-wash: rgba(184, 134, 11, 0.18);
+    --account-text: #d8d4cc;
+    --account-text-muted: #8b8b96;
+}
+
+/* --- Seamless pitch-obsidian backdrop across desktop & mobile account shells --- */
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .action-box.account-mode,
+    .account-deck,
+    .account-gutter,
+    .mobile-account-gutter,
+    .mobile-bottom-gutter.account-gutter,
+    .mobile-account-experience,
+    .cmd-action-panel,
+    .char-detail-panel,
+    .char-select-panel,
+    .log-docked-input-bar
+) {
+    background: #070709 !important;
+    background-image: none !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+    color: #e4e4e7 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .account-login-glow::before {
+    display: none !important;
+}
+
+/* --- Obsidian Login Card (desktop right panel & mobile full-screen) --- */
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-card, .login-card) {
+    background: radial-gradient(circle at 50% 0%, #191922 0%, #111116 80%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+    padding: 24px 20px !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-card h1, .login-card-title) {
+    color: #daa520 !important;
+    text-shadow: none !important;
+    letter-spacing: 0.08em;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tagline {
+    color: #71717a !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-prompt, .login-prompt-text) {
+    color: #d4d4d8 !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-input, .login-input-wrapper, .account-input) {
+    background: #0b0b0f !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 10px !important;
+    color: #f4f4f5 !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-input:focus, .login-input-wrapper:focus-within, .account-input:focus) {
+    background: #101016 !important;
+    border-color: rgba(240, 201, 102, 0.52) !important;
+    box-shadow: 0 0 0 3px rgba(212, 162, 52, 0.18) !important;
+    outline: none !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .login-input-field {
+    color: #f4f4f5 !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-remember, .docked-remember-login) {
+    color: #a1a1aa !important;
+    font-size: 11.5px;
+    accent-color: #3b82f6;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-remember input, .docked-remember-login input) {
+    accent-color: #d4a234;
+}
+
+/* --- Tactile rounded buttons inside login & account panels --- */
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(button, [role="button"]):not(.mobile-account-character-row),
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .account-deck :is(
+    .account-tab,
+    .account-mini-tab,
+    .account-char-chip,
+    .account-btn,
+    .account-menu-btn,
+    .creation-option-btn,
+    .account-stat-step
+) {
+    border-radius: 10px !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-action.is-primary,
+    .account-btn-primary,
+    .login-btn
+) {
+    background: linear-gradient(180deg, #daa520 0%, #b8860b 100%) !important;
+    border: 1px solid rgba(218, 165, 32, 0.52) !important;
+    color: #0b0b0f !important;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(184, 134, 11, 0.36), inset 0 1px 0 rgba(255, 244, 214, 0.32) !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-action.is-primary,
+    .account-btn-primary,
+    .login-btn
+):hover:not(:disabled) {
+    background: linear-gradient(180deg, #e5b332 0%, #c89416 100%) !important;
+    box-shadow: 0 6px 22px rgba(218, 165, 32, 0.45), inset 0 1px 0 rgba(255, 248, 224, 0.42) !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-action.is-primary,
+    .account-btn-primary,
+    .login-btn
+):disabled {
+    opacity: 0.45;
+    box-shadow: none !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-action:not(.is-primary),
+    .account-tab,
+    .account-mini-tab,
+    .account-char-chip,
+    .account-btn:not(.account-btn-primary),
+    .account-menu-btn,
+    .creation-option-btn,
+    .account-stat-step
+) {
+    background: #18181f !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #d4d4d8 !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-action:not(.is-primary),
+    .account-tab,
+    .account-mini-tab,
+    .account-char-chip,
+    .account-btn:not(.account-btn-primary),
+    .account-menu-btn,
+    .creation-option-btn,
+    .account-stat-step
+):hover:not(:disabled) {
+    background: #22222c !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    color: #f4f4f5 !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .account-deck :is(
+    .account-tab.is-active,
+    .account-mini-tab.is-active,
+    .account-char-chip.is-active
+) {
+    background: rgba(212, 162, 52, 0.2) !important;
+    border-color: rgba(240, 201, 102, 0.48) !important;
+    color: #fef3c7 !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) input[type="checkbox"] {
+    accent-color: #d4a234 !important;
+}
+
+/* --- Bottom docked login composer bar (match floating rounded Obsidian composer) --- */
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .log-docked-input-bar {
+    padding: 4px 10px 10px !important;
+    border: 0 !important;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .message-log-docked-input:not(.command-dock-row) {
+    box-sizing: border-box !important;
+    width: calc(100% - 20px) !important;
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    margin: 4px 10px 10px !important;
+    padding: 6px 12px !important;
+    min-height: 46px;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+:root .app-container.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .message-log-docked-input:not(.command-dock-row):focus-within {
+    background: #18181e !important;
+    border-color: rgba(240, 201, 102, 0.45) !important;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.68), 0 0 22px -6px rgba(212, 162, 52, 0.38) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-send-btn:not(.is-send-icon) {
+    width: auto !important;
+    min-width: 68px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, #d8a532 0%, #b3801c 100%) !important;
+    border: 1px solid rgba(240, 201, 102, 0.48) !important;
+    color: #0b0b0f !important;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-send-btn:not(.is-send-icon):hover:not(:disabled) {
+    background: linear-gradient(180deg, #e6b84a 0%, #c89428 100%) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-login-actions .docked-send-btn:not(.is-send-icon) {
+    background: #18181f !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #e6e2d8 !important;
+    font-weight: 600;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-login-actions .docked-send-btn:not(.is-send-icon):hover:not(:disabled) {
+    background: #22222c !important;
+    border-color: rgba(240, 201, 102, 0.36) !important;
+    color: #fef3c7 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-send-btn:not(.is-send-icon):disabled {
+    opacity: 0.45;
+}

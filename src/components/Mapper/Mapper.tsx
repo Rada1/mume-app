@@ -42,6 +42,7 @@ interface MapperProps {
     isMobile?: boolean;
     isExpanded?: boolean;
     isDesignMode?: boolean;
+    showMovementPad?: boolean;
     heldButton?: any;
     setHeldButton?: (val: any) => void;
     heldButtonRef?: React.MutableRefObject<any>;
@@ -525,8 +526,8 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
                 </button>
             )}
 
-            {isMobile && !mapSwipeWheel && <DpadCluster heldButton={heldButton} setHeldButton={setHeldButton} />}
-            {!isMobile && !effectiveIsMinimized && !props.isDesignMode && <DesktopMapMovementPad/>}
+            {props.showMovementPad !== false && isMobile && !mapSwipeWheel && <DpadCluster heldButton={heldButton} setHeldButton={setHeldButton} />}
+            {props.showMovementPad !== false && !isMobile && !effectiveIsMinimized && !props.isDesignMode && <DesktopMapMovementPad/>}
 
             {markerEditor.isOpen && <MapMarkerManager editor={markerEditor} />}
 

@@ -18,8 +18,8 @@ vi.mock('./GroupStatusWindow', () => ({
     default: () => <div data-testid="group-status-window">Group Window</div>
 }));
 
-vi.mock('./ChatTranscriptWindow', () => ({
-    default: () => <div data-testid="chat-transcript-window">Chat Window</div>
+vi.mock('./DesktopChatHistory', () => ({
+    DesktopChatHistory: () => <div data-testid="desktop-chat-history">Chat History</div>
 }));
 
 vi.mock('../Help/HelpPanel', () => ({
@@ -57,10 +57,10 @@ describe('ClientPanelStack', () => {
         useCommandShopStore.getState().openCatalog();
         const { container, queryByTestId } = render(<ClientPanelStack />);
         expect(container.querySelector('#client-panel-shop-slot')?.getAttribute('data-active')).toBe('true');
-        expect(queryByTestId('chat-transcript-window')).toBeNull();
+        expect(queryByTestId('desktop-chat-history')).toBeNull();
         act(() => useSettingsStore.getState().setShowChatWindow(true));
         expect(useCommandShopStore.getState().browsing).toBe(false);
-        expect(queryByTestId('chat-transcript-window')).not.toBeNull();
+        expect(queryByTestId('desktop-chat-history')).not.toBeNull();
     });
 
     it('adjusts single panel height via arrow keys on the resize handle', () => {

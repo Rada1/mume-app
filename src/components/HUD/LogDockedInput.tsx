@@ -10,6 +10,7 @@ import { useGame, useUI, useVitals } from '../../context/GameContext';
 import { useMapper } from '../../context/useMapper';
 import { useActiveVitals } from '../../stores/useActiveGameState';
 import { useInputStore } from '../../stores/useInputStore';
+import { useChatComposerRequestStore } from '../../stores/useChatComposerRequestStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useRoomStore } from '../../stores/useRoomStore';
 import { useAutomaticTargetForRoom, useAutomaticTargetStore } from '../../stores/useAutomaticTargetStore';
@@ -19,6 +20,7 @@ import { getRoomTargetSuggestions, makeCommandTargetSuggestion } from '../../uti
 import { getRoomNpcAndEnemyTargetSuggestions } from '../../objects/roomTargetSuggestions';
 import { getNonGroupmateRoomTargetSuggestions } from '../../utils/groupTargetSuggestions';
 import OpponentRechargeTimer from '../Combat/OpponentRechargeTimer';
+import { AsciiRule } from '../AsciiFrame';
 import { ActionTimerDisplay } from './ActionTimerDisplay';
 import { useCommandSuggestions } from '../../hooks/useCommandSuggestions';
 import { useCommandPrefixPreview } from '../../hooks/useCommandPrefixPreview';
@@ -29,12 +31,20 @@ import { useWhoListRefresh } from '../../hooks/useWhoListRefresh';
 import { useAutoGrowTextarea } from '../../hooks/useAutoGrowTextarea';
 import { useDesktopCommandInputFocus } from '../../hooks/useDesktopCommandInputFocus';
 import { CommandSuggestionPopup } from '../Controls/CommandSuggestionPopup';
+import { SocialQuickTile } from '../Controls/SocialQuickTile';
+import { useChatQuickStore } from '../../stores/useChatQuickStore';
+import { useCommandPanelStore } from '../../stores/useCommandPanelStore';
+import { useDesktopCommandPaletteStore } from '../../stores/useDesktopCommandPaletteStore';
 import { TargetChipPicker } from './TargetChipPicker';
 import { TacticalArgumentChips } from './TacticalArgumentChips';
 import { useTacticalArgumentChipStore } from '../../stores/useTacticalArgumentChipStore';
 import './LogDockedInput.css';
 import { ParleyChannelChip } from '../Messages/ParleyChannelChip';
 import { getCommandTextColor } from '../../utils/swipeCommandColors';
+import { getChatChannelColor } from '../../utils/chatWindowUtils';
+import { isOffensiveTargetCommand } from '../../utils/commandTargetUtils';
+import { classifyAccountLoginPrompt } from '../../utils/accountLoginPrompt';
+import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
 
 interface LogDockedInputProps {
     handleSend: (e?: React.FormEvent) => void;
@@ -67,6 +77,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
     commandDockActive = false
 }) => {
     const commandPreview = useCommandPrefixPreview(rawCommandPreview);
+    const tutorialCommand = useTutorialHintCommand();
     const {
         viewport,
         status,
@@ -84,6 +95,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
         triggerHaptic,
         characterName,
         whoList,
+        inCombat,
     } = useGame();
     const { target, characterInfo } = useActiveVitals();
     const { stats, groupMembers } = useVitals();
@@ -133,6 +145,9 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
     const tacticalArgumentChips = useTacticalArgumentChipStore(state => state.chips);
     const rememberLogin = useSettingsStore(s => s.rememberLogin);
     const isClassicMode = useSettingsStore(s => s.isClassicMode);
+    const isRetroDark = useSettingsStore(s => s.isRetroMode && s.theme === 'dark' && !s.isClassicMode);
+    const hasMobileDeck = useSettingsStore(s => s.retroMobileTerminalDeck) && isRetroDark && viewport?.isMobile;
+    const hasTerminalDeck = Boolean(hasMobileDeck || (isRetroDark && !viewport?.isMobile));
     const loginName = useSettingsStore(s => s.loginName);
     const loginPassword = useSettingsStore(s => s.loginPassword);
     const setLoginName = useSettingsStore(s => s.setLoginName);
@@ -157,10 +172,53 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
     const [isTargetPickerOpen, setIsTargetPickerOpen] = useState(false);
     const commandInputWrapRef = useRef<HTMLDivElement>(null);
     const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const repeatPreservesInputFocusRef = useRef(false);
 
     const focusCommandInput = useCallback(() => {
         inputRef.current?.focus();
     }, []);
+
+    const chatComposerRequest = useChatComposerRequestStore(state => state.request);
+    useEffect(() => {
+        if (viewport?.isMobile || gameState !== 'playing' || !chatComposerRequest) return;
+        const { id, command, target, text } = chatComposerRequest;
+        useChatComposerRequestStore.getState().clearRequest(id);
+        setParley(current => ({ ...current, active: true, mode: 'parley', command, target, message: text }));
+        setInput(text);
+        focusCommandInput();
+    }, [viewport?.isMobile, gameState, chatComposerRequest, setParley, setInput, focusCommandInput]);
+
+    const handleRepeatPointerDown = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
+        event.stopPropagation();
+        const isInputFocused = Boolean(inputRef.current && document.activeElement === inputRef.current);
+        repeatPreservesInputFocusRef.current = isInputFocused;
+        if (isInputFocused) event.preventDefault();
+    }, []);
+
+    const handleRepeatMouseDown = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+        if (inputRef.current && document.activeElement === inputRef.current) {
+            repeatPreservesInputFocusRef.current = true;
+            event.preventDefault();
+        }
+    }, []);
+
+    const handleRepeatClick = useCallback(() => {
+        const shouldPreserveFocus = repeatPreservesInputFocusRef.current
+            || Boolean(inputRef.current && document.activeElement === inputRef.current);
+        repeatPreservesInputFocusRef.current = false;
+        triggerHaptic?.(20);
+        executeCommand(
+            '!',
+            false,
+            false,
+            true,
+            false,
+            viewport?.isMobile && shouldPreserveFocus ? { shouldFocus: true } : undefined
+        );
+        if (viewport?.isMobile && shouldPreserveFocus && document.activeElement !== inputRef.current) {
+            focusCommandInput();
+        }
+    }, [executeCommand, focusCommandInput, triggerHaptic, viewport?.isMobile]);
 
     useEffect(() => {
         if (isEditingTarget) {
@@ -231,7 +289,14 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
         showCommandPopup,
         showTargetPopup,
         showSpellPopup,
+        showRecoveryPopup,
+        recoverySuggestions,
+        recoveryInput,
+        recoveryExplanation,
         visibleCommandSuggestions,
+        suggestionSelectionIndex,
+        targetRailSpells,
+        chooseRailCommand,
         targetSuggestions,
         commandArgumentChips,
         selectedTargetSuggestion,
@@ -243,6 +308,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
         chooseTargetSuggestion,
         chooseCommandArgumentSuggestion,
         chooseSpellSuggestion,
+        chooseRecoverySuggestion,
         toggleMagicKeyFavorite,
         clearMagicKey,
         handleSuggestionKeyDown,
@@ -250,6 +316,8 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
         clearCommandArgumentCaret
     } = useCommandSuggestions({
         openCommunicationComposer,
+        onSubmitSuggestion: () => { triggerHaptic?.(15); handleSend(); },
+        onAutoExecute: (command: string) => executeCommand(command, false, false, false, false, { fromUi: true, shouldFocus: false }),
         input,
         setInput,
         gameState,
@@ -270,35 +338,71 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
         preferredTarget: target
     });
 
+    useEffect(() => {
+        useDesktopCommandPaletteStore.getState().setSuggestionPopupOpen(Boolean(showCompletionPopup));
+        return () => useDesktopCommandPaletteStore.getState().setSuggestionPopupOpen(false);
+    }, [showCompletionPopup]);
+
     const showsStandaloneAccountInput = accountState?.stage === 'login' ||
         accountState?.stage === 'account-confirmation';
     const isLoginStage = gameState === 'account' && accountState?.stage === 'login';
     const isLoginReady = isLoginStage && status === 'connected' && Boolean(accountState?.currentPrompt?.trim());
-    const loginPrompt = accountState?.currentPrompt?.toLowerCase() || '';
-    const isPasswordPrompt = isLoginStage && (isPasswordMode || loginPrompt.includes('password') || loginPrompt.includes('verify'));
-    const isNamePrompt = isLoginStage && (loginPrompt.includes('by what name') || loginPrompt.includes('enter new account name'));
+    const loginPromptInfo = classifyAccountLoginPrompt(
+        accountState?.currentPrompt,
+        isPasswordMode,
+        Boolean(accountState?.isCreatingAccount)
+    );
+    const isPasswordPrompt = isLoginStage && loginPromptInfo.isPasswordPrompt;
+    const isNamePrompt = isLoginStage && loginPromptInfo.isNamePrompt;
     const lastFilledPromptRef = useRef('');
 
     useEffect(() => {
-        if (!isLoginStage || !rememberLogin) {
+        if (viewport?.isMobile || !isLoginStage || !rememberLogin || !loginPromptInfo.shouldAutoFillSavedCredentials) {
             lastFilledPromptRef.current = '';
             return;
         }
-        const promptKey = isPasswordPrompt ? 'password' : isNamePrompt ? 'name' : '';
+        const promptKey = isPasswordPrompt ? 'password' : loginPromptInfo.isExistingLoginNamePrompt ? 'name' : '';
         if (!promptKey || lastFilledPromptRef.current === promptKey) return;
         lastFilledPromptRef.current = promptKey;
         const savedValue = isPasswordPrompt ? loginPassword : loginName;
         if (savedValue) setInput(savedValue);
-    }, [isLoginStage, isPasswordPrompt, isNamePrompt, rememberLogin, loginName, loginPassword, setInput]);
+    }, [
+        viewport?.isMobile,
+        isLoginStage,
+        isPasswordPrompt,
+        loginPromptInfo.shouldAutoFillSavedCredentials,
+        loginPromptInfo.isExistingLoginNamePrompt,
+        rememberLogin,
+        loginName,
+        loginPassword,
+        setInput
+    ]);
     const showRotatingSuggestion = !isClassicMode && gameState === 'playing' && currentMode === 'command' && !input && !commandPreview;
     const showTacticalArgumentChips = gameState === 'playing' && !input && Boolean(tacticalArgumentCommand && tacticalArgumentChips.length);
     const rotatingCommand = useRotatingCommandSuggestion(showRotatingSuggestion);
 
     const isParleyActive = Boolean(parley?.active && parley?.command);
+    const chatCharacterKey = (characterName || '').trim().toLowerCase();
+    const savedChat = useChatQuickStore(state => state.characters[chatCharacterKey]);
+    const savedChatCommand = savedChat?.command === 'group' ? 'tell' : savedChat?.command;
+    const savedChatTarget = savedChat?.command === 'group' ? 'group' : savedChat?.target;
+    useEffect(() => {
+        if (parley?.active && parley.command !== 'none') useChatQuickStore.getState().remember(chatCharacterKey, { command: parley.command, target: parley.target });
+    }, [chatCharacterKey, parley?.active, parley?.command, parley?.target]);
     const handleParleyClear = useCallback((blurOnMobile = true) => {
         setParley(prev => ({ ...prev, active: false, mode: 'command', command: 'none', target: null, message: '' }));
         if (blurOnMobile && viewport?.isMobile) inputRef.current?.blur();
     }, [setParley, viewport?.isMobile]);
+
+    const wasKeyboardOpenRef = useRef(Boolean(viewport?.isKeyboardOpen));
+    useEffect(() => {
+        const isKeyboardOpen = Boolean(viewport?.isKeyboardOpen);
+        const closedKeyboard = wasKeyboardOpenRef.current && !isKeyboardOpen;
+        wasKeyboardOpenRef.current = isKeyboardOpen;
+        if (viewport?.isMobile && closedKeyboard && isParleyActive) {
+            handleParleyClear(false);
+        }
+    }, [viewport?.isMobile, viewport?.isKeyboardOpen, isParleyActive, handleParleyClear]);
 
     const handleSubmit = useCallback((e?: React.FormEvent) => {
         if (e) e.preventDefault();
@@ -311,7 +415,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
             const query = (mapFindMatch[1] || '').trim();
             if (!query) {
                 setInput('/find ');
-                focusCommandInput();
+                if (!viewport?.isMobile || viewport.isKeyboardOpen) focusCommandInput();
                 return;
             }
 
@@ -319,18 +423,18 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
             setActiveMapFilter(null);
             setMapSearchQuery(query);
             setInput('');
-            focusCommandInput();
+            if (!viewport?.isMobile || viewport.isKeyboardOpen) focusCommandInput();
             return;
         }
 
         if (isLoginStage && rememberLogin && input.trim()) {
-            if (isPasswordPrompt) setLoginPassword(input.trim());
+            if (isPasswordPrompt) setLoginPassword(input);
             else if (isNamePrompt) setLoginName(input.trim());
         }
         handleSend(e);
         if (viewport?.isMobile && isPasswordPrompt) {
             inputRef.current?.blur();
-        } else {
+        } else if (!viewport?.isMobile || viewport.isKeyboardOpen) {
             focusCommandInput();
         }
     }, [
@@ -432,14 +536,14 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
         >
             <button
                 type="button"
-                className="docked-target-symbol"
+                className={`docked-target-symbol${!displayedTarget && !isEditingTarget ? ' is-empty' : ''}`}
                 onClick={toggleTargetPicker}
                 aria-expanded={isTargetPickerOpen}
                 aria-haspopup="listbox"
                 title="Choose a room target"
                 aria-label="Choose a room target"
             >
-                <Crosshair size={16} strokeWidth={1.75} aria-hidden="true" />
+                {!displayedTarget && !isEditingTarget ? 'target' : <Crosshair size={16} strokeWidth={1.75} aria-hidden="true" />}
             </button>
             {isEditingTarget ? (
                 <input
@@ -467,7 +571,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                         finishTargetEdit(targetDraft);
                     }}
                 />
-            ) : displayedTarget || autoTargetEnabled ? (
+            ) : displayedTarget ? (
                 <button
                     type="button"
                     className="docked-target-name"
@@ -494,18 +598,20 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
     return (
         <div className={`message-log-docked-input${commandDockActive ? ' command-dock-row' : ''}`}>
             {commandDockActive && <div id="command-dock-controls" className="command-dock-controls" />}
-            <div className={`command-dock-input-main${commandDockActive ? '' : ' is-inline'}${isParleyActive ? ' has-parley' : ''}`}>
-            <span className="docked-prompt-symbol">&gt;</span>
+            <div className={`command-dock-input-main${commandDockActive ? '' : ' is-inline'}${isParleyActive ? ' has-parley' : ''}`}
+                style={isParleyActive ? { '--parley-channel-color': getChatChannelColor(parley.command) } as React.CSSProperties : undefined}>
+            {commandDockActive && <AsciiRule />}
 
-            {gameState === 'playing' && <ParleyChannelChip command={isParleyActive ? parley.command : 'none'} target={isParleyActive ? parley.target : null} whoList={whoList} iconOnly={!isParleyActive}
+            {gameState === 'playing' && !hasMobileDeck && !hasTerminalDeck && <ParleyChannelChip command={isParleyActive ? parley.command : 'none'} target={isParleyActive ? parley.target : null} whoList={whoList} iconOnly={!isParleyActive}
+                aboveCommandBar={!viewport?.isMobile}
                 requestWhoList={requestWhoList} onClear={handleParleyClear}
                 onChoose={(command,target) => {
                     setParley(current => ({...current,active:true,mode:'parley',command,target}));
                     triggerHaptic?.(15);
                     requestAnimationFrame(() => inputRef.current?.focus());
                 }} />}
-            {isParleyActive && <span className="docked-parley-line-break" aria-hidden="true" />}
-            <form className="docked-input-form" onSubmit={handleSubmit}>
+            {isParleyActive && !hasMobileDeck && <span className="docked-parley-line-break" aria-hidden="true" />}
+            <form className={`docked-input-form${inCombat ? ' is-combat' : ''}`} onSubmit={handleSubmit}>
                 <div
                     ref={commandInputWrapRef}
                     className="docked-input-wrap"
@@ -521,6 +627,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                             ) : displayedCommandPreview && !input ? (
                                 <span className="docked-command-preview" style={{ color: getCommandTextColor(displayedCommandPreview) }}>
                                     {displayedCommandPreview}
+                                     {displayedTarget && (inlineTargetParts || (isOffensiveTargetCommand(displayedCommandPreview) && /^(?:[a-z]+|(?:cast|c|commune)\s+'[^']+')$/i.test(displayedCommandPreview.trim()))) && <Crosshair size={12} strokeWidth={1.75} aria-label={`Target ${displayedTarget}`} style={{ verticalAlign: 'middle', marginLeft: 4 }} />}
                                 </span>
                             ) : commandTextParts && (
                                 <>
@@ -547,8 +654,8 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                     {isPasswordMode ? (
                         <input
                             ref={setInputElementRef}
-                            id="mud-input"
-                            name="mud-input"
+                            id={viewport?.isMobile ? 'mume-docked-login-password' : 'mud-input'}
+                            name="mume-docked-login-password"
                             type="password"
                             className={`docked-input-field input-field account-input-trigger${commandTextParts || (commandPreview && !input) || showTacticalArgumentChips ? ' command-highlight-source' : ''}`}
                             value={input}
@@ -567,8 +674,8 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                     ) : (
                         <textarea
                             ref={setInputElementRef}
-                            id="mud-input"
-                            name="mud-input"
+                            id={isLoginStage && viewport?.isMobile ? 'mume-docked-login-name' : 'mud-input'}
+                            name={isLoginStage ? 'mume-docked-login-name' : 'mud-input'}
                             className={`docked-input-field input-field account-input-trigger${commandTextParts || (commandPreview && !input) || showTacticalArgumentChips ? ' command-highlight-source' : ''}`}
                             value={input}
                             disabled={isLoginStage && !isLoginReady}
@@ -586,8 +693,19 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                         />
                     )}
                 </div>
-                {targetBadge}
+                {!(viewport?.isMobile && viewport?.isLandscape) && targetBadge}
             </form>
+            {viewport?.isMobile && viewport?.isLandscape && targetBadge}
+            {gameState === 'playing' && (hasMobileDeck || hasTerminalDeck) && <button id="mobile-chat-trigger" type="button" className="docked-chat-shortcut" onClick={() => {
+                triggerHaptic?.(12);
+                setParley(current => ({ ...current, active: true, mode: 'parley', command: savedChatCommand || 'say', target: savedChatTarget || null }));
+                focusCommandInput();
+                useCommandPanelStore.getState().requestUtilityToggle('chat');
+            }} style={isParleyActive ? { color: getChatChannelColor(parley.command) } : undefined}>{savedChatCommand || 'say'}</button>}
+            {gameState === 'playing' && <SocialQuickTile
+                character={characterName}
+                execute={command => executeCommand(command, false, false, false, false, { shouldFocus: false })}
+                haptic={triggerHaptic} />}
 
             <TargetChipPicker
                 isOpen={isTargetPickerOpen}
@@ -610,22 +728,32 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                 placement={placement}
                 showSpellPopup={showSpellPopup}
                 showTargetPopup={showTargetPopup}
+                showRecoveryPopup={showRecoveryPopup}
+                recoverySuggestions={recoverySuggestions}
+                recoveryInput={recoveryInput}
+                recoveryExplanation={recoveryExplanation}
                 spellSuggestions={spellSuggestions}
                 targetSuggestions={targetSuggestions}
                 selectedTargetKey={selectedTargetSuggestion?.key}
                 commandSuggestions={visibleCommandSuggestions}
+                suggestionSelectionIndex={suggestionSelectionIndex}
                 selectedCommandFull={mumeCommandMatch.entry?.full}
+                targetRail={!viewport?.isMobile}
+                activeInput={input}
+                railSpells={targetRailSpells}
+                onChooseRailCommand={chooseRailCommand}
                 onChooseSpell={chooseSpellSuggestion}
                 onChooseTarget={chooseTargetSuggestion}
                 onToggleMagicKeyFavorite={toggleMagicKeyFavorite}
                 onClearMagicKey={clearMagicKey}
                 onChooseCommand={chooseCommandSuggestion}
+                onChooseRecovery={chooseRecoverySuggestion}
             />
 
             {gameState !== 'account' && (
                 <div className="docked-timers-cluster">
-                    <OpponentRechargeTimer lane="player" compact />
-                    <ActionTimerDisplay compact />
+                    {!viewport?.isMobile && <OpponentRechargeTimer lane="player" compact />}
+                    <ActionTimerDisplay compact busyOnly={Boolean(viewport?.isMobile)} />
                 </div>
             )}
 
@@ -649,8 +777,10 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                 <button
                     type="button"
                     className="docked-repeat-btn"
-                    onClick={() => executeCommand('!', false, false, true)}
-                    onPointerDown={event => event.stopPropagation()}
+                    onClick={handleRepeatClick}
+                    onPointerDown={handleRepeatPointerDown}
+                    onPointerCancel={() => { repeatPreservesInputFocusRef.current = false; }}
+                    onMouseDown={handleRepeatMouseDown}
                     title="Repeat last command (!)"
                     aria-label="Repeat last command"
                 >
@@ -662,24 +792,42 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                 <div className="docked-login-actions">
                     <label className="docked-remember-login">
                         <input type="checkbox" checked={rememberLogin} onChange={event => setRememberLogin(event.target.checked)} />
-                        Remember login
+                        {loginPromptInfo.rememberLabel}
                     </label>
-                    {isNamePrompt && <button type="button" className="docked-send-btn" disabled={!isLoginReady} onClick={() => executeCommand('new')}>NEW ACCOUNT</button>}
+                    {loginPromptInfo.canStartNewAccount && (
+                        <button
+                            type="button"
+                            className="docked-send-btn"
+                            disabled={!isLoginReady}
+                            onClick={() => { setInput(''); executeCommand('new'); }}
+                        >
+                            NEW ACCOUNT
+                        </button>
+                    )}
                 </div>
             )}
 
             <button
                 type="button"
                 className={`docked-send-btn${isLoginStage ? '' : ' is-send-icon'}`}
+                data-tutorial-highlight={tutorialCommand === 'say yes' && isParleyActive && parley.command === 'say' && /^yes$/i.test(input.trim()) || undefined}
                 disabled={isLoginStage && (!isLoginReady || !input.trim())}
-                onClick={() => handleSubmit()}
-                aria-label={isLoginStage ? 'Login' : 'Send command'}
-                title={isLoginStage ? (isLoginReady ? 'Login' : 'Waiting for the server prompt') : 'Send command'}
+                onPointerDown={event => {
+                    if (viewport?.isMobile && viewport.isKeyboardOpen && document.activeElement === inputRef.current) event.preventDefault();
+                }}
+                onMouseDown={event => {
+                    if (viewport?.isMobile && viewport.isKeyboardOpen && document.activeElement === inputRef.current) event.preventDefault();
+                }}
+                onClick={() => { triggerHaptic?.(20); handleSubmit(); }}
+                aria-label={isLoginStage ? loginPromptInfo.primaryButtonLabel : 'Send command'}
+                title={isLoginStage ? (isLoginReady ? loginPromptInfo.primaryButtonLabel : 'Waiting for the server prompt') : 'Send command'}
             >
-                {isLoginStage ? (isLoginReady ? 'LOGIN' : status === 'connected' ? 'WAITING' : status === 'connecting' ? 'CONNECTING' : 'OFFLINE') : <Send size={15} strokeWidth={2.4} aria-hidden="true" />}
+                {isLoginStage ? (isLoginReady ? loginPromptInfo.dockedPrimaryButtonLabel : status === 'connected' ? 'WAITING' : status === 'connecting' ? 'CONNECTING' : 'OFFLINE') : <Send size={15} strokeWidth={2.4} aria-hidden="true" />}
             </button>
             </div>
             {commandDockActive && <div id="command-dock-actions" className="command-dock-actions" />}
+            {commandDockActive && <div id="command-dock-context" className="command-dock-context" />}
+            {commandDockActive && <div id="command-dock-bar" className="command-dock-bar" />}
             {commandDockActive && <div id="command-dock-menu" className="command-dock-menu" />}
         </div>
     );

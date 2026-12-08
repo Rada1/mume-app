@@ -10,6 +10,28 @@ import { getShopProductCount } from '../../utils/shopVariantParser';
 import { ItemConditionText } from '../Messages/ItemConditionText';
 import { formatMumePrice } from '../../utils/gameUtils';
 import { CommandTreeObjectTargetLabel } from '../HUD/CommandTreeObjectTargetLabel';
+import { useSettingsStore } from '../../stores/useSettingsStore';
+
+export const renderRetroCoinPrice = (raw: string): React.ReactNode => {
+    const formatted = formatMumePrice(raw);
+    const parts = formatted.match(/\d+\s*(?:gold|silver|copper|lauren|celebs?|busc(?:a|i)?|g|s|c)\b/gi);
+    if (!parts || parts.length === 0) return formatted;
+    return parts.map((part, index) => {
+        const match = part.match(/^(\d+)\s*([a-z]+)/i);
+        if (!match) return <React.Fragment key={index}>{index > 0 ? ' ' : ''}{part}</React.Fragment>;
+        const [, amount, unit] = match;
+        const lower = unit.toLowerCase();
+        const code = lower.startsWith('g') || lower.startsWith('l') ? 'g'
+            : lower.startsWith('s') || lower.startsWith('ce') ? 's'
+            : 'c';
+        return (
+            <React.Fragment key={index}>
+                {index > 0 ? ' ' : ''}
+                <span className={`shop-coin-${code}`}>{amount}{code}</span>
+            </React.Fragment>
+        );
+    });
+};
 
 type ShopItemGroupProps = {
     item: ShopItem;
@@ -17,6 +39,7 @@ type ShopItemGroupProps = {
     expanded: boolean;
     loading: boolean;
     selectedNum: number | null;
+    selectedNums?: number[];
     compareNum: number | null;
     targeting: boolean;
     selectOnRelease?: boolean;
@@ -31,16 +54,17 @@ type ShopItemGroupProps = {
 
 // --- Render Section ---
 export const ShopItemGroup: React.FC<ShopItemGroupProps> = ({
-    item, variants, expanded, loading, selectedNum, compareNum, targeting, selectOnRelease = false, compact = false, objectColorTargets = false,
+    item, variants, expanded, loading, selectedNum, selectedNums, compareNum, targeting, selectOnRelease = false, compact = false, objectColorTargets = false,
     onSelect, onToggle, onInspect, selectOnClick = false, showInspect = true
 }) => {
+    const isRetro = useSettingsStore(s => s.isRetroMode && s.theme === 'dark' && !s.isClassicMode);
     const count = getShopProductCount(item.name);
     const stock = variants?.length || count;
     const variantName = count ? item.name.replace(/^\S+\s+/, '') : item.name;
 
     return (
         <div className={`shop-product-group${expanded ? ' expanded' : ''}`}>
-            <div className={`shop-item-row${selectedNum === item.num ? ' selected' : ''}${targeting ? ' targeting' : ''}${compareNum === item.num ? ' compare-selected' : ''}`}
+            <div className={`shop-item-row${(selectedNums ? selectedNums.includes(item.num) : selectedNum === item.num) ? ' selected' : ''}${targeting ? ' targeting' : ''}${compareNum === item.num ? ' compare-selected' : ''}`}
                 data-menu-item={selectOnClick ? 'true' : undefined} role={selectOnClick ? 'button' : undefined} tabIndex={selectOnClick ? 0 : undefined}
                 onClick={selectOnClick ? () => onSelect(item) : undefined}
                 onKeyDown={event => { if (selectOnClick && event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); event.currentTarget.click(); } }}
@@ -55,7 +79,7 @@ export const ShopItemGroup: React.FC<ShopItemGroupProps> = ({
                     event.stopPropagation();
                     onSelect(item);
                 }}>
-                <span className="shop-item-num">{item.num}.</span>
+                <span className="shop-item-num">{isRetro ? `#${item.num}` : `${item.num}.`}</span>
                 <span className="shop-item-name" title={compact ? `${variantName}${item.vnum ? ` <${item.vnum}>` : ''}` : undefined}>{objectColorTargets
                     ? <CommandTreeObjectTargetLabel label={variantName} location="room"><ItemConditionText content={variantName} /></CommandTreeObjectTargetLabel>
                     : <ItemConditionText content={variantName} />}{count && !compact && <small className="shop-stock-count">{count} in stock</small>}</span>
@@ -67,7 +91,7 @@ export const ShopItemGroup: React.FC<ShopItemGroupProps> = ({
                     <span className="shop-stock-inline-count">{count}</span><span>in stock</span><ChevronRight size={10} aria-hidden="true" />
                 </button>}
                 {item.vnum && <span className="shop-item-vnum">&lt;{item.vnum}&gt;</span>}
-                <span className="shop-item-price" title={item.price}>{formatMumePrice(item.price)}</span>
+                <span className="shop-item-price" title={item.price}>{isRetro ? renderRetroCoinPrice(item.price) : formatMumePrice(item.price)}</span>
             </div>
             {count && !compact && <div className="shop-product-expand-bar">
                 <button type="button" className="shop-product-expand" aria-expanded={expanded}
@@ -80,7 +104,7 @@ export const ShopItemGroup: React.FC<ShopItemGroupProps> = ({
                 {loading ? <div className="shop-variant-empty">Loading stock…</div>
                     : variants?.length ? variants.map((variant, index) => {
                         const variantItem: ShopItem = { num: variant.num, name: variant.condition ? `${variantName} (${variant.condition})` : variantName, price: variant.price };
-                        return <div key={`${variant.num}-${index}`} className={`shop-variant-row${selectedNum === variant.num ? ' selected' : ''}`}
+                        return <div key={`${variant.num}-${index}`} className={`shop-variant-row${(selectedNums ? selectedNums.includes(variant.num) : selectedNum === variant.num) ? ' selected' : ''}`}
                             data-menu-item={selectOnClick ? 'true' : undefined} role={selectOnClick ? 'button' : undefined} tabIndex={selectOnClick ? 0 : undefined}
                             onClick={selectOnClick ? () => onSelect(variantItem) : undefined}
                             onKeyDown={event => { if (selectOnClick && event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); event.currentTarget.click(); } }}
@@ -95,11 +119,11 @@ export const ShopItemGroup: React.FC<ShopItemGroupProps> = ({
                                 event.stopPropagation();
                                 onSelect(variantItem);
                             }}>
-                            <span className="shop-item-num">{variant.num}.</span>
+                            <span className="shop-item-num">{isRetro ? `#${variant.num}` : `${variant.num}.`}</span>
                             <span className="shop-variant-condition">{objectColorTargets
                                 ? <CommandTreeObjectTargetLabel label={variantName} location="room">{variant.condition || variantName}</CommandTreeObjectTargetLabel>
                                 : variant.condition || variantName}</span>
-                            <span className="shop-item-price" title={variant.price}>{formatMumePrice(variant.price)}</span>
+                            <span className="shop-item-price" title={variant.price}>{isRetro ? renderRetroCoinPrice(variant.price) : formatMumePrice(variant.price)}</span>
                             {showInspect && <button type="button" className="shop-variant-inspect" onPointerDown={event => event.stopPropagation()}
                                 onClick={event => { if (selectOnClick) event.stopPropagation(); onInspect(variant.num); }}>Inspect</button>}
                         </div>;

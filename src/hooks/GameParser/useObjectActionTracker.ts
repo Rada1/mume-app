@@ -12,6 +12,8 @@ import { findDrawerItemOccurrence, usePendingObjectCommand } from './usePendingO
 import { trackSaddleAction } from './objectSaddleTracker';
 import { addEquipmentLine, createItemLine, inferWearSlot, isMoney } from './objectActionUtils';
 import { stripResultTail, trackRemoveAction } from './objectRemoveTracker';
+import { useUIStore } from '../../stores/useUIStore';
+import { moveSelectedObject, moveSelectedObjectToContainer, removeConsumedSelection } from './selectedObjectMovement';
 
 export interface ObjectActionTrackerDeps {
     capture: import('../../types/capture').CaptureController;
@@ -56,7 +58,7 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
     }, [deps.roomItems, deps.inventoryLines, deps.eqLines]);
 
     const trackAction = useCallback((cleanLine: string, textOnly: string): boolean => {
-        if (deps.capture.hasSession()) return false;
+        if (deps.capture.hasSession() && deps.capture.getActiveType() !== 'command_report') return false;
         if (trackSaddleAction(textOnly, getArguments, clear, deps)) return true;
 
         const moveToEquipment = (itemText: string, slotPrefix: string, verbs: string[]) => {
@@ -111,17 +113,21 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
 
         const wearMatch = textOnly.match(/^You (?:wear|put on|fasten|sling|slip|tie|buckle|don|drape|loop|attach|wrap) (.*?)\.$/i)
             || textOnly.match(/^You put (.*?) on your .+ finger\.$/i)
-            || textOnly.match(/^You put (.*?) over your shoulder\.$/i);
+            || textOnly.match(/^You put (.*?) over your shoulder\.$/i)
+            || textOnly.match(/^You (?:try to )?protect your .+? with (.*?)\.$/i)
+            || textOnly.match(/^You (?:place|pull|strap|clasp|slide) (.*?) (?:on|onto|over|around) your .+\.$/i);
         if (wearMatch) {
             const itemText = cleanLine.match(/<object\b[^>]*>(.*?)<\/object>/i)?.[1] || wearMatch[1];
             moveToEquipment(itemText, inferWearSlot(itemText), ['wear']);
+            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['wear'])[0]);
             clear(); deps.onWear?.(); return true;
         }
 
         const removeMatch = cleanLine.match(/You (remove|stop using) (.*?)\./i);
         if (removeMatch) {
             const selector = getArguments(['remove'])[0] || null;
-            trackRemoveAction(removeMatch[2], selector, inventoryLinesRef, eqLinesRef, deps.setInventoryLines, deps.setEqLines);
+            trackRemoveAction(removeMatch[2], selector, inventoryLinesRef, eqLinesRef, deps.setInventoryLines, deps.setEqLines, deps.extractNoun, deps.ansiConvert);
+            moveSelectedObject(removeMatch[2], 'cat-inventory-object', selector || undefined);
             clear(); deps.onRemove?.(); return true;
         }
 
@@ -141,6 +147,8 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                     [containerId]: [...(previous[containerId] || []), { ...item, cmd: 'containerlist' }]
                 }));
             }
+            const containerSelector = args[1]?.toLowerCase() === 'in' ? args[2] : args[1];
+            if (containerSelector) moveSelectedObjectToContainer(putMatch[1].replace(/<[^>]*>/g, '').trim(), args[0], containerSelector);
             clear(); return true;
         }
 
@@ -156,7 +164,9 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                 || Boolean(getMatch[2] && /^(?:room|ground|floor)$/i.test(getMatch[2].trim()));
             let objectId: string | undefined;
             if (isRoomSource && deps.roomItems && deps.setRoomItems) {
-                const index = args[0]
+                const normalize = (value: string) => value.replace(/<[^>]*>/g, '').replace(/^(?:a|an|the)\s+/i, '').replace(/[.!]+$/g, '').trim().toLowerCase();
+                const matching = deps.roomItems.map((item, index) => ({item, index})).filter(({item}) => normalize(item.short || item.shortdesc || item.name || '') === normalize(itemText));
+                const index = matching.length === 1 ? matching[0].index : args[0]
                     ? findObjectOccurrence(deps.roomItems, args[0], item => getRoomObjectKeyword(item, item.name || item.short || ''))
                     : deps.roomItems.findIndex(item => getRoomObjectKeyword(item, item.name || item.short || '') === extractMumeKeyword(itemText).toLowerCase());
                 if (index >= 0) {
@@ -186,6 +196,7 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                 id, stableId: objectId || id, text: itemText, html: deps.ansiConvert.toHtml(itemText),
                 isItem: true, cmd: 'inventorylist', context: deps.extractNoun(itemText)
             }]);
+            moveSelectedObject(itemText, 'cat-inventory-object', args[0], containerSelector);
             clear(); deps.onGet?.(); return true;
         }
 
@@ -204,14 +215,32 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
         if (giveMatch) {
             if (isMoney(giveMatch[2])) return false;
             const selector = getArguments([giveMatch[1].toLowerCase()])[0] || null;
-            const lines = deps.inventoryLines || [];
-            const index = findDrawerItemOccurrence(lines, giveMatch[2], selector);
+            const lines = inventoryLinesRef.current;
+            const resultItemText = giveMatch[1].toLowerCase() === 'give' ? giveMatch[2].replace(/\s+to\s+.+$/i, '') : giveMatch[2];
+            const index = findDrawerItemOccurrence(lines, resultItemText, selector);
             const item = index >= 0 ? lines[index] : null;
             if (item) {
                 const objectId = item.stableId || item.entityId || item.id;
+                inventoryLinesRef.current = lines.filter(line => (line.stableId || line.entityId || line.id) !== objectId);
                 deps.setInventoryLines(previous => previous.filter(line => (line.stableId || line.entityId || line.id) !== objectId));
             }
+            if (giveMatch[1].toLowerCase() === 'give') {
+                const ui = useUIStore.getState();
+                const objectId = item?.stableId || item?.entityId || item?.id;
+                const sameId = ui.selectedObjects.filter(selected => objectId && (selected.id === objectId || selected.id.endsWith(`:${objectId}`)));
+                const itemName = stripResultTail(item?.text || resultItemText).replace(/<[^>]*>/g, '').trim().toLowerCase();
+                const sameName = ui.selectedObjects.filter(selected => (selected.displayName || '').trim().toLowerCase() === itemName);
+                const matched = sameId.length === 1 ? sameId[0] : sameName.length === 1 ? sameName[0] : undefined;
+                if (matched) {
+                    const remaining = ui.selectedObjects.filter(selected => selected.id !== matched.id);
+                    const last = remaining[remaining.length - 1] || null;
+                    ui.setUI({ selectedObjects: remaining, selectedObjectIds: new Set(remaining.map(selected => selected.id)), selectedTarget: last });
+                    if (!last) ui.setPopoverState(null);
+                    else ui.setPopoverState(previous => previous ? {...previous, entityId:last.id, category:last.category, setId:last.setId || last.category || 'selection', context:last.context, keyword:last.keyword, displayName:last.displayName, parentNoun:last.parentNoun} : previous);
+                }
+            }
             if (giveMatch[1].toLowerCase() === 'drop') {
+                moveSelectedObject(item?.text || resultItemText, 'cat-room-object', selector || undefined);
                 if (deps.setRoomItems) {
                     const name = stripResultTail(item?.text || giveMatch[2]);
                     const objectId = item?.stableId || item?.entityId || item?.id || `dropped:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`;
@@ -228,6 +257,7 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
         if (wieldMatch) {
             const itemText = cleanLine.match(/<object\b[^>]*>(.*?)<\/object>/i)?.[1] || wieldMatch[1];
             moveToEquipment(itemText, '<wielded>', ['wield', 'hold']);
+            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['wield', 'hold'])[0]);
             clear(); deps.onWear?.(); return true;
         }
 
@@ -250,6 +280,7 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
             const verb = consumeMatch[1].toLowerCase();
             const selector = getArguments([verb])[0] || null;
             if (verb === 'eat') {
+                removeConsumedSelection(consumeMatch[2], selector || undefined);
                 const inventoryFood = (deps.inventoryLines || []).filter(line =>
                     line.isItem && !line.isHeader && hasObjectTrait(line, 'trait-food')
                 ).map(line => ({ location: 'inventory' as const, keyword: getDrawerObjectKeyword(line), line }));
@@ -274,7 +305,7 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                         ));
                     }
                 }
-            } else if (!consumeMatch[0].includes('from')) {
+            } else if (verb === 'quaff' && !consumeMatch[0].includes('from')) {
                 const lines = deps.inventoryLines || [];
                 const index = findDrawerItemOccurrence(lines, consumeMatch[2], selector);
                 if (index >= 0) {

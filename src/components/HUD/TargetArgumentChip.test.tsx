@@ -23,3 +23,9 @@ it('uses the same highlight kinds as suggestions and updates when the chip targe
     rerender(<TargetArgumentChip chip={{ ...chip, displayLabel: 'Aranur', selectedValue: 'Aranur' }} />);
     expect(screen.getByRole('button', { name: /Target argument/ }).getAttribute('data-target-kind')).toBe('ally');
 });
+it('keeps self white even when it is absent from the current suggestions', () => {
+    const chip = { id: 'target', title: 'Target argument', displayLabel: 'self', selectedValue: 'self',
+        suggestions: [], onChoose: vi.fn() };
+    render(<TargetArgumentChip chip={chip} />);
+    expect(screen.getByRole('button', { name: /Target argument/ }).style.getPropertyValue('--argument-target-color')).toBe('#fff');
+});

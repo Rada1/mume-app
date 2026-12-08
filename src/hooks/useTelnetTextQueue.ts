@@ -3,6 +3,7 @@ import React from 'react';
 import type { TelnetConfig } from './useTelnet';
 import type { WorkerLineEntry } from '../services/parser/parserWorkerTypes';
 import { perfMonitor } from '../utils/perfMonitor';
+import { yieldTextQueue } from './textQueueYield';
 import { processIncomingTextChunk } from './telnetTextQueue';
 import { getRoom as getActiveRoom } from '../stores/useRoomStore';
 import { getCombat as getActiveCombat } from '../stores/useCombatStore';
@@ -18,7 +19,8 @@ export function useTelnetTextQueue(configRef: React.MutableRefObject<TelnetConfi
     const tokenizationChainRef = React.useRef<Promise<void>>(Promise.resolve());
     const queuedTextChunksRef = React.useRef(0);
     const lastTextYieldAtRef = React.useRef(0);
-    return (processedLines: WorkerLineEntry[]) => {
+    const generation = React.useRef(0);
+    const enqueue = (processedLines: WorkerLineEntry[]) => {
         if (processedLines.length > 0) {
             pendingTextLines.current.push(...processedLines);
 
@@ -26,7 +28,9 @@ export function useTelnetTextQueue(configRef: React.MutableRefObject<TelnetConfi
                 // Let all text callbacks from this socket event join the same chunk,
                 // then start tokenizing without waiting for the next paint frame.
                 processingQueuedRef.current = true;
+                const queuedGeneration = generation.current;
                 queueMicrotask(() => {
+                    if (queuedGeneration !== generation.current) return;
                     processingQueuedRef.current = false;
                     const chunk = [...pendingTextLines.current];
                     pendingTextLines.current = [];
@@ -66,31 +70,46 @@ export function useTelnetTextQueue(configRef: React.MutableRefObject<TelnetConfi
                     const isAccountMode = configRef.current.getGameState?.() === 'account';
                     const queuedAt = performance.now();
                     const runProcessing = async () => {
+                        if (queuedGeneration !== generation.current) return;
                         const startedAt = performance.now();
                         try {
                             await processIncomingTextChunk(
                                 chunk,
                                 buildTokenizerContext,
-                                (line, tokens, chunkEffects) => configRef.current.processLine(line, tokens, chunkEffects),
+                                (line, tokens, chunkEffects) => {
+                                    if (queuedGeneration === generation.current) configRef.current.processLine(line, tokens, chunkEffects);
+                                },
                                 isAccountMode
                             );
                         } finally {
+                            if (queuedGeneration === generation.current) {
                             perfMonitor.recordTextTiming(startedAt - queuedAt, performance.now() - startedAt);
                             queuedTextChunksRef.current--;
                             // A burst of short socket chunks otherwise forms a continuous
                             // promise microtask chain that can postpone paint on mobile.
                             if (queuedTextChunksRef.current > 0 && document.visibilityState !== 'hidden' &&
                                 performance.now() - lastTextYieldAtRef.current > 8) {
-                                await new Promise<void>(resolve => window.setTimeout(resolve, 0));
-                                lastTextYieldAtRef.current = performance.now();
+                                await yieldTextQueue();
+                                if (queuedGeneration === generation.current) lastTextYieldAtRef.current = performance.now();
+                            }
                             }
                         }
                     };
 
+                    if (queuedTextChunksRef.current === 0) lastTextYieldAtRef.current = performance.now();
                     queuedTextChunksRef.current++;
                     tokenizationChainRef.current = tokenizationChainRef.current.then(runProcessing, runProcessing);
                 });
             }
         }
     };
+    const reset = () => {
+        generation.current++;
+        pendingTextLines.current = [];
+        processingQueuedRef.current = false;
+        queuedTextChunksRef.current = 0;
+        tokenizationChainRef.current = Promise.resolve();
+        lastTextYieldAtRef.current = 0;
+    };
+    return { enqueue, reset };
 }

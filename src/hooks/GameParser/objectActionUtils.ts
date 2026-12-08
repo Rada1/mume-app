@@ -15,7 +15,7 @@ export const inferWearSlot = (itemText: string): string => {
     if (/\b(trouser|trousers|pants|leggings|greaves|hose)\b/.test(lower)) return '<worn on legs>';
     if (/\b(sleeve|sleeves|bracer|bracers|vambrace|vambraces)\b/.test(lower)) return '<worn on arms>';
     if (/\b(belt|sash|girdle|scabbard|knife|flask|lantern|pan|stone)\b/.test(lower)) return '<worn on belt>';
-    if (/\b(quiver|pack|backpack|satchel|cloak|cape)\b/.test(lower)) return '<worn across back>';
+    if (/\b(quiver|pack|backpack|satchel|cloak|cape|bow|longbow|shortbow|crossbow|warbow|flatbow|greatbow|hornbow|yewbow|ashbow)\b/.test(lower)) return '<worn across back>';
     if (/\b(ring|band)\b/.test(lower)) return '<worn on finger>';
     if (/\b(necklace|amulet|pendant|collar|torc)\b/.test(lower)) return '<worn around neck>';
     return '<worn on body>';

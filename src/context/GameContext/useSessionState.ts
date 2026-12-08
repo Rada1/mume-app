@@ -269,7 +269,8 @@ export const useSessionState = (
         setPendingMove,
         isAccountModeRef,
         audioTriggers?.playCommMessageSound,
-        isSpectateSession
+        isSpectateSession,
+        currentName
     );
 
     // Sync XP/TP changes from the store (GMCP) to the ticker state, and emit a log line

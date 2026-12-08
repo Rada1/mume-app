@@ -20,3 +20,6 @@ export function detectDoorSoundAction(message: string): boolean | null {
   if (actionMatches(line, 'close')) return false;
   return null;
 }
+
+export const isKnockAtEntrance = (text: string) =>
+    /\bknock(?:s|ed|ing)?\b.*\b(?:door|gate|hatch|portcullis|entrance)\b|\b(?:door|gate|hatch|portcullis|entrance)\b.*\bknock(?:s|ed|ing)?\b/i.test(text);

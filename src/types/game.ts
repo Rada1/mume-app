@@ -67,6 +67,7 @@ export interface Message {
     timestamp: number;
     isCombat?: boolean; // True if this line is combat-related
     combatSide?: 'player' | 'opponent' | 'groupmate'; // Who is acting in this combat line
+    movementEvent?: 'in' | 'out'; // Entity entering ('in') or leaving ('out') the room
     dimmedInCombat?: boolean; // True if this non-combat line arrived during a fight (permanently dim)
     isComm?: boolean; // True if this is a communication message (says, tells, etc.)
     replyTarget?: string; // Sender name for comm messages — enables the inline reply button
@@ -119,6 +120,7 @@ export interface Message {
     isSnoop?: boolean;
     isSnoopInput?: boolean;
     isSpacer?: boolean;
+    serverCompact?: boolean;
     // Add specific data objects for UI support
     practiceSkill?: any;
     practiceHeader?: { sessionsLeft: number };
@@ -128,6 +130,7 @@ export interface Message {
     promptManaStatus?: string;
     promptMoveStatus?: string;
     promptOpponentName?: string | null;
+    promptBufferName?: string | null;
     promptOpponentHealthStatus?: CombatHealthStatus | null;
     promptHPPercent?: number;
     promptManaPercent?: number;
@@ -219,7 +222,7 @@ export interface TeleportTarget {
     category?: string;
     expiresAt?: number;
     createdAt?: number;
-    sourceSpell?: 'locate' | 'locate life' | 'manual';
+    sourceSpell?: 'locate' | 'locate life' | 'identify' | 'manual';
     sourceLine?: string;
     customName?: string;
     gatheredZone?: string;

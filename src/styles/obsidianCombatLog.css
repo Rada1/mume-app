@@ -1,0 +1,186 @@
+/** @file obsidianCombatLog.css — Pure typographic Obsidian Focus Mode log hierarchy (zero boxes, fills, or left bars). */
+
+/* --- Base combat lines: bare canvas, no background washes or left borders --- */
+:root .app-container.obsidian-mode:not(.light-mode) .message.is-combat .combat-bubble {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Keep NPC gold calm & warm inside combat lines */
+:root .app-container.obsidian-mode:not(.light-mode) .message.is-combat .inline-btn.inline-npc {
+    color: #d8c7a3 !important;
+    text-shadow: none !important;
+}
+
+/* --- Inline entity buttons: compact subtle pill in Obsidian mode (zero layout shift) --- */
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not(.selected):not(.menu-active):not(.is-target):not(.target-highlighter):not(.active-target):not(.is-opponent):not(.is-groupmate) {
+    background-color: var(--inline-rest-fill, color-mix(in srgb, currentColor 9%, rgba(255, 255, 255, 0.06))) !important;
+    border-radius: 999px !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+/* Keep the same inline box when selection changes the background. */
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn) {
+    padding: 0 4px 1.5px !important;
+    margin: 0 -4px -1.5px !important;
+    line-height: 1.15 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, currentColor 18%, rgba(255, 255, 255, 0.12)) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .message-content .room-name-inline:not(:hover):not(:focus-visible) {
+    --inline-rest-fill: transparent;
+}
+
+/* --- Outgoing combat (landed hits vs misses/attempts) --- */
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-player .message-content {
+    color: #7dd3fc;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-player .combat-verb-outgoing {
+    color: #e0f2fe !important;
+    font-weight: 600;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-player:not(:has(.combat-verb-outgoing)) .message-content {
+    color: rgba(125, 211, 252, 0.72);
+}
+
+/* --- Incoming combat (landed hits vs misses/dodges/hostile attempts) --- */
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-opponent .message-content {
+    color: #fca5a5;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-opponent .combat-verb-incoming {
+    color: #fee2e2 !important;
+    font-weight: 600;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-opponent:not(:has(.combat-verb-incoming)) .message-content {
+    color: rgba(248, 113, 113, 0.74);
+}
+
+/* --- Groupmate combat: uncolored neutral prose (entities keep their own colors) --- */
+:root .app-container.obsidian-mode:not(.retro-mode):not(.light-mode) .message.is-combat-hit-tag:not(.combat-groupmate) .message-content { color:#22d3ee !important; }
+:root .app-container.obsidian-mode:not(.retro-mode):not(.light-mode) .message.is-combat-damage-tag:not(.combat-groupmate) .message-content { color:#f87171 !important; }
+:root .app-container.obsidian-mode:not(.retro-mode):not(.light-mode) .message.is-combat-hit-tag:not(.combat-groupmate) .combat-verb { color:#22d3ee !important; }
+:root .app-container.obsidian-mode:not(.retro-mode):not(.light-mode) .message.is-combat-damage-tag:not(.combat-groupmate) .combat-verb { color:#f87171 !important; }
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-groupmate .message-content,
+:root .app-container.obsidian-mode:not(.light-mode) .message.combat-groupmate .message-content span:not(.inline-btn):not(.inline-btn *) {
+    color: inherit;
+}
+
+/* --- Comm messages: chat-bubble pill for spoken text --- */
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .comm-row .comm-action {
+    opacity: 0.85;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .comm-row .comm-text.comm-message-highlight {
+    display: inline-block;
+    max-width: 100%;
+    padding: 1px 9px !important;
+    margin-left: 2px;
+    border-radius: 10px !important;
+    background: color-mix(in srgb, var(--comm-accent, #22d3ee) 7%, rgba(255, 255, 255, 0.04)) !important;
+    border: 0 !important;
+    color: #f4f4f5 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .comm-row .comm-content:hover .comm-text.comm-message-highlight {
+    background: color-mix(in srgb, var(--comm-accent, #22d3ee) 12%, rgba(255, 255, 255, 0.06)) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .comm-row .comm-text.comm-message-highlight * {
+    background: transparent !important;
+    color: inherit !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .comm-row .reply-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #a1a1aa;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log .comm-row:hover .reply-btn {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f4f4f5;
+}
+
+/* --- Quiet, clean prompt line in Obsidian Focus Mode --- */
+:root .app-container.obsidian-mode:not(.light-mode) .message.prompt {
+    color: #71717a;
+    opacity: 0.88;
+}
+
+/* --- Room visual chunking (title / description / contents) --- */
+:root .app-container.obsidian-mode:not(.light-mode) .message.is-room-name {
+    padding-bottom: 0;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.is-room-name .room-zone-name,
+:root .app-container.obsidian-mode:not(.light-mode) .room-zone-name {
+    color: #71717a !important;
+    opacity: 0.72 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.is-room-name :is(.room-description-merged, .room-description-preview) {
+    margin-top: 6px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.room-contents-start:not([data-server-compact="true"]) {
+    padding-top: 6px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message.room-block-end:not([data-server-compact="true"]) {
+    padding-bottom: 6px;
+}
+
+/* --- Tutorial hints and audible notices --- */
+:root .app-container.obsidian-mode:not(.light-mode) .obsidian-log-hint {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    margin: 3px 0;
+    padding: 4px 10px;
+    border-inline-start: 1px solid rgba(185, 144, 76, 0.54);
+    background: rgba(225, 173, 91, 0.085);
+    color: #e0d8ca;
+    opacity: 1;
+    line-height: 1.4;
+    text-shadow: none;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .obsidian-log-hint-label {
+    color: #c9ac7c;
+    font-size: 0.78em;
+    font-weight: 600;
+    opacity: 0.82;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .obsidian-log-hint-line > span {
+    opacity: 0.76;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .obsidian-log-hint-line strong {
+    color: #f7ca7f;
+    font-weight: 700;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message[data-audible-notice] {
+    --message-dim-opacity: 1;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message[data-audible-notice] .message-content,
+:root .app-container.obsidian-mode:not(.light-mode) .message[data-audible-notice] .message-content span {
+    opacity: 1 !important;
+    filter: none;
+}

@@ -12,14 +12,14 @@ export const ChatTranscriptContent: React.FC<ChatTranscriptContentProps> = props
     const transcript = useChatTranscript(props);
     const filterId = React.useId();
     return <div className="chat-transcript-content" ref={transcript.rootRef}>
-        <div className="chat-filter-row">
+        {props.showFilter !== false && <div className="chat-filter-row">
             <label htmlFor={filterId}>Show:</label>
             <select id={filterId} value={chat.filter} onChange={event => chat.setFilter(event.target.value)} aria-label="Filter communications by type">
                 <option value="all">All communications</option>
                 {chat.channels.map(channel => <option key={channel} value={channel}>{channel}</option>)}
             </select>
             <span>{chat.visibleMessages.length}</span>
-        </div>
+        </div>}
         <div className="chat-transcript-scroll" ref={transcript.scrollRef} onScroll={transcript.onScroll} aria-label="Communication history">
             {chat.visibleMessages.length === 0 ? <div className="chat-transcript-empty">No communications of this type.</div>
                 : chat.visibleMessages.map(message => <ChatEntry key={message.id} message={message} triggerParley={event => transcript.reply(message, event)} />)}

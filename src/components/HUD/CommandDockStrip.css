@@ -48,6 +48,7 @@
     background:var(--command-tree-surface);
 }
 .command-dock-input-main.is-inline { display:contents; }
+.command-dock-input-main > .ascii-rule { display:none; }
 .command-dock-input-main .docked-input-form { flex:1 1 0; min-width:0; }
 .command-dock-input-main .docked-input-wrap { min-width:0; }
 .command-dock-controls {

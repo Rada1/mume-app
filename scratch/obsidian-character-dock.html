@@ -1,0 +1,288 @@
+<!-- @file Interactive desktop Obsidian tabbed character dock concept. -->
+<div id="obsidian-dock-study" class="viz-dotted-background">
+  <div class="dock-crop" aria-label="Desktop Obsidian character dock">
+    <div class="dock-map" aria-hidden="true">
+      <span>The Old Forest</span>
+      <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path d="M20 90H120V40H220V90H420V40H520V140H370V190H170V140H20M70 90V140M170 40V90H220M270 90V140H120M320 90V40H420M470 40V140M420 90V140M220 190V140H370V90" />
+        <g></g>
+      </svg>
+    </div>
+
+    <div class="dock-controls">
+      <div class="dock-status" aria-label="Character status">
+        <div class="dock-identity"><strong>Aereth</strong><span>Lv. 24</span></div>
+        <dl class="dock-vitals">
+          <div><dt class="hp">HP</dt><dd>82/105</dd></div>
+          <div><dt class="mana">Mana</dt><dd>56/80</dd></div>
+          <div><dt class="move">Move</dt><dd>91/112</dd></div>
+        </dl>
+      </div>
+      <nav class="dock-views" aria-label="Character views">
+        <button type="button" data-view="Character" aria-controls="obsidian-view-panel" aria-expanded="false"><i data-lucide="user-round" aria-hidden="true"></i>Character</button>
+        <button type="button" data-view="Equipment" aria-controls="obsidian-view-panel" aria-expanded="true"><i data-lucide="shield" aria-hidden="true"></i>Equipment</button>
+        <button type="button" data-view="Inventory" aria-controls="obsidian-view-panel" aria-expanded="false"><i data-lucide="backpack" aria-hidden="true"></i>Inventory</button>
+        <button type="button" data-view="Group" aria-controls="obsidian-view-panel" aria-expanded="false"><i data-lucide="users-round" aria-hidden="true"></i>Group</button>
+      </nav>
+      <section class="dock-panel" id="obsidian-view-panel" aria-labelledby="obsidian-view-title">
+        <div class="dock-panel-top">
+          <div><strong id="obsidian-view-title"></strong><span data-caption></span></div>
+          <button class="dock-close" type="button" aria-label="Close panel">×</button>
+        </div>
+        <div class="dock-panel-body"></div>
+      </section>
+      <section class="dock-item-actions" aria-labelledby="obsidian-actions-title" hidden>
+        <div class="dock-action-heading"><strong id="obsidian-actions-title">Item actions</strong><span data-selected-item></span></div>
+        <div class="dock-action-list" role="group" aria-label="Actions for selected item"></div>
+      </section>
+      <div class="dock-state" role="group" aria-label="Quick settings">
+        <button type="button" data-setting="Stance" aria-controls="obsidian-setting-panel" aria-expanded="false"><span>Stance</span><strong>Standing</strong></button>
+        <button type="button" data-setting="Mood" aria-controls="obsidian-setting-panel" aria-expanded="false"><span>Mood</span><strong>Normal</strong></button>
+        <button type="button" data-setting="Cast Speed" aria-controls="obsidian-setting-panel" aria-expanded="false"><span>Cast Speed</span><strong>Normal</strong></button>
+        <button type="button" data-setting="Alertness" aria-controls="obsidian-setting-panel" aria-expanded="false"><span>Alertness</span><strong>Normal</strong></button>
+        <section id="obsidian-setting-panel" class="dock-setting-panel" aria-label="Setting choices" hidden></section>
+      </div>
+      <div class="dock-composer"><span aria-hidden="true">›</span><span data-command aria-live="polite">Enter command</span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* --- Obsidian product surfaces --- */
+  #obsidian-dock-study {
+    --dock-surface: #141418; --dock-float: #19191f; --dock-hover: #26262e;
+    --dock-text: #e4e4e7; --dock-muted: #a1a1ad; --dock-line: #ffffff16;
+    --dock-blue: #a8c8ff; --dock-active: #202d43;
+    padding: 12px 0;
+  }
+  #obsidian-dock-study [hidden] { display: none !important; }
+  #obsidian-dock-study .dock-crop {
+    position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end;
+    box-sizing: border-box; width: min(100% - 16px, 690px); min-height: 438px; margin: 0 auto;
+    overflow: hidden; color: var(--dock-text); background: #0c0c0f; font: 13px/1.4 system-ui, sans-serif;
+    border: 1px solid #34343c; border-radius: 12px;
+  }
+  #obsidian-dock-study .dock-map { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #111114; }
+  #obsidian-dock-study .dock-map span { display: block; margin: 12px 14px; color: var(--dock-muted); font: 12px ui-monospace, monospace; }
+  #obsidian-dock-study .dock-map svg { width: 100%; height: 255px; opacity: .65; }
+  #obsidian-dock-study .dock-map path { fill: none; stroke: #465247; stroke-width: 2; }
+  #obsidian-dock-study .dock-map rect { fill: #28382d; stroke: #5a6a5b; }
+  #obsidian-dock-study .dock-map rect[data-player] { fill: #263e5b; stroke: var(--dock-blue); }
+  #obsidian-dock-study .dock-controls { position: relative; align-self: end; width: min(64%, 431px); background: var(--dock-surface); border-top: 1px solid var(--dock-line); }
+  #obsidian-dock-study button { border: 0; background: none; color: inherit; font: inherit; }
+  #obsidian-dock-study button:hover { background: var(--dock-hover); }
+  #obsidian-dock-study button:focus-visible { outline: 2px solid var(--dock-blue); outline-offset: -2px; }
+
+  /* --- Status, destinations, and settings --- */
+  #obsidian-dock-study .dock-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 9px 12px; }
+  #obsidian-dock-study .dock-identity { display: flex; align-items: baseline; gap: 7px; }
+  #obsidian-dock-study .dock-identity span { color: var(--dock-muted); font-size: 11px; }
+  #obsidian-dock-study .dock-vitals { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; font: 11px/1.5 ui-monospace, monospace; }
+  #obsidian-dock-study .dock-vitals div { display: flex; gap: 4px; }
+  #obsidian-dock-study .dock-vitals dd { margin: 0; }
+  #obsidian-dock-study .hp { color: #9accaa; }
+  #obsidian-dock-study .mana { color: #b2b5f4; }
+  #obsidian-dock-study .move { color: #d0c18f; }
+  #obsidian-dock-study .dock-views, #obsidian-dock-study .dock-state { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--dock-line); }
+  #obsidian-dock-study .dock-views { padding: 4px; gap: 3px; }
+  #obsidian-dock-study .dock-views button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 4px 2px; border-radius: 5px; font-weight: 500; }
+  #obsidian-dock-study .dock-views svg { width: 15px; height: 15px; color: var(--dock-muted); }
+  #obsidian-dock-study .dock-views [aria-expanded="true"] { color: var(--dock-blue); background: var(--dock-active); box-shadow: inset 0 2px #80a9ee; }
+  #obsidian-dock-study .dock-views [aria-expanded="true"] svg { color: inherit; }
+  #obsidian-dock-study .dock-state { position: relative; background: #101014; }
+  #obsidian-dock-study .dock-state > button { position: relative; display: grid; justify-items: start; gap: 1px; min-height: 43px; padding: 5px 18px 5px 10px; }
+  #obsidian-dock-study .dock-state > button::after { content: ''; position: absolute; top: 17px; right: 8px; width: 5px; height: 5px; border-top: 1px solid var(--dock-muted); border-left: 1px solid var(--dock-muted); transform: rotate(45deg); }
+  #obsidian-dock-study .dock-state > button[aria-expanded="true"] { background: var(--dock-active); }
+  #obsidian-dock-study .dock-state > button span { color: var(--dock-muted); font-size: 11px; }
+  #obsidian-dock-study .dock-state > button strong { font-size: 12px; font-weight: 500; }
+  #obsidian-dock-study .dock-composer { padding: 8px 12px; border-top: 1px solid var(--dock-line); background: #0c0c0f; color: var(--dock-blue); font: 12px/1.5 ui-monospace, monospace; }
+  #obsidian-dock-study [data-command] { margin-left: 6px; color: var(--dock-muted); }
+  #obsidian-dock-study [data-command][data-preview] { color: var(--dock-text); }
+
+  /* --- Docked detail panel and local setting popovers --- */
+  #obsidian-dock-study :is(.dock-panel, .dock-setting-panel, .dock-item-actions) { position: absolute; box-sizing: border-box; background: var(--dock-float); border: 1px solid #3c3c46; border-radius: 8px; box-shadow: 0 10px 26px #000a; }
+  #obsidian-dock-study .dock-panel { bottom: calc(100% + 7px); z-index: 1; left: 6px; right: 6px; min-height: 231px; }
+  #obsidian-dock-study .dock-panel-top { display: flex; align-items: center; justify-content: space-between; min-height: 41px; padding: 0 5px 0 11px; border-bottom: 1px solid var(--dock-line); }
+  #obsidian-dock-study .dock-panel-top strong { font-weight: 600; }
+  #obsidian-dock-study [data-caption] { margin-left: 8px; color: var(--dock-muted); font-size: 11px; }
+  #obsidian-dock-study .dock-close { width: 34px; min-height: 34px; border-radius: 4px; font-size: 20px; }
+  #obsidian-dock-study .dock-panel-body { display: grid; gap: 2px; padding: 4px; }
+  #obsidian-dock-study .dock-row { display: grid; grid-template-columns: minmax(70px, .28fr) 1fr; gap: 8px; align-items: center; min-height: 32px; padding: 3px 8px; text-align: left; }
+  #obsidian-dock-study .dock-row span { color: var(--dock-muted); font-size: 11px; }
+  #obsidian-dock-study .dock-row b { font-weight: 500; }
+  #obsidian-dock-study button.dock-row { width: 100%; border-radius: 4px; }
+  #obsidian-dock-study .dock-row[aria-pressed="true"] { background: var(--dock-active); color: var(--dock-blue); }
+  #obsidian-dock-study .dock-item-actions { bottom: calc(100% + 7px); right: calc(100% + 1px); z-index: 1; width: 170px; }
+  #obsidian-dock-study .dock-action-heading { display: grid; gap: 2px; padding: 8px 9px; border-bottom: 1px solid var(--dock-line); overflow-wrap: anywhere; }
+  #obsidian-dock-study .dock-action-heading span { color: var(--dock-muted); font-size: 11px; }
+  #obsidian-dock-study .dock-action-list { display: grid; gap: 3px; padding: 4px; }
+  #obsidian-dock-study .dock-item-actions button { min-height: 32px; padding: 4px 7px; border-radius: 4px; background: #25252d; text-align: left; }
+  #obsidian-dock-study .dock-item-actions button:hover { background: #333340; }
+  #obsidian-dock-study .dock-setting-panel { bottom: calc(100% + 4px); left: clamp(4px, var(--setting-start), 100% - var(--setting-width) - 4px); z-index: 2; width: var(--setting-width); padding: 4px; }
+  #obsidian-dock-study .dock-setting-panel strong { display: block; padding: 5px 6px; color: var(--dock-muted); font-size: 11px; font-weight: 500; }
+  #obsidian-dock-study .dock-option { display: block; width: 100%; min-height: 29px; padding: 3px 6px; text-align: left; border-radius: 4px; }
+  #obsidian-dock-study .dock-option[aria-pressed="true"] { color: var(--dock-blue); background: var(--dock-active); }
+
+  @media (max-width: 570px) {
+    #obsidian-dock-study .dock-controls { width: 100%; }
+    #obsidian-dock-study .dock-panel { left: 36%; }
+    #obsidian-dock-study .dock-item-actions { left: 6px; right: calc(64% + 7px); width: auto; }
+    #obsidian-dock-study .dock-row { grid-template-columns: minmax(39px, .34fr) 1fr; gap: 4px; padding-inline: 5px; }
+  }
+  @media (max-width: 460px) {
+    #obsidian-dock-study .dock-crop { min-height: 468px; }
+    #obsidian-dock-study .dock-views svg { display: none; }
+    #obsidian-dock-study .dock-state > button { padding-inline: 6px 14px; }
+    #obsidian-dock-study .dock-state > button::after { right: 4px; }
+  }
+  @media (pointer: coarse) {
+    #obsidian-dock-study button { min-height: 44px !important; }
+    #obsidian-dock-study .dock-crop { min-height: 537px; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('obsidian-dock-study');
+    const panel = root.querySelector('.dock-panel');
+    const body = panel.querySelector('.dock-panel-body');
+    const actions = root.querySelector('.dock-item-actions');
+    const actionList = actions.querySelector('.dock-action-list');
+    const command = root.querySelector('[data-command]');
+    const quick = root.querySelector('.dock-setting-panel');
+    const views = [...root.querySelectorAll('[data-view]')];
+    const settings = [...root.querySelectorAll('[data-setting]')];
+    const equipment = [['Wielded', 'A finely balanced longsword', 'longsword'], ['Body', 'A soft leather jerkin', 'jerkin'], ['Held', 'A wooden shield', 'shield'], ['Feet', 'A pair of leather boots', 'boots']];
+    const inventory = [['Container', 'A leather backpack', 'backpack'], ['Food', 'Two waybreads', 'waybread'], ['Drink', 'A water skin', 'skin'], ['Light', 'A brass lantern', 'lantern']];
+    const data = {
+      Character: { caption: 'Sindarin Ranger', rows: [['Gold', '46'], ['Session XP', '+1,420'], ['Conditions', 'None'], ['Wimpy', '20 HP']] },
+      Equipment: { caption: 'Wielded and worn', rows: equipment, verbs: ['Examine', 'Remove'] },
+      Inventory: { caption: 'Carried items', rows: inventory, verbs: ['Examine', 'Drop'] },
+      Group: { caption: '2 members', rows: [['You', 'Aereth'], ['Healthy', 'Nimloth']] },
+    };
+    const options = {
+      Stance: ['Standing', 'Sitting', 'Resting', 'Sleeping'],
+      Mood: ['Wimpy', 'Normal', 'Aggressive', 'Berserk'],
+      'Cast Speed': ['Quick', 'Fast', 'Normal', 'Slow', 'Thorough'],
+      Alertness: ['Normal', 'Alert', 'Very alert'],
+    };
+    const rooms = [[20,90],[70,90],[120,90],[120,40],[170,40],[220,40],[170,90],[220,90],[270,90],[320,90],[370,90],[420,90],[320,40],[370,40],[420,40],[470,40],[520,40],[520,140],[470,140],[420,140],[370,140],[320,140],[270,140],[220,140],[170,140],[120,140],[70,140],[20,140],[170,190],[220,190],[270,190],[320,190],[370,190]];
+    const roomLayer = root.querySelector('.dock-map g');
+    for (const [x, y] of rooms) {
+      const room = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      for (const [name, value] of Object.entries({ x: x - 8, y: y - 7, width: 16, height: 14, rx: 2 })) room.setAttribute(name, value);
+      room.toggleAttribute('data-player', x === 170 && y === 40);
+      roomLayer.append(room);
+    }
+
+    let currentView = views[1];
+    let activeSetting = null;
+    const itemSelections = { Equipment: 0, Inventory: 0 };
+
+    function preview(value) {
+      command.toggleAttribute('data-preview', Boolean(value));
+      command.textContent = value ? `Preview: ${value}` : 'Enter command';
+    }
+
+    function selectItem(name, index) {
+      itemSelections[name] = index;
+      const view = data[name];
+      const [, item, selector] = view.rows[index];
+      [...body.children].forEach((row, position) => row.setAttribute('aria-pressed', String(position === index)));
+      actions.querySelector('[data-selected-item]').textContent = item;
+      actionList.setAttribute('aria-label', `Actions for ${item}`);
+      actionList.replaceChildren(...view.verbs.map(verb => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = verb;
+        button.addEventListener('click', () => preview(`${verb.toLowerCase()} ${selector}`));
+        return button;
+      }));
+      preview();
+    }
+
+    function showView(button) {
+      currentView = button;
+      panel.hidden = !button;
+      actions.hidden = !button || !data[button.dataset.view].verbs;
+      views.forEach(tab => tab.setAttribute('aria-expanded', String(tab === button)));
+      preview();
+      if (!button) return;
+      const name = button.dataset.view;
+      const view = data[name];
+      panel.querySelector('#obsidian-view-title').textContent = name;
+      panel.querySelector('[data-caption]').textContent = view.caption;
+      body.replaceChildren(...view.rows.map(([label, value], index) => {
+        const row = document.createElement(view.verbs ? 'button' : 'div');
+        row.className = 'dock-row';
+        const key = document.createElement('span');
+        const content = document.createElement('b');
+        key.textContent = label;
+        content.textContent = value;
+        row.append(key, content);
+        if (view.verbs) {
+          row.type = 'button';
+          row.addEventListener('click', () => selectItem(name, index));
+        }
+        return row;
+      }));
+      if (view.verbs) selectItem(name, itemSelections[name]);
+    }
+
+    function dismissSetting(restoreFocus = false) {
+      if (!activeSetting) return;
+      activeSetting.setAttribute('aria-expanded', 'false');
+      quick.hidden = true;
+      if (restoreFocus) activeSetting.focus();
+      activeSetting = null;
+    }
+
+    function showSetting(button, index) {
+      const wasOpen = activeSetting === button;
+      dismissSetting();
+      if (wasOpen) return;
+      activeSetting = button;
+      const name = button.dataset.setting;
+      const currentValue = button.querySelector('strong');
+      const title = document.createElement('strong');
+      title.textContent = name;
+      quick.setAttribute('aria-label', `${name} choices`);
+      quick.style.setProperty('--setting-start', `${index * 25}%`);
+      quick.style.setProperty('--setting-width', 'max(112px, 25%)');
+      quick.replaceChildren(title, ...options[name].map(value => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'dock-option';
+        option.textContent = value;
+        option.setAttribute('aria-pressed', String(value === currentValue.textContent));
+        option.addEventListener('click', () => {
+          currentValue.textContent = value;
+          dismissSetting(true);
+        });
+        return option;
+      }));
+      quick.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      quick.querySelector('[aria-pressed="true"]').focus();
+    }
+
+    views.forEach(button => button.addEventListener('click', () => showView(currentView === button ? null : button)));
+    settings.forEach((button, index) => button.addEventListener('click', () => showSetting(button, index)));
+    panel.querySelector('.dock-close').addEventListener('click', () => {
+      currentView.focus();
+      showView(null);
+    });
+    root.addEventListener('click', event => {
+      if (!event.target.closest('[data-setting], .dock-setting-panel')) dismissSetting();
+    });
+    root.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (activeSetting) dismissSetting(true);
+      else if (currentView) {
+        currentView.focus();
+        showView(null);
+      }
+    });
+    showView(currentView);
+  })();
+</script>

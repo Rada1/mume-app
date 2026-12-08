@@ -3,14 +3,54 @@ import { useCallback, useEffect, useRef } from 'react';
 import { InteractionDeps } from '../useInteractionHandlers';
 import { EntityCapability } from '../../types';
 import { getButtonCommand } from '../../utils/buttonUtils';
-import { formatMumeTarget, formatNpcKeywordTarget, sanitizeGameTarget, isInsideRoomDescription } from '../../utils/gameUtils';
+import { extractMumeKeyword, formatMumeTarget, formatNpcKeywordTarget, sanitizeGameTarget, isInsideRoomDescription } from '../../utils/gameUtils';
 import { getEffectiveKeyword } from '../../utils/keywordUtils';
-import { canSetTargetChipFromCategory, getInlineCategoryAxes, normalizeInlineCategoryId } from '../../utils/inlineCategoryAxes';
+import { getInlineCategoryAxes, normalizeInlineCategoryId } from '../../utils/inlineCategoryAxes';
 import { useUIStore } from '../../stores/useUIStore';
 import { useAccountTargetStore } from '../../stores/useAccountTargetStore';
 import { useCommandPanelStore } from '../../stores/useCommandPanelStore';
 import { handleLogHelpClick } from '../../utils/logHelpUtils';
 import { getCorpseLogTarget } from '../../objects/corpseLogTarget';
+import { getCorpseCommandKeyword } from '../../objects/objectTargetModel';
+
+const getDuplicateCorpseOrdinal = (targetEl: HTMLElement, displayName: string): number | undefined => {
+    const targetKeyword = getCorpseCommandKeyword(displayName);
+    const message = targetEl.closest<HTMLElement>('.message');
+    const log = message?.closest<HTMLElement>('.message-log');
+    if (!message || !log) return undefined;
+    const messages = Array.from(log.querySelectorAll<HTMLElement>('.message'));
+    const targetIndex = messages.indexOf(message);
+    if (targetIndex < 0) return undefined;
+    let startIndex = targetIndex;
+    while (startIndex > 0 && !messages[startIndex].classList.contains('is-room-name')) startIndex -= 1;
+    const matching: HTMLElement[] = [];
+    for (let index = startIndex; index <= targetIndex; index += 1) {
+        for (const inline of Array.from(messages[index].querySelectorAll<HTMLElement>('.inline-btn'))) {
+            if (!/\bcorpse\b/i.test(inline.innerText)) continue;
+            if (getCorpseCommandKeyword(inline.innerText) === targetKeyword) matching.push(inline);
+        }
+    }
+    if (matching.length < 2) return undefined;
+    const occurrence = matching.indexOf(targetEl);
+    return occurrence >= 0 ? occurrence + 1 : undefined;
+};
+
+const getLogContainerParent = (targetEl: HTMLElement): string | undefined => {
+    const message = targetEl.closest<HTMLElement>('.message');
+    const log = message?.closest<HTMLElement>('.message-log');
+    if (!message || !log) return undefined;
+    const messages = Array.from(log.querySelectorAll<HTMLElement>('.message'));
+    const targetIndex = messages.indexOf(message);
+    if (targetIndex < 0) return undefined;
+    for (let index = targetIndex - 1; index >= Math.max(0, targetIndex - 50); index -= 1) {
+        const previous = messages[index];
+        const text = previous.innerText.replace(/[\u001b\x1b]\[[0-9;]*[a-zA-Z]/g, '').replace(/\s+/g, ' ').trim();
+        const match = text.match(/^In your (.+?) \((?:in inventory|worn on [^)]+)\):$/i);
+        if (match) return extractMumeKeyword(match[1]);
+        if (previous.classList.contains('is-room-name') || previous.classList.contains('user')) break;
+    }
+    return undefined;
+};
 
 const isLogBlankTapTarget = (target: EventTarget | null): boolean => {
     if (!(target instanceof HTMLElement)) return false;
@@ -30,7 +70,7 @@ const stripAnsiCodes = (text: string): string => text.replace(/[\u001b\x1b\u2190
 
 export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.MutableRefObject<boolean>, longPressJustFiredRef?: React.MutableRefObject<boolean>, heldBtnFiredRef?: React.MutableRefObject<boolean>) => {
     const {
-        executeCommand, setInput, setTarget, triggerHaptic, btn, joystick, target,
+        executeCommand, setInput, setTarget, triggerHaptic, btn, joystick, target, parley, setParley,
         setPopoverState, popoverState, viewport, ui, heldButton, heldButtonRef, setHeldButton,
         isTrackpadModifierActive, keywordOverrides, lastCommandContextRef,
         entities, selectedObjectIds, toggleObjectSelection, clearObjectSelection,
@@ -121,8 +161,24 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
             return;
         }
 
+        const mumeLinkEl = (e.target instanceof HTMLElement)
+            ? e.target.closest('a.mume-link') as HTMLAnchorElement | null
+            : (e.target as any)?.parentElement?.closest?.('a.mume-link') as HTMLAnchorElement | null;
+        if (mumeLinkEl) {
+            const helpTopic = mumeLinkEl.getAttribute('data-help-topic');
+            const isPlainLeftClick = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+            e.stopPropagation();
+            if (helpTopic && isPlainLeftClick) {
+                e.preventDefault();
+                if (isSoundEnabled) playClickSound();
+                if (viewport.isMobile) triggerHaptic(20);
+                executeCommand(`help ${helpTopic}`);
+            }
+            return;
+        }
+
         const targetEl = (e.target instanceof HTMLElement) ? e.target.closest('.inline-btn') as HTMLElement : (e.target as any)?.parentElement?.closest('.inline-btn') as HTMLElement;
-        const isRoomDesc = isInsideRoomDescription(targetEl);
+        const isRoomDesc = !targetEl?.classList.contains('room-name-inline') && isInsideRoomDescription(targetEl);
 
         // Close shop panel if open when tapping log background (not on an inline button)
         if (useUIStore.getState().isShopOpen && !targetEl) {
@@ -150,6 +206,9 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
                 clearObjectSelection();
                 setPopoverState(null);
                 useAccountTargetStore.getState().closeMenu();
+                if (viewport.isMobile && viewport.isLandscape && (parley?.active || parley?.mode === 'parley')) {
+                    setParley(current => ({ ...current, active: false, mode: 'command', command: 'none', target: null, message: '' }));
+                }
                 lastLogClickRef.current = now;
                 return;
             }
@@ -211,13 +270,21 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
         const fromDrawerStr = targetEl.getAttribute('data-from-drawer');
         const fromDrawer = fromDrawerStr === 'true';
         const rawCategory = targetEl.getAttribute('data-category');
-        const parentNoun = targetEl.getAttribute('data-parent-noun') || undefined;
+        const explicitParentNoun = targetEl.getAttribute('data-parent-noun') || undefined;
+        const hasDoorAttr = targetEl.getAttribute('data-has-door');
+        const isClosedAttr = targetEl.getAttribute('data-exit-closed');
+        const hasDoor = hasDoorAttr === 'true' ? true : hasDoorAttr === 'false' ? false : undefined;
+        const isClosed = isClosedAttr === 'true' ? true : isClosedAttr === 'false' ? false : undefined;
         const menuDisplay = targetEl.getAttribute('data-menu-display') as 'dial' | 'list' || undefined;
         const rawContextStr = context || targetEl.innerText.trim();
         const effectiveContextStr = rawContextStr && keywordOverridesRef.current[rawContextStr] ? keywordOverridesRef.current[rawContextStr] : rawContextStr;
         const displayName = stripAnsiCodes(targetEl.innerText.trim() || rawContextStr);
-        const corpse = getCorpseLogTarget(displayName, effectiveContextStr, rawCategory || cmd);
-        const category = corpse?.category || rawCategory;
+        const corpseOrdinal = getDuplicateCorpseOrdinal(targetEl, displayName);
+        const corpse = getCorpseLogTarget(displayName, effectiveContextStr, rawCategory || cmd, corpseOrdinal);
+        const inferredParentNoun = explicitParentNoun || (getInlineCategoryAxes(rawCategory || cmd).isObject
+            ? getLogContainerParent(targetEl) : undefined);
+        const parentNoun = explicitParentNoun || inferredParentNoun;
+        const category = corpse?.category || (inferredParentNoun && !explicitParentNoun ? 'cat-container-item' : rawCategory);
         const categoryAxes = getInlineCategoryAxes(category || cmd);
         const contextStr = corpse?.context || formatMumeTarget(effectiveContextStr) || effectiveContextStr;
 
@@ -315,10 +382,10 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
         // --- First tap: select a targetable entity ---
         const tapAxes = getInlineCategoryAxes(category);
         const isEntityTap =
-            isTargetableInline &&
+            (isTargetableInline || tapAxes.isObject) &&
             entityId &&
             action === 'menu' &&
-            tapAxes.isTargetable &&
+            (tapAxes.isTargetable || tapAxes.isObject) &&
             !isLong &&
             !isMod;
         if (isEntityTap) {
@@ -334,11 +401,6 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
                 return;
             }
 
-            // Match room-picker targeting, including repeated taps on the selected entity.
-            if (canSetTargetChipFromCategory(category) && tapAxes.location === 'room' && contextStr) {
-                setTarget(contextStr);
-            }
-
             // A target tap opens the mobile command panel without bringing up the soft keyboard.
             if (viewport.isMobile) {
                 const activeElement = document.activeElement;
@@ -351,12 +413,12 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
             const accentColor = getComputedStyle(targetEl).color || glowColor || targetEl.style.color || undefined;
             const isAlreadySelected = shopStore.selectedTarget?.id === entityId;
             const isSameOpenMenu = isAlreadySelected && popoverState?.entityId === entityId;
-            if (isSameOpenMenu && viewport.isMobile) {
+            if (isSameOpenMenu && viewport.isMobile && !tapAxes.isObject) {
                 setPopoverState(null);
                 triggerHaptic(10);
                 return;
             }
-            if (!isAlreadySelected) {
+            if (!isAlreadySelected || tapAxes.isObject) {
                 toggleObjectSelection({
                     id: entityId,
                     setId: cmd || undefined,
@@ -368,6 +430,10 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
                     menuDisplay,
                     parentNoun,
                 });
+            }
+            if (tapAxes.isObject && !useUIStore.getState().selectedObjects.length) {
+                setPopoverState(null);
+                return;
             }
             const rect = targetEl.getBoundingClientRect();
             const sourceRect = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
@@ -386,6 +452,8 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
                 accentColor,
                 preferSide: 'top',
                 parentNoun,
+                hasDoor,
+                isClosed,
                 isRoomDescription: isRoomDesc,
                 ...getInspectState()
             });
@@ -481,7 +549,7 @@ export const useLogClicks = (deps: InteractionDeps, lookModFiredRef: React.Mutab
             accountStageRef.current = stage;
             setAccountState(prev => ({ ...prev, stage }));
         }
-    }, [handleLogDoubleClick, viewport.isMobile, heldButton, executeCommand, setHeldButton, triggerHaptic, setPopoverState, setInput, setTarget, ui.mapExpanded, entities, btn, joystick, target, lastCommandContextRef, selectedObjectIds, toggleObjectSelection, clearObjectSelection, isSoundEnabled, playClickSound, playEffect, lookModFiredRef, initAudio, setAccountState, accountStageRef]);
+    }, [handleLogDoubleClick, viewport.isMobile, viewport.isLandscape, heldButton, executeCommand, setHeldButton, triggerHaptic, setPopoverState, setInput, setTarget, setParley, parley, ui.mapExpanded, entities, btn, joystick, target, lastCommandContextRef, selectedObjectIds, toggleObjectSelection, clearObjectSelection, isSoundEnabled, playClickSound, playEffect, lookModFiredRef, initAudio, setAccountState, accountStageRef]);
 
     return { handleLogClick, handleLogDoubleClick };
 };

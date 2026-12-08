@@ -1,6 +1,6 @@
 /** @file PopoverManager.tsx — Hosts specialized and mobile action popovers. */
 import React, { useLayoutEffect } from 'react';
-import { isDesktopTargetWorkspaceRequest } from '../../utils/popoverPanelUtils';
+import { isCatalogInlineMenu, isDesktopTargetWorkspaceRequest, isInlineActionPopover } from '../../utils/popoverPanelUtils';
 import { createPortal } from 'react-dom';
 import { CharacterInfo, CustomButton, CustomTraitConfig, PopoverState, DrawerLine, GroupMember, PracticeData, GmcpOccupant } from '../../types';
 import type { SelectedTargetInfo } from '../../stores/useUIStore';
@@ -100,7 +100,7 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
     const isMobileCommandPanelOpen = useCommandPanelStore(state => state.isMobileGuideOpen);
     const isCommandPanelContext = [parentPopoverState, localState].some(state =>
         state?.commandPanelCapture || state?.entityId === 'command-panel-room' || state?.entityId === 'command-panel-self');
-    const isEntityMenu = !!parentPopoverState?.entityId &&
+    const isEntityMenu = !!parentPopoverState?.entityId && !isCatalogInlineMenu(parentPopoverState) &&
         !isCommandPanelContext &&
         (!parentPopoverState.type || parentPopoverState.type === 'menu') && parentPopoverState.menuDisplay !== 'dial';
     const isDesktopEntityMenu = !isMobile && isEntityMenu;
@@ -111,9 +111,9 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
     const isMobileCommandPanelMenu = isMobileEntityMenu && !isReadabilityMode;
 
     React.useEffect(() => {
-        if (isDesktopEntityMenu && !isWorkspaceMenu) openCommandPanel(true);
+        if (isDesktopEntityMenu && !isWorkspaceMenu && !isInlineActionPopover(parentPopoverState)) openCommandPanel(true);
         if (isMobileEntityMenu && !isMobileCommandPanelOpen) openMobileCommandPanel(true);
-    }, [isDesktopEntityMenu, isWorkspaceMenu, isMobileEntityMenu, isMobileCommandPanelOpen, openCommandPanel, openMobileCommandPanel]);
+    }, [isDesktopEntityMenu, isWorkspaceMenu, isMobileEntityMenu, isMobileCommandPanelOpen, openCommandPanel, openMobileCommandPanel, parentPopoverState]);
 
     React.useEffect(() => {
         if (parentPopoverState) {
@@ -145,10 +145,13 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
     const isDesktopEntityPopover = !isMobile && !isCommandPanelContext && !!popoverState?.entityId &&
         (!popoverState.type || popoverState.type === 'menu') && popoverState.menuDisplay !== 'dial';
     const isDesktopInlineMenu = isDesktopEntityPopover && !!popoverState?.sourceRect;
+    const mobilePredictionActionSlot = (isInlineActionPopover(parentPopoverState) || isCatalogInlineMenu(parentPopoverState)) && typeof document !== 'undefined'
+        ? document.getElementById(isMobile ? 'mobile-terminal-inline-actions-slot' : 'desktop-terminal-inline-actions-slot')
+        : null;
     const inlineActionsSlot = isDesktopInlineMenu && typeof document !== 'undefined'
         ? document.getElementById('client-panel-inline-actions-slot')
         : null;
-    const mobileReadabilityActionsSlot = isMobileReadabilityInlineMenu && typeof document !== 'undefined'
+    const mobileReadabilityActionsSlot = isMobileReadabilityInlineMenu && !mobilePredictionActionSlot && typeof document !== 'undefined'
         ? document.getElementById('command-dock-menu')
         : null;
     useLayoutEffect(() => {
@@ -175,7 +178,7 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
     }, [popoverState?.entityId]);
 
     useLayoutEffect(() => {
-        if (popoverState && !isMobileCommandPanelMenu && !isMobileReadabilityInlineMenu && !inlineActionsSlot
+        if (popoverState && !mobilePredictionActionSlot && !isMobileCommandPanelMenu && !isMobileReadabilityInlineMenu && !inlineActionsSlot
             && !mobileReadabilityActionsSlot
             && popoverState.type !== 'help-card' && popoverRef.current) {
             const el = popoverRef.current;
@@ -266,7 +269,7 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
             };
         }
         return undefined;
-    }, [popoverState, popoverRef, isMobileCommandPanelMenu, isMobileReadabilityInlineMenu, inlineActionsSlot, mobileReadabilityActionsSlot]);
+    }, [popoverState, popoverRef, isMobileCommandPanelMenu, isMobileReadabilityInlineMenu, inlineActionsSlot, mobileReadabilityActionsSlot, mobilePredictionActionSlot]);
 
     const lastHoveredIndex = React.useRef<number | null>(null);
     const scrollIntervalRef = React.useRef<number | null>(null);
@@ -429,7 +432,8 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
         };
     }, [popoverState, isDesktopEntityPopover, isMobileEntityMenu, triggerHaptic, setPopoverState]);
 
-    if (!popoverState || isMobileCommandPanelMenu || isDesktopTargetWorkspaceRequest(popoverState)) return null;
+    if (!popoverState || isMobileCommandPanelMenu || isDesktopTargetWorkspaceRequest(popoverState) ||
+        (isMobile && mobilePredictionActionSlot && isCatalogInlineMenu(parentPopoverState))) return null;
     console.log('[PopoverManager] Current state:', { type: popoverState.type, setId: popoverState.setId, context: popoverState.context, direction: popoverState.direction });
 
     const detectedCatId = normalizeInlineCategoryId(popoverState.category || popoverState.setId);
@@ -536,10 +540,11 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
     const isParleyType = popoverState.type === 'select-parley-command' || popoverState.type === 'select-parley-target';
     const isAnchoredDropdown = !!popoverState.sourceRect && !isParleyType && popoverState.type !== 'menu' && popoverState.type !== undefined;
     const popoverMenu = (
-        <div className={`popover-menu${isParleyType ? ' parley-dropdown' : ''}${isAnchoredDropdown ? ' inline-dropdown' : ''}${isMobileReadabilityInlineMenu ? ' readability-inline-actions' : ''}${isClosing || (isMobileReadabilityInlineMenu && !isInlineEntityMenuState(parentPopoverState)) ? ' closing' : ''}${hasCapturedDetails ? ' popover-captured-wide' : ''}`} ref={popoverRef} style={{
-            position: 'fixed',
-            left: popoverState.x,
-            top: popoverState.sourceRect ? undefined : popoverState.y,
+        <div className={`popover-menu${isParleyType ? ' parley-dropdown' : ''}${isAnchoredDropdown ? ' inline-dropdown' : ''}${mobilePredictionActionSlot ? ' mobile-prediction-inline-actions' : ''}${isMobileReadabilityInlineMenu ? ' readability-inline-actions' : ''}${isClosing || (isMobileReadabilityInlineMenu && !isInlineEntityMenuState(parentPopoverState)) ? ' closing' : ''}${hasCapturedDetails ? ' popover-captured-wide' : ''}`} ref={popoverRef} style={{
+            position: mobilePredictionActionSlot ? 'static' : 'fixed',
+            left: mobilePredictionActionSlot ? undefined : popoverState.x,
+            top: mobilePredictionActionSlot ? undefined : popoverState.sourceRect ? undefined : popoverState.y,
+            width: mobilePredictionActionSlot ? '100%' : undefined,
             zIndex: isMobile && isReadabilityMode ? 2147483647 : 70000,
             '--accent': themeColor || 'var(--set-accent, var(--accent))'
         } as any}>
@@ -627,6 +632,7 @@ export const PopoverManager: React.FC<PopoverManagerProps> = ({
         </div>
     );
     if (isCommandPanelContext) return null;
+    if (mobilePredictionActionSlot) return createPortal(popoverMenu, mobilePredictionActionSlot);
     if (mobileReadabilityActionsSlot) return createPortal(popoverMenu, mobileReadabilityActionsSlot);
     return inlineActionsSlot ? createPortal(popoverMenu, inlineActionsSlot) : popoverMenu;
 };

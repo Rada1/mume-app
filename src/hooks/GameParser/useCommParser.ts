@@ -31,6 +31,9 @@ const stripStatusTags = (text: string): string => text
     .replace(/<\/?status(?:\s+[^>]*)?>/gi, '')
     .replace(/&lt;\/?status(?:\s+[^&]*?)?&gt;/gi, '');
 
+// The server puts the recipient in a character element before the quoted tell.
+const taggedTellRecipient = /^(?:\x1b\[[0-9;]*m|\s)*(?:<|&lt;)(character|player)(?:\s+[^>]*?)?(?:>|&gt;)(.+?)(?:<\/|&lt;\/)\1(?:>|&gt;)\s*[:,]?\s*/i;
+
 export function useCommParser(deps: CommParserDeps) {
     const parseComm = useCallback((line: string, _textOnly: string, _lower: string) => {
         let replyTarget: string | undefined;
@@ -147,7 +150,13 @@ export function useCommParser(deps: CommParserDeps) {
             const commTags = ['tell', 'say', 'narrate', 'shout', 'yell', 'song', 'sing', 'pray', 'whisper', 'social', 'emote'];
             const tagPattern = commTags.join('|');
             const tagMatch = line.match(new RegExp(`(?:<|&lt;)(${tagPattern})(?:\\s+[^>]*?)?(?:>|&gt;)([\\s\\S]*?)(?:<\\/|&lt;\\/)\\1(?:>|&gt;)`, 'i'));
-            if (!tagMatch) return false;
+            if (!tagMatch) {
+                if (/(?:<|&lt;)(?:social|emote)(?:\s+[^>]*?)?(?:>|&gt;)/i.test(line)) {
+                    isSocial = true;
+                    return true;
+                }
+                return false;
+            }
 
             const tag = tagMatch[1].toLowerCase();
             const innerRaw = tagMatch[2];
@@ -173,12 +182,17 @@ export function useCommParser(deps: CommParserDeps) {
                 const rawTextStart = textIndexToRawIndex(innerRaw, textStart);
                 const rawActionIndex = tagMatch.index + tagMatch[0].indexOf(actionMatch[2]);
                 const rawInnerIndex = tagMatch[0].indexOf(innerRaw);
-                const rawBodyIndex = tagMatch.index + rawInnerIndex + rawTextStart;
+                const rawBody = innerRaw.substring(rawTextStart);
+                const isOutgoingTell = tag === 'tell' && /^you$/i.test(actionMatch[1]) && /^tell$/i.test(actionMatch[2]);
+                const recipientMarkup = isOutgoingTell ? rawBody.match(taggedTellRecipient) : null;
+                const recipient = recipientMarkup ? stripMarkup(recipientMarkup[2]).trim() : '';
+                const recipientLength = recipient && recipientMarkup ? recipientMarkup[0].length : 0;
+                const rawBodyIndex = tagMatch.index + rawInnerIndex + rawTextStart + recipientLength;
 
-                replyTarget = actionMatch[1].trim();
+                replyTarget = recipient || actionMatch[1].trim();
                 commSender = sanitizeExtractedText(innerRaw.substring(0, rawActionStart)).trim();
-                commAction = actionMatch[2];
-                const bodyText = sanitizeExtractedText(innerRaw.substring(rawTextStart)).trim();
+                commAction = recipient ? `${actionMatch[2]} ${recipient}` : actionMatch[2];
+                const bodyText = sanitizeExtractedText(rawBody.substring(recipientLength)).trim();
                 commText = `${extractActiveForegroundAtRawIndex(rawBodyIndex) || ''}${bodyText}`;
                 commColor = extractColorAtRawIndex(rawActionIndex >= tagMatch.index ? rawActionIndex : line.length) || extractColorAtRawIndex(line.length);
                 if (!commColor) {
@@ -201,7 +215,36 @@ export function useCommParser(deps: CommParserDeps) {
             return true;
         };
 
-        parseXmlComm();
+        const parseUntaggedSay = () => {
+            const plain = stripMarkup(line);
+            const leadingOffset = plain.search(/\S/);
+            if (leadingOffset === -1) return false;
+            const trimmed = plain.substring(leadingOffset).trim();
+            // MUME say lines always quote speech in single quotes (e.g. "Bokéh (lead) says 'hi'").
+            // Exclude prose sentences starting with articles/pronouns unless XML-tagged.
+            const sayMatch = trimmed.match(/^(.+?)\s+(says?(?:\s+in\s+[a-zA-Z'-]+)?)\s*[:,]?\s*('[\s\S]+')$/);
+            if (!sayMatch) return false;
+            const speaker = sayMatch[1].trim();
+            if (/^(?:a|an|the|he|she|it|this|that|these|those|there|someone|something)\b/i.test(speaker)) return false;
+
+            const actionStart = leadingOffset + trimmed.indexOf(sayMatch[2], sayMatch[1].length);
+            const textStart = leadingOffset + sayMatch[0].length - sayMatch[3].length;
+            const rawActionStart = textIndexToRawIndex(line, actionStart);
+            const rawTextStart = textIndexToRawIndex(line, textStart);
+
+            replyCommand = 'say';
+            replyTarget = speaker.replace(/\s*\([^)]*\)\s*$/, '').trim() || speaker;
+            commSender = sanitizeExtractedText(line.substring(0, rawActionStart)).trim();
+            commAction = sayMatch[2];
+            const bodyText = sanitizeExtractedText(line.substring(rawTextStart)).trim();
+            commText = `${extractActiveForegroundAtRawIndex(rawTextStart) || ''}${bodyText}`;
+            commColor = extractColorAtRawIndex(rawActionStart) || FALLBACK_COMM_COLORS.say;
+            return true;
+        };
+
+        if (!parseXmlComm()) {
+            parseUntaggedSay();
+        }
         if (commText) commText = stripStatusTags(commText);
 
         // Social/emote tags are game output, not conversations. Keep isSocial

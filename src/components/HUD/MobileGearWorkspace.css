@@ -1,0 +1,22 @@
+/** @file MobileGearWorkspace.css - Two mobile gear lanes and floating actions. */
+/* --- Gear lanes --- */
+.mobile-gear-breadcrumb { flex: none; padding: 6px; border-bottom: 1px solid var(--retro-palette-edge, #334451); white-space: nowrap; overflow-x: auto; }
+.mobile-gear-breadcrumb button, .mobile-gear-more { color: inherit; font: inherit; background: transparent; border: 0; }
+.mobile-gear-list { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.mobile-gear-row { display: flex; border-bottom: 1px solid var(--retro-palette-edge, #334451); }
+.mobile-gear-row.is-selected { background: var(--command-tree-selected, #304757); }
+.mobile-gear-empty-slot { display: block; min-height: 40px; box-sizing: border-box; padding: 6px; color: var(--text-dim, #9eabb4); }
+.mobile-gear-item { flex: 1; min-width: 0; min-height: 40px; padding: 6px; color: inherit; font: inherit; text-align: left; background: transparent; border: 0; overflow-wrap: anywhere; }
+.mobile-gear-more { min-width: 40px; }
+.mobile-gear-slot { color: var(--text-dim, #9eabb4); }
+.mobile-gear-inventory { border-right: 1px solid var(--retro-palette-edge, #334451); }
+/* --- Item action popover --- */
+.mobile-gear-popover-backdrop { position: fixed; inset: 0; z-index: 2147483002; }
+.mobile-gear-popover { position: fixed; width: min(212px, calc(100vw - 16px)); overflow-y: auto; background: var(--command-tree-surface-raised, var(--retro-bg, #17242e)); color: var(--text-primary, #d4dce3); border: 1px solid var(--retro-palette-edge, #334451); box-shadow: 0 6px 16px #0008; font: inherit; }
+.mobile-gear-popover-actions { display: flex; flex-direction: column; }
+.mobile-gear-popover .command-tree-row { display: block; box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--retro-palette-edge, #334451); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mobile-gear-popover .command-tree-row:is(:hover, :focus-visible) { background: var(--command-tree-selected, #304757); }
+/* --- Multi-item actions --- */
+.mobile-gear-selection-actions { display:flex; flex:none; align-items:stretch; gap:4px; overflow-x:auto; border-top:1px solid var(--retro-palette-edge,#334451); }
+.mobile-gear-selection-actions > button, .mobile-gear-selection-actions .command-tree-row { min-height:40px; padding:6px 10px; border:0; background:transparent; color:inherit; font:inherit; white-space:nowrap; }
+.mobile-gear-selection-actions > span { padding:10px; white-space:nowrap; }

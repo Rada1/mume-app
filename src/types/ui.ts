@@ -30,6 +30,7 @@ export interface QuickButton {
     id: string;
     label: string;
     command: string;
+    color?: string;
 }
 export type ActionType = 'command' | 'menu' | 'nav' | 'select-assign' | 'select-recipient' | 'select-container' | 'assign' | 'historical' | 'preload' | 'show' | 'modifier';
 export type ObjectDragRow = 'inventory' | 'worn' | 'room';
@@ -85,7 +86,12 @@ export interface PopoverState {
     keyword?: string; // Resolved command keyword shown separately from displayName
     entityId?: string; // Unique registry ID
     commandPanelCapture?: boolean; // Capture Details without opening an inline entity menu
+    sceneInlineTarget?: string; // Room key for the target popover owned by the MUME 2.0 scene
+    sceneSelfState?: 'stance' | 'sleep' | 'casting' | 'sneak';
+    sceneInspectionCommand?: string;
     hasDoor?: boolean; // Door metadata for a selected room exit
+    isClosed?: boolean; // Closed door metadata for a selected room exit
+    isLocked?: boolean; // Locked door metadata for a selected room exit
     parentNoun?: string; // For things like "Orc corpse"
     accentColor?: string;
     executeAndAssign?: boolean;

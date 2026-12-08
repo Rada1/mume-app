@@ -4,7 +4,7 @@
  */
 
 import { useCallback } from 'react';
-import { detectDoorSoundAction } from './doorSoundAction';
+import { detectDoorSoundAction, isKnockAtEntrance } from './doorSoundAction';
 
 export interface AtmosphereParserDeps {
     setWeather: (w: string | null) => void;
@@ -65,9 +65,8 @@ export function useAtmosphereParser(deps: AtmosphereParserDeps) {
         }
 
         // --- Environmental Sounds ---
-        const isKnockAtEntrance = /\bknock(?:s|ed|ing)?\b.*\b(?:door|gate|hatch|portcullis|entrance)\b|\b(?:door|gate|hatch|portcullis|entrance)\b.*\bknock(?:s|ed|ing)?\b/.test(lower);
         const doorAction = detectDoorSoundAction(lower);
-        if (isKnockAtEntrance) {
+        if (isKnockAtEntrance(lower)) {
             playEffect?.('knock');
         } else if (doorAction !== null) {
             playDoorSound?.(doorAction);

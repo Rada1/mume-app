@@ -1,0 +1,51 @@
+/** @file RetroSettings.css — Flat terminal styling for the Settings dialog. */
+
+/* --- Settings surface and navigation --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings {
+    --bg-modal: var(--retro-bg);
+    --bg-panel: var(--retro-surface);
+    --input-bg: var(--retro-bg);
+    --border-modal: var(--retro-border);
+    --border-color: var(--retro-border);
+    --text-primary: var(--retro-text);
+    --text-dim: var(--retro-dim);
+    --accent: var(--retro-accent);
+    --accent-rgb: 218, 165, 32;
+    border: 1px solid var(--retro-frame);
+    box-shadow: none;
+    font-family: var(--retro-mono);
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings .modal-tab:is(:hover, .active) {
+    background: var(--retro-surface-hover);
+    color: var(--retro-text);
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings .modal-tab.active {
+    border-bottom: 2px solid var(--retro-accent);
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings .modal-body {
+    scrollbar-color: var(--retro-frame) transparent;
+}
+
+/* --- Settings sections and controls --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings .retro-settings-options {
+    background: transparent !important;
+    border-left: 1px solid var(--retro-border) !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings :is(.setting-toggle, .connection-auto-connect-toggle) {
+    border-radius: 0 !important;
+    box-shadow: inset 0 0 0 1px var(--retro-frame) !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings :is(.setting-toggle, .connection-auto-connect-toggle) > div {
+    border-radius: 0 !important;
+    background: var(--retro-text) !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode)) .modal.settings :is(button, input, select, textarea):focus-visible {
+    outline: 1px solid var(--retro-accent);
+    outline-offset: 2px;
+}

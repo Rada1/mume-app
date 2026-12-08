@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, ReactNode, useRef, useCallback, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useRef, useCallback, useMemo, useEffect, useLayoutEffect } from 'react';
 import {
     PopoverState, CustomButton, TeleportTarget, GmcpOccupant, SessionMode, CombatHealthStatus, MessageType, InlineCategoryConfig, GameEntity
 } from '../types';
 import { useMessageLog } from '../hooks/useMessageLog';
+import { useTutorialHintStore } from '../stores/useTutorialHintStore';
 import { useReplayMessages } from '../hooks/useReplayMessages';
 import { useButtons } from '../hooks/useButtons';
 import { useJoystick } from '../hooks/useJoystick';
@@ -19,6 +20,7 @@ import { UseGameParserDeps } from '../hooks/GameParser/types';
 import { useCommandController } from '../hooks/useCommandController';
 import { useSpatButtons } from '../hooks/useSpatButtons';
 import { usePracticeHandler } from '../hooks/usePracticeHandler';
+import { useInputStore } from '../stores/useInputStore';
 import { usePanelDataStore } from '../stores/usePanelDataStore';
 import { useQuestsHandler } from '../hooks/useQuestsHandler';
 import { useHelpHandler } from '../hooks/useHelpHandler';
@@ -107,6 +109,7 @@ export interface TokenHighlightValue {
     target: string | null;
     opponentId: number | null;
     opponentName: string | null;
+    groupMemberNames?: Set<string>;
     inlineCategories: GameContextType['inlineCategories'];
     selectedObjectIds: Set<string>;
     inCombat: boolean;
@@ -478,6 +481,10 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // --- Always-on recording: auto-start on connect, auto-save on disconnect ---
     const previousStatusRef = useRef(s.status);
     useEffect(() => {
+        if (s.gameState !== 'playing' || s.status !== 'connected') useTutorialHintStore.getState().clear();
+    }, [s.gameState, s.status]);
+    useEffect(() => gmcpBus.on('Session.Start', useTutorialHintStore.getState().clear), []);
+    useEffect(() => {
         if (s.status === 'connected') {
             s.userSession.recorder.startRecording(s.characterName || undefined, 'user');
         } else if (s.status === 'disconnected') {
@@ -491,6 +498,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                     ...prev,
                     stage: 'login',
                     currentPrompt: undefined,
+                    loginError: undefined,
+                    isCreatingAccount: false,
                     creationPrompt: undefined,
                     selectedCharacter: null,
                     charCapture: null
@@ -635,6 +644,13 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, [replayer.log]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // --- State Synchronization ---
+    const previousInputGameState = useRef(s.gameState);
+    useLayoutEffect(() => {
+        if (s.gameState === 'playing' && previousInputGameState.current !== 'playing') {
+            useInputStore.getState().setInput('');
+        }
+        previousInputGameState.current = s.gameState;
+    }, [s.gameState]);
     useEffect(() => {
         // Safety: ensure password mode is reset when entering game
         if (s.gameState === 'playing' && s.isPasswordMode) {
@@ -1119,14 +1135,30 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Highlight-only vitals projection: identity changes ONLY when target/opponent change,
     // not on HP/prompt ticks. Lets every TokenRenderer skip combat-tick re-renders.
+    const groupMemberNamesKey = [
+        ...(v.groupMembers || [])
+            .filter(m => !m.isYou && (m.name || m.label))
+            .flatMap(m => [m.name, m.label].filter((val): val is string => typeof val === 'string' && val.length > 0)),
+        ...(v.bufferName ? [v.bufferName] : [])
+    ]
+        .map(val => val.replace(/^[*-]+|[*-]+$/g, '').replace(/^(a|an|the)\s+/i, '').trim().toLowerCase())
+        .filter(Boolean)
+        .sort()
+        .join('|');
+    const groupMemberNames = useMemo(
+        () => new Set<string>(groupMemberNamesKey ? groupMemberNamesKey.split('|') : []),
+        [groupMemberNamesKey]
+    );
+
     const tokenHighlightValue = useMemo<TokenHighlightValue>(() => ({
         target: v.target,
         opponentId: v.opponentId,
         opponentName: v.opponentName,
+        groupMemberNames,
         inlineCategories: s.inlineCategories,
         selectedObjectIds: s.selectedObjectIds,
         inCombat: s.inCombat,
-    }), [v.target, v.opponentId, v.opponentName, s.inlineCategories, s.selectedObjectIds, s.inCombat]);
+    }), [v.target, v.opponentId, v.opponentName, groupMemberNames, s.inlineCategories, s.selectedObjectIds, s.inCombat]);
 
     const messageLogRenderValue = useMemo<MessageLogRenderValue>(() => ({
         gameState: s.gameState,

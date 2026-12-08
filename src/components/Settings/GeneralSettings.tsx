@@ -7,6 +7,7 @@ import React from 'react';
 import { ConnectionDetails } from './ConnectionDetails';
 import { ExperimentalSettings } from './ExperimentalSettings';
 import { LootSettings } from './LootSettings';
+import { ToggleRow } from './SettingHelpers';
 
 import ClientVersionInfo from './ClientVersionInfo';
 
@@ -26,6 +27,7 @@ interface GeneralSettingsProps {
 }
 
 const GeneralSettings: React.FC<GeneralSettingsProps> = (props) => {
+    const [showExperiments, setShowExperiments] = React.useState(false);
     return (
         <>
             <ConnectionDetails
@@ -43,10 +45,12 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = (props) => {
 
             <LootSettings />
 
-            <ExperimentalSettings
+            <ToggleRow label="Show experiments" description="Show experimental settings and features."
+                value={showExperiments} onToggle={() => setShowExperiments(value => !value)} />
+            {showExperiments && <ExperimentalSettings
                 autoSaveSessions={props.autoSaveSessions}
                 setAutoSaveSessions={props.setAutoSaveSessions}
-            />
+            />}
 
             <ClientVersionInfo />
         </>

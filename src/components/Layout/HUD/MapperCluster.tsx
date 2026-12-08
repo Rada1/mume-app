@@ -373,7 +373,8 @@ export const MapperCluster: React.FC<MapperClusterProps> = ({
                                 isDesignMode={isEditMode}
                                 characterName={characterName}
                                 isMobile={true}
-                                isExpanded={isExpanded}
+                                isExpanded={movementMapSlot?.classList.contains('mobile-log-map-slot') || isExpanded}
+                                showMovementPad={!movementMapSlot?.classList.contains('mobile-log-map-slot')}
                                 setIsMinimized={(min) => {
                                     handleTabClick('none' as any);
                                 }}

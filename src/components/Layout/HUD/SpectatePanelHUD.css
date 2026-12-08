@@ -1,0 +1,149 @@
+/** @file SpectatePanelHUD.css — Unified draggable spectate controls (view toggle, queue, DVR). */
+
+/* --- Floating container --- */
+.spectate-panel-hud {
+    position: fixed;
+    top: 64px;
+    right: 16px;
+    width: 268px;
+    background: rgba(10, 12, 16, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    padding: 8px 10px;
+    z-index: var(--z-floating-hud, 12000);
+    font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+    color: #fff;
+    box-shadow: var(--floating-menu-shadow, 0 8px 24px rgba(0, 0, 0, 0.55));
+    pointer-events: auto !important;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    animation: spectatePanelSlideIn 0.22s ease-out;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.spectate-panel-hud.is-rewound {
+    border-color: rgba(74, 144, 226, 0.45);
+    box-shadow: 0 0 20px rgba(74, 144, 226, 0.2), var(--floating-menu-shadow, 0 8px 24px rgba(0, 0, 0, 0.55));
+}
+.spectate-panel-hud.is-minimized { width: 248px; gap: 6px; }
+
+/* --- Header --- */
+.spectate-hud-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.spectate-hud-title, .spectate-hud-timer, .spectate-hud-header-actions { display: flex; align-items: center; gap: 5px; }
+.spectate-hud-title { color: rgba(255, 255, 255, 0.68); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.hud-timer { font-size: 0.8rem; font-weight: 800; color: var(--accent, #8b5cf6); line-height: 1; }
+.spectate-minimize-btn {
+    width: 22px; height: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.66);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.spectate-minimize-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.12); }
+
+/* --- View Switcher --- */
+.spectate-view-toggle {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 5px;
+}
+.spectate-view-btn {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    height: 26px; padding: 0 7px; border: 1px solid transparent; border-radius: 4px;
+    background: transparent; color: rgba(255, 255, 255, 0.56);
+    font-family: inherit; font-size: 0.69rem; font-weight: 700; cursor: pointer; min-width: 0;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.spectate-view-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spectate-view-btn:hover:not(.is-active) { color: rgba(255, 255, 255, 0.86); background: rgba(255, 255, 255, 0.06); }
+.spectate-view-btn.is-active.is-self { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.42); color: #7dd3fc; }
+.spectate-view-btn.is-active.is-target { background: rgba(139, 92, 246, 0.22); border-color: rgba(139, 92, 246, 0.48); color: #c4b5fd; }
+
+/* --- Queue Section --- */
+.spectate-queue-section { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+.spectate-hud-current {
+    display: flex; flex-direction: column; gap: 7px; padding: 7px 8px;
+    background: rgba(255, 255, 255, 0.035); border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.hud-current-info { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.hud-current-name { font-size: 0.88rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: lowercase; }
+.hud-current-actions { display: flex; gap: 5px; width: 100%; }
+.hud-action-btn {
+    flex: 1; height: 27px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px; color: rgba(255, 255, 255, 0.78); font-family: inherit; font-size: 0.68rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.next-btn { background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.35); color: #c4b5fd; }
+.next-btn:hover { background: rgba(139, 92, 246, 0.24); border-color: #a78bfa; }
+.stop-btn:hover { background: rgba(255, 77, 77, 0.2); border-color: #ff4d4d; color: #ff6b6b; }
+.hud-icon { color: rgba(255, 255, 255, 0.45); flex-shrink: 0; }
+.hud-icon-active { color: var(--accent, #8b5cf6); flex-shrink: 0; }
+.spectate-hud-list { display: flex; flex-direction: column; gap: 3px; }
+.hud-list-header, .spectate-section-label {
+    display: flex; align-items: center; gap: 4px; font-size: 0.62rem; font-weight: 700;
+    color: rgba(255, 255, 255, 0.48); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.hud-list-item {
+    font-size: 0.75rem; color: rgba(255, 255, 255, 0.76); padding: 3px 4px 3px 8px;
+    display: flex; align-items: center; justify-content: space-between; border-radius: 4px;
+}
+.hud-list-item:hover { background: rgba(255, 255, 255, 0.05); }
+.queue-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+.remove-queue-btn {
+    background: none; border: none; color: rgba(255, 255, 255, 0.45); cursor: pointer;
+    width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 4px; padding: 0;
+}
+.remove-queue-btn:hover { color: #ff6b6b; background: rgba(255, 77, 77, 0.16); }
+
+/* --- DVR Section --- */
+.spectate-dvr-section { display: flex; flex-direction: column; gap: 6px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+.spectate-dvr-header, .spectate-dvr-status { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.spectate-live-pill {
+    background: rgba(255, 60, 60, 0.15); border: 1px solid rgba(255, 60, 60, 0.4); border-radius: 4px;
+    padding: 2px 6px; font-size: 0.64rem; color: #ff6b6b; font-weight: 700; letter-spacing: 0.06em;
+    display: inline-flex; align-items: center; gap: 4px; line-height: 1.1;
+}
+.spectate-live-pill.is-compact { padding: 2px 5px; font-size: 0.6rem; }
+.spectate-live-dot { width: 5px; height: 5px; border-radius: 50%; background: #ff4444; display: inline-block; }
+.spectate-dvr-lag { font-size: 0.65rem; color: #f0a040; font-weight: 700; }
+.spectate-dvr-scrubber-wrap { display: flex; flex-direction: column; gap: 3px; }
+.spectate-dvr-times { display: flex; justify-content: space-between; font-size: 0.61rem; color: rgba(255, 255, 255, 0.45); }
+.spectate-dvr-position { color: rgba(255, 255, 255, 0.65); }
+.spectate-dvr-scrubber { position: relative; height: 7px; width: 100%; background: rgba(255, 255, 255, 0.09); border-radius: 4px; cursor: pointer; }
+.spectate-dvr-scrubber-fill { position: absolute; inset: 0 auto 0 0; background: #4a90e2; border-radius: 4px; transition: width 0.2s linear; }
+.spectate-dvr-scrubber-fill.is-live { background: rgba(255, 96, 96, 0.65); }
+.spectate-dvr-scrubber-thumb {
+    position: absolute; top: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px;
+    border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.8); pointer-events: none;
+}
+.spectate-dvr-presets { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.spectate-dvr-presets-label { font-size: 0.61rem; color: rgba(255, 255, 255, 0.45); white-space: nowrap; }
+.spectate-dvr-btn {
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 4px;
+    color: rgba(255, 255, 255, 0.78); cursor: pointer; padding: 2px 6px; font-size: 0.66rem; font-weight: 600;
+    font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+}
+.spectate-dvr-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.spectate-dvr-btn:disabled { opacity: 0.32; cursor: default; }
+.spectate-live-jump-btn { background: rgba(255, 60, 60, 0.14); border-color: rgba(255, 60, 60, 0.42); color: #ff7070; font-weight: 700; }
+.spectate-live-jump-btn.is-compact { padding: 2px 5px; font-size: 0.6rem; }
+.spectate-dvr-play-btn { width: 100%; height: 26px; border-color: rgba(74, 144, 226, 0.45); color: #60a5fa; }
+
+/* --- Light Mode --- */
+:root:has(.app-container.light-mode) .spectate-panel-hud { background: #eee6d5; color: #2f2a20; border-color: rgba(47, 42, 32, 0.16); }
+:root:has(.app-container.light-mode) .spectate-panel-hud :is(.spectate-hud-title, .hud-list-header, .spectate-section-label, .spectate-dvr-times, .spectate-dvr-presets-label, .hud-icon) { color: #6b6252; }
+:root:has(.app-container.light-mode) .spectate-panel-hud :is(.hud-current-name, .hud-list-item, .spectate-dvr-position) { color: #2f2a20; }
+:root:has(.app-container.light-mode) .spectate-panel-hud :is(.spectate-view-toggle, .spectate-hud-current) { background: #e4d9c4; border-color: rgba(47, 42, 32, 0.14); }
+:root:has(.app-container.light-mode) .spectate-panel-hud :is(.spectate-queue-section, .spectate-dvr-section) { border-top-color: rgba(47, 42, 32, 0.14); }
+:root:has(.app-container.light-mode) .spectate-panel-hud :is(.spectate-view-btn, .spectate-minimize-btn, .hud-action-btn, .spectate-dvr-btn) { color: #4d463a; border-color: rgba(47, 42, 32, 0.16); }
+:root:has(.app-container.light-mode) .spectate-panel-hud .spectate-view-btn.is-active.is-self { background: rgba(0, 102, 107, 0.14); border-color: rgba(0, 102, 107, 0.4); color: #00666b; }
+:root:has(.app-container.light-mode) .spectate-panel-hud .spectate-view-btn.is-active.is-target { background: rgba(109, 40, 217, 0.14); border-color: rgba(109, 40, 217, 0.4); color: #5b21b6; }
+
+@keyframes spectatePanelSlideIn {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+}

@@ -8,6 +8,7 @@ import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useGame } from '../../context/GameContext';
 import { AlertCircle, Info, Sparkles, UserPlus } from 'lucide-react';
 import { ToggleRow } from './SettingHelpers';
+import { RetroModeSettings } from './RetroModeSettings';
 
 interface ExperimentalSettingsProps {
     autoSaveSessions: boolean;
@@ -19,6 +20,10 @@ export const ExperimentalSettings: React.FC<ExperimentalSettingsProps> = ({
     setAutoSaveSessions,
 }) => {
     const theme = useSettingsStore(s => s.theme);
+    const isMumeTwoMode = useSettingsStore(s => s.isMumeTwoMode);
+    const setIsMumeTwoMode = useSettingsStore(s => s.setIsMumeTwoMode);
+    const isRetroMode = useSettingsStore(s => s.isRetroMode);
+    const setIsRetroMode = useSettingsStore(s => s.setIsRetroMode);
     const setTheme = useSettingsStore(s => s.setTheme);
     const isReadabilityMode = useSettingsStore(s => s.isReadabilityMode);
     const setIsReadabilityMode = useSettingsStore(s => s.setIsReadabilityMode);
@@ -55,6 +60,21 @@ export const ExperimentalSettings: React.FC<ExperimentalSettingsProps> = ({
             />
 
             <ToggleRow
+                label="MUME 2.0"
+                description="Play in a room-first view with inline actions and a transcript you can open anytime."
+                value={isMumeTwoMode}
+                onToggle={() => setIsMumeTwoMode(!isMumeTwoMode)}
+            />
+
+            <ToggleRow
+                label="Retro Terminal Mode"
+                description="Use the terminal-inspired layout, then choose which optional presentation features to enable."
+                value={isRetroMode}
+                onToggle={() => setIsRetroMode(!isRetroMode)}
+            />
+            {isRetroMode && <RetroModeSettings />}
+
+            <ToggleRow
                 label="Mobile Pro Mode"
                 description="Use the full command and target panels on mobile. Turn this off to return to the simpler readability layout."
                 value={!isReadabilityMode}
@@ -70,7 +90,7 @@ export const ExperimentalSettings: React.FC<ExperimentalSettingsProps> = ({
 
             <ToggleRow
                 label="One handed mode"
-                description="Show mobile command choices in one vertical list, with swipe direction hints."
+                description="Show portrait mobile command choices in one vertical list, with swipe direction hints."
                 value={oneHandedMode}
                 onToggle={() => setOneHandedMode(!oneHandedMode)}
             />

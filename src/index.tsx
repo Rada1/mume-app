@@ -26,6 +26,8 @@ import './styles/effects.css';
 import './styles/itemTierTargetText.css';
 
 import { MainContentLayer } from './components/Layout/MainContentLayer';
+import { MumeTwoMode } from './components/Layout/MumeTwoMode';
+import { useModeStore } from './stores/useModeStore';
 import { HUDClustersLayer } from './components/Layout/HUDClustersLayer';
 import { DrawerManager } from './components/Drawers/DrawerManager';
 import { ModalsLayer } from './components/Layout/ModalsLayer';
@@ -67,6 +69,41 @@ import './styles/landscapeLayout.css';
 import './styles/landscapeCommandSplit.css';
 import './styles/landscapeCommandInfo.css';
 import './components/HUD/ClientChrome.css';
+import './styles/obsidianMode.css';
+import './styles/obsidianPopovers.css';
+import './styles/obsidianAccount.css';
+import './styles/obsidianComposerGlow.css';
+import './styles/obsidianRailLayout.css';
+import './styles/obsidianMobileLayout.css';
+import './styles/obsidianMobilePolish.css';
+import './styles/obsidianMobileSocial.css';
+import './styles/obsidianLandscapeLayout.css';
+import './styles/obsidianParleyChat.css';
+import './styles/obsidianCombatLog.css';
+import './styles/retroMode.css';
+import './styles/retroPromptComposer.css';
+import './styles/retroDock.css';
+import './styles/retroPopovers.css';
+import './styles/retroGear.css';
+import './styles/retroAccount.css';
+import './styles/retroAccountInterface.css';
+import './styles/retroMobile.css';
+import './styles/retroPreferences.css';
+import './styles/retroDesktopCommands.css';
+import './styles/retroTargetPopovers.css';
+import './styles/retroCharacterPanels.css';
+import './components/HUD/DesktopStatsOrganization.css';
+import './styles/retroShop.css';
+import './styles/retroRoomChips.css';
+import './styles/retroPractice.css';
+import './components/HUD/DesktopWorkspaceFill.css';
+import './styles/retroMobileChat.css';
+import './styles/retroPalettes.css';
+import './styles/tutorialHintControls.css';
+import './styles/obsidianLandscapeControls.css';
+import './components/HUD/PortraitMapWidget.css';
+import './components/HUD/MobileChromeOrder.css';
+import './styles/obsidianLandscapeViewport.css';
 
 
 // Note: numToWord, pluralize*, ARRIVE_REGEX etc. have been moved to src/hooks/useMessageLog.ts
@@ -117,6 +154,7 @@ const MudClient = () => {
         roomZone,
         accountState,
         sessionMode,
+        activeSession,
         status
     } = useGame();
 
@@ -129,11 +167,26 @@ const MudClient = () => {
     const displayGameState = isReplayAccountScreen ? 'playing' : gameState;
     const displayMode = useDisplayMode();
     const isClassicMode = useSettingsStore(s => s.isClassicMode);
+    const mumeTwoEnabled = useSettingsStore(s => s.isMumeTwoMode);
+    const activeView = useModeStore(s => s.activeView);
+    const showMumeTwo = mumeTwoEnabled && gameState === 'playing' && sessionMode === 'live' &&
+        activeSession !== 'spectate' && activeView === 'self';
+    const isObsidianMode = useSettingsStore(s => s.isObsidianMode);
+    const isRetroMode = useSettingsStore(s => s.isRetroMode);
+    const retroColorPalette = useSettingsStore(s => s.retroColorPalette);
+    const retroLargeRoomNames = useSettingsStore(s => s.retroLargeRoomNames);
+    const retroPanelContainers = useSettingsStore(s => s.retroPanelContainers);
+    const retroInlineButtonDottedUnderlines = useSettingsStore(s => s.retroInlineButtonDottedUnderlines);
+    const retroShowResourceGains = useSettingsStore(s => s.retroShowResourceGains);
+    const retroEquipmentColors = useSettingsStore(s => s.retroEquipmentColors);
+    const retroVanillaEntityColors = useSettingsStore(s => s.retroVanillaEntityColors);
+    const retroMatchCombatEntityColor = useSettingsStore(s => s.retroMatchCombatEntityColor);
+    const retroMobileTerminalDeck = useSettingsStore(s => s.retroMobileTerminalDeck);
     const isEdgeLightingEnabled = useSettingsStore(s => s.isEdgeLightingEnabled);
     const isReadabilityMode = useSettingsStore(s => s.isReadabilityMode);
     const isReadabilityInlineSelection = isMobile && isReadabilityMode && !!popoverState?.entityId &&
         (!popoverState.type || popoverState.type === 'menu') && popoverState.menuDisplay !== 'dial';
-    const hasVisiblePopover = !!popoverState && !isReadabilityInlineSelection;
+    const hasVisiblePopover = !!popoverState && !popoverState.sceneInlineTarget && !isReadabilityInlineSelection;
     const isImmersionTextAnimationsEnabled = useSettingsStore(s => s.isImmersionTextAnimationsEnabled);
     const keepScreenAwake = useSettingsStore(s => s.keepScreenAwake);
     useScreenWakeLock(keepScreenAwake);
@@ -184,6 +237,7 @@ const MudClient = () => {
                 target.closest('.input-form') ||
                 target.closest('.inline-btn') ||
                 target.closest('.popover-item') ||
+                target.closest('.mobile-chat-popover') ||
                 target.closest('.message-log') ||
                 target.closest('.message-log-container')
             ) {
@@ -298,7 +352,7 @@ const MudClient = () => {
 
     return (
         <div
-                    className={`app-container state-${displayGameState} stage-${isReplayAccountScreen ? 'none' : accountState?.stage || 'none'} ${theme}-mode ${isImmersionMode ? 'immersion-mode' : ''} ${isImmersionMode && isEdgeLightingEnabled ? 'edge-lighting-enabled' : ''} ${isImmersionMode && isImmersionTextAnimationsEnabled ? 'immersion-text-animations-enabled' : ''} ${isPerformanceMode || isClassicMode ? 'performance-mode' : ''} ${isClassicMode ? 'classic-mode' : ''} ${isReadabilityMode && isMobile && displayGameState === 'playing' ? 'readability-mode' : ''} ${isMobile ? 'is-mobile' : 'is-desktop'} ${displayMode.isBrowser ? 'display-browser' : 'display-standalone'} ${isLandscape ? 'is-landscape' : ''} ${isRotatedLandscape ? 'is-rotated-landscape' : ''} ${btn.isEditMode ? 'edit-mode-active' : ''} ${isKeyboardOpen ? 'kb-open' : ''} ${hasVisiblePopover ? 'has-popover' : ''} ${ui.mapExpanded ? 'is-map-expanded' : ''} ${ui.drawer !== 'none' ? `has-drawer-open drawer-${ui.drawer}` : ''} ${isMobile && !isLandscape && ui.drawer !== 'none' ? 'drawer-open-portrait' : ''} ${inCombat ? 'in-combat' : ''} ${isNewbieMode ? 'newbie-mode' : ''} ${isDrawerTargetingActive ? 'drawer-targeting-active' : ''} terrain-${normalizeTerrain(currentTerrain || 'building')} ${currentTerrain?.trim() === '%' || /shallow/i.test(currentTerrain || '') ? 'terrain-glow-shallows' : ''} lighting-${env?.lighting || 'none'}`}
+                    className={`app-container state-${displayGameState} stage-${isReplayAccountScreen ? 'none' : accountState?.stage || 'none'} ${theme}-mode ${isRetroMode ? `retro-mode retro-palette-${retroColorPalette}` : ''} ${isRetroMode && retroLargeRoomNames ? 'retro-large-room-names' : ''} ${isRetroMode && retroPanelContainers ? 'retro-panel-containers' : ''} ${isRetroMode && retroInlineButtonDottedUnderlines ? 'retro-inline-button-dots' : ''} ${isRetroMode && !retroShowResourceGains ? 'retro-hide-resource-gains' : ''} ${isRetroMode && retroEquipmentColors ? 'retro-equipment-colors' : ''} ${isRetroMode && retroVanillaEntityColors ? 'retro-vanilla-entity-colors' : ''} ${isRetroMode && retroMatchCombatEntityColor ? 'retro-combat-entity-match' : ''} ${isRetroMode && retroMobileTerminalDeck ? 'retro-mobile-terminal-deck' : ''} ${isObsidianMode && theme !== 'light' ? 'obsidian-mode' : ''} ${isImmersionMode ? 'immersion-mode' : ''} ${isImmersionMode && isEdgeLightingEnabled ? 'edge-lighting-enabled' : ''} ${isImmersionMode && isImmersionTextAnimationsEnabled ? 'immersion-text-animations-enabled' : ''} ${isPerformanceMode || isClassicMode ? 'performance-mode' : ''} ${isClassicMode ? 'classic-mode' : ''} ${isReadabilityMode && isMobile && displayGameState === 'playing' ? 'readability-mode' : ''} ${isMobile ? 'is-mobile' : 'is-desktop'} ${displayMode.isBrowser ? 'display-browser' : 'display-standalone'} ${isLandscape ? 'is-landscape' : ''} ${isRotatedLandscape ? 'is-rotated-landscape' : ''} ${btn.isEditMode ? 'edit-mode-active' : ''} ${isKeyboardOpen ? 'kb-open' : ''} ${hasVisiblePopover ? 'has-popover' : ''} ${ui.mapExpanded ? 'is-map-expanded' : ''} ${ui.drawer !== 'none' ? `has-drawer-open drawer-${ui.drawer}` : ''} ${isMobile && !isLandscape && ui.drawer !== 'none' ? 'drawer-open-portrait' : ''} ${inCombat ? 'in-combat' : ''} ${isNewbieMode ? 'newbie-mode' : ''} ${isDrawerTargetingActive ? 'drawer-targeting-active' : ''} terrain-${normalizeTerrain(currentTerrain || 'building')} ${currentTerrain?.trim() === '%' || /shallow/i.test(currentTerrain || '') ? 'terrain-glow-shallows' : ''} lighting-${env?.lighting || 'none'}`}
             style={{
                 ...(isImmersionMode ? {
                     '--terrain-glow-color': getZoneAmbientGlow(displayGameState === 'account' ? null : roomZone),
@@ -370,12 +424,17 @@ const MudClient = () => {
             }}
             onClick={handleBackgroundClick}
         >
+            {showMumeTwo ? (
+                <ErrorBoundary name="MUME 2.0">
+                    <MumeTwoMode />
+                </ErrorBoundary>
+            ) : <>
             <div className="app-viewport-shell" style={{ flex: 1, position: 'relative' }}>
-                {!isClassicMode && <AtmosphericLayer />}
+                {!isClassicMode && <UiProfiler id="Atmosphere"><AtmosphericLayer /></UiProfiler>}
                 <div className="app-header-glass-strip" aria-hidden="true" />
 
                 <ErrorBoundary name="Main Content">
-                    <MainContentLayer
+                    <UiProfiler id="Main content"><MainContentLayer
                         handleMouseUp={() => { }}
                         handleLogPointerDown={handleLogPointerDown}
                         handleLogPointerUp={handleLogPointerUp}
@@ -384,11 +443,11 @@ const MudClient = () => {
                         commandPreview={commandPreview}
                         mumeEditState={mumeEditState}
                         setMumeEditState={setMumeEditState}
-                    />
+                    /></UiProfiler>
                 </ErrorBoundary>
 
                 <ErrorBoundary name="HUD Controls">
-                    <HUDClustersLayer
+                    <UiProfiler id="HUD controls"><HUDClustersLayer
                         handleDragStart={handleDragStart}
                         wasDraggingRef={wasDraggingRef}
                         commandPreview={commandPreview}
@@ -399,30 +458,31 @@ const MudClient = () => {
                         setBtnGlow={setBtnGlow}
                         handleSend={handleSendCallback}
                         handleInputSwipe={handleInputSwipe}
-                    />
+                    /></UiProfiler>
                 </ErrorBoundary>
 
             </div>
 
-            <DrawerManager
+            <UiProfiler id="Drawers and map"><DrawerManager
                 heldButton={heldButton}
                 heldButtonRef={heldButtonRef}
                 setHeldButton={setHeldButton}
                 setCommandPreview={setCommandPreview}
-            />
+            /></UiProfiler>
+            </>}
 
 
             {typeof document !== 'undefined' && createPortal(
                 <ErrorBoundary name="Modals & Dialogs">
                     <div className={`modals-layer-wrapper ${isLandscape ? 'is-landscape' : ''} ${isRotatedLandscape ? 'is-rotated-landscape' : ''}`}>
-                        <ModalsLayer
+                        <UiProfiler id="Modals"><ModalsLayer
                             isLoading={isLoading}
                             returnToManager={returnToManager}
                             setReturnToManager={setReturnToManager}
                             managerSelectedSet={ui.managerSelectedSet}
                             setManagerSelectedSet={setManagerSelectedSet}
                             connect={() => telnet.connect()}
-                        />
+                        /></UiProfiler>
                         <SwipeFeedbackOverlay />
                         <ObjectDragOverlay />
                     </div>
@@ -486,11 +546,11 @@ const root = createRoot(document.getElementById('root')!);
 root.render(
     <UiProfiler id="Client">
     <GameProvider>
-        <MapperProvider>
-            <MudClient />
+        <UiProfiler id="Mapper provider subtree"><MapperProvider>
+            <UiProfiler id="Client shell"><MudClient /></UiProfiler>
             <Analytics />
             <SpeedInsights />
-        </MapperProvider>
+        </MapperProvider></UiProfiler>
     </GameProvider>
     </UiProfiler>
 );

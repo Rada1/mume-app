@@ -13,12 +13,31 @@ import {
 
 export type SpectateLiveVitalsStore = VitalsState;
 
-export const useSpectateLiveVitalsStore = create<SpectateLiveVitalsStore>((set, get) => ({
+// --- Logic Section ---
+
+const initialSpectateLiveVitalsState = {
     ...initialVitalsState,
+    gmcpVitals: {
+        ...initialVitalsState.gmcpVitals,
+        hp: 0,
+        maxHp: 0,
+        mana: 0,
+        maxMana: 0,
+        move: 0,
+        maxMove: 0
+    }
+};
+
+export const useSpectateLiveVitalsStore = create<SpectateLiveVitalsStore>((set, get) => ({
+    ...initialSpectateLiveVitalsState,
     ...createVitalsActions(set, get)
 }));
 
 export const getSpectateLiveVitals = () => useSpectateLiveVitalsStore.getState();
+
+export const resetSpectateLiveVitals = () => {
+    useSpectateLiveVitalsStore.setState(initialSpectateLiveVitalsState);
+};
 
 const isRecord = (data: unknown): data is Record<string, unknown> =>
     !!data && typeof data === 'object';

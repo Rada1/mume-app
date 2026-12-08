@@ -1,0 +1,41 @@
+/** @file PromptConditionGroups.css - Compact GMCP affect list styling. */
+
+/* --- Compact in-log row --- */
+#retro-character-footer .retro-combat-stats-line,
+.retro-character-status .retro-combat-stats-line {
+    flex-wrap: wrap;
+    width: 100%;
+    row-gap: 2px;
+}
+
+.retro-condition-groups-row {
+    display: flex;
+    flex: 0 0 100%;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 1ch;
+    width: 100%;
+}
+
+.retro-condition-groups-row > strong {
+    color: var(--retro-dim, #8b8b8b);
+    font: inherit;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.retro-condition-groups-row > strong[data-kind="wounds"] {
+    color: #e07a7a;
+}
+
+.retro-condition-groups-row > strong[data-kind="needs"] {
+    color: #d4b46a;
+}
+
+.retro-condition-groups-row > strong[data-kind="riding"] {
+    color: var(--ansi-bright-green, #4ade80);
+}
+
+.retro-condition-groups-row > .retro-condition-empty {
+    color: var(--retro-dim, #8b8b8b);
+}

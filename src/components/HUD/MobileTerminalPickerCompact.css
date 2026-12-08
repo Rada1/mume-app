@@ -1,0 +1,27 @@
+/** @file MobileTerminalPickerCompact.css - Balanced mobile command and target lists. */
+
+/* --- Stable columns --- */
+.app-container.is-mobile .mobile-terminal-picker-cols-clean {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* --- Actual tap and swipe assignments --- */
+.mobile-terminal-picker.has-swipe-grid .mobile-terminal-col-actions .mobile-terminal-col-body { padding: 4px 4px 4px 0; box-sizing: border-box; }
+.mobile-terminal-swipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; height: 100%; box-sizing: border-box; }
+.mobile-terminal-picker.is-cancel-zone .mobile-terminal-swipe-grid button { color: #b5b0a8 !important; }
+.is-deck-all .mobile-terminal-swipe-grid { height: calc((100% - 12px) * 0.75 + 8px); }
+.mobile-terminal-swipe-grid button, .mobile-terminal-swipe-empty { min-width: 0; min-height: 0; box-sizing: border-box; }
+.mobile-terminal-swipe-grid button, .mobile-terminal-observe-grid .mobile-terminal-observe-cell { display: flex; align-items: center; justify-content: center; padding: 3px; font: inherit; font-size: 10px; overflow-wrap: anywhere; }
+.mobile-terminal-swipe-grid button { background: var(--panel-bg, #151a1d); }
+.mobile-terminal-observe-grid .mobile-terminal-observe-cell { background: var(--retro-bg, #080807); }
+:root .app-container.is-mobile :is(.mobile-terminal-picker .mobile-terminal-swipe-grid button, .mobile-terminal-observe-grid .mobile-terminal-observe-cell) { border: 1px solid var(--retro-border, #334653) !important; }
+:root .app-container.is-mobile .mobile-terminal-picker .mobile-terminal-swipe-grid button[data-swipe-hovered="true"] { border-color: currentColor !important; background: color-mix(in srgb, currentColor 18%, #080807) !important; box-shadow: inset 0 0 0 1px currentColor !important; }
+:root .app-container.is-mobile .mobile-terminal-observe-grid .mobile-terminal-observe-cell.is-active { background: var(--retro-surface, #151515) !important; border-color: var(--retro-border, #334653) !important; box-shadow: none !important; }
+.mobile-terminal-observe-grid .mobile-terminal-observe-cell strong { font-weight: inherit; }
+
+/* --- Follow targets share the tile target list treatment --- */
+:root .app-container.is-mobile.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-follow-target-branch .command-tree-row {
+    min-height: 28px; padding: 5px 8px; border: 0 !important; border-bottom: 1px solid #171512 !important;
+    background: transparent !important; font: inherit; font-size: 11.5px; line-height: 1.25; text-align: left;
+}
+

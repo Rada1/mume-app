@@ -1,0 +1,246 @@
+/** @file retroShop.css — Option 1 Tabular DOS Ledger & Pinned Bottom Action Bar for the Shop workspace. */
+
+/* --- Outer shop panel shell --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel {
+    background: var(--retro-bg, #000000) !important; color: #c8c8c8 !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: var(--dynamic-log-size, 13px) !important; line-height: 1.35 !important;
+}
+
+/* --- Header: ┌─ SHOP ─┐   [×] --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading {
+    padding: 4px 10px 4px 20px !important; margin: 0 !important;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f) !important; background: transparent !important; font-size: 0.92em !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading strong {
+    color: #d4af37 !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: 0.05em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading strong::before { content: '┌─ '; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading strong::after { content: ' ─┐'; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading > button {
+    padding: 0 !important; font-family: inherit !important; font-size: inherit !important; color: #555555 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading > button::before { content: '['; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading > button::after { content: ']'; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading > button:hover { color: #d4af37 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-heading > .shop-sell-loot { color: #d4af37 !important; margin-left: auto; margin-right: 12px; }
+
+/* --- View tabs ([Shop inventory] [Your inventory]) & Keeper/Refresh --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-views {
+    display: flex !important; justify-content: flex-start !important; gap: 1.5ch !important; padding: 5px 10px 3px !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-views button {
+    flex: 0 0 auto !important; min-height: 0 !important; padding: 0 !important;
+    background: transparent !important; border: 0 !important; color: #8a8a8a !important;
+    font-family: inherit !important; font-size: inherit !important; line-height: 1.35 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-views button::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-views button::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-views button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    background: transparent !important; color: #f5e6b3 !important;
+    text-decoration: underline; text-underline-offset: 2px; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-views button:is(:hover, :focus-visible, [aria-pressed="true"])::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-views button:is(:hover, :focus-visible, [aria-pressed="true"])::after {
+    color: #d4af37 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-content {
+    padding: 0 10px 6px !important; scrollbar-width: thin; scrollbar-color: #262626 transparent;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-report.retro-shop-report {
+    position: relative; flex: none; max-height: 36%; overflow: auto;
+    margin: 0 !important; padding: 6px 10px 7px !important;
+    border-top: 1px solid var(--retro-palette-edge, #333333) !important; border-bottom: 0 !important;
+    background: var(--retro-palette-panel, #060606) !important; scrollbar-width: thin; scrollbar-color: #262626 transparent;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report-close {
+    position: absolute; top: 5px; right: 10px; z-index: 1; padding: 0; border: 0; background: transparent;
+    color: #555555; font: inherit; font-size: 0.9em; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report-close::before { content: '['; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report-close::after { content: ']'; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report-close:hover { color: #d4af37; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report :is(.captured-shop-report, .captured-detail-panel) {
+    padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report .captured-detail-kicker {
+    padding-right: 4ch; margin-bottom: 4px !important; color: #d4af37 !important;
+    font-family: inherit !important; font-size: 0.92em !important; font-weight: 400 !important; letter-spacing: 0.04em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report .captured-detail-kicker::before { content: '┌─ '; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report .captured-detail-kicker::after { content: ' ─┐'; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report .command-shop-output-lines {
+    font-family: inherit !important; font-size: inherit !important; line-height: 1.4 !important; color: #c8c8c8 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-report :is(.captured-detail-loading, .captured-detail-empty) {
+    font-family: inherit !important; font-size: 0.94em !important; color: #666666 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-compare-hint {
+    padding: 5px 10px !important; background: var(--retro-palette-panel, #0a0a0a) !important;
+    border-top: 1px solid #222222 !important; border-bottom: 1px solid #222222 !important;
+    font-family: inherit !important; font-size: 0.94em !important; color: #c8c8c8 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-compare-hint button::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-compare-hint button::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-stock-tools {
+    padding: 2px 0 4px !important; color: #666666 !important; font-size: 0.9em !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-stock-tools button {
+    padding: 0 !important; border: 0 !important; background: transparent !important;
+    color: #8a8a8a !important; font-family: inherit !important; font-size: inherit !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-stock-tools button::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-stock-tools button::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-stock-tools button:hover:not(:disabled) {
+    color: #f5e6b3 !important; text-decoration: underline;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-stock-tools button:hover:not(:disabled)::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-stock-tools button:hover:not(:disabled)::after {
+    color: #d4af37 !important;
+}
+
+/* --- Hairline search prompt (> list filter...) & bracketed categories --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-search-bar {
+    min-height: 0 !important; padding: 2px 0 3px !important; margin: 0 0 5px !important;
+    background: transparent !important; border: 0 !important; border-bottom: 1px solid #222222 !important;
+    border-radius: 0 !important; box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-search-bar:focus-within { border-bottom-color: #d4af37 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-search-bar .docked-prompt-symbol { color: #d4af37 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-search-chip {
+    padding: 0 !important; border: 0 !important; background: transparent !important;
+    color: #666666 !important; font-family: inherit !important; font-size: inherit !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-shop-search-input {
+    font-family: inherit !important; font-size: inherit !important; color: #e5e5e5 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.shop-target-categories, .shop-target-filters) {
+    display: flex !important; flex-wrap: wrap !important; gap: 2px 1ch !important;
+    padding: 0 0 5px !important; margin: 0 0 4px !important; border-bottom: 1px solid var(--retro-palette-edge, #1a1a1a) !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.shop-target-categories, .shop-target-filters) button {
+    min-height: 0 !important; padding: 0 !important; border: 0 !important; border-bottom: 0 !important;
+    border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+    color: #8a8a8a !important; font-family: inherit !important; font-size: 0.92em !important; line-height: 1.35 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.shop-target-categories, .shop-target-filters) button::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.shop-target-categories, .shop-target-filters) button::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.shop-target-categories, .shop-target-filters) button:is(:hover, .active, [aria-pressed="true"]) {
+    color: #f5e6b3 !important; background: transparent !important; border-bottom: 0 !important;
+    text-decoration: underline; text-underline-offset: 2px;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.shop-target-categories, .shop-target-filters) button:is(:hover, .active, [aria-pressed="true"])::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.shop-target-categories, .shop-target-filters) button:is(:hover, .active, [aria-pressed="true"])::after {
+    color: #d4af37 !important;
+}
+
+/* --- Option 1 Tabular DOS ledger header & rows --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-ledger-head {
+    display: flex; align-items: baseline; gap: 0.9ch;
+    padding: 2px 3px 3px calc(3px + 2ch + 0.9ch); margin: 0 0 2px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f); color: #555555; font-size: 0.85em; letter-spacing: 0.05em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-col-num { flex: 0 0 5ch; text-align: right; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-col-item { flex: 1 1 auto; min-width: 0; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-col-qty { flex: 0 0 5ch; text-align: right; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-col-price { flex: 0 0 9ch; text-align: right; }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-product-group {
+    border: 0 !important; margin: 0 !important; padding: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel :is(.shop-item-row, .shop-variant-row, .desktop-shop-gear) {
+    display: flex !important; align-items: baseline !important; gap: 0.9ch !important;
+    min-height: 0 !important; padding: 1px 3px !important; margin: 0 !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important;
+    font-family: inherit !important; font-size: inherit !important; line-height: 1.38 !important; color: #c8c8c8 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel :is(.shop-item-row, .shop-variant-row, .desktop-shop-gear)::before {
+    content: '  '; white-space: pre; color: #d4af37; flex: none;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel :is(.shop-item-row, .shop-variant-row, .desktop-shop-gear):is(:hover, :focus-visible, .selected, .compare-selected) {
+    background: var(--retro-palette-hover, #141414) !important; color: #f5e6b3 !important; border-left: 0 !important; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel :is(.shop-item-row, .shop-variant-row, .desktop-shop-gear):is(:hover, :focus-visible, .selected, .compare-selected)::before {
+    content: '> ';
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-item-num {
+    flex: 0 0 5ch !important; text-align: right; color: #666666 !important; font-size: inherit !important; opacity: 1 !important; padding-top: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel :is(.shop-item-name, .shop-item-name *, .shop-variant-condition, .shop-variant-condition *) {
+    color: #c8c8c8 !important; font-size: inherit !important; line-height: inherit !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel :is(.shop-item-row, .shop-variant-row, .desktop-shop-gear):is(:hover, :focus-visible, .selected, .compare-selected) .shop-item-num {
+    color: #d4af37 !important; opacity: 1 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel :is(.shop-item-row, .shop-variant-row, .desktop-shop-gear):is(:hover, :focus-visible, .selected, .compare-selected) :is(.shop-item-name, .shop-item-name *, .shop-variant-condition, .shop-variant-condition *) {
+    color: #f5e6b3 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-item-name {
+    flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-stock-inline {
+    flex: 0 0 5ch !important; justify-content: flex-end !important; padding: 0 !important; border: 0 !important;
+    background: transparent !important; color: #555555 !important; font-family: inherit !important; font-size: 0.92em !important; gap: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-stock-inline > span:not(.shop-stock-inline-count),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-stock-inline svg { display: none !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-stock-inline-count::before { content: 'x'; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-stock-inline:hover { color: #d4af37 !important; }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-item-price {
+    flex: 0 0 9ch !important; text-align: right; color: #eab308 !important; font-size: inherit !important; line-height: inherit !important; white-space: nowrap !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-item-price.retro-shop-price-unknown {
+    color: #555555 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .shop-coin-g { color: #eab308 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .shop-coin-s { color: #94a3b8 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .shop-coin-c { color: #c27848 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .desktop-shop-panel .shop-variant-list {
+    margin: 0 0 2px 3ch !important; padding: 2px 0 2px 1ch !important;
+    border-left: 1px solid var(--retro-palette-edge, #1f1f1f) !important; background: transparent !important;
+}
+
+/* --- Option 1 Pinned bottom action bar --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar {
+    flex: none; padding: 6px 10px 7px; border-top: 1px solid var(--retro-palette-edge, #1f1f1f); background: var(--retro-bg, #000000);
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-target {
+    color: #8a8a8a; font-size: 0.94em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-hint { color: #555555; font-size: 0.9em; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .command-shop-actions {
+    display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 4px 1.2ch !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row {
+    width: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important;
+    background: transparent !important; font-family: inherit !important; font-size: inherit !important;
+    font-weight: 400 !important; line-height: 1.35 !important; color: #c8c8c8 !important; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row[aria-label="buy"] > span { color: #4ade80 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row[aria-label="show"] > span { color: #e5e5e5 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row[aria-label="compare"] > span,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row[aria-label="value"] > span { color: #60a5fa !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row[aria-label="sell"] > span,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row[aria-label="mend"] > span { color: #fbbf24 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row:is(:hover, :focus-visible):not(:disabled) {
+    background: transparent !important; text-decoration: underline; text-underline-offset: 2px; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row:is(:hover, :focus-visible):not(:disabled)::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .terminal-inspect-row:is(:hover, :focus-visible):not(:disabled)::after {
+    color: #d4af37 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .command-shop-buy {
+    display: inline-flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 2px 1ch !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .command-shop-buy-row {
+    display: inline-flex !important; align-items: baseline !important; gap: 1ch !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .command-shop-quantity {
+    font-size: inherit !important; color: #8a8a8a !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-shop-bottom-bar .command-shop-buy-total {
+    margin: 0 !important; font-size: 0.94em !important; color: #666666 !important;
+}

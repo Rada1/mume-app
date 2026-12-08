@@ -111,9 +111,13 @@ export const useGameProviderState = (audioTriggers?: {
 
     const userSession = useSessionState(characterName, isNewbieMode, gameState, roomDescRef, isAccountModeRef, false, audioTriggers);
     const spectateSession = useSessionState(characterName, isNewbieMode, gameState, roomDescRef, isAccountModeRef, true, spectateAudioTriggers);
-    const spectateLiveVitals = useSpectateLiveVitalsStore();
-    const spectateLiveRoom = useSpectateLiveRoomStore();
-    const spectateLiveCombat = useSpectateLiveCombatStore();
+    // These live stores are used for setter actions, not whole-store rendering.
+    const spectateLiveVitals = useSpectateLiveVitalsStore.getState();
+    const spectateLiveRoom = useSpectateLiveRoomStore.getState();
+    const spectateLiveCombat = useSpectateLiveCombatStore.getState();
+    const showLiveSpectate = mode.isSpectating && mode.activeView === 'target';
+    const liveOpponentName = useSpectateLiveCombatStore(state => showLiveSpectate ? state.opponentName : null);
+    const liveBufferName = useSpectateLiveCombatStore(state => showLiveSpectate ? state.bufferName : null);
 
     const active = mode.isSpectating && mode.activeView === 'target' ? spectateSession : userSession;
 
@@ -130,6 +134,12 @@ export const useGameProviderState = (audioTriggers?: {
     // --- Parser Engine (Aliased to active session) ---
     const vitals = {
         ...active.vitals,
+        opponentName: (mode.isSpectating && mode.activeView === 'target')
+            ? (liveOpponentName || active.vitals.opponentName)
+            : active.vitals.opponentName,
+        bufferName: (mode.isSpectating && mode.activeView === 'target')
+            ? (liveBufferName || active.vitals.bufferName)
+            : active.vitals.bufferName,
         stats: {
             hp: active.vitals.stats?.hp || 0,
             maxHp: active.vitals.stats?.maxHp || 0,

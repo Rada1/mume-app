@@ -1,7 +1,7 @@
 /** @file ClientPanelStack.tsx — A reserved desktop column for entities, chat, actions, and details. */
 
 import React from 'react';
-import ChatWindow from './ChatTranscriptWindow';
+import { DesktopChatHistory } from './DesktopChatHistory';
 import GroupStatusWindow from './GroupStatusWindow';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useClientPanelStackStore } from '../../stores/useClientPanelStackStore';
@@ -11,13 +11,15 @@ import { DrawerResizeHandle } from '../Drawers/DrawerResizeHandle';
 import { useHelpStore } from '../../stores/useHelpStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { useCommandShopStore } from '../../stores/useCommandShopStore';
-import { isDesktopTargetWorkspaceRequest } from '../../utils/popoverPanelUtils';
+import { isCatalogInlineMenu, isDesktopTargetWorkspaceRequest, isInlineActionPopover } from '../../utils/popoverPanelUtils';
+import { AsciiFrame } from '../AsciiFrame';
 const HelpPanel = React.lazy(() => import('../Help/HelpPanel'));
 
 // --- Logic Section ---
 export const ClientPanelStack: React.FC<{ mobileDetailsOnly?: boolean }> = ({ mobileDetailsOnly = false }) => {
     const showGroupPanel = useSettingsStore(state => state.showGroupPanel);
     const showChatWindow = useSettingsStore(state => state.showChatWindow);
+    const retro = useSettingsStore(state => state.isRetroMode);
     const shopOpen = useCommandShopStore(state => state.browsing);
     React.useEffect(() => {
         if (!mobileDetailsOnly && showChatWindow && shopOpen) useCommandShopStore.getState().closeCatalog();
@@ -34,7 +36,7 @@ export const ClientPanelStack: React.FC<{ mobileDetailsOnly?: boolean }> = ({ mo
     const popoverState = useUIStore(state => state.popoverState);
     const inlineActionsOpen = Boolean(popoverState?.entityId && popoverState.sourceRect
         && !popoverState.commandPanelCapture && (!popoverState.type || popoverState.type === 'menu')
-        && popoverState.menuDisplay !== 'dial' && !isDesktopTargetWorkspaceRequest(popoverState));
+        && popoverState.menuDisplay !== 'dial' && !isCatalogInlineMenu(popoverState) && !isInlineActionPopover(popoverState) && !isDesktopTargetWorkspaceRequest(popoverState));
 
     const isVisible = (panel: ClientPanelStackId) => mobileDetailsOnly
         ? panel === 'details' && detailsEnabled && detailsOpen
@@ -141,8 +143,9 @@ export const ClientPanelStack: React.FC<{ mobileDetailsOnly?: boolean }> = ({ mo
                             onDrop={event => dropReorder(panel, event)}
                             onKeyDown={event => reorderByKeyboard(panel, event)}
                         >
+                            {retro && visible && !(panel === 'chat' && (showChatWindow || shopOpen)) && <AsciiFrame />}
                             {panel === 'entities' && visible && <GroupStatusWindow stacked />}
-                            {panel === 'chat' && visible && showChatWindow && <ChatWindow stacked />}
+                            {panel === 'chat' && visible && showChatWindow && <DesktopChatHistory />}
                             {panel === 'help' && visible && <React.Suspense fallback={<p>Loading help…</p>}><HelpPanel stacked /></React.Suspense>}
                             {panel === 'details' && visible && !detailsOpen && <div className="client-panel-stack-empty">
                                 <header className="popover-inspection-panel-heading"><span>Details</span>
@@ -150,7 +153,7 @@ export const ClientPanelStack: React.FC<{ mobileDetailsOnly?: boolean }> = ({ mo
                                 </header>
                                 <p>Command details appear here.</p>
                             </div>}
-                            {!mobileDetailsOnly && <span
+                            {!mobileDetailsOnly && !(panel === 'chat' && shopOpen && !showChatWindow) && <span
                                 className="client-panel-stack-drag-handle"
                                 data-client-panel-drag-handle
                                 draggable
@@ -162,7 +165,7 @@ export const ClientPanelStack: React.FC<{ mobileDetailsOnly?: boolean }> = ({ mo
                                 ⋮⋮
                             </span>}
                         </div>
-                        {visible && (nextPanel || isSingle) && (
+                        {visible && (nextPanel || isSingle) && !(panel === 'chat' && shopOpen && !showChatWindow) && (
                             <ClientPanelStackResizeHandle
                                 firstPanel={panel}
                                 secondPanel={nextPanel}

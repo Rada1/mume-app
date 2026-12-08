@@ -1,0 +1,48 @@
+/** @file retroMobileChat.css — Mobile Retro communication surfaces and channel pills. */
+
+/* --- Mobile chat and picker surfaces, including portals --- */
+:root:has(.app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode)) :is(
+    .parley-communication-popover, .parley-communication-popover.is-split .parley-branch-menu,
+    .parley-communication-popover.is-split .parley-history, .parley-history
+) {
+    background: var(--retro-palette-panel, #08080a) !important;
+    border: 1px solid #555 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #e6e2d8;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode)) .parley-history-toolbar {
+    background: var(--retro-palette-panel, #08080a);
+    border-bottom: 1px solid #444 !important;
+}
+
+/* --- Channel filters and mobile channel choices --- */
+:root:has(.app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode)) :is(
+    .parley-history-filter button,
+    .parley-communication-popover.is-mobile:not(.is-split) .parley-branch-menu > button
+) {
+    min-height: 32px;
+    padding: 4px 11px;
+    border: 1px solid #555 !important;
+    border-radius: 999px !important;
+    background: var(--retro-palette-panel, #08080a) !important;
+    color: #c9c5bc !important;
+    box-shadow: none !important;
+    font-family: var(--font-mono, monospace);
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode)) :is(
+    .parley-history-filter button,
+    .parley-communication-popover.is-mobile:not(.is-split) .parley-branch-menu > button
+):is(:hover, :active, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+    background: #242424 !important;
+    border-color: #d4aa00 !important;
+    color: #f0d477 !important;
+    box-shadow: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode)) .parley-history-filter button:focus-visible {
+    outline: 1px solid #f0d477;
+    outline-offset: 1px;
+}

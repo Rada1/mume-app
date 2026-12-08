@@ -7,7 +7,7 @@ const EXIT_DIRECTIONS: Record<string, string> = {
     s: 'South', sw: 'Southwest', w: 'West', nw: 'Northwest', u: 'Up', d: 'Down'
 };
 
-const getDoorDetails = (value: unknown): { hasDoor: boolean; doorName?: string } | null => {
+const getDoorDetails = (value: unknown): { hasDoor: boolean; doorName?: string; isClosed?: boolean; isLocked?: boolean } | null => {
     if (value === false || value === null || value === undefined) return null;
     if (typeof value !== 'object') return typeof value === 'number' ? { hasDoor: false } : null;
 
@@ -15,9 +15,11 @@ const getDoorDetails = (value: unknown): { hasDoor: boolean; doorName?: string }
     const doorName = typeof exit.doorName === 'string' ? exit.doorName
         : typeof exit.name === 'string' ? exit.name : undefined;
     const flags = Array.isArray(exit.flags) ? exit.flags.map(String) : [];
-    const hasDoor = Boolean(doorName || exit.hasDoor || exit.door || exit.closed)
+    const isLocked = Boolean(exit.locked) || flags.some(flag => /locked/i.test(flag));
+    const isClosed = Boolean(exit.closed || isLocked) || flags.some(flag => /closed|locked/i.test(flag));
+    const hasDoor = Boolean(doorName || exit.hasDoor || exit.door || isClosed)
         || flags.some(flag => /door|gate|portcullis|secret|closed|locked/i.test(flag));
-    return { hasDoor, doorName: hasDoor ? doorName : undefined };
+    return { hasDoor, doorName: hasDoor ? doorName : undefined, isClosed: hasDoor ? isClosed : undefined, isLocked: hasDoor ? isLocked : undefined };
 };
 
 export const getRoomExitActionTargets = (exits: Record<string, unknown>): CommandActionTargetEntry[] =>
@@ -34,6 +36,8 @@ export const getRoomExitActionTargets = (exits: Record<string, unknown>): Comman
             group: 'objects',
             scope: 'room',
             hasDoor: door.hasDoor,
-            doorName: door.doorName
+            doorName: door.doorName,
+            isClosed: door.isClosed,
+            isLocked: door.isLocked
         }];
     });

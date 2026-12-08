@@ -27,7 +27,7 @@ const SELF_TARGETED_SPELLS = new Set([
 
 const NO_ARGUMENT_SPELLS = new Set([
     ...SELF_ONLY_SPELLS, 'create food', 'word of recall', 'call familiar',
-    'locate', 'magic blast', 'protection from evil', 'fear', 'breath of briskness', 'earthquake'
+    'magic blast', 'protection from evil', 'fear', 'breath of briskness', 'earthquake'
 ]);
 
 const ROOM_TARGETED_SPELLS = new Set([
@@ -139,7 +139,7 @@ export const getCommandTargetMenuKind = (command: string): CommandTargetMenuKind
     if (verb === 'remove') return 'worn-gear';
     if (['wear', 'wield', 'hold', 'drop', 'sell', 'value', 'mend', 'read', 'recite', 'use', 'throw', 'load'].includes(verb)) return 'inventory-gear';
     if (/^locate\s+life(?:\s|$)/i.test(trimmed)) return 'who-or-blank';
-    if (verb === 'locate') return 'blank-only';
+    if (verb === 'locate') return 'magic-keys';
     if (verb === 'draw') return 'draw-gear';
     if (verb === 'sheath') return 'worn-weapons';
     if (['open', 'close'].includes(verb)) return 'containers';
@@ -166,7 +166,7 @@ export const getCommandTargetMenuKind = (command: string): CommandTargetMenuKind
         if (spell === 'create light') return 'lanterns';
         if (spell === 'control weather') return 'weather-options';
         if (spell === 'store') return 'mage-spells';
-        if (['portal', 'teleport', 'scry', 'watch room'].includes(spell)) return 'magic-keys';
+        if (['portal', 'teleport', 'scry', 'watch room', 'locate'].includes(spell)) return 'magic-keys';
         if (SELF_ONLY_SPELLS.has(spell)) return 'self-only';
         if (spell === 'bless') return 'self-allies';
         if (SELF_TARGETED_SPELLS.has(spell)) return 'self-room';

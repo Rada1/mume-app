@@ -4,7 +4,7 @@ import { createButton } from './buttonFactory';
 
 // --- Social Command Section ---
 export const COMMAND_TREE_SOCIAL_BUTTON = createButton({
-    id: 'v2-social', label: 'Social', command: 'social', setId: 'social list', color: '#06b6d4'
+    id: 'v2-social', label: 'Social', command: 'social', setId: 'social list', color: '#d0afea'
 });
 export const isCommandTreeSocial = (button: CustomButton | null | undefined): boolean => button?.id === COMMAND_TREE_SOCIAL_BUTTON.id;
 // Individual socials are reached through the Social command; the flat per-social buttons stay out of the tree.
@@ -42,7 +42,7 @@ export const COMMAND_TREE_SOCIAL_THEMES: CommandTreeSocialTheme[] = [
 // --- Command Construction Section ---
 export const createSocialEmoteButton = (entry: CommandTreeSocialEntry, withTarget: boolean): CustomButton => createButton({
     id: `v2-social-${entry.command}${withTarget ? '-target' : ''}`, label: entry.label,
-    command: withTarget ? `${entry.command} %n` : entry.command, setId: 'social list', color: '#06b6d4'
+    command: withTarget ? `${entry.command} %n` : entry.command, setId: 'social list', color: '#d0afea'
 });
 
 // --- Mobile Shortcut Catalog Section ---
@@ -56,3 +56,8 @@ export const MOBILE_SOCIAL_SHORTCUTS = [
     ...DEFAULT_SOCIAL_SHORTCUTS.flatMap(command => socialShortcuts.get(command) || []),
     ...Array.from(socialShortcuts.values()).filter(button => !DEFAULT_SOCIAL_SHORTCUTS.includes(button.command))
 ];
+
+/** Whether a social shortcut can be directed at a room occupant. */
+export const canDirectSocialShortcut = (button: CustomButton): boolean =>
+    COMMAND_TREE_SOCIAL_THEMES.some(theme => theme.socials.some(entry =>
+        entry.targeted && !entry.targetOptions && entry.command === button.command.trim().toLowerCase()));

@@ -147,6 +147,23 @@
     flex: 0 0 auto;
 }
 
+/* --- Shop and practice action pills --- */
+.inline-action-compact .catalog-action-pill {
+    appearance: none;
+    border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3));
+    border-radius: 999px;
+    background: var(--desktop-control-surface, #29231d);
+    color: var(--text-primary, #e3d6ba);
+    font: inherit;
+    padding: 2px 9px;
+    cursor: pointer;
+}
+.inline-action-compact .catalog-action-pill:hover,
+.inline-action-compact .catalog-action-pill:focus-visible {
+    background: var(--desktop-control-hover, #493b27);
+    color: var(--text-primary, #fff0ca);
+}
+
 .popover-menu:has(.inline-action-compact) {
     width: fit-content;
     min-width: 0;

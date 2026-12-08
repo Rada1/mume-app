@@ -1,0 +1,190 @@
+<!-- @file Interactive concept for desktop Obsidian command menus. -->
+<div id="obsidian-commands-study" class="viz-dotted-background">
+  <div class="command-crop" aria-label="Desktop Obsidian Commands dock mockup">
+    <div class="log-context" aria-hidden="true"><p class="room-title">A path through the Old Forest</p><p>Ancient oaks crowd a path that winds between their roots.</p><p>A pack horse stands here.</p><p class="log-exits">Exits: north, east, south and west.</p></div>
+    <div class="dock-base">
+      <div class="command-dock">
+        <nav class="class-families" aria-label="Combat and class commands"></nav>
+        <nav class="utility-families" aria-label="Utility commands"></nav>
+        <div class="command-shortcuts" role="group" aria-label="Quick actions">
+          <span>Quick actions</span>
+          <button type="button" data-shortcut="Look">Look</button>
+          <button type="button" data-shortcut="Get">Get</button>
+          <button type="button" data-shortcut="Ride">Ride</button>
+        </div>
+        <section id="obsidian-family-panel" class="family-panel" aria-labelledby="obsidian-family-heading" hidden>
+          <header><button type="button" class="panel-back" aria-label="Back to command list" hidden>‹</button><strong id="obsidian-family-heading"></strong><button type="button" class="panel-close" aria-label="Close command menu">×</button></header>
+          <div class="family-rows"></div>
+        </section>
+      </div>
+      <div class="movement-dock" role="group" aria-label="Movement">
+        <span>Movement</span>
+        <div class="compass">
+          <button type="button" data-move="north" aria-label="North">N</button>
+          <button type="button" data-move="west" aria-label="West">W</button>
+          <span class="compass-center" aria-hidden="true">·</span>
+          <button type="button" data-move="east" aria-label="East">E</button>
+          <button type="button" data-move="south" aria-label="South">S</button>
+        </div>
+      </div>
+    </div>
+    <div class="command-preview"><span aria-hidden="true">›</span><span aria-live="polite">Enter command</span></div>
+  </div>
+</div>
+
+<style>
+  /* --- Obsidian dock surfaces --- */
+  #obsidian-commands-study { --stage:#070709; --surface:#141418; --raised:#1a1a20; --hover:#26262f; --line:#ffffff17; --text:#e4e4e7; --muted:#a1a1ad; --accent:#a8c8ff; --active:#202d43; padding:12px 0; }
+  #obsidian-commands-study [hidden] { display:none !important; }
+  #obsidian-commands-study .command-crop { box-sizing:border-box; position:relative; display:flex; flex-direction:column; justify-content:flex-end; min-height:420px; width:min(100% - 16px, 690px); margin:auto; background:var(--stage); color:var(--text); border:1px solid #363640; border-radius:12px; overflow:hidden; font:13px/1.4 system-ui,sans-serif; }
+  #obsidian-commands-study .log-context { position:absolute; inset:16px 16px auto; color:#9c9ca7; font:11px/1.55 ui-monospace,monospace; }
+  #obsidian-commands-study .log-context p { margin:0 0 3px; }
+  #obsidian-commands-study .room-title { color:#a7c8ab; }
+  #obsidian-commands-study .log-exits { color:#b1a07c; }
+  #obsidian-commands-study .dock-base { display:grid; grid-template-columns:minmax(0,1fr) 124px; width:min(100%,535px); background:var(--surface); border:1px solid var(--line); border-left:0; border-bottom:0; border-radius:0 9px 0 0; }
+  #obsidian-commands-study .command-dock { position:relative; min-width:0; }
+  #obsidian-commands-study button { border:0; border-radius:4px; background:transparent; color:inherit; font:inherit; }
+  #obsidian-commands-study button:hover { background:var(--hover); }
+  #obsidian-commands-study button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+
+  /* --- Stable category labels and explicit shortcuts --- */
+  #obsidian-commands-study :is(.class-families,.utility-families) { display:grid; padding:4px; gap:3px; }
+  #obsidian-commands-study .class-families { grid-template-columns:repeat(5,minmax(0,1fr)); border-bottom:1px solid var(--line); }
+  #obsidian-commands-study .utility-families { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #obsidian-commands-study :is(.class-families,.utility-families) button { min-height:34px; padding:3px 2px; overflow-wrap:anywhere; font-size:12px; }
+  #obsidian-commands-study .class-families button { color:var(--muted); }
+  #obsidian-commands-study :is(.class-families,.utility-families) button[aria-expanded="true"] { background:var(--active); color:var(--accent); box-shadow:inset 0 2px #80a9ee; }
+  #obsidian-commands-study .command-shortcuts { display:flex; align-items:center; gap:4px; padding:4px 6px; border-top:1px solid var(--line); }
+  #obsidian-commands-study .command-shortcuts > span { color:var(--muted); margin-right:4px; font-size:11px; }
+  #obsidian-commands-study .command-shortcuts button { min-height:30px; padding:3px 10px; background:var(--raised); }
+  #obsidian-commands-study .command-shortcuts button:hover { background:var(--hover); }
+  #obsidian-commands-study .command-preview { padding:9px 12px; border-top:1px solid var(--line); background:#101014; font:12px/1.5 ui-monospace,monospace; color:var(--muted); }
+  #obsidian-commands-study .command-preview > :first-child { margin-right:8px; color:var(--accent); }
+
+  /* --- Movement and the shared command menu --- */
+  #obsidian-commands-study .movement-dock { padding:8px; border-left:1px solid var(--line); }
+  #obsidian-commands-study .movement-dock > span { display:block; padding-bottom:5px; color:var(--muted); text-align:center; font-size:11px; }
+  #obsidian-commands-study .compass { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; text-align:center; }
+  #obsidian-commands-study .compass button { min-height:30px; padding:2px; background:var(--raised); font-size:11px; }
+  #obsidian-commands-study .compass button:hover { background:var(--hover); }
+  #obsidian-commands-study [data-move="north"] { grid-area:1 / 2; }
+  #obsidian-commands-study [data-move="west"] { grid-area:2 / 1; }
+  #obsidian-commands-study [data-move="east"] { grid-area:2 / 3; }
+  #obsidian-commands-study [data-move="south"] { grid-area:3 / 2; }
+  #obsidian-commands-study .compass-center { grid-area:2 / 2; align-self:center; color:var(--muted); }
+  #obsidian-commands-study .family-panel { position:absolute; z-index:1; bottom:calc(100% + 6px); left:6px; width:min(100% - 12px,344px); min-height:169px; box-sizing:border-box; background:var(--raised); border:1px solid #3c3c47; border-radius:8px; box-shadow:0 10px 26px #000a; }
+  #obsidian-commands-study .family-panel header { display:flex; align-items:center; gap:5px; min-height:34px; padding:2px 5px 2px 8px; border-bottom:1px solid var(--line); }
+  #obsidian-commands-study .family-panel strong { flex:1; font-weight:600; }
+  #obsidian-commands-study :is(.panel-close,.panel-back) { min-width:30px; min-height:30px; padding:0; font-size:19px; }
+  #obsidian-commands-study .family-rows { display:grid; gap:2px; padding:4px; }
+  #obsidian-commands-study .family-rows button { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:30px; padding:4px 8px; text-align:left; }
+  #obsidian-commands-study .family-rows button small { color:var(--muted); font-size:12px; }
+  @media(max-width:490px) {
+    #obsidian-commands-study .command-crop { min-height:490px; }
+    #obsidian-commands-study .dock-base { grid-template-columns:minmax(0,1fr) 83px; }
+    #obsidian-commands-study .utility-families { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #obsidian-commands-study :is(.class-families,.utility-families) button { font-size:11px; }
+    #obsidian-commands-study .class-families { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #obsidian-commands-study .command-shortcuts { flex-wrap:wrap; }
+    #obsidian-commands-study .command-shortcuts > span { width:100%; }
+    #obsidian-commands-study .command-shortcuts button { padding-inline:6px; }
+    #obsidian-commands-study .movement-dock { padding-inline:4px; }
+  }
+  @media(pointer:coarse) {
+    #obsidian-commands-study .command-crop { min-height:650px; }
+    #obsidian-commands-study button { min-height:44px !important; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('obsidian-commands-study');
+    const panel = root.querySelector('.family-panel');
+    const heading = panel.querySelector('strong');
+    const rows = panel.querySelector('.family-rows');
+    const back = panel.querySelector('.panel-back');
+    const preview = root.querySelector('[aria-live]');
+    const classes = ['Combat','Thief','Mage','Cleric','Ranger'];
+    const utilities = ['Observe','Information','Consume','Gear','Mounts','Social','Interact'];
+    const commands = {
+      Combat: [['Hit','hit','training dummy'], ['Assist','assist','Aereth'], ['Flee','flee']],
+      Thief: [['Backstab','backstab','training dummy'], ['Hide','hide'], ['Sneak','sneak']],
+      Mage: [['Magic Missile',"cast 'magic missile'",'training dummy'], ['Detect Magic',"cast 'detect magic'"]],
+      Cleric: [['Heal',"cast 'heal'",'Aereth'], ['Cure Light',"cast 'cure light'",'Aereth']],
+      Ranger: [['Track','track','horse'], ['Ride','ride','pack horse']],
+      Observe: [['Look','look'], ['Examine','examine','lantern'], ['Scout','scout','north','east']],
+      Information: [['Score','score'], ['Time','time'], ['Who','who']],
+      Consume: [['Eat','eat','waybread'], ['Drink','drink','waterskin']],
+      Gear: [['Get','get','lantern','waybread','all'], ['Drop','drop','lantern'], ['Wear','wear','cloak']],
+      Mounts: [['Ride','ride','pack horse'], ['Lead','lead','pack horse'], ['Dismount','dismount']],
+      Social: [['Smile','smile'], ['Wave','wave','Aereth']],
+      Interact: [['Open','open','gate'], ['Close','close','gate'], ['Knock','knock','gate']],
+    };
+    const shortcuts = { Look:['Observe',0], Get:['Gear',0], Ride:['Mounts',0] };
+    const familyButtons = new Map();
+    let family = null;
+    let targetCommand = null;
+    let trigger = null;
+
+    function render() {
+      panel.hidden = !family;
+      familyButtons.forEach((button, label) => button.setAttribute('aria-expanded', String(label === family)));
+      if (!family) return;
+      back.hidden = !targetCommand;
+      heading.textContent = targetCommand ? `${targetCommand[0]} ${targetCommand[0] === 'Scout' ? 'which direction?' : 'what?'}` : family;
+      const entries = targetCommand ? targetCommand.slice(2).map(target => [target, `${targetCommand[1]} ${target}`]) : commands[family];
+      rows.replaceChildren(...entries.map(entry => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.append(entry[0]);
+        if (entry.length > 2) {
+          const arrow = document.createElement('small'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '›'; button.append(arrow);
+        }
+        button.addEventListener('click', () => activate(entry));
+        return button;
+      }));
+    }
+
+    function close() {
+      family = null; targetCommand = null; render(); trigger?.focus();
+    }
+
+    function activate(entry) {
+      if (entry.length === 2) { preview.textContent = `Preview: ${entry[1]}`; close(); return; }
+      targetCommand = entry; render(); rows.querySelector('button').focus();
+    }
+
+    for (const [names, selector] of [[classes,'.class-families'],[utilities,'.utility-families']]) {
+      const nav = root.querySelector(selector);
+      for (const name of names) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = name; button.setAttribute('aria-controls','obsidian-family-panel');
+        button.addEventListener('click', () => {
+          trigger = button;
+          if (family === name && !targetCommand) { close(); return; }
+          family = name; targetCommand = null; render();
+        });
+        familyButtons.set(name, button); nav.append(button);
+      }
+    }
+    root.querySelectorAll('[data-shortcut]').forEach(button => button.addEventListener('click', () => {
+      trigger = button;
+      const [name,index] = shortcuts[button.dataset.shortcut];
+      family = name;
+      activate(commands[name][index]);
+    }));
+    root.querySelectorAll('[data-move]').forEach(button => button.addEventListener('click', () => {
+      trigger = button; preview.textContent = `Preview: ${button.dataset.move}`; close();
+    }));
+    back.addEventListener('click', () => {
+      const index = commands[family].indexOf(targetCommand); targetCommand = null; render(); rows.children[index]?.focus();
+    });
+    panel.querySelector('.panel-close').addEventListener('click', close);
+    root.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !family) return;
+      event.preventDefault();
+      if (targetCommand) back.click(); else close();
+    });
+    family = 'Gear'; trigger = familyButtons.get(family); render();
+  })();
+</script>

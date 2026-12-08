@@ -7,6 +7,7 @@ import type { GroupMember } from '../../../types';
 import { getMemberColor, isAllyGroupMember } from '../../../utils/groupUtils';
 import type { MapperRoom } from '../mapperTypes';
 import type { MapData } from './webcockpit/model';
+import { buildGroupLocationIndex, normalizeGroupLocationText as normalizedText } from './webcockpit/modelIndexes';
 import type { FastMapGroupMember } from './model';
 
 type RoomTuple = readonly unknown[];
@@ -14,10 +15,6 @@ type RoomRecord = Readonly<Record<string, Partial<MapperRoom>>>;
 
 function normalizedId(value: string | number): string {
   return String(value).trim().replace(/^(?:m_|r_)/i, '');
-}
-
-function normalizedText(value: string): string {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -66,30 +63,33 @@ function canonicalIdPosition(map: MapData, id: string): { x: number; y: number; 
 function canonicalRoomPosition(map: MapData, roomName: string | undefined): { x: number; y: number; z: number } | null {
   const target = normalizedText(roomName ?? '');
   if (!target) return null;
-  let matchedIndex: number | null = null;
-  for (let index = 0; index < map.roomCount; index++) {
-    if (normalizedText(map.names[index] ?? '') !== target && normalizedText(map.descs[index] ?? '') !== target) continue;
-    if (matchedIndex !== null) return null;
-    matchedIndex = index;
-  }
-  return matchedIndex === null ? null : {
+  const index = map.byGroupLocationText ?? (map.byGroupLocationText = buildGroupLocationIndex(map));
+  const matchedIndex = index.get(target);
+  return matchedIndex === undefined || matchedIndex < 0 ? null : {
     x: map.x[matchedIndex]! + 1,
     y: map.y[matchedIndex]! - 1,
     z: map.z[matchedIndex]!,
   };
 }
 
+const tupleLocationCache = new WeakMap<Readonly<Record<string, RoomTuple>>, Map<string, ReturnType<typeof tuplePosition>>>();
+
 function tupleRoomPosition(tuples: Readonly<Record<string, RoomTuple>>, roomName: string | undefined): { x: number; y: number; z: number } | null {
   const target = normalizedText(roomName ?? '');
   if (!target) return null;
+  let cache = tupleLocationCache.get(tuples);
+  if (!cache) { cache = new Map(); tupleLocationCache.set(tuples, cache); }
+  if (cache.has(target)) return cache.get(target) ?? null;
+  if (cache.size >= 256) cache.clear();
   let position: { x: number; y: number; z: number } | null = null;
   for (const tuple of Object.values(tuples)) {
     if (normalizedText(typeof tuple[5] === 'string' ? tuple[5] : '') !== target) continue;
     const candidate = tuplePosition(tuple);
     if (!candidate) continue;
-    if (position && (position.x !== candidate.x || position.y !== candidate.y || position.z !== candidate.z)) return null;
+    if (position && (position.x !== candidate.x || position.y !== candidate.y || position.z !== candidate.z)) { cache.set(target, null); return null; }
     position = candidate;
   }
+  cache.set(target, position);
   return position;
 }
 
@@ -119,8 +119,10 @@ export function resolveFastMapGroupMembers(
     if (!position && member.room) {
       const roomName = normalizedText(member.room);
       position = tupleRoomPosition(tuples, member.room);
-      const matches = Object.values(rooms).filter(room => normalizedText(room.name ?? '') === roomName);
-      if (!position && matches.length === 1) position = roomPosition(matches[0]);
+      if (!position) {
+        const matches = Object.values(rooms).filter(room => normalizedText(room.name ?? '') === roomName);
+        if (matches.length === 1) position = roomPosition(matches[0]);
+      }
     }
     let roomMatch: Partial<MapperRoom> | undefined;
 

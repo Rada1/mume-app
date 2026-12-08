@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { CatalogInlineActions } from './CatalogInlineActions';
 import { CharacterInfo, CustomButton, MessageType, PopoverState, InlineCategoryConfig, GameEntity, ParleyState, GmcpOccupant, CharacterEntry, CustomTraitConfig, PracticeData } from '../../types';
 import { isButtonValidForEntity } from '../../utils/actionUtils';
 import { getButtonIdsForTraits, getCategoryConfig, getResolvedTraitSections, getTraitsForCategoryWithOverrides, getTraitsForName as getInlineActionTraits } from '../../utils/inlineActionModel';
@@ -30,6 +31,7 @@ import { SOCIAL_BUTTONS } from '../../constants/buttons/socials';
 import { DOOR_BUTTONS } from '../../constants/buttons/doors';
 import type { SelectedTargetInfo } from '../../stores/useUIStore';
 import { useVitals } from '../../context/GameContext';
+import { useInputStore } from '../../stores/useInputStore';
 
 interface StandardMenuProps {
     popoverState: PopoverState;
@@ -153,8 +155,11 @@ export const StandardMenuPopover: React.FC<StandardMenuProps> = (props) => {
         supplementalButtons.forEach(button => {
             if (!availableById.has(button.id)) availableById.set(button.id, button);
         });
-        return [...buttons, ...Array.from(availableById.values()).filter(button => !buttons.some(existing => existing.id === button.id))];
-    }, [buttons, learnedInlineAbilityButtons]);
+        const allButtons = [...buttons, ...Array.from(availableById.values()).filter(button => !buttons.some(existing => existing.id === button.id))];
+        const selectedCategory = normalizeInlineCategoryId(popoverState.category || popoverState.setId || '');
+        const isObjectTarget = getInlineCategoryAxes(selectedCategory).isObject;
+        return isObjectTarget ? allButtons.filter(button => !/^(?:bless|cast\s+['"]bless['"])(?:\s|$)/i.test(button.command.trim())) : allButtons;
+    }, [buttons, learnedInlineAbilityButtons, popoverState.category, popoverState.setId]);
     const { entries: roomEntityEntries, selectEntity: selectRoomEntity } = useRoomEntityMenu({
         players: roomPlayers || [],
         npcs: roomNpcs || [],
@@ -388,7 +393,7 @@ export const StandardMenuPopover: React.FC<StandardMenuProps> = (props) => {
         if (isCompactInline) {
             return (
                 <div className="inline-action-chips" data-inline-action-chips="true">
-                    {hasContainerLook && <InlineLookAction targetContext={targetContext!} lookInSelected={lookInSelected}
+                    {false && hasContainerLook && <InlineLookAction targetContext={targetContext!} lookInSelected={lookInSelected}
                         onToggleLookIn={toggleLookIn}
                         onLook={lookIn => requestInspection('look', lookIn ? `look in ${targetContext}` : undefined)} />}
                     {inlineMenuButtons.map(button => {
@@ -462,7 +467,7 @@ export const StandardMenuPopover: React.FC<StandardMenuProps> = (props) => {
                     groups={actionGroups}
                     requestInspection={(kind, lookIn) => requestInspection(kind,
                         lookIn && targetContext ? `look in ${targetContext}` : undefined)}
-                    lookInAvailable={hasContainerLook}
+                    lookInAvailable={false}
                     lookInSelected={lookInSelected}
                     onToggleLookIn={toggleLookIn}
                     targetContext={targetContext || undefined}
@@ -620,6 +625,10 @@ export const StandardMenuPopover: React.FC<StandardMenuProps> = (props) => {
     const isParleyType = popoverState.type === 'select-parley-command' || popoverState.type === 'select-parley-target';
     const isAccountType = popoverState.type === 'account-character' || popoverState.type === 'account-stat-edit';
     const CategoryIcon = !isSetManager ? resolveEntityCategoryIcon(categoryId, resolvedTraitIds) : null;
+
+    if (popoverState.setId === 'inline-shopitem' || popoverState.setId === 'practice-skill' || popoverState.category === 'cat-shop-stock' || popoverState.category === 'cat-practice-skill') {
+        return <CatalogInlineActions state={popoverState} executeCommand={executeCommand} close={() => setPopoverState(null)} />;
+    }
 
     return (
         <div

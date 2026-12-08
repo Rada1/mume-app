@@ -51,3 +51,71 @@
 .desktop-map-movement-menu .command-tree-held-direction-actions .command-tree-row:is(:hover,:active,:focus-visible) {
  background:var(--mobile-command-chip-selected,#43382a);
 }
+
+/* --- Retro DOS / Roguelike terminal hover menu --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 {
+ width:max-content!important; min-width:128px!important; padding:4px 8px 5px!important;
+ background:var(--retro-bg,#000000)!important; border:1px solid #333333!important;
+ border-radius:0!important; box-shadow:4px 4px 0 rgba(0,0,0,0.85)!important;
+ font-family:var(--font-mono,var(--font-main))!important;
+ font-size:var(--dynamic-log-size,13px)!important; line-height:1.35!important; color:#c8c8c8!important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-target-header {
+ display:flex!important; align-items:baseline!important; justify-content:flex-start!important;
+ min-height:0!important; padding:0 0 2px!important; margin:0 0 3px!important;
+ border:0!important; border-bottom:1px solid #1f1f1f!important; background:transparent!important;
+ font-size:0.85em!important; line-height:1.25!important; color:#d4af37!important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-target-header svg {
+ display:none!important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-target-header::before {
+ content:'┌─ '; color:#555555; font-weight:400;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-target-header::after {
+ content:' ─┐'; color:#555555; font-weight:400;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-section-heading {
+ min-height:0!important; padding:3px 0 1px!important; margin:2px 0 0!important;
+ border:0!important; background:transparent!important; color:#666666!important;
+ font-size:0.82em!important; font-weight:400!important; letter-spacing:0.05em;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-section-heading::before {
+ display:none!important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-section-commands {
+ display:flex!important; flex-direction:column!important; gap:0!important; padding:0!important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 :is(.command-tree-row,.popover-action-button) {
+ display:flex!important; align-items:baseline!important; justify-content:flex-start!important;
+ min-height:0!important; height:auto!important; padding:0 2px!important; margin:0!important;
+ border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important;
+ font-family:inherit!important; font-size:inherit!important; line-height:1.35!important;
+ font-weight:400!important; text-align:left!important; white-space:nowrap!important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 :is(.command-tree-row,.popover-action-button)::before {
+ content:'  '; white-space:pre; color:#d4af37; flex:none;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 :is(.command-tree-row,.popover-action-button):is(:hover,:active,:focus-visible) {
+ background:#141414!important; color:#f5e6b3!important; outline:none!important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 :is(.command-tree-row,.popover-action-button):is(:hover,:active,:focus-visible)::before {
+ content:'> '; color:#d4af37;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2 .command-tree-row-label {
+ font-size:inherit!important; font-weight:400!important; line-height:inherit!important;
+}
+
+/* The desktop terminal deck uses its left tile region for direction details. */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-map-movement-menu.command-tree-v2.is-terminal-deck-menu,
+.desktop-map-movement-menu.command-tree-v2.is-terminal-deck-menu {
+    width: var(--terminal-movement-menu-width) !important;
+    min-width: 0 !important;
+    transform: none !important;
+    padding: 9px 12px !important;
+    box-sizing: border-box;
+    background: #090909 !important;
+    overflow-y: auto;
+    font-size: 13px !important;
+}
+.desktop-map-movement-menu.is-terminal-deck-menu .command-tree-section-commands { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px !important; }

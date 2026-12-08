@@ -2,6 +2,7 @@
 /** @file useUnifiedCommandActions.test.tsx — Checks mount actions react to the public game context. */
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ITEM_BUTTONS } from '../constants/buttons/inline/items';
 import { NPC_BUTTONS } from '../constants/buttons/inline/npcs';
 import { WORLD_BUTTONS } from '../constants/buttons/inline/world';
 import { usePanelDataStore } from '../stores/usePanelDataStore';
@@ -17,7 +18,7 @@ const state = vi.hoisted(() => ({
     abilities: {} as Record<string, number>
 }));
 vi.mock('../context/GameContext', () => ({
-    useGame: () => ({ ...state, btn: { buttons: [...NPC_BUTTONS, ...WORLD_BUTTONS] }, entities: {}, roomNpcs: [], roomPlayers: [], inlineCategories: [] }),
+    useGame: () => ({ ...state, btn: { buttons: [...ITEM_BUTTONS, ...NPC_BUTTONS, ...WORLD_BUTTONS] }, entities: {}, roomNpcs: [], roomPlayers: [], inlineCategories: [] }),
     useVitals: () => ({ groupMembers: state.groupMembers, opponentId: state.opponentId, opponentName: null })
 }));
 
@@ -154,5 +155,22 @@ describe('class and combat commands', () => {
 
         expect(combat?.buttons.map(button => button.command)).toContain('disengage');
         expect(result.current.actionGroups.map(group => group.section.key)).not.toContain('trait-retreat');
+    });
+
+    it('offers both Wield and Wear for an inventory bow even when its keyword is a material noun', () => {
+        const bowTarget: PopoverState = {
+            ...target,
+            entityId: 'inv-bow-1',
+            category: 'cat-inventory-object',
+            setId: 'cat-inventory-object',
+            context: 'yew',
+            keyword: 'yew',
+            displayName: 'bow of fine yew'
+        };
+        const { result } = renderHook(() => useUnifiedCommandActions(bowTarget, 'selected', 'yew'));
+        const commands = result.current.actionGroups.flatMap(group => group.buttons.map(button => button.command));
+
+        expect(commands).toContain('wield %n');
+        expect(commands).toContain('wear %n');
     });
 });

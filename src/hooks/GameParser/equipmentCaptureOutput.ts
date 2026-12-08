@@ -21,7 +21,7 @@ export const isSilentEquipmentCaptureResponseLine = (
     }
 
     const clean = text.replace(/\x1b\[[0-9;]*m/g, '').replace(/<[^>]*>/g, '').trim();
-    if (/^you are using:\s*$/i.test(clean)) {
+    if (/^you are (?:using(?::|\s+\.\.\.)|equipped with:)\s*$/i.test(clean)) {
         progressRef.current.active = true;
         return true;
     }
@@ -29,8 +29,7 @@ export const isSilentEquipmentCaptureResponseLine = (
     if (!progressRef.current.active) return false;
 
     const source = rawLine.replace(/\x1b\[[0-9;]*m/g, '').trimStart();
-    if (/^(?:<|&lt;)(?:wielded|held|worn(?:\s+[^>&]+)?)(?:>|&gt;)/i.test(source)) return true;
+    if (/^(?:<|&lt;)(?:wielded|held|worn|used)(?:\s+[^>&]+)?(?:>|&gt;)/i.test(source)) return true;
 
-    progressRef.current.active = false;
     return false;
 };

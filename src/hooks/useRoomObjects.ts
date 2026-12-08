@@ -22,6 +22,8 @@ export const isRoomCharacterDescription = (name: string, characters: GmcpOccupan
 // --- Room Object Projection ---
 export const filterRoomObjects = (items: GmcpOccupant[], characters: GmcpOccupant[]): GmcpOccupant[] =>
     items.filter(item => {
+        // A corpse can share both a name and an ID with the living character.
+        if ([item.name, item.short, item.shortdesc, item.keyword].some(value => /\bcorpse\b/i.test(value || ''))) return true;
         if (classifyOccupant({ ...item, type: normalizeOccupantType(item) })) return false;
         if (item.id !== undefined && characters.some(character => character.id !== undefined
             && String(character.id) === String(item.id))) return false;

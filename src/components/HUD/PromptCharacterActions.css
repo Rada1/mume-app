@@ -1,0 +1,28 @@
+/** @file PromptCharacterActions.css - Compact prompt report controls. */
+.prompt-character-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.prompt-character-actions button, .prompt-character-menu button { font: inherit; color: var(--retro-palette-text, #b9ccd6); background: var(--retro-palette-panel, #15222c); border: 1px solid var(--retro-palette-edge, #354a58); padding: 3px 7px; }
+.prompt-character-actions button[aria-pressed="true"] { color: var(--retro-accent, #e4c774); border-color: var(--retro-accent, #e4c774); background: color-mix(in srgb, var(--retro-accent, #e4c774) 18%, var(--retro-palette-panel, #15222c)); }
+.prompt-character-menu { position: fixed; z-index: 10000; display: flex; flex-direction: column; min-width: 160px; padding: 4px; gap: 3px; background: var(--retro-palette-panel, #15222c); border: 1px solid var(--retro-palette-edge, #354a58); box-shadow: 0 4px 12px #0008; }
+.prompt-character-menu button { text-align: left; }
+
+/* Desktop retro footer: match [Equipment] [Inventory] [Group] bracketed terminal buttons. */
+#retro-character-footer .prompt-character-actions { gap: 1.5ch; }
+#retro-character-footer .prompt-character-actions button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4ch;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-dim, #8b8b8b) !important;
+    font: inherit;
+    line-height: inherit;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+#retro-character-footer .prompt-character-actions button::before { content: '['; color: #4a4a4a; }
+#retro-character-footer .prompt-character-actions button::after { content: ']'; color: #4a4a4a; }
+#retro-character-footer .prompt-character-actions button:is(:hover, :focus-visible):not(:disabled) {
+    color: var(--retro-accent, #e4c774) !important;
+    text-decoration: underline;
+}

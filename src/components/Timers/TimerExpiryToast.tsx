@@ -82,7 +82,8 @@ const getTimerBody = (mode: TimerToastMode, timer: EffectTimer, now: number, eve
 };
 
 export const TimerExpiryToast: React.FC = () => {
-    const timers = useActiveEffectTimers();
+    const activeTimers = useActiveEffectTimers();
+    const timers = React.useMemo(() => activeTimers.filter(timer => !isSpellEffectTimer(timer.kind)), [activeTimers]);
     const playerCharacter = useEffectTimerStore(state => state.currentCharacter);
     const clearExpired = useEffectTimerStore(state => state.clearExpired);
     const { spectateBuffer } = useUI();

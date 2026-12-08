@@ -28,6 +28,9 @@ export interface CommandActionTargetEntry {
     parentId?: string;
     hasDoor?: boolean;
     doorName?: string;
+    isClosed?: boolean;
+    isLocked?: boolean;
+    count?: number;
 }
 
 type RoomSource = string | GmcpOccupant;

@@ -1,0 +1,853 @@
+/** @file RetroCharacterFooter.css — Desktop Retro live vitals and Character disclosure. */
+
+/* --- Live vitals --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt .compact-prompt.compact-prompt-roster {
+    padding: 0 !important;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    grid-template-columns: minmax(0, 21ch) repeat(2, minmax(0, 19ch));
+    column-gap: 1.5ch;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt .compact-prompt-roster > .compact-prompt-group {
+    min-block-size: 0;
+    border: 0;
+    padding-inline-start: 0;
+}
+
+.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt .compact-prompt-roster :is(
+    .compact-prompt-owner
+) {
+    display: none;
+}
+
+.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .latest-log-prompt .compact-prompt-reserved > .is-empty-slot {
+    display: none;
+}
+
+/* --- Single-line prompt in native MUME order --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt .compact-prompt.compact-prompt-roster.compact-prompt-reserved {
+    display: flex !important;
+    width: 100%;
+    justify-content: flex-start;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    gap: 1.25ch;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    & > .compact-prompt-group:not(.is-empty-slot) {
+        display: flex;
+        flex: none;
+        align-items: baseline;
+        gap: 0.75ch;
+        border: 0;
+        padding: 0;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    & > .compact-prompt-target:not(.is-empty-slot) {
+        padding-inline-start: 1.25ch;
+        border-inline-start: 1px solid var(--retro-readout-border);
+    }
+
+    & .compact-prompt-name {
+        max-width: none;
+        white-space: nowrap;
+    }
+
+    & .compact-prompt-vitals {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: baseline;
+        gap: 0.9ch;
+    }
+
+    & .compact-prompt-vital {
+        display: flex;
+        white-space: nowrap;
+        gap: 0.3ch;
+    }
+
+    & .compact-prompt-vital .prompt-cond-word {
+        display: flex;
+        width: auto !important;
+        min-width: 0;
+    }
+}
+
+/* Enhanced prompt names keep their category colors without bold emphasis. */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt .compact-prompt-reserved .compact-prompt-target .compact-prompt-name,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt .compact-prompt-reserved .compact-prompt-target .compact-prompt-name * {
+    font-weight: 400 !important;
+}
+
+/* --- Character disclosure --- */
+:is(#retro-character-footer, #portrait-character-footer) {
+    flex: none;
+    pointer-events: auto;
+    padding-inline: var(--retro-desktop-dock-inset, 20px);
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    background: transparent;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(#retro-character-footer, #portrait-character-footer) {
+    box-sizing: border-box;
+    padding: 6px 8px;
+    background: #111114;
+    border: 1px solid rgba(201, 168, 76, 0.26);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+:is(#retro-character-footer, #portrait-character-footer):empty {
+    display: none;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) {
+    padding: 6px 8px !important;
+}
+.app-container.is-mobile .retro-character-dock-inner.retro-character-status {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity strong {
+    font-size: 1em;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-character-overview {
+    align-items: baseline;
+    column-gap: 1ch;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0 0.5ch;
+    padding-inline-end: 1ch;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity span,
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity small {
+    font-size: 1em;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line {
+    align-items: baseline;
+    padding-block: 0;
+}
+.app-container.is-mobile.retro-mode .latest-log-prompt,
+.app-container.is-mobile.retro-mode .latest-log-prompt > .message-item {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .prompt-condition-groups {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    overflow-x: auto !important;
+    width: 100% !important;
+    scrollbar-width: none;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .prompt-condition-groups * {
+    white-space: nowrap !important;
+    flex-wrap: nowrap !important;
+}
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .prompt-condition-groups::-webkit-scrollbar {
+    display: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .message-log-layout:has(:is(#retro-character-footer, #portrait-character-footer)) {
+    gap: 0 !important;
+    row-gap: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .message-log-layout:has(:is(#retro-character-footer, #portrait-character-footer)) > .latest-log-prompt {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    line-height: 1.4 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .message-log-layout:has(:is(#retro-character-footer, #portrait-character-footer)) > .latest-log-prompt :is(.message, .message-content, .custom-prompt-container, .prompt-text) {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 1.4 !important;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-character-dock {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-status {
+    padding: 0;
+    font-family: inherit !important;
+    font-size: var(--dynamic-log-size, 16px) !important;
+    line-height: 1.4 !important;
+}
+
+/* --- At-a-glance character overview --- */
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-overview {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 1.75ch;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-identity {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.75ch;
+    min-width: 0;
+    padding-inline-end: 1.5ch;
+    border-inline-end: 1px solid var(--retro-readout-border);
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-identity strong {
+    color: var(--retro-accent, #42ff61);
+    font-size: 1.08em;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-info-action {
+    box-sizing: border-box;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-info-action:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-identity-anchor {
+    position: relative;
+    z-index: 20;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: baseline;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-actions-popover {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 6px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    padding: 4px;
+    border: 1px solid var(--retro-palette-edge, #333);
+    background: var(--retro-bg, #000);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8);
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-actions-popover > button {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 5px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--retro-text, #d6d3cd);
+    font: inherit;
+    line-height: 1.4;
+    text-align: left;
+    text-transform: lowercase;
+    cursor: pointer;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-actions-popover > button:is(:hover, :focus-visible) {
+    background: var(--retro-surface-active, #292620);
+    color: var(--retro-accent, #e4c774);
+    outline: none;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-identity span,
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-identity small {
+    color: var(--text-dim);
+    font-size: 0.82em;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-section { display: grid; gap: 1px; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-character-section-label {
+    color: var(--text-dim);
+    font-size: 0.68em;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings > .retro-character-section-label {
+    display: block;
+    width: 100%;
+    margin-block: 3px 1px;
+}
+
+.retro-character-footer-controls:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 0 4px;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) :is(.obsidian-character-top-row, .obsidian-quick-settings, .retro-combat-stats-line, .retro-vitals-bars-line) {
+    display: flex;
+    flex-wrap: wrap;
+    flex: none;
+    align-items: baseline;
+    column-gap: 1.75ch;
+    row-gap: 0;
+    margin: 0;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .retro-combat-stats-line .retro-progression-stat {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: baseline;
+    gap: 0.35ch;
+    white-space: nowrap;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-combat-stats-line > .retro-progression-toggle-line {
+    gap: 1ch;
+    white-space: nowrap;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-combat-stats-line .retro-progression-stat > span {
+    color: var(--retro-dim);
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-combat-stats-line .retro-progression-stat > strong {
+    color: var(--ansi-bright-green, var(--ansi-green, #4ade80));
+    font-weight: 400;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-character-tabs {
+    gap: 2ch;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) :is(.obsidian-quick-settings, .obsidian-character-tabs, .obsidian-character-top-row, .retro-combat-stats-line, .retro-vitals-bars-line) > button {
+    box-sizing: border-box;
+    display: inline-flex;
+    gap: 0.5ch;
+    height: auto;
+    min-height: 0;
+    align-items: baseline;
+    justify-content: flex-start;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-text) !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button > span:first-child {
+    color: var(--retro-dim);
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5ch;
+    width: auto;
+    padding-block: 1px 3px;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0.5ch;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button > strong {
+    color: var(--retro-text, #d6d3cd) !important;
+    font: inherit;
+    font-weight: 400;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="health"] > strong { color: #ff7373 !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="mana"] > strong { color: #cc88ff !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="move"] > strong { color: #55ff55 !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter {
+    display: inline-block;
+    width: 4ch;
+    height: 0.7em;
+    overflow: hidden;
+    border: 1px solid var(--retro-readout-border, #45454a);
+    background: #242429;
+    vertical-align: middle;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter > span {
+    display: block;
+    height: 100%;
+    background: var(--retro-vital-color, #55ff55);
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="health"] { --retro-vital-color: #ff7373; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="mana"] { --retro-vital-color: #cc88ff; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="move"] { --retro-vital-color: #55ff55; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter[data-known="false"] > span { background: #777 !important; }
+
+:is(#retro-character-footer, #portrait-character-footer) :is(.obsidian-quick-settings, .obsidian-character-tabs, .obsidian-character-top-row, .retro-combat-stats-line) > button > :is(span, strong, small) {
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 400;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) :is(.obsidian-quick-settings, .retro-combat-stats-line) strong {
+    color: var(--ansi-bright-green, var(--ansi-green, #4ade80)) !important;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) :is(.obsidian-quick-settings, .obsidian-character-identity-btn, .retro-combat-stats-line) span {
+    color: var(--retro-dim);
+}
+
+:is(#retro-character-footer, #portrait-character-footer) :is(.obsidian-quick-settings, .obsidian-character-tabs, .obsidian-character-top-row, .retro-combat-stats-line) > button:is(:hover, :focus-visible, [aria-expanded="true"]):not(:disabled) {
+    color: var(--retro-accent) !important;
+    text-decoration: underline;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings > button > strong::before {
+    content: '[';
+    color: #4a4a4a;
+    font-weight: 400;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings > button > strong::after {
+    content: ']';
+    color: #4a4a4a;
+    font-weight: 400;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings > button:hover > strong::before,
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings > button:hover > strong::after {
+    color: #d4af37;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings.is-inline-retro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: max-content;
+    gap: 0.5ch;
+    height: auto;
+    min-height: 0;
+    align-items: baseline;
+    justify-content: flex-start;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-text) !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button > :is(span, strong, small) {
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 400;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button > span {
+    color: var(--retro-dim);
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button > strong {
+    color: var(--ansi-bright-green, var(--ansi-green, #4ade80)) !important;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button > strong::before {
+    content: '[' !important;
+    color: #4a4a4a !important;
+    font-weight: 400 !important;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button > strong::after {
+    content: ']' !important;
+    color: #4a4a4a !important;
+    font-weight: 400 !important;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button:is(:hover, :focus-visible, [aria-expanded="true"]) > strong::before,
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button:is(:hover, :focus-visible, [aria-expanded="true"]) > strong::after {
+    color: #d4af37 !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-character-footer-controls {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding-top: 0 !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-combat-stats-line {
+    order: 1;
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    font-size: inherit !important;
+    line-height: 1.4 !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .prompt-condition-groups {
+    order: 2;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    font-size: inherit !important;
+    line-height: 1.2 !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings {
+    order: 3;
+    align-items: stretch;
+    width: 100%;
+    gap: 0 !important;
+    margin-top: 2px !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .prompt-character-actions {
+    order: 4;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    align-items: baseline !important;
+    gap: 0.12em 1ch !important;
+    width: 100%;
+}
+
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    padding: 0 1px !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35ch !important;
+    font-size: inherit !important;
+    line-height: 1.4 !important;
+    background: transparent !important;
+    border: 0 !important;
+    white-space: nowrap;
+    touch-action: none;
+}
+
+.app-container.is-mobile.is-landscape :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    padding: 0 1px !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3ch !important;
+    font-size: inherit !important;
+    line-height: 1.4 !important;
+    background: transparent !important;
+    border: 0 !important;
+    white-space: nowrap;
+    touch-action: none;
+}
+
+.retro-tui-option.is-hovered {
+    background: var(--retro-surface-active, #292620) !important;
+    color: var(--retro-accent, #e4c774) !important;
+}
+
+/* --- Pure DOS / Roguelike Terminal State Popover (zero web-button baggage) --- */
+.retro-tui-popover {
+    margin: 0 !important;
+    padding: 4px 8px 5px !important;
+    min-width: 0 !important;
+    width: max-content !important;
+    border: 1px solid var(--retro-palette-edge, #333333) !important;
+    border-radius: 0 !important;
+    background: var(--retro-bg, #000000) !important;
+    color: #c8c8c8 !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85) !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: var(--dynamic-log-size, 13px) !important;
+    line-height: 1.35 !important;
+}
+
+.retro-tui-popover-header {
+    color: #d4af37;
+    font-size: 0.85em;
+    line-height: 1.25;
+    padding-bottom: 2px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f);
+    white-space: nowrap;
+}
+
+.retro-tui-popover-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.retro-tui-option {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 2px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #a3a3a3 !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: 1.35 !important;
+    font-weight: 400 !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    cursor: pointer;
+}
+
+.retro-tui-option::before {
+    content: '  ';
+    white-space: pre;
+    color: #d4af37;
+}
+
+.retro-tui-option.is-selected {
+    color: var(--ansi-bright-green, var(--ansi-green, #55ff55)) !important;
+}
+
+.retro-tui-option.is-selected::before {
+    content: '* ';
+    color: var(--ansi-bright-green, var(--ansi-green, #55ff55));
+}
+
+.retro-tui-option:is(:hover, :focus-visible) {
+    color: #f5e6b3 !important;
+    background: var(--retro-palette-hover, #141414) !important;
+    outline: none !important;
+}
+
+.retro-tui-option:is(:hover, :focus-visible)::before {
+    content: '> ';
+    color: #d4af37;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings > button::after,
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings .obsidian-state-dot {
+    content: none;
+    display: none !important;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-setting-readonly {
+    padding: 4px 8px;
+    color: var(--retro-dim);
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-character-panel {
+    inset-inline: auto 0;
+    width: min(100%, 480px);
+    --character-dock-line: var(--retro-readout-border);
+}
+
+/* --- Desktop Retro panel header and gear rows --- */
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-character-panel-heading {
+    background: var(--retro-bg) !important;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .command-tree-gear-quick-list :is(.command-tree-object, .command-tree-gear-empty-slot) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+    text-align: left;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-inventory-item-label {
+    flex: 1;
+    min-width: 0;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-inventory-item-type {
+    color: var(--retro-dim);
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .command-tree-row-chevron {
+    flex: none;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-dock-gear {
+    position: static;
+    display: flex;
+    width: 100%;
+    max-width: none;
+    gap: 0;
+    filter: none;
+}
+
+:is(#retro-character-footer, #portrait-character-footer) .obsidian-dock-gear > :is(.command-tree-gear-quick-list, .command-tree-gear-quick-details) {
+    position: static;
+    box-sizing: border-box;
+    min-width: 0;
+    width: auto;
+    flex: 1;
+    max-height: min(245px, 29dvh);
+    overflow: auto;
+}
+
+#retro-character-trigger:empty { display: none; }
+
+.retro-character-trigger {
+    min-height: 30px;
+    padding-inline: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--retro-text);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.retro-character-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: var(--retro-surface-active);
+}
+
+/* --- Mobile portrait status panel: fixed type and centered rows --- */
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-status {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-status :is(button, span, strong, small) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-overview {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
+    justify-items: stretch !important;
+    align-items: center !important;
+    gap: 0 !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) :is(.retro-character-identity-anchor, .retro-character-identity) {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    border-inline-end: 0 !important;
+    padding-inline-end: 0 !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity-anchor {
+    grid-column: 1 !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity {
+    flex-wrap: nowrap !important;
+    gap: 0 0.5ch !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity :is(strong, span) {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity small {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line {
+    grid-column: 2 !important;
+    justify-content: flex-end !important;
+    flex-wrap: nowrap !important;
+    gap: 0 0.5ch !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-character-section {
+    grid-column: 1 / -1 !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) :is(.retro-vitals-bars-line, .retro-combat-stats-line) {
+    width: 100% !important;
+    text-align: left !important;
+    column-gap: 1ch !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line {
+    justify-content: flex-end !important;
+    column-gap: 0.5ch !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-combat-stats-line {
+    justify-content: center !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter {
+    width: 2.8ch !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .retro-condition-groups-row {
+    justify-content: center !important;
+    text-align: center !important;
+}
+.app-container.is-mobile:not(.is-landscape) :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row {
+    justify-content: center !important;
+    align-items: center !important;
+    column-gap: 1ch !important;
+}
+.retro-condition-commands-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0 1ch;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+}
+.retro-condition-commands-row::-webkit-scrollbar { display: none; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-condition-commands-row .retro-condition-groups-row {
+    display: flex;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-condition-commands-row > button {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-dim, #8b8b8b) !important;
+    font: inherit;
+    line-height: inherit;
+    text-transform: lowercase;
+    cursor: pointer;
+}
+:is(#retro-character-footer, #portrait-character-footer) .retro-condition-commands-row > button:is(:hover, :focus-visible):not(:disabled) {
+    color: var(--retro-accent, #e4c774) !important;
+    text-decoration: underline;
+}

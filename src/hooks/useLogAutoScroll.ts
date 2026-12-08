@@ -1,6 +1,7 @@
 /** @file useLogAutoScroll.ts — One geometry read/write per frame for live log following. */
 import { useCallback, useEffect, useRef } from 'react';
 import { uiPerformance } from '../utils/uiPerformance';
+import { logJitterDetector } from '../utils/logJitterDetector';
 
 // --- Live Following Section ---
 export function useLogAutoScroll() {
@@ -12,8 +13,9 @@ export function useLogAutoScroll() {
     const resetFrame = useRef<number | null>(null);
     const pending = useRef({ force: false, following: true });
 
-    const scrollToBottom = useCallback((force = false, _instant = false, _source = 'unknown') => {
+    const scrollToBottom = useCallback((force = false, _instant = false, source = 'unknown') => {
         if (!scrollContainerRef.current) return;
+        if (logJitterDetector.isEnabled()) logJitterDetector.recordScrollCall(source);
         if (scrollAnimationRef.current !== null) {
             pending.current.force ||= force;
             return;

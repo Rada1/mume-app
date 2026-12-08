@@ -1,0 +1,649 @@
+/** @file DesktopCommandBar.css — Classic Roguelike / ASCII terminal-native desktop command console. */
+
+/* --- Log Clearance & Grid Structure --- */
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) :is(.content-layer, .message-log-wrapper, .desktop-center-column, .mobile-log-command-split) {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) .message-log-container {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    box-sizing: border-box !important;
+}
+
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) .command-tree-v2.command-dock-shell {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: none !important;
+    z-index: 2 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+}
+
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) .command-tree-v2.command-dock-shell > :is(.command-dock-summary, .command-dock-actions, .command-dock-controls, #command-dock-summary, #command-dock-bar, #command-dock-context) {
+    display: none !important;
+}
+
+:root .app-container:not(.is-mobile) .command-tree-v2.command-dock-shell:has(#command-dock-bar) {
+    grid-template-rows: auto 28px 58px 0 !important;
+    padding-bottom: 0 !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-actions {
+    grid-area: 2 / 1 / 5 / 2;
+    align-self: stretch !important;
+    height: 98px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-tree-dock-action-bar {
+    position: static !important;
+    height: 98px !important;
+    justify-content: flex-end;
+    align-items: flex-end !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot[hidden] {
+    display: none !important;
+}
+
+/* --- Terminal-Native ASCII D-Pad (98px tall, pure black, hairline frame) --- */
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot {
+    flex: 0 0 132px !important;
+    width: 132px !important;
+    height: 98px !important;
+    padding: 3px 6px 4px !important;
+    margin-right: 4px !important;
+    box-sizing: border-box !important;
+    background: var(--retro-bg, #000000) !important;
+    border: 1px solid #333333 !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85) !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: stretch;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot::before {
+    content: '┌── MOVE ──┐';
+    display: block;
+    flex: none;
+    text-align: center;
+    color: #d4af37;
+    font-family: var(--font-mono, var(--font-main));
+    font-size: 10px;
+    line-height: 1.25;
+    padding-bottom: 2px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid #1f1f1f;
+    white-space: nowrap;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot > *,
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot > * > * {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot .movement-pad-menu {
+    position: relative;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    gap: 1px !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+/* Center ASCII crosshair */
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot .movement-pad-menu::after {
+    content: '┼';
+    grid-area: 2 / 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3d3d3d;
+    font-family: var(--font-mono, var(--font-main));
+    font-size: 13px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button :is(svg, .movement-pad-label, .movement-pad-key) {
+    display: none !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-u::after { content: '▲U'; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-n::after { content: 'N'; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-follow::after { content: 'Fol'; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-w::after { content: 'W'; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-e::after { content: 'E'; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-flee::after { content: '!F'; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-s::after { content: 'S'; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-d::after { content: '▼D'; }
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.is-valid-exit { color: var(--ansi-bright-green, #4ade80) !important; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.is-closed-door { color: #d4af37 !important; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.is-no-exit { color: #9ca3af !important; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-flee { color: var(--ansi-bright-red, #f87171) !important; }
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button.pad-follow { color: #b8b8b8 !important; }
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button:hover:not(:disabled),
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) #desktop-movement-pad-slot button:focus-visible:not(:disabled) {
+    background: #141414 !important;
+    color: #f5e6b3 !important;
+    outline: none !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(.command-dock-bar) .command-dock-controls {
+    grid-area: 2 / 3 / 5 / 4;
+    align-items: flex-end;
+}
+
+/* --- Pure Black Terminal Canvas Shared Across All 3 Rows --- */
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-context,
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-input-main,
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-bar {
+    box-sizing: border-box !important;
+    width: calc(100% - 2 * var(--retro-desktop-dock-inset, 8px)) !important;
+    max-width: calc(100% - 2 * var(--retro-desktop-dock-inset, 8px)) !important;
+    margin: 0 auto !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: var(--retro-bg, #000000) !important;
+    pointer-events: auto;
+    font-family: var(--retro-mono, var(--font-mono, var(--font-main))) !important;
+    font-size: 13px;
+}
+
+/* --- Row 1: Suggestions & Panels (Pure Terminal Text) --- */
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-context {
+    grid-area: 2 / 2;
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 2px !important;
+    border: 0 !important;
+}
+
+.desktop-command-right-now {
+    display: flex;
+    align-items: center;
+    gap: 1.5ch;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.desktop-command-right-now-label {
+    flex: none;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-dim, #6e6e6e);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.desktop-command-right-now-label:hover {
+    color: #e5e5e5;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.desktop-command-right-now-label.is-hidden {
+    opacity: 0.55;
+}
+
+.desktop-command-right-now-chips {
+    display: flex;
+    align-items: center;
+    gap: 1.25ch;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.desktop-command-right-now-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #a3a3a3;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.desktop-command-right-now-chip:hover {
+    color: #f5e6b3;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.desktop-command-right-now-chip.is-danger {
+    color: #f87171;
+}
+
+.desktop-command-right-now-chip.is-warn {
+    color: #d4af37;
+}
+
+.desktop-command-views-slot {
+    margin-left: auto;
+    flex: none;
+    display: flex;
+    align-items: center;
+}
+
+.desktop-command-views-slot:empty {
+    display: none;
+}
+
+.desktop-command-views-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5ch;
+}
+
+.desktop-command-views-nav > button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4ch;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #8a8a8a;
+    font-family: inherit;
+    font-size: var(--dynamic-log-size, 13px);
+    line-height: 1.35;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.desktop-command-views-nav > button::before {
+    content: '[';
+    color: #4a4a4a;
+}
+
+.desktop-command-views-nav > button::after {
+    content: ']';
+    color: #4a4a4a;
+}
+
+.desktop-command-views-nav > button:hover,
+.desktop-command-views-nav > button:focus-visible,
+.desktop-command-views-nav > button[aria-expanded="true"] {
+    color: #f5e6b3;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none !important;
+}
+
+.desktop-command-views-nav > button:is(:hover, :focus-visible, [aria-expanded="true"])::before,
+.desktop-command-views-nav > button:is(:hover, :focus-visible, [aria-expanded="true"])::after {
+    color: #d4af37;
+}
+
+.desktop-command-views-nav .obsidian-group-count {
+    font-size: 0.92em;
+    color: #6e6e6e;
+}
+
+.desktop-command-views-nav .obsidian-group-count[data-has-members="true"] {
+    color: var(--ansi-bright-green, #55ff55);
+}
+
+/* --- Row 2: Pure Black Prompt Line with Crisp Hairline Rules --- */
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-input-main {
+    grid-area: 3 / 2;
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 6px 12px 12px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-input-main:focus-within {
+    border-top-color: #3a3a3a !important;
+    border-bottom-color: #3a3a3a !important;
+    box-shadow: none !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-input-main .docked-input-wrap {
+    border: 0 !important;
+    background: transparent !important;
+    padding-inline: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-input-main > .ascii-frame {
+    display: none !important;
+}
+
+/* --- Row 3: Bracketed Roguelike Command Links + Pinned Shortcuts --- */
+:root .app-container:not(.is-mobile) .command-dock-shell:has(#command-dock-bar) .command-dock-bar {
+    grid-area: 4 / 2;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding: 2px 2px 0 !important;
+    border: 0 !important;
+}
+
+.desktop-command-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5ch;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: transparent;
+}
+
+.desktop-command-bar-groups {
+    display: flex;
+    align-items: center;
+    gap: 1.25ch;
+    min-width: 0;
+}
+
+.desktop-command-bar-tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #a3a3a3;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.desktop-command-bar-tab:hover,
+.desktop-command-bar-tab:focus-visible {
+    color: #f5e6b3;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none;
+}
+
+.desktop-command-bar-tab.is-active {
+    color: #d4af37;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.desktop-command-bar-pinned {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.desktop-command-bar-pinned-label {
+    color: #6e6e6e;
+    font-family: inherit;
+    font-size: 12px;
+    flex: none;
+}
+
+.desktop-command-bar-pin {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #d4d4d4;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.desktop-command-bar-pin:hover,
+.desktop-command-bar-pin:focus-visible {
+    color: #f5e6b3;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none;
+}
+
+/* --- Unified Left-Anchored DOS Command Browser (matches CommandSuggestionPopup) --- */
+.desktop-command-drawer {
+    z-index: var(--z-modals-layer, 20000);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: 4px 8px 5px;
+    pointer-events: auto;
+    background: var(--retro-bg, #000000);
+    border: 1px solid #333333;
+    border-radius: 0;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+    font-family: var(--font-mono, var(--font-main));
+    font-size: var(--dynamic-log-size, 13px);
+    line-height: 1.35;
+    color: #c8c8c8;
+    overflow: hidden;
+}
+
+.desktop-command-drawer-header {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5ch;
+    padding: 0 0 2px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #1f1f1f;
+    background: transparent;
+    font-size: 0.85em;
+    line-height: 1.25;
+}
+
+.desktop-command-drawer-title-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6ch;
+    min-width: 0;
+}
+
+.desktop-command-drawer-ascii {
+    color: #555555;
+    font-weight: 400;
+}
+
+.desktop-command-drawer-title {
+    color: #d4af37;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.desktop-command-drawer-close {
+    flex: none;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: #555555;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+
+.desktop-command-drawer-close:hover {
+    color: #d4af37;
+}
+
+.desktop-command-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    scrollbar-width: thin;
+}
+
+.desktop-command-drawer-subheader {
+    color: #666666;
+    font-size: 0.85em;
+    padding: 2px 2px 1px;
+    border-bottom: 1px solid #191919;
+    margin-bottom: 2px;
+}
+
+.desktop-command-drawer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.desktop-command-drawer-row {
+    display: flex;
+    align-items: baseline;
+    background: transparent;
+}
+
+.desktop-command-drawer-row:hover {
+    background: #141414;
+}
+
+.desktop-command-drawer-cmd {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1ch;
+    padding: 0 2px;
+    border: 0 !important;
+    background: transparent !important;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+}
+
+.desktop-command-drawer-cmd::before {
+    content: '  ';
+    white-space: pre;
+    color: #d4af37;
+    flex: none;
+}
+
+.desktop-command-drawer-row:hover .desktop-command-drawer-cmd::before,
+.desktop-command-drawer-cmd:focus-visible::before {
+    content: '> ';
+}
+
+.desktop-command-drawer-cmd:focus-visible {
+    outline: none;
+}
+
+.desktop-command-drawer-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #c8c8c8;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.desktop-command-drawer-syntax {
+    flex: 0 1 auto;
+    font-family: inherit;
+    font-size: 0.88em;
+    color: #666666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.desktop-command-drawer-type {
+    flex: none;
+    color: #888;
+}
+
+.desktop-command-drawer-pin {
+    flex: none;
+    padding: 0 2px;
+    border: 0 !important;
+    background: transparent !important;
+    color: #444444;
+    font-family: inherit;
+    font-size: 0.9em;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+.desktop-command-drawer-pin:hover {
+    color: #d4d4d4;
+}
+
+.desktop-command-drawer-pin.is-pinned {
+    color: #d4af37;
+}
+
+.desktop-command-drawer-empty {
+    margin: 4px 0;
+    color: #666666;
+}

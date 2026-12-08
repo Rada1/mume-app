@@ -2,6 +2,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { BedDouble, Coins, Compass, Store } from 'lucide-react';
+import { useScavengeLootSlotStore } from '../../stores/useScavengeLootSlotStore';
 import { useKillPromptStore } from '../../stores/useKillPromptStore';
 import { useActiveRoom } from '../../stores/useActiveGameState';
 import { useModeStore } from '../../stores/useModeStore';
@@ -50,6 +51,7 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
     isMobile, executeCommand, roomNpcs, parser, triggerHaptic
 }) => {
     const mapper = useMapper();
+    const scavengeSlot = useScavengeLootSlotStore(state => state.slot);
     const subrace = useVitalsStore(state => state.characterInfo.subrace);
     const setIsShopOpen = useUIStore(state => state.setIsShopOpen);
     const activeRoom = useActiveRoom();
@@ -61,6 +63,17 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
     const retainRoom = useKillPromptStore(state => state.retainRoom);
     const corpseContents = useCorpseContentsStore(state => state.contents);
     const autoLootValuables = useSettingsStore(state => state.autoLootValuables);
+    const isRetro = useSettingsStore(state => state.isRetroMode && state.theme === 'dark' && !state.isClassicMode);
+    const hasMobileDeck = useSettingsStore(state => state.retroMobileTerminalDeck) && isRetro && isMobile;
+    const [retroFooterSlot, setRetroFooterSlot] = React.useState<HTMLElement | null>(null);
+    React.useEffect(() => {
+        if (!isRetro || typeof document === 'undefined') { setRetroFooterSlot(null); return; }
+        const find = () => setRetroFooterSlot(document.getElementById('desktop-room-actions-slot'));
+        find();
+        const observer = new MutationObserver(find);
+        observer.observe(document.body, { childList: true, subtree: true });
+        return () => observer.disconnect();
+    }, [isRetro]);
     const engagedOpponents = useCombatStore(state => state.engagedOpponents);
     const opponentId = useCombatStore(state => state.opponentId);
     const opponentName = useCombatStore(state => state.opponentName);
@@ -97,11 +110,14 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
     const hasRentService = roomFlags.includes('RENT');
     const hasGuildService = roomFlags.includes('GUILD') || Boolean(getGuildClassFromFlags(roomFlags)) || hasRoamingGuildmaster(roomNpcs, subrace);
     const [isOpen, setIsOpen] = React.useState(false);
+    React.useEffect(() => { if (scavengeSlot) setIsOpen(false); }, [scavengeSlot]);
     const lootTriggerRef = React.useRef<HTMLButtonElement | null>(null);
     const [mobilePanelPosition, setMobilePanelPosition] = React.useState({ top: 0, right: 8 });
+    const [retroPopoverPos, setRetroPopoverPos] = React.useState({ bottom: 72, right: 16 });
     const dismissedGroundLootIds = React.useMemo<ReadonlySet<string>>(() => new Set(), []);
     const [recipientTarget, setRecipientTarget] = React.useState('mount');
-    const [giveLootToMount, setGiveLootToMount] = React.useState(false);
+    const giveLootToMount = useScavengeLootSlotStore(state => state.toMount);
+    const setGiveLootToMount = useScavengeLootSlotStore(state => state.setToMount);
     const detectedMountSuggestions = React.useMemo(
         () => getMountTargetSuggestions(roomNpcs).filter(suggestion => suggestion.value !== 'mount'),
         [roomNpcs]
@@ -172,6 +188,14 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
     };
 
     const openQueue = () => {
+        if (isOpen) { setIsOpen(false); return; }
+        const rect = lootTriggerRef.current?.getBoundingClientRect();
+        if (rect) {
+            setRetroPopoverPos({
+                bottom: Math.max(8, window.innerHeight - rect.top + 8),
+                right: Math.max(8, window.innerWidth - rect.right)
+            });
+        }
         updateMobilePanelPosition();
         setIsOpen(true);
     };
@@ -192,12 +216,27 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
     const corpseLoot = useCorpseLootActions({ executeCommand, examineCorpse, roomNum });
     const lootCorpse = (corpse: LootTarget) => corpseLoot.execute(corpse, `get all ${corpse.commandTarget}`);
 
+    React.useEffect(() => {
+        const loot = (mode: 'all' | 'valuables' | 'butcher', target?: string) => {
+            if (mode === 'butcher') { executeCommand(`butcher ${target || 'corpse'}`); return; }
+            const selected = target ? roomCorpses.filter(corpse => corpse.commandTarget === target || corpse.containerId === target) : roomCorpses;
+            if (target && !selected.length) return;
+            if (mode === 'all' && !giveLootToMount) {
+                executeCommand(`get all ${target || 'all.corpse'}`);
+            } else {
+                lootAllValuables(selected, giveLootToMount ? selectedRecipientTarget : null, mode === 'all');
+            }
+        };
+        useScavengeLootSlotStore.getState().setActions(loot, sellMountLoot);
+        return () => useScavengeLootSlotStore.getState().setActions(null, null);
+    }, [roomCorpses, giveLootToMount, selectedRecipientTarget, executeCommand, lootAllValuables, sellMountLoot]);
+
     useAutoLootValuables({ enabled: autoLootValuables, roomId: roomNum,
         combatIsActive: engagedOpponents.length > 0 || opponentId !== null || opponentName !== null,
         isBusy: cargoBusy, hasMount: mountSuggestions.length > 0, corpses: roomCorpses,
         mountTarget: selectedRecipientTarget, lootValuables });
 
-    if (!lootSourceCount && !shopLabel && !hasRentService && !hasGuildService && !shouldShowSeekRivendell) return null;
+    if (!scavengeSlot && (!lootSourceCount || hasMobileDeck) && !shopLabel && (!hasRentService || hasMobileDeck) && !hasGuildService && !shouldShowSeekRivendell) return null;
 
     const openShop = () => {
         setIsShopOpen(true);
@@ -218,16 +257,18 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
         commandPanel.requestTargetSection('practice');
         triggerHaptic?.(10);
     };
-    const lootPanel = <RoomLootPanel isMobile={isMobile} roomCorpses={roomCorpses} cargoBusy={cargoBusy || corpseLoot.isBusy}
+    const renderLootPanel = (embedded = false) => <RoomLootPanel isMobile={isMobile} embedded={embedded} status={embedded ? cargoStatus || corpseLoot.status : undefined} roomCorpses={roomCorpses} cargoBusy={cargoBusy || corpseLoot.isBusy}
         lootCorpse={lootCorpse} corpseContents={corpseContents}
-        examineCorpse={examineCorpse} executeCommand={command => executeCommand(command)} groundLootItems={groundLootItems}
+        examineCorpse={examineCorpse} executeCommand={command => executeCommand(command)} groundLootItems={embedded ? [] : groundLootItems}
         executeCorpseCommand={corpseLoot.execute} giveLootToMount={giveLootToMount} setGiveLootToMount={setGiveLootToMount}
         recipientTarget={selectedRecipientTarget} setRecipientTarget={setRecipientTarget} mounts={detectedMountSuggestions}
         transferLootToMount={transferLootToMount}
         lootAllValuables={() => lootAllValuables(roomCorpses, giveLootToMount ? selectedRecipientTarget : null)} onClose={() => setIsOpen(false)} />;
 
-    return (
-        <div className={`room-loot-root${isMobile ? ' is-mobile' : ''}`}>
+    const lootPanel = renderLootPanel();
+    const dockedInFooter = Boolean(isRetro && retroFooterSlot);
+    const rootContent = (
+        <div className={`room-loot-root${isMobile ? ' is-mobile' : ''}${dockedInFooter ? ' is-retro-footer' : ''}`}>
             {shopLabel && <button className="room-shop-trigger" type="button" onClick={event => {
                 event.stopPropagation();
                 openShop();
@@ -235,7 +276,7 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
                 aria-label={`Open ${shopLabel.toLowerCase()}`}>
                 <Store size={14} /><span>{shopLabel}</span>
             </button>}
-            {shopLabel && <button className="room-shop-trigger" type="button" disabled={cargoBusy}
+            {shopLabel && !(isRetro && !isMobile) && <button className="room-shop-trigger" type="button" disabled={cargoBusy}
                 onClick={() => sellMountLoot()} aria-label="Sell mount loot">
                 <Store size={14} /><span>{cargoBusy ? 'Selling…' : 'Sell mount loot'}</span>
             </button>}
@@ -246,12 +287,12 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
             }} aria-label="Seek Rivendell">
                 <Compass size={14} /><span>Seek</span>
             </button>}
-            {hasRentService && <button className="room-context-trigger is-offer" type="button"
+            {hasRentService && !hasMobileDeck && <button className="room-context-trigger is-offer" type="button"
                 onClick={() => { executeCommand('offer'); triggerHaptic?.(10); }}
                 aria-label="Offer">
                 <Coins size={14} /><span>Offer</span>
             </button>}
-            {hasRentService && <button className="room-context-trigger is-rent" type="button"
+            {hasRentService && !hasMobileDeck && <button className="room-context-trigger is-rent" type="button"
                 onClick={() => { executeCommand('rent'); triggerHaptic?.(10); }}
                 aria-label="Rent a room here">
                 <BedDouble size={14} /><span>Rent</span>
@@ -261,14 +302,20 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
                 aria-label="Open practice panel at this guild">
                 <span>Practice</span>
             </button>}
-            {lootSourceCount > 0 && <div className="room-loot-trigger-wrap">
+            {lootSourceCount > 0 && !hasMobileDeck && <div className="room-loot-trigger-wrap">
                 <button ref={lootTriggerRef} className="room-loot-trigger" type="button" onClick={openQueue}
                     aria-expanded={isOpen} aria-haspopup="dialog"
                     aria-label={`Open loot list, ${lootSourceCount} available loot sources`}>
                     <span>Loot</span><span className="room-loot-count">{lootSourceCount}</span>
                 </button>
-                {!isMobile && isOpen && <div className="room-loot-desktop-popover">{lootPanel}</div>}
+                {!isMobile && !dockedInFooter && isOpen && <div className="room-loot-desktop-popover">{lootPanel}</div>}
             </div>}
+            {dockedInFooter && isOpen && createPortal(
+                <div className="room-loot-desktop-popover is-retro-fixed" style={{ bottom: retroPopoverPos.bottom, right: retroPopoverPos.right }}>
+                    {lootPanel}
+                </div>,
+                document.querySelector<HTMLElement>('.app-container') || document.body
+            )}
 
             {isMobile && isOpen && createPortal(
                 <div className="room-loot-overlay is-mobile" style={{
@@ -281,11 +328,10 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
             )}
         </div>
     );
+    return <>
+        {dockedInFooter && retroFooterSlot ? createPortal(rootContent, retroFooterSlot) : rootContent}
+        {scavengeSlot && createPortal(renderLootPanel(true), scavengeSlot)}
+    </>;
 };
 
-const normalizeCorpseLabel = (label: string): string => label
-    .toLowerCase()
-    .replace(/^(?:the\s+)?(?:corpse|body)(?:\s+of)?\s+/, '')
-    .replace(/^(?:a|an|the)\s+/, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
+const normalizeCorpseLabel = (label: string): string => label.toLowerCase().replace(/^(?:the\s+)?(?:corpse|body)(?:\s+of)?\s+/, '').replace(/^(?:a|an|the)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();

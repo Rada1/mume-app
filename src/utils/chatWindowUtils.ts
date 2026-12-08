@@ -41,7 +41,7 @@ export interface ChatReplyDetails {
 }
 
 export const CHAT_PARLEY_CHANNELS: ChatReplyDetails['command'][] = [
-    'say', 'act', 'emote', 'whisper', 'tell', 'ask', 'yell', 'narrate', 'sing', 'shout', 'pray', 'group'
+    'say', 'act', 'emote', 'whisper', 'tell', 'ask', 'yell', 'narrate', 'sing', 'shout', 'pray'
 ];
 
 // Strips leftover ANSI escapes/XML-ish tags from sender/target names so the
@@ -61,7 +61,7 @@ export const normalizeChatChannel = (value?: string): string => {
     const normalized = (value || 'chat').toLowerCase().replace(/s$/, '');
     if (normalized === 'song') return 'sing';
     if (normalized === 'gsay') return 'group';
-    if (normalized === 'tell the group' || normalized === 'tell group') return 'group';
+    if (normalized === 'tell the group' || normalized === 'tell group') return 'tell';
     return normalized;
 };
 
@@ -69,18 +69,20 @@ export const getChatChannelColor = (channel?: string, commColor?: string): strin
     if (commColor) return commColor;
     const norm = normalizeChatChannel(channel);
     const colorMap: Record<string, string> = {
-        tell: 'var(--ansi-bright-green, #44ff70)',
-        say: 'var(--ansi-bright-cyan, #38bdf8)',
-        ask: 'var(--ansi-bright-cyan, #38bdf8)',
-        yell: 'var(--ansi-bright-magenta, #c084fc)',
-        shout: 'var(--ansi-bright-red, #f87171)',
-        whisper: 'var(--ansi-bright-green, #44ff70)',
-        narrate: 'var(--ansi-bright-yellow, #f5f749)',
+        tell: '#44ff70',
+        say: '#78BDE8',
+        ask: '#78BDE8',
+        whisper: '#78BDE8',
+        act: '#78BDE8',
+        emote: '#78BDE8',
+        yell: '#C6A0F6',
+        shout: '#C6A0F6',
+        narrate: '#f5f749',
         pray: 'var(--ansi-bright-white, #ffffff)',
-        sing: 'var(--ansi-bright-yellow, #f5f749)',
-        song: 'var(--ansi-bright-yellow, #f5f749)',
-        group: 'var(--ansi-bright-green, #44ff70)',
+        sing: '#C6A0F6',
+        song: '#C6A0F6',
     };
+    if (norm === 'group') return colorMap.tell;
     return colorMap[norm] || 'var(--ansi-bright-cyan, #38bdf8)';
 };
 
@@ -154,6 +156,7 @@ export const getChatChannelSuggestions = () => CHAT_PARLEY_CHANNELS.map(command 
 
 export const getChatTargetSuggestions = (whoList: string[]) => [
     { key: 'no-target', label: '(No Target)', value: '', meta: 'target' },
+    { key: 'tell-group', label: 'Group', value: 'group', meta: 'target' },
     ...getWhoPlayerNames(whoList).map(name => ({
         key: `who-${name.toLowerCase()}`,
         label: name,
@@ -173,12 +176,15 @@ export const getChatMessageDetails = (message: Message): ChatMessageDetails | nu
     const action = message.replyCommand || message.commAction || 'chat';
     const channel = normalizeChatChannel(action);
     const color = getChatChannelColor(channel, message.commColor);
+    const target = cleanChatName(message.replyTarget);
+    const sender = cleanChatName(message.commSender) || target || 'Someone';
+    const isOutgoingTell = channel === 'tell' && sender === 'You' && Boolean(target) && target !== sender;
     return {
         channel,
-        sender: cleanChatName(message.commSender) || cleanChatName(message.replyTarget) || 'Someone',
+        sender,
         text: message.commText || message.textOnly || message.textRaw,
-        isOutgoing: false,
-        target: cleanChatName(message.replyTarget),
+        isOutgoing: isOutgoingTell,
+        target,
         roomKey: message.commRoomKey,
         roomName: message.commRoomName,
         color

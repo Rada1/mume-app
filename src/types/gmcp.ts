@@ -147,12 +147,15 @@ export interface GmcpOccupant {
     _visibleRoomOrder?: number;
     /** Display name observed in the latest visible room description. */
     _visibleRoomLabel?: string;
+    /** Latest presence sentence reliably associated with this occupant. */
+    _visibleRoomPresence?: { line: string; timestamp: number };
 }
 
 export interface VisibleRoomSubject {
     id: string | null;
     label: string;
     line: string;
+    timestamp?: number;
 }
 
 export interface GmcpRoomPlayers extends Array<string | GmcpOccupant> {}

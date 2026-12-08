@@ -9,9 +9,11 @@ import { useFKeyControls } from './useFKeyControls';
 import { getGateState } from '../components/Mapper/mapperUtils';
 import { CaptureStage } from '../types';
 import { perfMonitor } from '../utils/perfMonitor';
+import { logJitterDetector } from '../utils/logJitterDetector';
 import { useInputStore } from '../stores/useInputStore';
 import { clearCommandCompletionSounds, queueCommandCompletionSound } from '../services/audio/commandCompletionSounds';
 import { findRoomShopkeeper } from '../utils/shopkeeperUtils';
+import { useCommandRecoveryStore } from '../stores/useCommandRecoveryStore';
 // import { useAtmosphereStore } from '../stores/useAtmosphereStore';
 
 const isCommunicationCommand = (cmd: string): boolean => {
@@ -140,7 +142,7 @@ const findCommandInput = (): HTMLTextAreaElement | HTMLInputElement | null => {
 };
 
 export interface CommandControllerDeps {
-    telnet: { sendCommand: (cmd: string) => void };
+    telnet: { sendCommand: (cmd: string) => void | boolean };
     addMessage: (type: any, text: string, extra?: any, mid?: string, room?: boolean, pre?: any, shop?: any, skill?: any, hdr?: any, skip?: boolean, ...rest: any[]) => void;
     initAudio: () => void;
     navIntervalRef: React.MutableRefObject<NodeJS.Timeout | null>;
@@ -242,14 +244,56 @@ export function useCommandController(deps: CommandControllerDeps) {
 
     const executor = useCommandExecutor(deps);
     const handleClientMacro = useClientMacroCommands();
+    const loginSubmissionRef = useRef<string | null>(null);
     const depsRef = useRef(deps);
-    useEffect(() => { depsRef.current = deps; }, [deps]);
+    depsRef.current = deps;
+    useEffect(() => {
+        if (deps.status !== 'connected' || deps.gameState !== 'account' || !deps.accountState.currentPrompt) loginSubmissionRef.current = null;
+    }, [deps.status, deps.gameState, deps.accountState.currentPrompt]);
 
     const executeCommand = useCallback((cmd: string, silent = false, isSystem = false, isHistorical = false, fromDrawer = false, options?: { shouldFocus?: boolean, fromUi?: boolean, fromInput?: boolean }, fromMacro = false): void => {
         const d = depsRef.current;
+        // Authentication is a literal one-line protocol exchange, never a game command.
+        if (!isSystem && d.gameState === 'account' && (d.accountState.stage === 'login' || d.isPasswordMode)) {
+            const key = d.accountState.stage === 'login' ? `${d.accountState.promptSeq ?? 0}:${d.accountState.currentPrompt ?? ''}` : null;
+            if (d.status === 'connected' && !/[\r\n]/.test(cmd) && (!key || (d.accountState.currentPrompt && loginSubmissionRef.current !== key))) {
+                if (key) loginSubmissionRef.current = key;
+                const sent = d.telnet.sendCommand(cmd);
+                console.info('[Login] Literal response:', sent === false ? 'socket unavailable' : 'sent', d.accountState.promptSeq ?? 0);
+            }
+            return;
+        }
         if (!fromMacro && !isSystem && !d.isPasswordMode) {
-            if (cmd.trim().toLowerCase() === '/macros') {
+            const trimmedLower = cmd.trim().toLowerCase();
+            if (trimmedLower === '/macros') {
                 d.setSettingsTab('actions'); d.setIsSettingsOpen(true); return;
+            }
+            if (trimmedLower === '/jitter' || trimmedLower === '/jitter clear' || trimmedLower === '/jitter on' || trimmedLower === '/jitter off') {
+                if (trimmedLower === '/jitter on') {
+                    logJitterDetector.setEnabled(true);
+                    d.addMessage('system', '[LogJitter] Recording enabled. Run /jitter to inspect or /jitter off when done.');
+                    return;
+                }
+                if (trimmedLower === '/jitter off') {
+                    logJitterDetector.setEnabled(false);
+                    d.addMessage('system', '[LogJitter] Recording disabled.');
+                    return;
+                }
+                if (trimmedLower === '/jitter clear') {
+                    logJitterDetector.clear();
+                    d.addMessage('system', '[LogJitter] Cleared captured episodes.');
+                    return;
+                }
+                const { summary, json } = logJitterDetector.formatSummary();
+                if (json !== '[]' && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(json).then(
+                        () => d.addMessage('system', `${summary} Full JSON copied to clipboard.`),
+                        () => d.addMessage('system', `${summary} Run copy(window.__LOG_JITTER_REPORTS__) in DevTools console to copy JSON.`),
+                    );
+                } else {
+                    d.addMessage('system', summary);
+                }
+                return;
             }
             if (handleClientMacro(cmd,
                 command => executeCommand(command, silent, isSystem, isHistorical, fromDrawer, options, true),
@@ -475,13 +519,14 @@ export function useCommandController(deps: CommandControllerDeps) {
     const handleSend = useCallback((e?: React.FormEvent) => {
         e?.preventDefault();
         const inputBeforeSend = useInputStore.getState().input;
-        const cmd = inputBeforeSend.trim();
+        const loginEntry = deps.gameState === 'account' && (deps.accountState.stage === 'login' || deps.isPasswordMode);
+        const cmd = loginEntry ? inputBeforeSend : inputBeforeSend.trim();
 
         let finalCmd = cmd;
         const currentMode = deps.parley.mode || (deps.parley.active ? 'parley' : 'command');
-        if (currentMode === 'help' && cmd && !cmd.startsWith('/')) {
+        if (!loginEntry && currentMode === 'help' && cmd && !cmd.startsWith('/')) {
             finalCmd = `help ${cmd}`;
-        } else if (currentMode === 'parley' && cmd && !cmd.startsWith('/')) {
+        } else if (!loginEntry && currentMode === 'parley' && cmd && !cmd.startsWith('/')) {
             const TARGETLESS = ['say', 'narrate', 'shout', 'yell', 'sing', 'emote', 'act', 'group', 'pray'];
             const command = deps.parley.command === 'group' ? 'gsay' : deps.parley.command;
             const isTargetless = TARGETLESS.includes(deps.parley.command);
@@ -494,14 +539,21 @@ export function useCommandController(deps: CommandControllerDeps) {
             }
         }
 
+        if (currentMode === 'command' && deps.gameState === 'playing' && deps.status === 'connected'
+            && !deps.isPasswordMode && /^[a-z]/i.test(cmd) && !/[;\r\n]/.test(cmd)) {
+            useCommandRecoveryStore.getState().trackCommand(cmd);
+        } else {
+            useCommandRecoveryStore.getState().clear();
+        }
+
         perfMonitor.measureCommandSubmission(() => {
-            executeCommand(finalCmd, false, false, false, false, { shouldFocus: true, fromInput: true });
+            executeCommand(finalCmd, false, false, false, false, { shouldFocus: !viewport.isMobile || Boolean(viewport.isKeyboardOpen), fromInput: true });
         });
-        if (cmd) useInputStore.getState().addToHistory(cmd);
+        if (cmd && !loginEntry && !deps.isPasswordMode) useInputStore.getState().addToHistory(cmd);
         // Preserve any intentional command prefill produced during execution.
         if (useInputStore.getState().input === inputBeforeSend) useInputStore.getState().setInput('');
 
-    }, [executeCommand, deps.mapperRef, deps.parley]);
+    }, [executeCommand, deps.mapperRef, deps.parley, deps.gameState, deps.status, deps.isPasswordMode, viewport.isMobile, viewport.isKeyboardOpen]);
 
     return { executeCommand, handleButtonClick, handleInputSwipe, handleSend, handleLogClick, handleLogDoubleClick, handleLogPointerDown, handleLogPointerUp };
 }

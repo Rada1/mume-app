@@ -30,8 +30,10 @@ export function useRoomEntitiesPanel() {
     const toggleSelection = useUIStore(state => state.toggleObjectSelection);
     const members = groupMembers || [];
     const entries = useMemo(() => getRoomEntityMenuEntries(roomPlayers || [], roomNpcs || [], []), [roomPlayers, roomNpcs]);
-    const groupNames = new Set(members.map(member => getGroupMemberName(member).toLowerCase()));
-    const otherEntities = entries.filter(entry => !groupNames.has(entry.label.toLowerCase()) && !groupNames.has(entry.context.toLowerCase()));
+    const toOccupant = (entry: RoomEntityMenuEntry) => ({
+        id: entry.id.replace(/^roomchars:/, ''), name: entry.context, short: entry.label, keyword: entry.keyword,
+    });
+    const otherEntities = entries.filter(entry => !isGroupMemberOccupant(toOccupant(entry), members));
     const colorFor = (category: string) => getInlineGlowColor(category, settings.inlineCategories, {
         player:settings.playerColor, ally:settings.playerColor, npc:settings.npcColor,
         enemy:settings.enemyColor, neutral:settings.neutralColor
@@ -44,7 +46,7 @@ export function useRoomEntitiesPanel() {
     };
     const selectMember = (member: GroupMember) => {
         const name = getGroupMemberName(member);
-        select(entries.find(entry => entry.label.toLowerCase() === name.toLowerCase() || entry.context.toLowerCase() === name.toLowerCase())
+        select(entries.find(entry => isGroupMemberOccupant(toOccupant(entry), [member]))
             || { id:`group:${member.id || name}`, label:name, keyword:name, context:name, category:'cat-ally', group:'characters' });
     };
     const isSelected = (entry: RoomEntityMenuEntry) => selected?.id === entry.id || target?.toLowerCase() === entry.context.toLowerCase();

@@ -44,6 +44,8 @@ export interface EntityToken extends BaseToken {
 export interface UrlToken extends BaseToken {
     type: 'url';
     href: string;
+    style?: React.CSSProperties;
+    classes?: string[];
 }
 
 export type Token = TextToken | AnsiToken | EntityToken | UrlToken;

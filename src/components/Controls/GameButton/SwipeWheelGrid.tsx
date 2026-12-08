@@ -1,6 +1,7 @@
 /** @file SwipeWheelGrid.tsx — The fixed 3x3 swipe grid and custom cell deletion targets. */
 
 import React from 'react';
+import { Repeat } from 'lucide-react';
 import type { CustomButton, CustomSwipeCellMetadata, SwipeDirection } from '../../../types';
 import { getClassKeyFromSetId, getSkillPresentation } from '../../../utils/skillPresentation';
 import { getButtonSwipeCommandTextColor } from '../../../utils/swipeCommandColors';
@@ -157,7 +158,7 @@ export const SwipeWheelGrid: React.FC<Props> = ({
                 event.preventDefault();
                 onSelectSwapCell({ kind: 'wheel', direction: 'center' });
             }}
-        >{centerCommand.trim() && <span className="swipe-center-label">{toSwipeCenterActionLabel(button)}</span>}</div>
+        >{centerCommand.trim() && <span className="swipe-center-label" aria-label={toSwipeCenterActionLabel(button)}><Repeat size={16} aria-hidden="true" /></span>}</div>
         {isChoosingRebindSlot && <div className="unified-tactical-rebind-grid" aria-label="Choose wheel slot to rebind">
             {REBIND_GRID_CELLS.flat().map(direction => <button
                 key={direction}

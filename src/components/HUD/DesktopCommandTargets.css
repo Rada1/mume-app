@@ -48,15 +48,25 @@
 .app-container:not(.is-mobile) :is(.command-tree-v2 .command-tree-branches,.command-dock-shell .command-tree-dock-popup .command-tree-branches)
  :is(.command-tree-branch:not(.command-tree-main-branch):not(.is-movement-branch),.desktop-command-category-branch,.is-follow-target-branch,.is-access-target-menu) .command-tree-current-target
  :is(.command-tree-row,.popover-action-button,.terminal-inspect-row) { background:var(--desktop-control-hover,#43382a)!important; }
-/* --- Location rail and selected location styling --- */
-.app-container:not(.is-mobile) :is(.command-tree-v2 .command-tree-branches,.command-dock-shell .command-tree-dock-popup .command-tree-branches) .is-target-location-branch .mobile-target-location-list {
-    display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:4px; min-width:0; overflow-x:hidden;
+/* --- Location tabs above desktop targets --- */
+.is-desktop-target-sections .desktop-target-section-bar {
+    position:sticky; top:0; z-index:1; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(34px,1fr);
+    flex-shrink:0; gap:3px;
+    min-width:0; margin:0 0 5px; padding:1px 1px 4px; overflow-x:auto;
+    background:var(--command-tree-surface,#211b16);
 }
-.app-container:not(.is-mobile) :is(.command-tree-v2 .command-tree-branches,.command-dock-shell .command-tree-dock-popup .command-tree-branches) .mobile-target-location-list .command-tree-row {
-    flex:none; width:100%; min-height:40px; white-space:normal; overflow-wrap:anywhere;
+.desktop-target-section-bar .desktop-target-section-tab {
+    min-width:0; min-height:27px; padding:3px; border:0; border-radius:4px;
+    background:var(--desktop-control-surface,#2b241d); color:inherit; font:11px/1.2 monospace; cursor:pointer;
 }
-.app-container:not(.is-mobile) :is(.command-tree-v2 .command-tree-branches,.command-dock-shell .command-tree-dock-popup .command-tree-branches) .mobile-target-location-list [aria-pressed="true"] {
-    color:#ffdf81;
+.desktop-target-section-tab .command-tree-row-label {
+    display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.desktop-target-section-tab:is(:hover,:focus-visible,[aria-pressed="true"]) {
+    background:var(--desktop-control-hover,#43382a);
+}
+.desktop-target-section-tab[aria-pressed="true"] {
+    color:var(--accent,#ffdf81);
 }
 .app-container:not(.is-mobile) :is(.command-tree-v2 .command-tree-branches,.command-dock-shell .command-tree-dock-popup .command-tree-branches)
  :is(.command-tree-category-section-selector,.command-tree-location-selector) { gap:4px; margin:0 0 6px; }

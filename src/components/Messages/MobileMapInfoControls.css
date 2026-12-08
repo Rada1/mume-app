@@ -1,0 +1,5 @@
+/* --- Compact controls under the mobile minimap --- */
+.mobile-map-info-controls { position: relative; display: flex; gap: 2px; justify-content: flex-end; padding-top: 3px; pointer-events: auto; font-family: var(--retro-mono, monospace); }
+.mobile-map-info-controls > button, .mobile-map-weather-menu button { min-height: 28px; padding: 3px 6px; background: var(--command-tree-surface, #101820); color: var(--text-primary, #dcd6ca); border: 1px solid var(--retro-border, #334653); font: inherit; font-size: 10px; cursor: pointer; }
+.mobile-map-weather-menu { position: absolute; z-index: 2; top: 100%; right: 0; display: flex; flex-direction: column; min-width: 100px; padding: 3px; background: var(--command-tree-surface, #101820); box-shadow: var(--floating-menu-shadow, 0 8px 24px #0009); }
+.mobile-map-weather-menu button { text-align: left; text-transform: capitalize; border: 0; }

@@ -1,0 +1,225 @@
+/** @file retroPreferences.css — User controlled presentation options for Retro Terminal Mode. */
+
+/* --- Inline XP and TP gains --- */
+.app-container.retro-mode .resource-gain-badge {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+    font: inherit;
+    vertical-align: baseline;
+}
+
+.app-container.retro-mode.retro-hide-resource-gains .resource-gain-badge {
+    display: none;
+}
+
+/* --- Large room names use a middle size for clickable room entities --- */
+:root .app-container.retro-mode.retro-large-room-names .message-log .message-content .inline-btn[data-targetable="true"]:not([data-target-kind="room"]):not(.comm-bubble):not(.reply-btn) {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log .message-content .inline-btn[data-category="cat-exit"]:not(.comm-bubble):not(.reply-btn) {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log .message-content .combat-verb {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content :is(.prompt-cond-word, .prompt-vital-value) {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content .compact-prompt-target .compact-prompt-name,
+:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content .compact-prompt-target .compact-prompt-name .inline-btn,
+:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content .inline-btn[data-targetable="true"] {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log-layout > .latest-log-prompt .message-content :is(.prompt-cond-word, .prompt-vital-value) {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log-layout > .latest-log-prompt .message-content :is(
+    .compact-prompt-target .compact-prompt-name,
+    .compact-prompt-target .compact-prompt-name .inline-btn,
+    .inline-btn[data-targetable="true"]
+) {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names :is(
+    .message-log .message.prompt .message-content,
+    .message-log-layout > .latest-log-prompt .message-content
+) :is(
+    .compact-prompt-target .prompt-cond-word,
+    .prompt-cond-word.is-opponent,
+    .prompt-cond-word.is-buffer,
+    .prompt-cond-word[data-vital-kind="opponentHealth"],
+    .prompt-cond-word[data-vital-kind="bufferHealth"],
+    .prompt-vital-value[data-vital-type="opponentHealth"],
+    .prompt-vital-value[data-vital-type="bufferHealth"]
+) {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    font-size: 1.2em !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log .comm-content .comm-message-text {
+    font-size: 1.2em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message[data-movement-event="in"] .message-content .movement-event-verb,
+:root .app-container.retro-mode.retro-large-room-names .message[data-movement-event="out"] .message-content .movement-event-verb,
+:root .app-container.retro-mode.retro-large-room-names .message.movement .message-content .movement-event-verb {
+    color: #fff !important;
+    font-size: 1.2em !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: #fff !important;
+}
+
+/* --- Optional gear name, tier, and condition colors --- */
+:root:has(.app-container.retro-mode:not(.retro-equipment-colors)) :is(
+    .gear-item-name,
+    .gear-condition-text,
+    .inline-item-condition,
+    .prompt-item-condition
+) {
+    color: var(--retro-text, #e6e2d8) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* --- Keep regular room headings on the terminal's normal line rhythm --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-large-room-names) .message:is(.is-room-name, .room-name).room-block-start {
+    padding-block-start: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-large-room-names) .message:is(.is-room-name, .room-name) :is(.room-title-badge, .message-content:not(:has(.room-title-badge))) {
+    padding-block: 0 !important;
+}
+
+/* --- Room descriptions share the normal narrative brightness --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log :is(
+    .message.room-description .message-content,
+    .message.is-room-name .room-description-merged,
+    .message.is-room-name .room-description-preview
+) {
+    color: var(--text-primary, #e6e2d8);
+    opacity: var(--message-dim-opacity, 0.6) !important;
+}
+
+/* --- Optional Retro panel containers --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode):not(.retro-panel-containers) :is(
+    .obsidian-character-panel,
+    .obsidian-dock-gear .command-tree-gear-quick-details
+) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode):not(.retro-panel-containers) #retro-character-footer .obsidian-character-panel {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* --- Optional dotted inline-button cues --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-inline-button-dots) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn) {
+    text-decoration: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-inline-button-dots) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not(.selected):not(.menu-active):not(.is-target):not(.target-highlighter):not(.active-target):not(.is-opponent):not(.is-groupmate):not(:hover):not(:focus-visible) {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* --- Vanilla entity colors: retain enemy red and use terminal white elsewhere --- */
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message.prompt .original-prompt-row .inline-btn:not([data-category="cat-enemy"]),
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message.prompt .original-prompt-row .inline-btn:not([data-category="cat-enemy"]) * {
+    --glow-color: #eae6dc !important;
+    color: #eae6dc !important;
+    -webkit-text-fill-color: #eae6dc !important;
+}
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message.prompt .original-prompt-row .inline-btn[data-category="cat-enemy"],
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message.prompt .original-prompt-row .inline-btn[data-category="cat-enemy"] * {
+    color: #e85d5d !important;
+    -webkit-text-fill-color: #e85d5d !important;
+}
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) [data-comm-channel="tell"] { --retro-comm-accent: var(--ansi-bright-green, #44ff70); --comm-accent: var(--retro-comm-accent); }
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) :is([data-comm-channel="say"], [data-comm-channel="ask"], [data-comm-channel="group"], [data-comm-channel="gtell"], [data-comm-channel="gsay"]) { --retro-comm-accent: var(--ansi-bright-cyan, #38bdf8); --comm-accent: var(--retro-comm-accent); }
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) :is([data-comm-channel="narrate"], [data-comm-channel="pray"]) { --retro-comm-accent: var(--ansi-bright-yellow, #f5f749); --comm-accent: var(--retro-comm-accent); }
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) :is([data-comm-channel="whisper"], [data-comm-channel="yell"], [data-comm-channel="shout"], [data-comm-channel="sing"], [data-comm-channel="song"]) { --retro-comm-accent: var(--ansi-bright-magenta, #c084fc); --comm-accent: var(--retro-comm-accent); }
+
+/* --- Full combat lines use their combat side's color --- */
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message.is-combat-player-miss:not(.combat-groupmate),
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message.combat-player:not(.combat-groupmate):not(.is-combat-avoid-damage),
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message:not(.combat-groupmate):not(.combat-opponent):not(.is-combat-avoid-damage):has(.combat-verb-player) { --vanilla-combat-color: #22d3ee; }
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message.is-combat-avoid-damage:not(.combat-groupmate),
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message.combat-opponent:not(.combat-groupmate):not(.is-combat-player-miss),
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message:not(.combat-groupmate):not(.combat-player):not(.is-combat-player-miss):has(.combat-verb-incoming) { --vanilla-combat-color: #f87171; }
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message:is(.is-combat-player-miss, .is-combat-avoid-damage, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content,
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message:is(.is-combat-player-miss, .is-combat-avoid-damage, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content *:not(:is(.inline-btn, .inline-btn *)),
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-incoming) .message-content,
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-incoming) .message-content *:not(:is(.inline-btn, .inline-btn *)) {
+    color: var(--vanilla-combat-color) !important;
+    -webkit-text-fill-color: var(--vanilla-combat-color) !important;
+    opacity: 1 !important;
+}
+
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:where(:not(.retro-equipment-colors [data-gear-inspection] *)):is(
+    [data-category="cat-room-object"],
+    [data-category="cat-inventory-object"],
+    [data-category="cat-worn-object"],
+    [data-category="cat-container-item"],
+    [data-category="cat-mount-object"],
+    [data-category="cat-object"],
+    [data-category="cat-ally"],
+    [data-category="cat-ally-remote"],
+    [data-category="cat-player"],
+    [data-category="player"],
+    [data-category="cat-neutral"],
+    [data-category="cat-npc"],
+    [data-category="npc"],
+    [data-category="cat-mount"],
+    .inline-btn-npc,
+    .npc-highlighter,
+    [data-kind="npc"]
+):not([data-category="cat-enemy"]),
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:where(:not(.retro-equipment-colors [data-gear-inspection] *)):is(
+    [data-category="cat-room-object"],
+    [data-category="cat-inventory-object"],
+    [data-category="cat-worn-object"],
+    [data-category="cat-container-item"],
+    [data-category="cat-mount-object"],
+    [data-category="cat-object"],
+    [data-category="cat-ally"],
+    [data-category="cat-ally-remote"],
+    [data-category="cat-player"],
+    [data-category="player"],
+    [data-category="cat-neutral"],
+    [data-category="cat-npc"],
+    [data-category="npc"],
+    [data-category="cat-mount"],
+    .inline-btn-npc,
+    .npc-highlighter,
+    [data-kind="npc"]
+):not([data-category="cat-enemy"]) * {
+    --glow-color: #eae6dc !important;
+    color: #eae6dc !important;
+    -webkit-text-fill-color: #eae6dc !important;
+    opacity: 1 !important;
+}
+
+:root .app-container.retro-mode.retro-vanilla-entity-colors.retro-combat-entity-match.obsidian-mode:not(.light-mode) .message-log .message:is(.is-combat-player-miss, .is-combat-avoid-damage, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content .inline-btn,
+:root .app-container.retro-mode.retro-vanilla-entity-colors.retro-combat-entity-match.obsidian-mode:not(.light-mode) .message-log .message:is(.is-combat-player-miss, .is-combat-avoid-damage, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content .inline-btn *,
+:root .app-container.retro-mode.retro-vanilla-entity-colors.retro-combat-entity-match.obsidian-mode:not(.light-mode) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-incoming) .message-content .inline-btn,
+:root .app-container.retro-mode.retro-vanilla-entity-colors.retro-combat-entity-match.obsidian-mode:not(.light-mode) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-incoming) .message-content .inline-btn * {
+    --glow-color: color-mix(in srgb, var(--vanilla-combat-color) 72%, white) !important;
+    color: color-mix(in srgb, var(--vanilla-combat-color) 72%, white) !important;
+    -webkit-text-fill-color: color-mix(in srgb, var(--vanilla-combat-color) 72%, white) !important;
+    font-weight: 700 !important;
+}
+
+/* --- Communication senders follow the channel color --- */
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) :is(.message-log .comm-row, .chat-window-entry)[data-comm-channel] .message-content .comm-sender .inline-btn,
+:root .app-container.retro-mode.retro-vanilla-entity-colors.obsidian-mode:not(.light-mode) :is(.message-log .comm-row, .chat-window-entry)[data-comm-channel] .message-content .comm-sender .inline-btn * {
+    --glow-color: var(--comm-accent) !important;
+    color: var(--comm-accent) !important;
+    -webkit-text-fill-color: var(--comm-accent) !important;
+}

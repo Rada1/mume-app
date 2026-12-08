@@ -1,9 +1,10 @@
 import { useCallback, useRef } from 'react';
 import { GroupMember } from '../../types';
+import type { VitalsState } from '../../stores/slices/vitalsSlice';
 
 interface UseGmcpGroupProps {
     setGroupMembers: React.Dispatch<React.SetStateAction<GroupMember[]>>;
-    setStats: (stats: any) => void;
+    setStats: VitalsState['setStats'];
     characterName: string | null;
 }
 
@@ -20,6 +21,20 @@ const publishActiveMapId = (member: GroupMember, source: string) => {
     window.dispatchEvent(new CustomEvent('mume-mapper-active-mapid', {
         detail: { mapid: member.mapid, source, spectating: false }
     }));
+};
+
+const GROUP_AFFECTS = ['bashed', 'blind', 'poison', 'wound', 'snared', 'slept', 'sanctuary', 'hungry', 'thirsty'] as const;
+
+const mergeGroupAffects = (current: string[] = [], member: Partial<GroupMember>, replace = false): string[] => {
+    const groupNames = new Set<string>(GROUP_AFFECTS);
+    const next = new Set(replace ? current.filter(name => !groupNames.has(name)) : current);
+    GROUP_AFFECTS.forEach(name => {
+        const active = member[name];
+        if (active === undefined && !replace) return;
+        if (active === true) next.add(name);
+        else next.delete(name);
+    });
+    return [...next];
 };
 
 export const useGmcpGroup = ({
@@ -46,9 +61,12 @@ export const useGmcpGroup = ({
     };
 
     const isSelfMember = useCallback((member: GroupMember) => {
+        const name = member.name?.trim().toLowerCase();
+        const type = member.type?.trim().toLowerCase();
         return member.id === youIdRef.current ||
-               member.type === 'you' ||
-               (characterName && member.name && member.name.toLowerCase() === characterName.toLowerCase());
+               type === 'you' ||
+               name === 'you' || name === 'yourself' || name === 'self' ||
+               (characterName && name === characterName.toLowerCase());
     }, [characterName]);
 
     const mergeGroupMember = useCallback((member: GroupMember, source: string) => {
@@ -60,9 +78,9 @@ export const useGmcpGroup = ({
 
         if (isYou) {
             publishActiveMapId(member, source);
+            setStats(prev => ({ gmcpAffects: mergeGroupAffects(prev.gmcpAffects, member) }));
             if (typeof member.waiting === 'boolean') {
-                setStats((prev: { conditions?: Record<string, boolean> }) => ({
-                    ...prev,
+                setStats(prev => ({
                     conditions: { ...(prev.conditions || {}), waiting: member.waiting }
                 }));
             }
@@ -73,7 +91,8 @@ export const useGmcpGroup = ({
         if (!memberKey) return;
 
         setGroupMembers(prev => {
-            const existingIndex = prev.findIndex(existing => getMemberKey(existing) === memberKey);
+            const memberLower = member.name?.toLowerCase();
+            const existingIndex = prev.findIndex(existing => getMemberKey(existing) === memberKey || (existing.id === undefined && !!memberLower && existing.name?.toLowerCase() === memberLower));
             if (existingIndex === -1) {
                 // console.log(`[GMCP] ${source} created group member:`, JSON.stringify(member));
                 return [...prev, member];
@@ -125,9 +144,9 @@ export const useGmcpGroup = ({
                 youIdRef.current = Number(you.id);
             }
             publishActiveMapId(you, 'Group.Set');
+            setStats(prev => ({ gmcpAffects: mergeGroupAffects(prev.gmcpAffects, you, true) }));
             if (typeof you.waiting === 'boolean') {
-                setStats((prev: { conditions?: Record<string, boolean> }) => ({
-                    ...prev,
+                setStats(prev => ({
                     conditions: { ...(prev.conditions || {}), waiting: you.waiting }
                 }));
             }

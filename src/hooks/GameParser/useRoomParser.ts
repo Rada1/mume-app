@@ -6,6 +6,7 @@
 import { useCallback, useRef } from 'react';
 import { MOVE_FAILURE_REGEX } from '../useMessageLog';
 import { getTaggedRoomObjectNames } from './roomItemDetection';
+import { stripAnsiCodes } from '../../utils/ansi';
 
 const WALL_BUMP_REGEX = /^(?:Alas, you cannot go that way\.|You can't go there\.|You cannot go that way\.|The .+ seems to be closed\.|It's closed\.|You can't see to go that way\.)/i;
 // MMapper consumes one queued command for these server responses as well.
@@ -30,8 +31,8 @@ export function useRoomParser(deps: RoomParserDeps) {
         spectateRoomDesc
     } = deps;
 
-    const afterRoomNameRef = useRef(false);
-    const descLineCountRef = useRef(0); // Safety counter to prevent runaway matching
+    const playerRoomWindow = useRef({ active: false, descriptionLines: 0 });
+    const spectateRoomWindow = useRef({ active: false, descriptionLines: 0 });
     const normDescCacheRef = useRef<{ raw: string; norm: string }>({ raw: '', norm: '' });
 
     const getNormDesc = (desc: string) => {
@@ -42,8 +43,14 @@ export function useRoomParser(deps: RoomParserDeps) {
     };
 
     const detectRoom = useCallback((textOnly: string, lower: string, _isPromptMatch: boolean, isSnoop: boolean = false): { isRoomName: boolean; isRoomDescription: boolean; isRoomWindow: boolean } => {
+        const windowState = (isSnoop ? spectateRoomWindow : playerRoomWindow).current;
+        if (isSnoop && textOnly.startsWith('>')) {
+            windowState.active = false;
+            windowState.descriptionLines = 0;
+            return { isRoomName: false, isRoomDescription: false, isRoomWindow: false };
+        }
         // Match against spectate state IF it's a snoop line, or match against normal state if it's a regular line.
-        const currentRoomRefValue = (isSnoop && spectateRoomName !== undefined) ? spectateRoomName : roomNameRef.current;
+        const currentRoomRefValue = isSnoop ? spectateRoomName : roomNameRef.current;
         // Preserve the original line for display, but ignore protocol padding for matching.
         const roomMatchText = textOnly.trim();
         const roomMatchLower = roomMatchText.toLowerCase();
@@ -63,29 +70,29 @@ export function useRoomParser(deps: RoomParserDeps) {
                     window.dispatchEvent(new CustomEvent('mume-mapper-move-confirmed', { detail: { isDark: false } }));
                 }
             }
-            afterRoomNameRef.current = true;
-            descLineCountRef.current = 0; // Reset counter for the new room
+            windowState.active = true;
+            windowState.descriptionLines = 0;
         } else if (textOnly.includes('It is pitch black...') || textOnly.includes('You cannot see a thing!')) {
             if (typeof window !== 'undefined' && !isSnoop) {
                 window.dispatchEvent(new CustomEvent('mume-mapper-move-confirmed', { detail: { isDark: true } }));
             }
-            afterRoomNameRef.current = false;
-            descLineCountRef.current = 0;
+            windowState.active = false;
+            windowState.descriptionLines = 0;
         }
 
         let isRoomDescription = false;
-        const currentRoomDescValue = (isSnoop && spectateRoomDesc !== undefined) ? spectateRoomDesc : roomDescRef?.current;
+        const currentRoomDescValue = isSnoop ? spectateRoomDesc : roomDescRef?.current;
         
-        if (!isRoomName && afterRoomNameRef.current && currentRoomDescValue) {
+        if (!isRoomName && windowState.active && currentRoomDescValue) {
             const trimmed = textOnly.trim();
             if (lower.startsWith('obvious exits') || lower.startsWith('exits:')) {
-                afterRoomNameRef.current = false;
-                descLineCountRef.current = 0;
-            } else if (descLineCountRef.current > 20) {
-                afterRoomNameRef.current = false;
-                descLineCountRef.current = 0;
+                windowState.active = false;
+                windowState.descriptionLines = 0;
+            } else if (windowState.descriptionLines > 20) {
+                windowState.active = false;
+                windowState.descriptionLines = 0;
             } else if (trimmed !== '') {
-                descLineCountRef.current++;
+                windowState.descriptionLines++;
                 const normDesc = getNormDesc(currentRoomDescValue);
                 const normLine = trimmed.replace(/\s+/g, ' ').toLowerCase();
                 const strippedDesc = normDesc.replace(/[^a-z0-9]/g, '');
@@ -96,25 +103,26 @@ export function useRoomParser(deps: RoomParserDeps) {
                     isRoomDescription = true;
                 }
             }
-        } else if (!isRoomName && afterRoomNameRef.current && !currentRoomDescValue) {
+        } else if (!isSnoop && !isRoomName && windowState.active && !currentRoomDescValue) {
             const trimmed = textOnly.trim();
             if (lower.startsWith('obvious exits') || lower.startsWith('exits:')) {
-                afterRoomNameRef.current = false;
+                windowState.active = false;
             } else if (trimmed !== '') {
                 isRoomDescription = true; 
             }
         }
 
-        return { isRoomName, isRoomDescription, isRoomWindow: afterRoomNameRef.current };
+        return { isRoomName, isRoomDescription, isRoomWindow: windowState.active };
     }, [roomNameRef, roomDescRef, capture, isSpectateMode, spectateRoomName, spectateRoomDesc]);
 
     const parseRoomLine = useCallback((textOnly: string, cleanLine: string, isSnoop: boolean = false, containsRoomObject = false): 'game' | 'room-name' | 'room-description' | null => {
-        const lower = textOnly.toLowerCase();
-        const { isRoomName, isRoomDescription, isRoomWindow } = detectRoom(textOnly, lower, false, isSnoop);
+        const roomText = isSnoop ? stripAnsiCodes(textOnly) : textOnly;
+        const lower = roomText.toLowerCase();
+        const { isRoomName, isRoomDescription } = detectRoom(roomText, lower, false, isSnoop);
         const hasRoomObject = containsRoomObject || getTaggedRoomObjectNames(cleanLine).length > 0;
         
         if (isRoomName) return 'room-name';
-        if (isRoomDescription || (isRoomWindow && hasRoomObject)) return 'room-description';
+        if (isRoomDescription && !hasRoomObject) return 'room-description';
         
         if (textOnly.includes('It is pitch black...') || textOnly.includes('You cannot see a thing!')) {
             return 'game';

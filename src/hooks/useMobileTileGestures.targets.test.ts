@@ -127,4 +127,31 @@ describe('mobile held targets', () => {
         expect(hold.execute).not.toHaveBeenCalled();
         hold.restore();
     });
+
+    it('remembers the selected command on long-press release so it becomes the tap action', () => {
+        vi.useFakeTimers();
+        const kill = { id: 'kill', command: 'kill %n', label: 'Kill' };
+        const bash = { id: 'bash', command: 'bash %n', label: 'Bash' };
+        const tile = { id: 'combat', label: 'Combat', button: { id: 'mobile-tile-combat', command: 'kill %n', label: 'Combat' },
+            commands: [kill, bash] } as unknown as Parameters<typeof useMobileTileGestures>[0][number];
+        const execute = vi.fn();
+        const remember = vi.fn();
+        const button = document.createElement('button');
+        button.setPointerCapture = vi.fn();
+        button.hasPointerCapture = () => true;
+        button.releasePointerCapture = vi.fn();
+        document.body.innerHTML = '<button data-mobile-tile-command="bash %n">Bash</button>';
+        const bashEl = document.querySelector('button')!;
+        const originalHitTest = document.elementFromPoint;
+        document.elementFromPoint = () => bashEl;
+        const event = { button: 0, pointerId: 1, clientX: 50, clientY: 50, currentTarget: button } as unknown as React.PointerEvent<HTMLButtonElement>;
+        const { result } = renderHook(() => useMobileTileGestures([tile], vi.fn(), execute, vi.fn(), { current: false }, undefined, undefined, remember));
+        act(() => result.current.handlers(tile).onPointerDown(event));
+        act(() => vi.advanceTimersByTime(220));
+        act(() => result.current.handlers(tile).onPointerUp(event));
+        act(() => vi.runAllTimers());
+        expect(remember).toHaveBeenCalledWith('combat', bash);
+        expect(execute).toHaveBeenCalledWith(bash, event);
+        document.elementFromPoint = originalHitTest;
+    });
 });

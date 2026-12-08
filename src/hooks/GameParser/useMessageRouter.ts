@@ -14,11 +14,34 @@ import type { Token } from '../../types';
 import { isRoomCharacterDescription } from '../useRoomObjects';
 import { isContainerInspectionHeader } from '../../objects/containerInspectionContext';
 
+import { reconcileRoomObjectSnapshot } from '../../objects/objectTargetModel';
+
 interface RoomItemDetectionOptions {
     isRoomContext?: boolean;
     expectedCaptureType?: string;
+    activeCaptureType?: string;
+    inRoomSnapshot?: boolean;
     tokens?: Token[];
 }
+
+const equipmentSlotTag = /(?:<|&lt;)\s*(?:(?:worn|wielded|held|used)\b|light source\s*(?:>|&gt;))/i;
+const nonGroundCapture = (type?: string) => type === 'examine' || type === 'equipment' ||
+    type === 'inventory' || type === 'container';
+const foodAppearanceName = (line: string) =>
+    line.trim().match(/^(?:a|an|some)\s+(.+?)\s+(?:suddenly\s+)?appears[.!]?$/i)?.[1];
+const isFoodAppearanceLine = (line: string) => {
+    const name = foodAppearanceName(line);
+    return Boolean(name && getTraitsForName(name).some(trait => trait.id === 'trait-food'));
+};
+
+const blocksGroundItemDetection = (textOnly: string, cleanLine: string, options: RoomItemDetectionOptions) => {
+    if (equipmentSlotTag.test(cleanLine) || equipmentSlotTag.test(textOnly)) return true;
+    if (/^you\s+(?:\w+\s+)*(?:wield|hold|wear|remove|draw|hang)\s+/i.test(textOnly.trim())) return true;
+    if (!nonGroundCapture(options.activeCaptureType) && !nonGroundCapture(options.expectedCaptureType)) return false;
+    // A room-located highlight is not evidence of possession or placement.
+    // Explicit room observations and live food creation can interrupt a capture.
+    return !options.isRoomContext && !isRoomItemPresenceLine(textOnly, cleanLine) && !isFoodAppearanceLine(textOnly);
+};
 
 export const isEquipmentObjectContext = (textOnly: string, cleanLine: string, expectedCaptureType?: string) => {
     const decodedLine = cleanLine
@@ -32,7 +55,7 @@ export const isEquipmentObjectContext = (textOnly: string, cleanLine: string, ex
     return expectedCaptureType === 'equipment' ||
         expectedCaptureType === 'inventory' ||
         expectedCaptureType === 'container' ||
-        /<\s*worn\b[^>]*>/i.test(decodedLine) ||
+        /<\s*(?:worn|wielded|held|used)\b[^>]*>/i.test(decodedLine) ||
         (!isRoomDescription && /^<[^>]+>\s*(?:a|an|the|some)?\s*<object\b/i.test(decodedLine)) ||
         lowerText.includes('you are using') ||
         lowerText.includes('you are equipped with') ||
@@ -46,14 +69,13 @@ export const shouldDetectRoomItemsFromLine = (
     options: RoomItemDetectionOptions = {}
 ) => {
     const line = textOnly.trim();
-    if (isContainerInspectionHeader(line)) return false;
-    const isObjectActionResult = /^(?:You|[A-Z][\w' -]+)\s+(?:drop|drops|get|gets|take|takes|pick up|picks up)\s+/i.test(line);
+    if (isContainerInspectionHeader(line) || blocksGroundItemDetection(textOnly, cleanLine, options)) return false;
+    const isObjectActionResult = /^(?:You|[A-Z][\w' -]+)\s+(?:drop|drops|get|gets|take|takes|pick up|picks up|produce|produces)\s+/i.test(line);
     if (isObjectActionResult) return false;
-    const hasRoomObjectToken = getRoomObjectEntityNames(options.tokens || []).length > 0;
+    if (isFoodAppearanceLine(line)) return true;
+    const hasRoomObjectToken = Boolean(options.inRoomSnapshot && getRoomObjectEntityNames(options.tokens || []).length);
     const isRoomItemLine = hasRoomObjectToken || isRoomItemPresenceLine(textOnly, cleanLine, options.isRoomContext);
     if (isEquipmentObjectContext(textOnly, cleanLine, options.expectedCaptureType) && !isRoomItemLine) return false;
-    const foodAppearance = line.match(/^(?:a|an|some)\s+(.+?)\s+(?:suddenly\s+)?appears[.!]?$/i);
-    if (foodAppearance && getTraitsForName(foodAppearance[1]).some(trait => trait.id === 'trait-food')) return true;
     return isRoomItemLine;
 };
 
@@ -151,8 +173,22 @@ export const useMessageRouter = (deps: MessageRouterDeps) => {
             .trim();
     }, []);
 
+    const roomSnapshot = useRef<string[] | null>(null);
+    const updateRoomItemSnapshot = (boundary: 'start' | 'finish' | 'cancel') => {
+        const names = roomSnapshot.current;
+        roomSnapshot.current = boundary === 'start' ? [] : null;
+        pendingRoomSurfaceListRef.current = null;
+        if (boundary !== 'finish' || !names) return;
+        const incoming = names.map((name, index) => {
+            const id = `roomitems:scan:${Date.now()}:${index}:${name}`;
+            registerEntity(id, name, 'room', 'cat-room-object');
+            return { id, objectId: id, name, short: name };
+        });
+        setRoomItems(previous => reconcileRoomObjectSnapshot(previous, incoming));
+    };
+
     const detectItemsInRoom = useCallback((textOnly: string, cleanLine: string, isDrawerHiding: boolean, options: RoomItemDetectionOptions = {}) => {
-        if (isContainerInspectionHeader(textOnly)) {
+        if (isContainerInspectionHeader(textOnly) || blocksGroundItemDetection(textOnly, cleanLine, options)) {
             pendingRoomSurfaceListRef.current = null;
             return;
         }
@@ -187,7 +223,7 @@ export const useMessageRouter = (deps: MessageRouterDeps) => {
             }
         }
         const candidateName = plainObjectCandidate ? normalizeRoomObjectName(plainObjectCandidate).toLowerCase() : '';
-        const matchesCharacterEntity = Boolean(candidateName && options.tokens?.some(token => {
+        const matchesCharacterEntity = Boolean(candidateName && !/\bcorpse\b/i.test(candidateName) && options.tokens?.some(token => {
             if (token.type !== 'entity') return false;
             const kind = token.metadata?.kind?.toLowerCase();
             const category = token.metadata?.category?.toLowerCase();
@@ -198,8 +234,8 @@ export const useMessageRouter = (deps: MessageRouterDeps) => {
             return characterName && (candidateName.includes(characterName) || characterName.includes(candidateName));
         }));
         const plainRoomObjectName = matchesCharacterEntity ? null : plainObjectCandidate;
-        const appearanceMatch = textOnly.trim().match(/^(?:a|an|some)\s+(.+?)\s+(?:suddenly\s+)?appears[.!]?$/i);
-        const isFoodAppearance = Boolean(appearanceMatch && getTraitsForName(appearanceMatch[1]).some(trait => trait.id === 'trait-food'));
+        const appearanceName = foodAppearanceName(textOnly);
+        const isFoodAppearance = Boolean(appearanceName && getTraitsForName(appearanceName).some(trait => trait.id === 'trait-food'));
         const tokenObjects = getRoomObjectEntityNames(options.tokens || []);
         const isRoomItemLine = isSurfaceContinuation || directSurfaceList !== null || tokenObjects.length > 0
             || isRoomItemPresenceLine(textOnly, cleanLine, options.isRoomContext);
@@ -211,11 +247,18 @@ export const useMessageRouter = (deps: MessageRouterDeps) => {
         // new room targets and must survive an overlapping capture.
         const containsCorpse = /\bcorpse\b/i.test(textOnly) || /<object\b[^>]*>[^<]*\bcorpse\b/i.test(cleanLine);
         if ((capture.hasSession() && !containsCorpse && !isFoodAppearance && !plainRoomObjectName && surfaceItems.length === 0 && taggedObjects.length === 0 && tokenObjects.length === 0) || isDrawerHiding) return;
-        if (!isSurfaceContinuation && !shouldDetectRoomItemsFromLine(textOnly, cleanLine, options)) return;
+        if (!isSurfaceContinuation && !shouldDetectRoomItemsFromLine(textOnly, cleanLine, {
+            ...options, inRoomSnapshot: roomSnapshot.current !== null,
+        })) return;
 
         const hasIncompleteSurfaceChunk = Boolean(directSurfaceList?.pendingItem) || isSurfaceContinuation;
         const observedTaggedObjects = hasIncompleteSurfaceChunk ? [] : taggedObjects.length > 0 ? taggedObjects : tokenObjects;
-        const objects: string[] = observedTaggedObjects.map(name => normalizeRoomObjectName(name) || 'object');
+        const objects: string[] = directSurfaceList || isSurfaceContinuation ? [] :
+            observedTaggedObjects.map(name => normalizeRoomObjectName(name) || 'object');
+        if (plainRoomObjectName && !/<object\b/i.test(cleanLine) && objects.length === 1 &&
+            normalizeRoomObjectName(plainRoomObjectName).toLowerCase().includes(objects[0].toLowerCase())) {
+            objects.length = 0;
+        }
 
         surfaceItems.forEach(name => {
             const normalizedName = normalizeRoomObjectName(name).toLowerCase();
@@ -232,8 +275,8 @@ export const useMessageRouter = (deps: MessageRouterDeps) => {
 
         // Createfood reports its new mushroom as a plain-text appearance event,
         // rather than as a room-description object. Track it so Eat can target it.
-        if (isFoodAppearance && appearanceMatch) {
-            const name = normalizeRoomObjectName(appearanceMatch[1]);
+        if (isFoodAppearance && appearanceName) {
+            const name = normalizeRoomObjectName(appearanceName);
             if (!objects.some(objectName => normalizeRoomObjectName(objectName).toLowerCase() === name.toLowerCase())) {
                 objects.push(name);
             }
@@ -250,6 +293,12 @@ export const useMessageRouter = (deps: MessageRouterDeps) => {
                 objectCounts.set(key, { name: objName, count: (current?.count || 0) + 1 });
             }
         });
+        if (roomSnapshot.current && !isFoodAppearance) {
+            objectCounts.forEach(({ name, count }) => {
+                for (let index = 0; index < count; index++) roomSnapshot.current?.push(name);
+            });
+            return objects;
+        }
         if (objectCounts.size > 0) {
             setRoomItems(prev => {
                 const next = [...prev];
@@ -341,5 +390,5 @@ export const useMessageRouter = (deps: MessageRouterDeps) => {
         registerEntity, setDiscoveredItems, setRoomItems
     ]);
 
-    return { determineVisibility, routeMessage, detectItemsInRoom, trackRoomItemAction };
+    return { determineVisibility, routeMessage, detectItemsInRoom, trackRoomItemAction, updateRoomItemSnapshot };
 };

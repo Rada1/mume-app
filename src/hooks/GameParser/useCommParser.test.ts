@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useCommParser, CommParserDeps } from './useCommParser';
+import { getChatMessageDetails, getChatReplyDetails } from '../../utils/chatWindowUtils';
 
 describe('useCommParser - XML comm requirement', () => {
     const createDeps = (): CommParserDeps => ({
@@ -75,6 +76,54 @@ describe('useCommParser - XML comm requirement', () => {
         expect(parsed.replyCommand).toBe('tell');
         expect(parsed.commText).toBe("\x1b[37m'I've been attached since 2007ish but back for longer than a \x1b[92mweek since 2012ish :)'");
         expect(parsed.commColor).toBeDefined();
+    });
+
+    it.each(['<character>Sauron</character>', '&lt;character&gt;Sauron&lt;/character&gt;'])(
+        'separates the recipient %s from an outgoing tell body', recipient => {
+            const { result } = renderHook(() => useCommParser(createDeps()));
+            const line = `<tell>You tell ${recipient}: \x1b[37m'hi'\x1b[0m</tell>`;
+            const parsed = result.current.parseComm(line, '', '');
+            expect(parsed).toMatchObject({
+                msgType: 'comm', replyCommand: 'tell', replyTarget: 'Sauron',
+                commSender: 'You', commAction: 'tell Sauron', commText: "\x1b[37m'hi'"
+            });
+
+            const message = { ...parsed, id: 'outgoing-tell', timestamp: 0, type: parsed.msgType, textRaw: line, html: '' };
+            expect(getChatMessageDetails(message)).toMatchObject({ sender: 'You', target: 'Sauron', isOutgoing: true });
+            expect(getChatReplyDetails(message)).toEqual({ command: 'tell', target: 'Sauron' });
+        }
+    );
+
+    it('leaves a quoted character tag in an outgoing tell body', () => {
+        const { result } = renderHook(() => useCommParser(createDeps()));
+        const line = "<tell>You tell <character>Sauron</character> '&lt;character&gt;'</tell>";
+        const parsed = result.current.parseComm(line, '', '');
+        expect(parsed.commText).toBe("'&lt;character&gt;'");
+    });
+
+    it('parses untagged MUME single-quoted say lines with speaker labels as comm bubbles', () => {
+        const { result } = renderHook(() => useCommParser(createDeps()));
+
+        const sayLine = "Bokéh (lead) says 'mbung katempuhan'";
+        const parsed = result.current.parseComm(sayLine, sayLine, sayLine.toLowerCase());
+        expect(parsed).toMatchObject({
+            msgType: 'comm',
+            replyCommand: 'say',
+            replyTarget: 'Bokéh',
+            commSender: 'Bokéh (lead)',
+            commAction: 'says',
+            commText: "'mbung katempuhan'",
+        });
+
+        const selfSay = "You say 'beres?'";
+        const selfParsed = result.current.parseComm(selfSay, selfSay, selfSay.toLowerCase());
+        expect(selfParsed).toMatchObject({
+            msgType: 'comm',
+            replyCommand: 'say',
+            commSender: 'You',
+            commAction: 'say',
+            commText: "'beres?'",
+        });
     });
 
     it('keeps XML social output out of comm bubbles', () => {

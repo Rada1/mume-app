@@ -56,6 +56,16 @@ const AVOID_DEFENSE_WORDS = new Set([
     'sidestep', 'sidesteps', 'sidestepped'
 ]);
 
+const COMBAT_ADVERBS = new Set([
+    'barely', 'lightly', 'slightly', 'mildly', 'weakly', 'gently', 'softly',
+    'moderately', 'solidly', 'cleanly', 'deeply',
+    'strongly', 'hard', 'very', 'extremely', 'heavily', 'powerfully', 'forcefully',
+    'fiercely', 'savagely', 'brutally', 'viciously', 'wickedly', 'violently',
+    'severely', 'grievously', 'mortally', 'fatally', 'deadly',
+    'mercilessly', 'ruthlessly', 'cruelly', 'terribly', 'horribly', 'devastatingly',
+    'swiftly', 'nimbly', 'easily', 'narrowly', 'deftly', 'skillfully', 'clumsily', 'wildly'
+]);
+
 // --- Logic Section ---
 
 /**
@@ -160,6 +170,14 @@ export function formatCombatLineTokens(tokens: Token[], isHitOrDamage?: boolean)
                             content: piece,
                             classes: verbClasses
                         } as TextToken);
+                    } else if (COMBAT_ADVERBS.has(lower)) {
+                        flushDimmed();
+                        rawResult.push({
+                            type: 'text',
+                            content: piece,
+                            classes: [...dimmedClasses, 'combat-adverb'],
+                            ...(dimmedStyle ? { style: dimmedStyle } : {})
+                        } as TextToken);
                     } else {
                         currentDimmed += piece;
                     }
@@ -171,6 +189,14 @@ export function formatCombatLineTokens(tokens: Token[], isHitOrDamage?: boolean)
                             type: 'text',
                             content: piece,
                             classes: ['combat-verb']
+                        } as TextToken);
+                    } else if (COMBAT_ADVERBS.has(lower)) {
+                        flushDimmed();
+                        rawResult.push({
+                            type: 'text',
+                            content: piece,
+                            classes: [...dimmedClasses, 'combat-adverb'],
+                            ...(dimmedStyle ? { style: dimmedStyle } : {})
                         } as TextToken);
                     } else {
                         currentDimmed += piece;
@@ -192,7 +218,8 @@ export function formatCombatLineTokens(tokens: Token[], isHitOrDamage?: boolean)
             last.type === 'text' &&
             t.type === 'text' &&
             (last as TextToken).classes?.includes('combat-dimmed') &&
-            (t as TextToken).classes?.includes('combat-dimmed')
+            (t as TextToken).classes?.includes('combat-dimmed') &&
+            Boolean((last as TextToken).classes?.includes('combat-adverb')) === Boolean((t as TextToken).classes?.includes('combat-adverb'))
         ) {
             last.content += t.content;
         } else {

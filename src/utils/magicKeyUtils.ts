@@ -8,7 +8,7 @@ import { TeleportTarget } from '../types';
 export const MAGIC_KEY_TTL_MS = 24 * 60 * 60 * 1000;
 
 const KEY_PATTERN = /key:\s*'([^']+)'/i;
-const KEYED_SPELLS = ['teleport', 'portal', 'scry', 'watch room'] as const;
+const KEYED_SPELLS = ['teleport', 'portal', 'scry', 'watch room', 'locate'] as const;
 const KEYED_SPELL_ALIASES: Record<string, typeof KEYED_SPELLS[number]> = {
     tp: 'teleport',
     tele: 'teleport'
@@ -65,6 +65,14 @@ export const parseMagicKeyLine = (text: string, roomName?: string | null, roomZo
 export const pruneExpiredMagicKeys = (targets: TeleportTarget[], now = Date.now()) =>
     targets.filter(target => !target.expiresAt || target.expiresAt > now);
 
+export const getMagicKeysForSpell = (targets: TeleportTarget[], spell: string) =>
+    targets.filter(target => spell.toLowerCase() === 'locate' ? target.sourceSpell === 'identify' : target.sourceSpell !== 'identify');
+
+export const parseIdentifyMagicKey = (text: string, name: string | null, zone?: string | null): TeleportTarget | null => {
+    const match = text.trim().match(/^Its magical key is\s+([\w-]+)\.?$/i);
+    return match && name ? makeMagicKeyTarget(match[1], name, 'identify', text.trim(), zone) : null;
+};
+
 export const formatMagicKeyRemaining = (expiresAt?: number, now = Date.now()) => {
     if (!expiresAt) return 'time unknown';
     const total = Math.max(0, Math.ceil((expiresAt - now) / 1000));
@@ -111,13 +119,13 @@ export const buildKeyedSpellCommand = (prefix: string, target: TeleportTarget) =
 
 export const parseKeyedSpellCommand = (cmd: string) => {
     const trimmed = cmd.trim();
-    const castMatch = trimmed.match(/^(?:cast|c)\s+['"]?(teleport|portal|scry|watch room)['"]?\s*(.*)$/i);
+    const castMatch = trimmed.match(/^(?:cast|c)\s+['"]?(teleport|portal|scry|watch room|locate(?!\s+life))['"]?(?=\s|$)\s*(.*)$/i);
     if (castMatch) {
         const spell = castMatch[1].toLowerCase();
         return { prefix: `cast '${spell}'`, spell, target: castMatch[2].trim() };
     }
 
-    const directMatch = trimmed.match(/^(teleport|portal|scry|watch room|tp|tele)(?:\s+(.+))?$/i);
+    const directMatch = trimmed.match(/^(teleport|portal|scry|watch room|locate(?!\s+life)|tp|tele)(?:\s+(.+))?$/i);
     if (directMatch) {
         const inputSpell = directMatch[1].toLowerCase();
         const spell = KEYED_SPELL_ALIASES[inputSpell] || inputSpell;

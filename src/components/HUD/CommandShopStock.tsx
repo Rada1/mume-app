@@ -6,6 +6,7 @@ import { useCommandShopCatalog } from '../../hooks/useCommandShopCatalog';
 import { ShopItemGroup } from '../Shop/ShopItemGroup';
 import { ShopBrowseNavigation } from '../Shop/ShopBrowseNavigation';
 import { CommandTreeCollapsibleSection } from './CommandTreeCollapsibleSection';
+import { useSettingsStore } from '../../stores/useSettingsStore';
 import '../Shop/ShopPanel.css';
 import './CommandShop.css';
 
@@ -16,9 +17,11 @@ interface CommandShopStockProps extends CommandShopProps {
     inline?: boolean;
     selectOnClick?: boolean;
     panel?: boolean;
+    selectedNums?: number[];
 }
 
-export const CommandShopStock: React.FC<CommandShopStockProps> = ({ shop, open, onOpenChange, inline = false, selectOnClick = false, panel = false }) => {
+export const CommandShopStock: React.FC<CommandShopStockProps> = ({ shop, open, onOpenChange, inline = false, selectOnClick = false, panel = false, selectedNums }) => {
+    const isRetro = useSettingsStore(s => s.isRetroMode && s.theme === 'dark' && !s.isClassicMode);
     const catalog = useCommandShopCatalog(shop, panel);
     if (!shop.available) return null;
     const stockContent = <>
@@ -33,9 +36,15 @@ export const CommandShopStock: React.FC<CommandShopStockProps> = ({ shop, open, 
         </div>
         <ShopBrowseNavigation activeCategory={catalog.category} activeFilter={catalog.filter} categories={catalog.categories}
             onCategorySelect={catalog.selectCategory} onFilterSelect={catalog.selectFilter} />
+        {panel && isRetro && catalog.items.length > 0 && <div className="retro-shop-ledger-head" aria-hidden="true">
+            <span className="retro-shop-col-num">#</span>
+            <span className="retro-shop-col-item">ITEM</span>
+            <span className="retro-shop-col-qty">QTY</span>
+            <span className="retro-shop-col-price">PRICE</span>
+        </div>}
         {catalog.items.length ? catalog.items.map(item => <ShopItemGroup key={item.num} item={item} objectColorTargets
             variants={shop.variants[item.num]} expanded={catalog.expanded === item.num} loading={catalog.variantLoading}
-            selectedNum={shop.selectedStock?.num ?? null} compareNum={shop.compareFirst?.num ?? null}
+            selectedNum={shop.selectedStock?.num ?? null} selectedNums={selectedNums} compareNum={shop.compareFirst?.num ?? null}
             targeting={Boolean(shop.compareFirst)} compact selectOnClick={selectOnClick || panel} showInspect={!selectOnClick} onSelect={shop.selectStock} onToggle={catalog.toggleProduct}
             onInspect={num => shop.runShow(num)} />)
             : <p className="command-action-target-empty">{catalog.search.trim() ? 'No items match your search.' : 'No stock listed. Choose another shop category.'}</p>}

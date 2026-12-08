@@ -11,6 +11,7 @@ import { CommandTreeTargetHeader } from './CommandTreeTargetHeader';
 import { useSecondaryTouchActivation } from '../../hooks/useSecondaryTouchActivation';
 import { OnlineCommandTargets } from '../Popovers/StandardMenu/OnlineCommandTargets';
 import { heldTargetPreviewRef } from '../../utils/heldTargetPreview';
+import { CommandTreeDirectionPad, isDirectionalEntryList } from './CommandTreeDirectionPad';
 
 // --- Target Branch Section ---
 export const CommandTreeHeldCommandTargets = ({controller, button, targets, onCommandExecuted}: {
@@ -45,9 +46,13 @@ export const CommandTreeHeldCommandTargets = ({controller, button, targets, onCo
         aria-label={isFollowCommand ? 'Follow targets' : `Targets for ${button.label}`} {...touchActivation}>
         <CommandTreeTargetHeader/>
         {!tell && sections.map(section => <CommandTreeCollapsibleSection key={section.label} label={section.label}>
-            <div className="command-tree-section-commands" role="group" aria-label={`${section.label} targets`} tabIndex={0}>
+            {isDirectionalEntryList(section.entries) ? <CommandTreeDirectionPad entries={section.entries} ariaLabel={`${section.label} targets`}
+                onPreview={previewTarget} onSelect={(entry, event) => {
+                    controller.game.handleButtonClick(button, event, { x: 0, y: 0, type: 'menu', setId: entry.category, category: entry.category, context: entry.context, keyword: entry.keyword, displayName: entry.label, entityId: entry.id, parentNoun: entry.parentNoun, hasDoor: entry.hasDoor });
+                    onCommandExecuted?.();
+                }}/> : <div className="command-tree-section-commands" role="group" aria-label={`${section.label} targets`} tabIndex={0}>
                 {section.entries.map(renderTarget)}
-            </div>
+            </div>}
         </CommandTreeCollapsibleSection>)}
         {tell && <>
             {Boolean(controller.game.groupMembers?.length) && <CommandTreeCollapsibleSection label="Group">

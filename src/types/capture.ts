@@ -75,4 +75,5 @@ export interface CaptureController {
     shouldSuppressSilentBlank: (line: string) => boolean;
     setLastRequestedContainerId?: (id: string | null) => void;
     getSession?: () => CaptureSession | null;
+    getPendingCommand?: () => string | undefined;
 }

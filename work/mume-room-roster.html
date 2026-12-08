@@ -1,0 +1,77 @@
+<div id="mume-roster-preview" class="viz-dotted-background">
+  <div class="preview-controls" role="group" aria-label="Room state">
+    <button type="button" data-state="idle" aria-pressed="true">Idle</button>
+    <button type="button" data-state="active" aria-pressed="false">In combat</button>
+  </div>
+  <div class="mume-preview" data-mode="idle">
+    <article>
+      <h2>Sauron’s Laboratory</h2>
+      <p>Basalt walls glisten in the dim light. An iron chair stands beside a scorched table.</p>
+      <p class="quiet"><em>The ground no longer feels frosty.</em></p>
+      <p class="exits">Exits: <b>South</b> <b>Down</b></p>
+      <ul aria-label="Characters">
+        <li><button data-target="You" type="button" aria-expanded="false">You</button><em class="active-text"> pound the orc-guard.</em></li>
+        <li><button data-target="A Morgundul orc-guard" type="button" aria-expanded="false">A Morgundul orc-guard</button><span class="quiet idle-text"> is preparing the chamber for you.</span><em class="active-text"> fails to stab you.</em><em class="health active-text">Fine</em>
+          <q class="active-text quiet speech">If I could see you, you’d be dead!</q>
+        </li>
+        <li><button data-target="A sturdy pack horse" type="button" aria-expanded="false">A sturdy pack horse</button><span class="quiet"> stands nearby.</span></li>
+      </ul>
+    </article>
+    <aside hidden aria-label="Target actions"><header><strong></strong><button type="button" class="dismiss" aria-label="Close target actions">×</button></header><div class="actions"></div></aside>
+  </div>
+</div>
+<style>
+#mume-roster-preview { color-scheme: dark; padding: 12px; }
+#mume-roster-preview .preview-controls { display:flex; gap:6px; margin-bottom:8px; }
+#mume-roster-preview .preview-controls button { border:1px solid #555; border-radius:5px; background:#222; color:#eee; padding:6px 12px; }
+#mume-roster-preview .preview-controls button[aria-pressed="true"] { background:#e8dfc6; color:#15130e; }
+#mume-roster-preview .mume-preview { position:relative; background:#0a0a0a; color:#f1e9d6; font:16px/1.55 Georgia, serif; min-height:300px; }
+#mume-roster-preview article { padding:18px clamp(16px,4vw,34px); min-width:0; }
+#mume-roster-preview h2 { color:#55ff55; margin:0; font-size:25px; font-weight:500; }
+#mume-roster-preview p { margin:7px 0; }
+#mume-roster-preview .quiet { color:#bdb4a0; }
+#mume-roster-preview .exits { margin:14px 0; color:#e5cc8d; font:13px/1.5 ui-monospace, monospace; }
+#mume-roster-preview ul { list-style:none; padding:0; margin:0; display:grid; gap:7px; }
+#mume-roster-preview li { position:relative; }
+#mume-roster-preview li button { background:none; border:0; color:#f4dda2; font:700 1em Georgia,serif; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; padding:2px 0; }
+#mume-roster-preview li button[aria-expanded="true"] { color:#fff3cf; }
+#mume-roster-preview .active-text { display:none; color:#89e5ff; }
+#mume-roster-preview [data-mode="active"] .idle-text { display:none; }
+#mume-roster-preview [data-mode="active"] .active-text { display:inline; }
+#mume-roster-preview [data-mode="active"] li:nth-child(2) > button, #mume-roster-preview [data-mode="active"] li:nth-child(2) em:first-of-type { color:#ffab9f; }
+#mume-roster-preview [data-mode="active"] .speech { display:block; margin-inline-start:16px; font-style:italic; color:#bdb4a0; }
+#mume-roster-preview .health { float:right; padding-inline-start:10px; color:#bdb4a0; }
+#mume-roster-preview aside { position:absolute; inset:0 0 0 auto; width:210px; background:#121212; border-left:1px solid #36322a; padding:14px; }
+#mume-roster-preview aside[hidden] { display:none; }
+#mume-roster-preview aside header, #mume-roster-preview .actions { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+#mume-roster-preview aside header { justify-content:space-between; margin-bottom:10px; }
+#mume-roster-preview aside button { background:#23211c; color:inherit; border:1px solid #474033; border-radius:4px; font:inherit; padding:2px 7px; }
+@media(max-width:560px){ #mume-roster-preview aside{position:static;width:auto;border-left:0;border-top:1px solid #36322a} }
+@media(pointer:coarse){ #mume-roster-preview button{min-height:44px} }
+</style>
+<script>
+{
+  const root = document.getElementById('mume-roster-preview');
+  const stage = root.querySelector('.mume-preview');
+  const panel = root.querySelector('aside');
+  const stateButtons = Array.from(root.querySelectorAll('[data-state]'));
+  const targets = Array.from(root.querySelectorAll('[data-target]'));
+  const choices = {'You':['Equipment','Inventory'], 'A Morgundul orc-guard':['Examine','Consider','Hit'], 'A sturdy pack horse':['Examine','Ride']};
+  stateButtons.forEach(button => button.addEventListener('click', () => {
+    stage.dataset.mode = button.dataset.state;
+    stateButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  }));
+  targets.forEach(button => button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    targets.forEach(item => item.setAttribute('aria-expanded', String(open && item === button)));
+    panel.hidden = !open;
+    panel.querySelector('strong').textContent = button.dataset.target;
+    panel.querySelector('.actions').replaceChildren(...choices[button.dataset.target].map(label => {
+      const sample = document.createElement('span');
+      sample.textContent = label;
+      return sample;
+    }));
+  }));
+  root.querySelector('.dismiss').addEventListener('click', () => targets.find(button => button.getAttribute('aria-expanded') === 'true')?.click());
+}
+</script>

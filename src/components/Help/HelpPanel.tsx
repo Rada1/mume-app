@@ -12,6 +12,7 @@ import { BookOpen, ChevronLeft, ChevronRight, Columns2, X } from 'lucide-react';
 import { useHelpTopicComposer } from '../../hooks/useHelpTopicComposer';
 import { HelpTopicComposer } from './HelpTopicComposer';
 import HelpWikiPane from './HelpWikiPane';
+import { CommandColorLegend } from '../HUD/CommandColorLegend';
 import './HelpPanel.css';
 import './HelpPanelStack.css';
 
@@ -36,6 +37,16 @@ export const HelpPanel: React.FC<HelpPanelProps> = ({ style, stacked = false }) 
 
     const handleContentClick = (e: React.MouseEvent) => {
         const target = e.target as HTMLElement;
+        const mumeLink = target.closest('a.mume-link') as HTMLAnchorElement | null;
+        if (mumeLink) {
+            const helpTopic = mumeLink.getAttribute('data-help-topic');
+            const isPlainLeftClick = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+            if (helpTopic && isPlainLeftClick) {
+                e.preventDefault();
+                openTopic(helpTopic);
+            }
+            return;
+        }
         const btn = target.closest('.help-topic-btn') as HTMLElement | null;
         if (btn) {
             const cmd = btn.getAttribute('data-cmd');
@@ -82,7 +93,12 @@ export const HelpPanel: React.FC<HelpPanelProps> = ({ style, stacked = false }) 
                             </div>
                         )}
                     </>
-                ) : <div className="help-panel-empty">Enter a topic below or run <code>help &lt;topic&gt;</code> in game.</div>}
+                ) : (
+                    <div className="help-panel-empty">
+                        <div>Enter a topic below or run <code>help &lt;topic&gt;</code> in game.</div>
+                        <CommandColorLegend />
+                    </div>
+                )}
             </div>
         </section>
     );

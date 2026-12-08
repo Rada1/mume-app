@@ -125,6 +125,7 @@ export const DrawerResizeHandle: React.FC<Props> = ({
                     document.documentElement.style.setProperty(bottomVar, `${nextBottom}vh`);
                 }
             }
+            window.dispatchEvent(new Event('mume-layout-resize'));
         };
 
         const onUp = (endEvent: PointerEvent) => {

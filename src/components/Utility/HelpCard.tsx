@@ -8,6 +8,7 @@ import { useMessageLogShell } from '../../context/GameContext';
 import { X } from 'lucide-react';
 import { ansiConvert } from '../../utils/ansi';
 import { sanitizeMumeHtml } from '../../utils/securityUtils';
+import { convertMumeLinkTagsToHtml, normalizeMumeLinkText } from '../../utils/mumeLinkXml';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 
 interface HelpCardProps {
@@ -40,10 +41,10 @@ export const HelpCard: React.FC<HelpCardProps> = ({
     }
 
     // Convert help text to HTML with ANSI support
-    let contentHtmlRaw = ansiConvert.toHtml(mainText);
+    let contentHtmlRaw = ansiConvert.toHtml(normalizeMumeLinkText(mainText));
 
-    // Restore the escaped XML formatting tags and entities sent by MUME
-    contentHtmlRaw = contentHtmlRaw
+    // Restore the escaped XML formatting tags, links, and entities sent by MUME
+    contentHtmlRaw = convertMumeLinkTagsToHtml(contentHtmlRaw)
         .replace(/&lt;code&gt;/gi, '<code>')
         .replace(/&lt;\/code&gt;/gi, '</code>')
         .replace(/&lt;em&gt;/gi, '<em>')
@@ -55,9 +56,9 @@ export const HelpCard: React.FC<HelpCardProps> = ({
         .replace(/&amp;apos;/gi, '&apos;')
         .replace(/&amp;#039;/gi, '&#039;');
 
-    // Convert all CAPS words to clickable help button spans (length >= 2) with bright gold/yellow theming (#ffcc00), avoiding HTML tags/attributes
-    const contentHtml = contentHtmlRaw.replace(/(<[^>]+>)|(\b[A-Z]{2,}\b)/g, (match, tag, word) => {
-        if (tag) return tag;
+    // Convert all CAPS words to clickable help button spans (length >= 2) with bright gold/yellow theming (#ffcc00), avoiding links and HTML tags/attributes
+    const contentHtml = contentHtmlRaw.replace(/(<[aA]\b[^>]*>[\s\S]*?<\/[aA]>|<[^>]+>)|(\b[A-Z]{2,}\b)/g, (match, tagOrLink, word) => {
+        if (tagOrLink) return tagOrLink;
         return `<span class="help-topic-btn" data-cmd="${word}" style="color: #ffcc00; cursor: pointer; font-weight: bold; padding: 1px 4px; background: rgba(255, 204, 0, 0.1); border: 1px solid rgba(255, 204, 0, 0.25); border-radius: 4px; display: inline-block; margin: 1px 0;">${word}</span>`;
     });
 
@@ -68,6 +69,16 @@ export const HelpCard: React.FC<HelpCardProps> = ({
 
     const handleContentClick = (e: React.MouseEvent) => {
         const target = e.target as HTMLElement;
+        const mumeLink = target.closest('a.mume-link') as HTMLAnchorElement | null;
+        if (mumeLink) {
+            const helpTopic = mumeLink.getAttribute('data-help-topic');
+            const isPlainLeftClick = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+            if (helpTopic && isPlainLeftClick) {
+                e.preventDefault();
+                openHelpTopic(helpTopic);
+            }
+            return;
+        }
         const btn = target.closest('.help-topic-btn') as HTMLElement;
         if (btn) {
             const topic = btn.getAttribute('data-cmd');

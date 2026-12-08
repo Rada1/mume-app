@@ -94,7 +94,7 @@ export const getMeatTargetSuggestions = (inventoryLines: DrawerLine[]): CommandT
         && !/\b(?:cooked|roasted|fried)\b/i.test(`${line.text} ${line.rawText || ''} ${line.context || ''}`)), 'inventory');
 
 export const isDrawBow = (line: DrawerLine): boolean =>
-    /\b(?:crossbow|longbow|shortbow|bow)\b/i.test(`${line.text} ${line.rawText || ''} ${line.context || ''}`);
+    /\b(?:crossbow|longbow|shortbow|warbow|flatbow|greatbow|hornbow|yewbow|ashbow|bow)\b/i.test(`${line.text} ${line.rawText || ''} ${line.context || ''}`);
 
 export const getDrawTargetSuggestions = (
     inventoryLines: DrawerLine[],
@@ -103,7 +103,7 @@ export const getDrawTargetSuggestions = (
     const inventoryWeapons = inventoryLines.filter(line => hasObjectTrait(line, 'trait-weapon') || isDrawBow(line));
     const wornDrawItems = wornLines.filter(line => {
         const wornSlot = line.prefix?.replace(/[<>]/g, '').trim().toLowerCase().replace(/\s+/g, ' ') || '';
-        if (/^(?:wielded|held(?: in weapon hand)?)$/.test(wornSlot)) return false;
+        if (/^(?:wielded(?:\s+two-handed)?|held(?:\s+in\s+(?:weapon\s+hand|both\s+hands))?|used\s+with\s+both\s+hands)$/.test(wornSlot)) return false;
         if (hasObjectTrait(line, 'trait-sheath')) return true;
         return isDrawBow(line);
     });

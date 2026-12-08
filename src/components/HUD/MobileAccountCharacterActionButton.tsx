@@ -43,7 +43,7 @@ export const MobileAccountCharacterActionButton: FC<MobileAccountCharacterAction
                     longPressFiredRef.current = true;
                     triggerHaptic?.(30);
                     useAccountTargetStore.getState().openMenu(command, true);
-                }, 350);
+                }, 500);
             }}
             onPointerUp={clearTimer}
             onPointerCancel={() => { clearTimer(); longPressFiredRef.current = false; }}

@@ -1,0 +1,26 @@
+/** @file MobileChromeOrder.css - Places the mobile menu beside the expand control. */
+
+/* --- Keep the three-dot menu at the left edge, before fullscreen. --- */
+:root .app-container.is-mobile .client-chrome {
+    justify-content: flex-start !important;
+}
+
+:root .app-container.is-mobile .client-chrome > .client-menu-trigger {
+    order: -2;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.classic-mode) .client-chrome > .client-menu-trigger,
+:root .app-container.is-mobile .client-chrome > .client-menu-trigger:is(:hover, :focus-visible, :active) {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.is-mobile .client-chrome > .client-fullscreen-trigger {
+    order: -1;
+    margin: 0 !important;
+}

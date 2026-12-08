@@ -4,7 +4,7 @@ import { menuVerticalPlacement } from '../utils/menuVerticalPlacement';
 
 // --- Hover navigation and cleanup ---
 export const useDesktopMapMovementMenu = (clearPreview: () => void) => {
-    const [menu, setMenu] = useState<{direction: string; style: CSSProperties} | null>(null);
+    const [menu, setMenu] = useState<{direction: string; style: CSSProperties; inTerminalDeck?: boolean} | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const clearPreviewRef = useRef(clearPreview); clearPreviewRef.current = clearPreview;
     const cancelClose = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
@@ -13,10 +13,24 @@ export const useDesktopMapMovementMenu = (clearPreview: () => void) => {
     const show = (direction: string, element: HTMLElement) => {
         cancelClose();
         const rect = element.getBoundingClientRect();
-        const left = rect.right + 8;
-        const width = Math.min(240, Math.max(0, window.innerWidth - left - 8));
+        const padRect = element.closest('.desktop-map-movement-pad')?.getBoundingClientRect() || rect;
+        const deckGrid = element.closest('.desktop-terminal-deck')?.querySelector<HTMLElement>('.desktop-terminal-grid');
+        if (deckGrid) {
+            const bounds = deckGrid.getBoundingClientRect();
+            setMenu({ direction, inTerminalDeck: true, style: {
+                top: bounds.top, left: bounds.left, width: bounds.width, height: bounds.height, maxHeight: bounds.height,
+                '--terminal-movement-menu-width': `${bounds.width}px`,
+            } as CSSProperties });
+            return;
+        }
+        const spaceLeft = padRect.left - 16;
+        const openLeft = spaceLeft >= 160;
+        const width = openLeft
+            ? Math.min(240, Math.max(160, spaceLeft))
+            : Math.min(240, Math.max(0, window.innerWidth - (padRect.right + 8) - 8));
+        const left = openLeft ? Math.max(8, padRect.left - width - 8) : padRect.right + 8;
         setMenu({direction, style: {width, left,
-            ...menuVerticalPlacement(rect.top, rect.bottom, window.innerHeight, true)}});
+            ...menuVerticalPlacement(padRect.top, padRect.bottom, window.innerHeight, true)}});
     };
     useEffect(() => () => { cancelClose(); clearPreviewRef.current(); }, []);
     useEffect(() => {

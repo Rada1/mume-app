@@ -164,7 +164,7 @@
         width: auto !important;
         height: 100% !important;
         border-left: 0 !important;
-        border-right: 1px solid rgba(201, 168, 76, 0.22);
+        border-right: 0 !important;
     }
 
     .app-container.is-mobile.is-landscape:not(.state-account) .mobile-log-command-resize-handle {

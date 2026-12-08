@@ -1,3 +1,4 @@
+import { UiProfiler } from '../Utility/UiProfiler';
 /**
  * @file DrawerManager.tsx
  * @description Tabbed side drawers: Gear (Worn/Inventory), Players (Online/Nearby/Group), Character (Info/Quests/Skills).
@@ -9,7 +10,6 @@ import { DrawerShell } from './DrawerShell';
 import { Mapper } from '../Mapper/Mapper';
 import { MapperRef } from '../Mapper/mapperTypes';
 import { DrawerResizeHandle } from './DrawerResizeHandle';
-import { MapChatHistoryResizeHandle } from '../Messages/MapChatHistoryResizeHandle';
 import { AccountDrawer } from './AccountDrawer';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import './PlaceholderDrawers.css';
@@ -42,7 +42,7 @@ export const DrawerManager: React.FC<DrawerManagerProps> = ({
         if (!viewport.isMobile) {
             document.body.classList.add('map-drawer-open');
             document.body.classList.remove('utility-drawer-open');
-            return;
+            return () => document.body.classList.remove('map-drawer-open');
         }
 
         document.body.classList.remove('map-drawer-open', 'utility-drawer-open');
@@ -119,7 +119,7 @@ export const DrawerManager: React.FC<DrawerManagerProps> = ({
                         <div className="drawer-content" style={{ flex: 1, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                             {/* Pinned Full Map Canvas */}
                             <div  className="map-canvas-full-viewport" style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}>
-                                <Mapper
+                                <UiProfiler id="Map React"><Mapper
                                     ref={mapperDesktopRef}
                                     characterName={characterName || ''}
                                     isMobile={viewport.isMobile}
@@ -128,11 +128,10 @@ export const DrawerManager: React.FC<DrawerManagerProps> = ({
                                     heldButtonRef={heldButtonRef}
                                     setHeldButton={setHeldButton}
                                     setCommandPreview={setCommandPreview}
-                                />
+                                /></UiProfiler>
                             </div>
                         </div>
                     </div>
-                    {!viewport.isMobile && <><MapChatHistoryResizeHandle /><div id="desktop-map-chat-history-slot" className="desktop-map-chat-history-slot" /></>}
                 </div>
             )}
 

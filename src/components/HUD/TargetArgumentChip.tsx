@@ -19,7 +19,9 @@ export const TargetArgumentChip: FC<Props> = ({ chip }) => {
     const [isOpen, setIsOpen] = useState(false);
     const anchorRef = useRef<HTMLButtonElement>(null);
     const targetAppearance = useCommandSuggestionAppearance();
-    const selected = chip.suggestions.find(entry => entry.value === chip.selectedValue);
+    const selected = chip.selectedValue.trim().toLowerCase() === 'self'
+        ? { key: 'self', label: 'self', value: 'self', meta: 'self' }
+        : chip.suggestions.find(entry => entry.value === chip.selectedValue);
     const appearance = selected ? targetAppearance(selected) : undefined;
 
     return <>
@@ -51,7 +53,6 @@ export const TargetArgumentChip: FC<Props> = ({ chip }) => {
             suggestions={chip.suggestions}
             currentTarget={chip.selectedValue}
             title={chip.title}
-            selectOnPointerUp
             onChoose={value => {
                 chip.onChoose(value);
                 if (value !== chip.selectedValue) triggerHaptic?.(15);

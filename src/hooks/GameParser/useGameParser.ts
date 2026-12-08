@@ -7,6 +7,7 @@
 import React, { useCallback, useRef, useMemo, useEffect } from 'react';
 import { commandLatency } from '../../utils/commandLatency';
 import { getPersonalContainerHeaderLocation } from '../../objects/containerInspectionContext';
+import { getResolvedTraitSections } from '../../utils/inlineActionModel';
 import { useGameplayPagerStore } from '../../stores/useGameplayPagerStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { gmcpBus } from '../../events/gmcpBus';
@@ -38,10 +39,12 @@ import { buildPlayerLineTokens } from './playerLineTokens';
 import { formatCombatLineTokens } from './combatLineTokens';
 import { useUIStore } from '../../stores/useUIStore';
 import { useRoomStore } from '../../stores/useRoomStore';
+import { useCombatStore } from '../../stores/useCombatStore';
 import { useSpectateLiveVitalsStore } from '../../stores/spectate/useSpectateLiveVitalsStore';
+import { isSnoopedStatusPrompt } from '../../utils/promptLineFormat';
 import { getEndedEffectTimerEntry, parseEffectTimerLine, recordEffectTimerCommand } from '../../services/timers/effectTimerParser';
 import { parseActionTimerLine } from '../../services/timers/actionTimerParser';
-import { parseMagicKeyLine, upsertMagicKeyTarget } from '../../utils/magicKeyUtils';
+import { parseIdentifyMagicKey, parseMagicKeyLine, upsertMagicKeyTarget } from '../../utils/magicKeyUtils';
 import { parseResourceGainLine } from '../../utils/resourceGainUtils';
 import { consumeTextMapperLine, createTextMapperState, extractXmlMovementDir } from './textMapperEvents';
 import { useShaperLiveImportStore } from '../../shaper/import/useShaperLiveImportStore';
@@ -59,6 +62,7 @@ import { parseWhereScanPlayers } from '../../services/parser/whereScan';
 import { stripAnsiControlSequences, stripNonSgrAnsiSequences } from '../../utils/ansi';
 import { isEnvironmentEventLine } from '../../utils/environmentEventUtils';
 import { shouldHideSilentLootCapture } from './silentLootCapture';
+import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
 import {
     isSilentEquipmentCaptureResponseLine,
     type EquipmentCaptureProgress,
@@ -193,7 +197,7 @@ const isWhereTableLine = (text: string): boolean => {
     const clean = stripInlineMarkup(text).trim();
     if (!clean) return false;
     if (isWhereTableHeader(clean)) return true;
-    if (/^-{5,}$/.test(clean)) return true;
+    if (/^[-_=\u2500\u2501\u2014\u2015\s]{5,}$/.test(clean)) return true;
     if (/^(?:no-?one|nobody)\s+(?:is\s+)?(?:nearby|around|visible)/i.test(clean)) return true;
     return /^(?:[!*=+?~-]+\s*)?[A-Z\u00C0-\u00DE][\w\u00C0-\u00FF'`-]{1,20}[*!~]?\s{2,}.+/.test(clean);
 };
@@ -204,7 +208,7 @@ const createWhereLine = (
     registerEntity?: (id: string, name: string, location: any, category?: string) => void
 ): DrawerLine => {
     const text = stripInlineMarkup(rawText).trimEnd();
-    const isHeader = isWhereTableHeader(text) || /^-{5,}$/.test(text.trim());
+    const isHeader = isWhereTableHeader(text) || /^[-_=\u2500\u2501\u2014\u2015\s]{5,}$/.test(text.trim());
     return {
         id: `where-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         text: text.trim(),
@@ -329,11 +333,29 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
     const { finalizeQuests } = useQuestsHandler(setQuests, deps.quests.activeQuests);
     const { registerEntity, extractNoun } = useEntityRegistry();
     const nearbyCaptureRef = useRef<{ active: boolean; isSilent: boolean; lines: DrawerLine[] }>({ active: false, isSilent: false, lines: [] });
+    const corpseContentsRef = useRef<string | null>(null);
+    const mountCargoCaptureRef = useRef<{ sessionStart: number; parent: string } | null>(null);
     const silentEquipmentCaptureProgressRef = useRef<EquipmentCaptureProgress>({ active: false });
     const pendingHelpInterestRef = useRef(false);
+    const pendingWhoisRef = useRef<string | null>(null);
+    const groupReportRef = useRef(false);
+    const practiceReportRef = useRef(false);
+    useEffect(() => {
+        const onCommand = (event: Event) => {
+            const command = (event as CustomEvent<{ cmd?: string }>).detail?.cmd || '';
+            const whois = command.trim().match(/^whois\s+([\p{L}'-]+)\s*$/iu)?.[1];
+            if (whois) pendingWhoisRef.current = whois;
+            if (/^(?:gr|gro|grou|group)\s*$/i.test(command.trim())) groupReportRef.current = true;
+            if (/^(?:pr|pra|prac|pract|practi|practic|practice)\s*$/i.test(command.trim())) practiceReportRef.current = true;
+        };
+        window.addEventListener('mume-command-sent', onCommand);
+        return () => window.removeEventListener('mume-command-sent', onCommand);
+    }, []);
+    const identifiedObjectRef = useRef<{ name: string; time: number } | null>(null);
     const pendingCommXmlRef = useRef<{ tag: string; line: string; isSnoop: boolean } | null>(null);
     const textMapperStateRef = useRef(createTextMapperState());
     const scoutStopPendingRef = useRef(false);
+    const scoutingRoomRef = useRef(false);
     const finalizeNearbyCapture = useCallback(() => {
         const capture = nearbyCaptureRef.current;
         const lines = capture.active ? [...capture.lines] : [];
@@ -478,6 +500,11 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         setSpectateOpponentStatus: deps.setSpectateOpponentStatus
     });
 
+    const xmlRoomDescriptionsRef = useRef({
+        player: { active: false, completed: false },
+        spectate: { active: false, completed: false },
+    });
+
     const room = useRoomParser({
         roomNameRef: deps.roomNameRef, 
         roomDescRef: deps.roomDescRef as any,
@@ -491,6 +518,28 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         // Equipment changes affect the prompt's OB, DB, PB, and armour values.
         // Request the same compact info payload used after a mood change.
         deps.executeCommandRef.current?.('info %O %D %k %A', false, true, true, false);
+    }, [deps.executeCommandRef]);
+
+    const inventorySyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => () => {
+        if (inventorySyncTimerRef.current !== null) {
+            clearTimeout(inventorySyncTimerRef.current);
+            inventorySyncTimerRef.current = null;
+        }
+    }, []);
+    const scheduleInventorySync = useCallback(() => {
+        if (inventorySyncTimerRef.current !== null) clearTimeout(inventorySyncTimerRef.current);
+        inventorySyncTimerRef.current = setTimeout(() => {
+            inventorySyncTimerRef.current = null;
+            const panelData = usePanelDataStore.getState();
+            if (panelData.session) {
+                panelData.request('inventory', command => {
+                    deps.executeCommandRef.current?.(command, true, true, false, true);
+                }, true);
+            } else {
+                deps.executeCommandRef.current?.('inventory', true, true, false, true);
+            }
+        }, 150);
     }, [deps.executeCommandRef]);
 
     const refreshEncumbrance = useCallback(() => {
@@ -526,12 +575,12 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         },
         onDrop: () => {
             deps.playEffect?.('drop');
-            setTimeout(() => deps.executeCommandRef.current?.('inventory', true, true, false, true), 0);
+            scheduleInventorySync();
         },
         onSaddle: refreshEncumbrance,
         onUnsaddle: () => {
             refreshEncumbrance();
-            setTimeout(() => deps.executeCommandRef.current?.('inventory', true, true, false, true), 0);
+            scheduleInventorySync();
         }
     });
 
@@ -550,6 +599,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
     });
 
     const stat = useStatParser({
+        setSpectateStats: spectateSession?.vitals.setStats,
         setMood: deps.setMood, 
         setStats, 
         setCharacterInfo, 
@@ -647,13 +697,13 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
 
         const tokens = Array.isArray(tokensOrOptions) ? tokensOrOptions : undefined;
         const options = !Array.isArray(tokensOrOptions) ? tokensOrOptions : undefined;
-        const isPromptResolved = options?.isPrompt || (tokens as any)?.isPrompt;
+        const isFramedPrompt = options?.isPrompt || (tokens as any)?.isPrompt;
         const isRedrawPrompt = options?.isRedrawPrompt || (tokens as any)?.isRedrawPrompt;
 
         const cleanLine = line.replace(/\r/g, '');
 
         let strippedLine = cleanLine;
-        if (isPromptResolved && cleanLine.includes('<prompt')) {
+        if (isFramedPrompt && cleanLine.includes('<prompt')) {
             strippedLine = cleanLine
                 .replace(/<prompt[^>]*>|<\/prompt>/g, '')
                 .replace(/&gt;/gi, '>')
@@ -662,11 +712,13 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         }
         
         let isSnoop = false;
+        let isSnoopedPrompt = false;
         let lineToParse = strippedLine;
         const snoopMatch = cleanLine.match(SNOOP_PREFIX_REGEX);
         if (snoopMatch) {
             isSnoop = true;
             lineToParse = cleanLine.replace(SNOOP_PREFIX_REGEX, '$1');
+            isSnoopedPrompt = /^<prompt\b[^>]*>[\s\S]*<\/prompt>$/i.test(stripAnsiCodes(lineToParse).trim());
             if (lineToParse.includes('<prompt')) {
                 lineToParse = lineToParse
                     .replace(/<prompt[^>]*>|<\/prompt>/g, '')
@@ -675,7 +727,9 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                     .replace(/&amp;/gi, '&')
                     .trim();
             }
+            isSnoopedPrompt ||= isSnoopedStatusPrompt(stripAnsiCodes(lineToParse));
         }
+        const isPromptResolved = isFramedPrompt || isSnoopedPrompt;
 
         const pendingCommXml = pendingCommXmlRef.current;
         if (pendingCommXml) {
@@ -806,6 +860,8 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         if (!isSnoop) {
             const plainScoutLine = stripAnsiControlSequences(lineToParse).replace(/<[^>]*>/g, ' ').trim();
             if (typeof window !== 'undefined' && /^you quietly scout\b/i.test(plainScoutLine)) {
+                scoutingRoomRef.current = true;
+                router.updateRoomItemSnapshot('cancel');
                 window.dispatchEvent(new CustomEvent('mume-mapper-scout-state', { detail: { active: true, response: true } }));
             } else if (/^you stop scouting\b/i.test(plainScoutLine)) {
                 scoutStopPendingRef.current = true;
@@ -841,6 +897,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             }
             if (isEndPromptLine && scoutStopPendingRef.current) {
                 scoutStopPendingRef.current = false;
+                scoutingRoomRef.current = false;
                 if (typeof window !== 'undefined') {
                     window.dispatchEvent(new CustomEvent('mume-mapper-scout-state', { detail: { active: false } }));
                 }
@@ -869,6 +926,17 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         // causes an O(N²) feedback loop that freezes the browser.
         const activeCapture = lineCapture.getActiveType();
         const expectedCaptureBeforeTokenize = normalizeStageToCaptureType(deps.captureStage.current) as any;
+        const examination = activeCapture === 'examine' ? lineCapture.getSession?.() : null;
+        const examinationCommand = examination?.metadata?.command || (expectedCaptureBeforeTokenize === 'examine' ? lineCapture.getPendingCommand?.() : '') || '';
+        const inspectedTarget = examinationCommand.match(/^(?:examine|exa|ex)\s+(.+)$/i)?.[1]?.trim();
+        const corpseHeading = stripAnsiCodes(lineToParse).replace(/<[^>]*>/g, '').match(/^\s*In the corpse of (.+?)(?:\s+\([^)]*\))?:\s*$/i);
+        if (isEndPromptLine || (activeCapture !== 'examine' && expectedCaptureBeforeTokenize !== 'examine')) corpseContentsRef.current = null;
+        if (!isSnoop && corpseHeading && inspectedTarget) corpseContentsRef.current = inspectedTarget;
+        const cargoHeader = stripAnsiCodes(lineToParse).replace(/<[^>]*>/g, '').match(/^\s*(.+?)\s+is carrying:\s*$/i);
+        if (isEndPromptLine || (mountCargoCaptureRef.current && mountCargoCaptureRef.current.sessionStart !== examination?.startTime)) mountCargoCaptureRef.current = null;
+        if (!isSnoop && examination && inspectedTarget && cargoHeader && getResolvedTraitSections('cat-npc', cargoHeader[1], deps.inlineCategories || []).some(section => section.trait.id === 'trait-mount')) {
+            mountCargoCaptureRef.current = { sessionStart: examination.startTime, parent: inspectedTarget };
+        }
         const isWhereCapture = !isSnoop && (
             activeCapture === 'where' ||
             expectedCaptureBeforeTokenize === 'where' ||
@@ -913,9 +981,9 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             const tokenizer = Tokenizer.getInstance();
             tokenizer.reset('room');
             
-            const containerCmd = (activeCapture === 'container' && lineCapture.getSession) 
-                ? (lineCapture.getSession()?.metadata?.command || '') 
-                : '';
+            const containerCmd = activeCapture === 'container'
+                ? (lineCapture.getSession()?.metadata?.command || '')
+                : expectedCaptureBeforeTokenize === 'container' ? (lineCapture.getPendingCommand?.() || '') : '';
             const lowerCmd = containerCmd.toLowerCase().trim();
             let parent: string | undefined = undefined;
             if (lowerCmd.startsWith('look in ')) {
@@ -931,6 +999,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                     ...Object.values(deps.entitiesRef.current || {})
                         .filter(e => e.capabilities.includes(EntityCapability.Player))
                         .map(p => p.name),
+                    ...(deps.groupMembers || []).map(member => member.name || member.label || '').filter(Boolean),
                     ...(deps.bufferName ? [deps.bufferName] : [])
                 ])],
                 currentOccupants: [
@@ -968,6 +1037,86 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                         : undefined);
             const effectiveTokens = isSnoop || locationHint ? null : tokens;
             derivedTokens = effectiveTokens || tokenizer.tokenize(lineToParse, tokenizerContext, locationHint);
+            if (!isSnoop && practiceReportRef.current) {
+                const text = derivedTokens.map((token: Token) => token.content).join('');
+                const match = text.match(/^\s*([\p{L}][\p{L}' -]*?)\s{2,}(?:(?:\d+\s*\/\s*\d+\s+)?(?:\d+%|very good|awful|bad|poor|average|fair|good|excellent|superb))(?=\s|$)/iu);
+                if (match) {
+                    const name = match[1].trim();
+                    const start = text.indexOf(name);
+                    const end = start + name.length;
+                    let offset = 0;
+                    derivedTokens = derivedTokens.flatMap((token: Token) => {
+                        const tokenStart = offset;
+                        offset += token.content.length;
+                        if (tokenStart > start || offset < end || token.type === 'entity') return [token];
+                        const before = start - tokenStart, after = end - tokenStart;
+                        return [
+                            ...(before ? [{ ...token, content: token.content.slice(0, before) }] : []),
+                            { type: 'entity', content: name, entityId: `practice:${name.toLowerCase()}`, metadata: { kind: 'practice', category: 'cat-practice-skill', cmd: 'practice-skill', context: name, action: 'menu', menuDisplay: 'list' } } as EntityToken,
+                            ...(after < token.content.length ? [{ ...token, content: token.content.slice(after) }] : [])
+                        ];
+                    });
+                }
+                if (isEndPromptLine) practiceReportRef.current = false;
+            }
+            if (!isSnoop && groupReportRef.current) {
+                const groupText = derivedTokens.map((token: Token) => token.content).join('');
+                const row = groupText.match(/^\s*([\p{L}][\p{L}'-]*)\s{2,}(?:(?:\d+\s*\/\s*\d+)|(?:healthy|fine|hurt|wounded|bad|awful|dying|stunned))\b/iu);
+                if (row) {
+                    let offset = 0;
+                    const start = groupText.indexOf(row[1]);
+                    const end = start + row[1].length;
+                    derivedTokens = derivedTokens.flatMap((token: Token) => {
+                        const tokenStart = offset;
+                        offset += token.content.length;
+                        if (tokenStart > start || offset < end || token.type === 'entity') return [token];
+                        const before = start - tokenStart;
+                        const after = end - tokenStart;
+                        return [
+                            ...(before ? [{ ...token, content: token.content.slice(0, before) }] : []),
+                            { type: 'entity', content: row[1], entityId: row[1].toLowerCase(), metadata: { kind: 'player', category: 'cat-ally-remote', context: row[1], location: 'none', action: 'menu', glowColor: deps.playerColor } } as EntityToken,
+                            ...(after < token.content.length ? [{ ...token, content: token.content.slice(after) }] : [])
+                        ];
+                    });
+                }
+                if (isEndPromptLine) groupReportRef.current = false;
+            }
+            const whoisTarget = !isSnoop ? pendingWhoisRef.current : null;
+            if (whoisTarget) {
+                let remaining = whoisTarget;
+                derivedTokens = derivedTokens.flatMap((token: Token) => {
+                    if (!remaining || (token.type !== 'text' && token.type !== 'ansi')) return [token];
+                    const match = token.content.match(/^\s*([\p{L}'-]+)/u);
+                    if (!match || match[1].toLowerCase() !== remaining.toLowerCase()) return [token];
+                    const start = match[0].length - match[1].length;
+                    remaining = '';
+                    return [
+                        ...(start ? [{ ...token, content: token.content.slice(0, start) }] : []),
+                        { type: 'entity', content: match[1], entityId: match[1].toLowerCase(), metadata: { kind: 'player', category: 'cat-ally-remote', context: match[1], location: 'none', action: 'menu', glowColor: deps.playerColor } } as EntityToken,
+                        ...(match[0].length < token.content.length ? [{ ...token, content: token.content.slice(match[0].length) }] : [])
+                    ];
+                });
+                if (!remaining || isEndPromptLine) pendingWhoisRef.current = null;
+            }
+            if ((mountCargoCaptureRef.current && !cargoHeader || corpseContentsRef.current && !corpseHeading) && activeCapture === 'examine') {
+                const parent = corpseContentsRef.current || mountCargoCaptureRef.current!.parent;
+                const category = corpseContentsRef.current ? 'cat-container-item' : 'cat-mount-object';
+                derivedTokens = derivedTokens.map((token: Token) => token.type === 'entity' && (token.metadata?.kind === 'object' || token.metadata?.category?.includes('object'))
+                    ? { ...token, entityId: `contents@${category}@${parent}|${token.entityId}`, metadata: { ...token.metadata, category, location: corpseContentsRef.current ? 'container' : 'room', parent } }
+                    : token);
+                if (!derivedTokens.some((token: Token) => token.type === 'entity' && token.metadata?.category === category)) {
+                    const text = derivedTokens.map((token: Token) => token.content).join('');
+                    const item = text.match(/^(\s*(?:a|an|the|some)\s+)(.+?)(\s+\([^)]*\))?\s*$/i);
+                    if (item && !/[.!?:]$/.test(item[2])) {
+                        const name = item[2].trim();
+                        derivedTokens = [
+                            { type:'text', content:item[1] },
+                            { type:'entity', content:name, entityId:`contents@${category}@${parent}|${name.toLowerCase()}`, metadata:{kind:'object', category, location:corpseContentsRef.current ? 'container' : 'room', context:extractNoun(name), parent, action:'menu'} },
+                            ...(item[3] ? [{type:'text', content:item[3]}] : [])
+                        ];
+                    }
+                }
+            }
             textOnly = derivedTokens.map((t: any) => t.content).join('');
             lower = textOnly.toLowerCase();
         }
@@ -1013,8 +1162,14 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         }
 
         if (!isSnoop) {
-            const magicTarget = parseMagicKeyLine(textOnly, deps.roomNameRef.current, useRoomStore.getState().roomZone);
+            const identified = textOnly.trim().match(/^You identify\s+(.+?)\.$/i);
+            if (identified) identifiedObjectRef.current = { name: identified[1], time: Date.now() };
+            const pendingObject = identifiedObjectRef.current;
+            const magicTarget = (pendingObject && Date.now() - pendingObject.time < 60000
+                ? parseIdentifyMagicKey(textOnly, pendingObject.name, useRoomStore.getState().roomZone) : null)
+                || parseMagicKeyLine(textOnly, deps.roomNameRef.current, useRoomStore.getState().roomZone);
             if (magicTarget) {
+                if (magicTarget.sourceSpell === 'identify') identifiedObjectRef.current = null;
                 const settings = useSettingsStore.getState();
                 settings.setTeleportTargets(upsertMagicKeyTarget(settings.teleportTargets, magicTarget));
             }
@@ -1032,8 +1187,38 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         const xmlRoomTitle = hasXmlTag(lineToParse, 'name')
             ? extractXmlRoomTitle(decodeTextEntities(lineToParse))
             : null;
-        const parsedRoomType = isSnoop ? null : room.parseRoomLine(textOnly, lineToParse, isSnoop, hasRoomObjectEntity);
-        const roomType = xmlRoomTitle ? 'room-name' : parsedRoomType;
+        const decodedXmlLine = decodeTextEntities(lineToParse);
+        const xmlRoomDescription = xmlRoomDescriptionsRef.current[isSnoop ? 'spectate' : 'player'];
+        const startsXmlRoomDesc = hasXmlTag(lineToParse, 'description');
+        const xmlDescEndMatch = /<\/(?:description|room)\b[^>]*>/i.exec(decodedXmlLine);
+        const endsXmlRoomDesc = Boolean(xmlDescEndMatch);
+        const hasTextBeforeXmlDescEnd = Boolean(
+            xmlDescEndMatch && decodedXmlLine
+                .slice(0, xmlDescEndMatch.index)
+                .replace(/<[^>]*>/g, '')
+                .replace(/\x1b\[[0-9;]*m/g, '')
+                .trim()
+                .length > 0
+        );
+        if (xmlRoomTitle || isPromptResolved) {
+            xmlRoomDescription.completed = false;
+            xmlRoomDescription.active = false;
+        }
+        if (startsXmlRoomDesc) {
+            xmlRoomDescription.active = true;
+        }
+        const closesBeforeLineText = endsXmlRoomDesc && !hasTextBeforeXmlDescEnd;
+        const isXmlRoomDescLine = !xmlRoomTitle && !isPromptResolved && !closesBeforeLineText
+            && xmlRoomDescription.active && textOnly.trim().length > 0;
+        if (endsXmlRoomDesc) {
+            xmlRoomDescription.completed = true;
+            xmlRoomDescription.active = false;
+        }
+        const parsedRoomType = !isSnoop || deps.isSpectateMode
+            ? room.parseRoomLine(textOnly, lineToParse, isSnoop, hasRoomObjectEntity)
+            : null;
+        const effectiveParsedRoomType = (xmlRoomDescription.completed && parsedRoomType === 'room-description') ? null : parsedRoomType;
+        const roomType = xmlRoomTitle ? 'room-name' : (isXmlRoomDescLine ? 'room-description' : effectiveParsedRoomType);
         const isEffectivelyRoomDesc = isRoomDescription || roomType === 'room-description';
         const isRoomOutput = isRoom || isEffectivelyRoomDesc || roomType === 'room-name' ||
             lower.startsWith('exits:') || lower.startsWith('obvious exits');
@@ -1065,7 +1250,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             (capture.getActiveType() === 'equipment' && capture.isSilent()) ||
             (normalizeStageToCaptureType(deps.captureStage.current) === 'equipment' && capture.isPendingSilent())
         );
-        const isSilentEquipmentResponseLine = !isProtectedLiveLine && isSilentEquipmentCaptureResponseLine(
+        const isSilentEquipmentResponseLine = !isSnoop && !isEndPrompt && !isCombatMessage && isSilentEquipmentCaptureResponseLine(
             textOnly,
             lineToParse,
             isSilentEquipmentCapture,
@@ -1080,11 +1265,15 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         const commResult = comm.parseComm(lineToParse, textOnly, lower);
         if (commResult.isSuppressed) return;
         if (commResult.msgType !== 'game') msgType = commResult.msgType;
+        const isSilentInspectCapture = !isSnoop && (
+            (capture.isSilent() && (capture.getActiveType() === 'examine' || capture.getActiveType() === 'consider' || capture.getActiveType() === 'container')) ||
+            (capture.isPendingSilent() && (expectedCaptureBeforeTokenize === 'examine' || expectedCaptureBeforeTokenize === 'consider' || expectedCaptureBeforeTokenize === 'container'))
+        );
         if (shouldHideSilentLootCapture({
             activeType: capture.getActiveType(), expectedType: expectedCaptureBeforeTokenize,
             activeSilent: capture.isSilent(), pendingSilent: capture.isPendingSilent(),
             isSnoop, isPrompt: isEndPrompt,
-            isLive: isCombatMessage || roomType === 'room-name' || isEffectivelyRoomDesc || lower.startsWith('exits:')
+            isLive: isCombatMessage || roomType === 'room-name' || (isSilentInspectCapture ? isXmlRoomDescLine : isEffectivelyRoomDesc) || lower.startsWith('exits:')
                 || lower.startsWith('obvious exits') || isSelfPositionFeedback(lower) || isLiveCharacterStateOrMovement(lower)
                 || /\bis dead!\s*r\.?i\.?p\b|\byou have slain\b|\byou are dead\b/i.test(lower),
             isCommunication: commResult.msgType !== 'game', isEnvironment: isEnvironmentEventLine(textOnly)
@@ -1190,18 +1379,19 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                 if (nearbyCaptureRef.current.isSilent) {
                     return;
                 }
-            } else if (nearbyCaptureRef.current.active) {
-                finalizeNearbyCapture();
-            } else if (expectedCaptureType === 'where') {
+            } else if (nearbyCaptureRef.current.active && !stripInlineMarkup(textOnly).trim()) {
+                // The server may insert blank lines between the heading and player rows.
+                if (nearbyCaptureRef.current.isSilent) return;
+            } else if (!nearbyCaptureRef.current.active && expectedCaptureType === 'where') {
                 deps.captureStage.current = 'none' as any;
             }
         }
 
         const accountParserLine = isAccountPhase ? redactAccountDisplayLine(lineToParse.trimEnd()) : textOnly;
         if (account.parseAccountLine(accountParserLine, isPromptResolved)) return;
-        if (stat.parseCompactCombatInfo(textOnly)) return;
+        if (stat.parseCompactCombatInfo(textOnly, isSnoop)) return;
         const isShopGoldReply = !isSnoop && usePanelDataStore.getState().isActive('gold');
-        if (stat.parseGlobalStatus(textOnly, lower, !isSnoop)) msgType = 'info' as any;
+        if (stat.parseGlobalStatus(textOnly, lower, !isSnoop, isSnoop)) msgType = 'info' as any;
         if (isShopGoldReply && usePanelDataStore.getState().status.gold === 'ready') return;
         if (stat.parseDetailedScore(textOnly, lower)) msgType = 'info' as any;
 
@@ -1210,12 +1400,19 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
 
         // Action Tracking (for manual inventory updates)
         actionTracker.trackAction(lineToParse, textOnly, lower);
-        router.detectItemsInRoom(textOnly, lineToParse, false, {
+        if (!isSnoop && !scoutingRoomRef.current) {
+            if (roomType === 'room-name') router.updateRoomItemSnapshot('start');
+            else if (/^(?:obvious exits\b|exits:)/i.test(textOnly.trim())) router.updateRoomItemSnapshot('finish');
+            else if (isCombatMessage) router.updateRoomItemSnapshot('cancel');
+            else if (isEndPrompt) router.updateRoomItemSnapshot('finish');
+        }
+        if (!isSnoop && !scoutingRoomRef.current && roomType !== 'room-name' && !isEndPrompt) router.detectItemsInRoom(textOnly, lineToParse, false, {
             isRoomContext: isEffectivelyRoomDesc || /<room\b/i.test(lineToParse),
             expectedCaptureType: expectedCaptureBeforeTokenize,
+            activeCaptureType: activeCapture,
             tokens: derivedTokens
         });
-        router.trackRoomItemAction(textOnly, lineToParse, false);
+        if (!isSnoop && !scoutingRoomRef.current) router.trackRoomItemAction(textOnly, lineToParse, false);
 
         // Play buy/sell sound on buy/sell notifications
         if (!isSnoop && !isEffectivelyRoomDesc && (
@@ -1233,6 +1430,16 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         // capture sees a prompt, so switch sessions at the header boundary.
         let skipCaptureAccumulation = effectiveCaptureBoundary;
         if (!isSnoop && effectiveCaptureBoundary) {
+            if (!capture.hasSession() && capture.getPendingCommand()) {
+                usePinnedGearReportStore.getState().finishAction(capture.getPendingCommand()!, []);
+            }
+            const wasSilentInspectBoundary = isEndPrompt && (
+                (capture.hasSession() && capture.isSilent() && (capture.getActiveType() === 'examine' || capture.getActiveType() === 'consider')) ||
+                (!capture.hasSession() && capture.isPendingSilent() && (expectedCaptureType === 'examine' || expectedCaptureType === 'consider'))
+            );
+            if (wasSilentInspectBoundary) {
+                isVisible = false;
+            }
             if (capture.hasSession()) {
                 capture.finalizeSession();
             } else if (expectedCaptureType === 'practice_action') {
@@ -1241,22 +1448,26 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             } else if (expectedCaptureType === 'shop_action') {
                 const shop = useCommandShopStore.getState();
                 shop.receiveOutput(shop.requestId, []);
-            } else if (['whois', 'examine', 'consider', 'room_action', 'help_action', 'stats', 'score', 'info'].includes(expectedCaptureType)) {
+            } else if (['whois', 'examine', 'consider', 'command_report', 'room_action', 'help_action', 'stats', 'score', 'info'].includes(expectedCaptureType)) {
                 const uiStore = useUIStore.getState();
                 const currentPopover = uiStore.popoverState;
-                if (currentPopover?.isCapturingWhois && expectedCaptureType === 'whois') {
+                const matchesInspection = !currentPopover?.sceneInlineTarget ||
+                    currentPopover.sceneInspectionCommand === capture.getPendingCommand();
+                if (currentPopover?.isCapturingCommandReport && expectedCaptureType === 'command_report' && currentPopover.commandReportCommand === capture.getPendingCommand()) {
+                    uiStore.setPopoverState({ ...currentPopover, capturedCommandReportLines: [], isCapturingCommandReport: false });
+                } else if (currentPopover?.isCapturingWhois && expectedCaptureType === 'whois' && matchesInspection) {
                     uiStore.setPopoverState({
                         ...currentPopover,
                         capturedWhoisLines: [],
                         isCapturingWhois: false
                     });
-                } else if (currentPopover?.isCapturingExamine && expectedCaptureType === 'examine') {
+                } else if (currentPopover?.isCapturingExamine && expectedCaptureType === 'examine' && matchesInspection) {
                     uiStore.setPopoverState({
                         ...currentPopover,
                         capturedExamineLines: [],
                         isCapturingExamine: false
                     });
-                } else if (currentPopover?.isCapturingConsider && expectedCaptureType === 'consider') {
+                } else if (currentPopover?.isCapturingConsider && expectedCaptureType === 'consider' && matchesInspection) {
                     uiStore.setPopoverState({
                         ...currentPopover,
                         capturedConsiderLines: [],
@@ -1298,10 +1509,18 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         const detectedCaptureType = !effectiveCaptureBoundary && !isAccountPhase
             ? lineCapture.checkTriggers(effectiveCaptureText, captureAttachedText)
             : null;
-        const incomingCaptureType = isSnoop &&
+        const rawIncomingCaptureType = isSnoop &&
             !['equipment', 'inventory', 'practice'].includes(detectedCaptureType || '')
             ? null
             : detectedCaptureType;
+        // "When you look inside..." inside an examine response belongs to that
+        // examine capture rather than starting an unsilenced container capture.
+        const incomingCaptureType = !isSnoop && rawIncomingCaptureType === 'container' && (
+            lineCapture.getActiveType() === 'examine' ||
+            (!lineCapture.hasSession() && expectedCaptureType === 'examine')
+        )
+            ? null
+            : rawIncomingCaptureType;
         // A repeated gear header means a fresh snapshot even when the prior
         // response's prompt boundary was missed. Publish the previous list so
         // the Gear panel does not stay stale while the new response is parsed.
@@ -1377,14 +1596,35 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         }
 
         atmosphere.parseAtmosphere(lower, isSnoop);
-        if ((!isSnoop || deps.isSpectateMode) && /^(?:you are hungry|you are thirsty)\.$/i.test(textOnly.trim())) {
+        const trimmedLine = textOnly.trim();
+        if ((!isSnoop || deps.isSpectateMode) && /^(?:you are hungry|you are thirsty)\.$/i.test(trimmedLine)) {
             playObservedSpellEffect?.('hungrythirsty');
+            if (!isSnoop) {
+                const key = /hungry/i.test(trimmedLine) ? 'hungry' : 'thirsty';
+                setStats((previous: { conditions?: Record<string, boolean> }) => ({
+                    conditions: { ...previous.conditions, [key]: true },
+                }));
+            }
         }
-        if ((!isSnoop || deps.isSpectateMode) && (
-            lower.trim() === 'you feel less thirsty.' ||
-            lower.trim() === 'you feel bloated.'
-        )) {
-            playObservedSpellEffect?.('createwater');
+        if (!isSnoop && /^OB:\s*\d+%.*DB:\s*\d+%.*PB:\s*\d+%/i.test(trimmedLine)) {
+            setStats((previous: { conditions?: Record<string, boolean> }) => ({
+                conditions: { ...previous.conditions, hungry: false, thirsty: false },
+            }));
+        }
+        if (!isSnoop && /^(?:you are full|you feel full|you feel satisfied|you feel less hungry|you don't feel hungry any ?more|you are not hungry|you are no longer hungry)\.$/i.test(trimmedLine)) {
+            setStats((previous: { conditions?: Record<string, boolean> }) => ({
+                conditions: { ...previous.conditions, hungry: false },
+            }));
+        }
+        if ((!isSnoop || deps.isSpectateMode) && /^(?:you feel less thirsty|you feel bloated|you don't feel thirsty any ?more|you are not thirsty|you are no longer thirsty|your thirst is quenched)\.$/i.test(trimmedLine)) {
+            if (lower.trim() === 'you feel less thirsty.' || lower.trim() === 'you feel bloated.') {
+                playObservedSpellEffect?.('createwater');
+            }
+            if (!isSnoop) {
+                setStats((previous: { conditions?: Record<string, boolean> }) => ({
+                    conditions: { ...previous.conditions, thirsty: false },
+                }));
+            }
         }
         if ((!isSnoop || deps.isSpectateMode) && (
             textOnly.includes('You finish gathering the wood into a pile and set it on fire.') ||
@@ -1395,6 +1635,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         if ((!isSnoop || deps.isSpectateMode) && (
             lower.includes('alas, you cannot go that way') || 
             lower.trim() === 'you cannot ride there.' ||
+            lower.trim() === 'in your dreams, or what?' ||
             lower.includes('you feel too relaxed to do that') ||
             /your mount refuses to follow(?:er)? your orders/.test(lower) ||
             lower.includes('arglebargle, glop-glyf') || 
@@ -1487,11 +1728,34 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             lower.includes('kicked out of the group')
         )) {
             deps.playEffect?.('ungroup');
+            if (!isSnoop) {
+                const kickMatch = textOnly.trim().match(/^(.+?)\s+has been kicked out of the group\.?$/i);
+                const kickedName = kickMatch?.[1]?.trim().toLowerCase();
+                if (kickedName) useCombatStore.getState().setGroupMembers(prev => prev.filter(m => (m.name || m.label || '').toLowerCase() !== kickedName));
+            }
         }
         if ((!isSnoop || deps.isSpectateMode) && (
             lower.includes('is now a group member')
         )) {
             deps.playEffect?.('group');
+            if (!isSnoop) {
+                const joinMatch = textOnly.trim().match(/^(.+?)\s+is now a group member\.?$/i);
+                const joinedName = joinMatch?.[1]?.trim();
+                const selfLower = deps.characterName?.toLowerCase();
+                if (joinedName && joinedName.toLowerCase() !== 'you' && joinedName.toLowerCase() !== selfLower) {
+                    useCombatStore.getState().setGroupMembers(prev => prev.some(m => (m.name || m.label || '').toLowerCase() === joinedName.toLowerCase()) ? prev : [...prev, { name: joinedName }]);
+                }
+            }
+        }
+        if (!isSnoop && /^you\s+(?:disband the group|are no longer a member of the group|leave the group)\.?$/i.test(textOnly.trim())) {
+            useCombatStore.getState().setGroupMembers([]);
+        }
+        if (!isSnoop) {
+            const leaveMatch = textOnly.trim().match(/^(.+?)\s+(?:is no longer a group member|leaves? the group)\.?$/i);
+            const leftName = leaveMatch?.[1]?.trim().toLowerCase();
+            if (leftName && leftName !== 'you') {
+                useCombatStore.getState().setGroupMembers(prev => prev.filter(m => (m.name || m.label || '').toLowerCase() !== leftName));
+            }
         }
         if ((!isSnoop || deps.isSpectateMode) && (
             lower.includes('you feel protected') ||
@@ -1583,7 +1847,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                 });
             }
             parseActionTimerLine(textOnly, () => deps.playEffect('search'));
-            if (changesCombatStatsFromSpell(textOnly)) refreshEquipmentCombatStats();
+            if (changesCombatStatsFromSpell(textOnly)) setTimeout(refreshEquipmentCombatStats, 0);
         }
         if (time.parseTimeLine(textOnly)) msgType = 'info' as any;
 
@@ -1645,7 +1909,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                 const messageObj = PipelineOrchestrator.processTextLine(lineToParse, ansiHtml, finalType, tokenizerContext, finalTokens);
                 const hasAvoidOrMissTag = lineToParse.includes('<avoid_damage>') || lineToParse.includes('<miss>');
                 const hasHitOrDamageTag = lineToParse.includes('<hit>') || lineToParse.includes('<damage>');
-                const isCombatOrAvoid = hasAvoidOrMissTag || hasHitOrDamageTag;
+                const isCombatOrAvoid = hasAvoidOrMissTag || hasHitOrDamageTag || finalType === 'combat';
                 const isHitOrDamage = hasAvoidOrMissTag ? false : (hasHitOrDamageTag ? true : undefined);
                 messageTokens = (isCombatOrAvoid && messageObj.tokens)
                     ? formatCombatLineTokens(messageObj.tokens, isHitOrDamage)
@@ -1673,6 +1937,9 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             const hasDamageTag = lineToParse.includes('<damage>');
             const hasAvoidDamageTag = lineToParse.includes('<avoid_damage>');
             const hasMissTag = lineToParse.includes('<miss>');
+            const hasMoveInTag = /(?:<|&lt;)(?:move_in|movein)\b/i.test(lineToParse);
+            const hasMoveOutTag = /(?:<|&lt;)(?:move_out|moveout)\b/i.test(lineToParse);
+            const xmlMovementEvent: 'in' | 'out' | undefined = hasMoveInTag ? 'in' : hasMoveOutTag ? 'out' : undefined;
             const isRipMessage = (!isSnoop || deps.isSpectateMode) && /\bis dead!\s*r\.?i\.?p/i.test(textOnly);
             if (!isSnoop && (hasHitTag || hasDamageTag)) {
                 const eventTime = Date.now();
@@ -1688,7 +1955,8 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                     tokens: messageTokens,
                     isXmlRoomName: finalType === 'room-name' && !!xmlRoomTitle,
                     xmlRoomArea: extractXmlRoomArea(lineToParse),
-                    isRedrawPrompt: !!isRedrawPrompt
+                    isRedrawPrompt: !!isRedrawPrompt,
+                    movementEvent: xmlMovementEvent
                 },
                 undefined, undefined, undefined, false, 
                 commResult.replyTarget, commResult.replyCommand, commResult.commSender, commResult.commAction, commResult.commText, commResult.commColor,
@@ -1756,3 +2024,4 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         removeFromQueue: automator.removeFromQueue
     }), [processLine, capture.finalizeSession, capture.setPendingFlags, capture.setLastRequestedContainerId, automator.addToQueue, automator.rotateQueue, automator.removeFromQueue]);
 }
+

@@ -1,0 +1,10 @@
+/* --- Practice report over the live log --- */
+#mobile-people-log-view-slot:has(> .mobile-practice-report) { position: absolute; top: calc(var(--client-chrome-height, 40px) + 6px); left: 6px; right: 6px; z-index: 102; max-height: 60%; }
+.mobile-practice-report { position: relative; max-height: 60vh; display: flex; background: var(--retro-bg, #080807); color: var(--retro-text, #ddd); border: 1px solid var(--retro-border, #555); font: var(--dynamic-log-size, 16px) var(--font-mono, monospace); }
+.mobile-practice-lines { overflow: auto; min-height: 0; flex: 1; padding: 6px 8px; white-space: pre; }
+.mobile-practice-lines p { margin: 0; }
+.mobile-practice-skill { cursor: pointer; }
+.mobile-practice-skill .is-selected { background: var(--retro-palette-panel, #302719); color: var(--retro-accent, #e4c774); }
+.mobile-practice-close { position: absolute; right: 3px; top: 3px; z-index: 1; color: inherit; background: var(--retro-palette-panel, #15222c); border: 0; font: inherit; }
+.mobile-practice-actions { position: absolute; z-index: 2; right: 4px; top: 38px; display: flex; flex-direction: column; background: var(--retro-palette-panel, #12100d); border: 1px solid var(--retro-palette-edge, #354a58); box-shadow: 0 4px 16px #000b; }
+.mobile-practice-actions button { min-height: 36px; padding: 6px 12px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }

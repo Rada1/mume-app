@@ -9,9 +9,11 @@ import { PopoverState, DrawerType, ObjectDragState, QuickButton } from '../types
 import type { ArchiveEditorContext } from './useArchiveStore';
 import { useActiveDockedPanelStore } from './useActiveDockedPanelStore';
 import { useGearPanelStore } from './useGearPanelStore';
+import { getInlineCategoryAxes } from '../utils/inlineCategoryAxes';
 
 export interface SelectedTargetInfo {
     id: string;
+    selectAll?: boolean;
     setId?: string;
     category?: string;
     context?: string;
@@ -61,6 +63,7 @@ export interface UIState {
     keywordFailureBanner: { context: string; displayText: string } | null;
     selectedObjectIds: Set<string>;
     selectedTarget: SelectedTargetInfo | null;
+    selectedObjects: SelectedTargetInfo[];
     objectDragState: ObjectDragState | null;
     managerSelectedSet: string | null;
     
@@ -70,7 +73,7 @@ export interface UIState {
 
     // User-created quick buttons persist across refreshes and logins.
     quickButtons: QuickButton[];
-    addQuickButton: (btn: { label: string; command: string }) => void;
+    addQuickButton: (btn: { label: string; command: string; color?: string }) => void;
     removeQuickButton: (id: string) => void;
 
     // Shop panel
@@ -146,6 +149,7 @@ export const useUIStore = create<UIState>()(persist((set, get) => ({
     isDrawerPeeking: false,
     mapExpanded: typeof window !== 'undefined' ? isDesktopViewport() : true,
     popoverState: null,
+    selectedObjects: [],
     mumeEditState: defaultMumeEditState,
     isNewbieMode: false,
     isSettingsOpen: false,
@@ -170,8 +174,8 @@ export const useUIStore = create<UIState>()(persist((set, get) => ({
     managerSelectedSet: null,
     
     quickButtons: [],
-    addQuickButton: ({ label, command }) => set((state) => ({
-        quickButtons: [...state.quickButtons, { id: `qb-${Date.now()}`, label, command }]
+    addQuickButton: ({ label, command, color }) => set((state) => ({
+        quickButtons: [...state.quickButtons, { id: `qb-${Date.now()}`, label, command, ...(color ? { color } : {}) }]
     })),
     removeQuickButton: (id) => set((state) => ({
         quickButtons: state.quickButtons.filter(b => b.id !== id)
@@ -249,16 +253,26 @@ export const useUIStore = create<UIState>()(persist((set, get) => ({
         selectedObjectIds: typeof updater === 'function' ? updater(state.selectedObjectIds) : updater 
     })),
     toggleObjectSelection: (info) => set((state) => {
+        if (getInlineCategoryAxes(info.category).isObject) {
+            const location = (item: SelectedTargetInfo) => item.parentNoun
+                ? `${item.category === 'cat-mount-object' ? 'mount' : 'container'}:${item.parentNoun.trim().toLowerCase()}`
+                : getInlineCategoryAxes(item.category).location;
+            const compatible = state.selectedObjects.filter(item => location(item) === location(info)).map(item => ({...item, selectAll: false}));
+            const selectedObjects = compatible.some(item => item.id === info.id)
+                ? compatible.filter(item => item.id !== info.id) : [...compatible, info];
+            return { selectedObjects, selectedObjectIds: new Set(selectedObjects.map(item => item.id)), selectedTarget: selectedObjects[selectedObjects.length - 1] || null };
+        }
         const isSame = state.selectedTarget?.id === info.id;
         if (isSame) {
-            return { selectedObjectIds: new Set(), selectedTarget: null };
+            return { selectedObjectIds: new Set(), selectedTarget: null, selectedObjects: [] };
         }
         return {
             selectedObjectIds: new Set<string>([info.id]),
             selectedTarget: info,
+            selectedObjects: [],
         };
     }),
-    clearObjectSelection: () => set({ selectedObjectIds: new Set(), selectedTarget: null }),
+    clearObjectSelection: () => set({ selectedObjectIds: new Set(), selectedTarget: null, selectedObjects: [] }),
     setObjectDragState: (state) => set({ objectDragState: state }),
     setManagerSelectedSet: (setId) => set({ managerSelectedSet: setId }),
     setIsSetManagerOpen: (open) => set({ setManagerOpen: open }),

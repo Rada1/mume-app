@@ -8,8 +8,7 @@ import { MapperCluster } from './HUD/MapperCluster';
 import { GridOverlay } from '../Grid/GridOverlay';
 import { StatsCluster } from './HUD/StatsCluster';
 import { LineCluster } from './HUD/LineCluster';
-import { LiveBufferHUD } from './HUD/LiveBufferHUD';
-import { SpectateQueueHUD } from './HUD/SpectateQueueHUD';
+import { SpectatePanelHUD } from './HUD/SpectatePanelHUD';
 import './KeyboardMapPreview.css';
 import { useGame, useUI, useVitals } from '../../context/GameContext';
 import { useMapper } from '../../context/useMapper';
@@ -131,8 +130,7 @@ export const HUDClustersLayer: React.FC<HUDClustersLayerProps> = ({
                 </>
             )}
 
-            <SpectateQueueHUD />
-            <LiveBufferHUD />
+            <SpectatePanelHUD />
         </>
     );
 };

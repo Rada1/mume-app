@@ -1,5 +1,6 @@
 /** @file ParleyHistory.tsx — Combined communication history beside the Parley picker. */
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { ListFilter } from 'lucide-react';
 import { useMessageStore } from '../../stores/useMessageStore';
 import { useModeStore } from '../../stores/useModeStore';
 import { getChatReplyDetails, getChatWindowMessages, type ChatReplyDetails } from '../../utils/chatWindowUtils';
@@ -20,13 +21,16 @@ export const ParleyHistory = ({ onClose, onReply, style }: { onClose: () => void
         if (element && following.current) element.scrollTop = element.scrollHeight;
     }, [visibleMessages]);
     return <section className="parley-history" style={style} aria-label="All communication history">
-        <div className="parley-history-heading"><span>Recent communications</span><button type="button" onClick={onClose} aria-label="Close communication">×</button></div>
-        <div className="parley-history-filter" role="group" aria-label="Filter communications by type">
-            {['all', ...channels].map(channel => <button key={channel} type="button" aria-pressed={filter === channel}
-                aria-label={`${channel === 'all' ? 'All communications' : channel}${counts[channel] ? `, ${counts[channel]} recent` : ''}`}
-                onClick={() => { following.current = true; setFilter(channel); }}>
-                {channel === 'all' ? 'All' : channel}{Boolean(counts[channel]) && <span className="parley-history-recent-count" aria-hidden="true">{counts[channel]}</span>}
-            </button>)}
+        <div className="parley-history-toolbar">
+            <ListFilter size={13} className="parley-history-filter-icon" aria-hidden="true" />
+            <div className="parley-history-filter" role="group" aria-label="Filter communications by type">
+                {['all', ...channels].map(channel => <button key={channel} type="button" aria-pressed={filter === channel}
+                    aria-label={`${channel === 'all' ? 'All communications' : channel}${counts[channel] ? `, ${counts[channel]} recent` : ''}`}
+                    onClick={() => { following.current = true; setFilter(channel); }}>
+                    {channel === 'all' ? 'All' : channel}{Boolean(counts[channel]) && <span className="parley-history-recent-count" aria-hidden="true">{counts[channel]}</span>}
+                </button>)}
+            </div>
+            <button type="button" className="parley-history-close" onClick={onClose} aria-label="Close communication">×</button>
         </div>
         <div className="parley-history-scroll" ref={scrollRef} onScroll={event => {
             const element = event.currentTarget;

@@ -1,0 +1,426 @@
+/** @file retroMobile.css — Mobile Retro Terminal TUI (portrait & landscape) preserving touch ergonomics. */
+
+/* --- Mobile live prompt --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt .compact-prompt.compact-prompt-roster {
+    width: 100%;
+    font-size: min(var(--dynamic-log-size, 16px), 12px);
+    line-height: 1.35;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.classic-mode) .latest-log-prompt .compact-prompt-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.classic-mode) .message.prompt .message-content .compact-prompt-roster .prompt-seg {
+    width: 3px;
+    height: 6px;
+}
+
+/* --- Mobile panels with AsciiFrame: strip duplicate outer dashed border from terminal-inline-popover --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 :is(.mobile-command-tiles-branch, .is-movement-branch, .command-tree-movement-map-slot) {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* --- Mobile command tiles: unframed icons with full-size touch targets --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .desktop-command-category-icon {
+    width: 34px !important;
+    height: 34px !important;
+    padding: 8px !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    color: var(--command-action-color, var(--retro-dim));
+    opacity: 0.94;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles :is(
+    .family-combat, .family-thief, .family-mage, .family-cleric, .family-ranger
+) .desktop-command-category-icon {
+    background: transparent !important;
+    border: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile:is(:active, .is-swiping, .is-swipe-feedback, :focus-visible) {
+    background: transparent !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile:is(:active, .is-swiping, .is-swipe-feedback, :focus-visible) .desktop-command-category-icon {
+    transform: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: var(--retro-accent) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile:focus-visible {
+    outline: 1px solid var(--retro-accent) !important;
+    outline-offset: -2px;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-label {
+    font-family: var(--retro-mono);
+    gap: 3px;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-label strong {
+    font-family: var(--retro-mono);
+    color: var(--command-action-color, var(--retro-text)) !important;
+    font-size: 9.5px;
+    line-height: 11px;
+    font-weight: 500;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell:not(.is-unavailable) .mobile-command-tile-label strong::after {
+    font-size: 10px;
+    color: var(--retro-muted);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell.is-unavailable .desktop-command-category-icon {
+    opacity: 0.32;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell.is-unavailable .mobile-command-tile-label small {
+    font-family: var(--retro-mono);
+    color: var(--retro-muted) !important;
+}
+
+/* --- Mobile minimap direction pad: crisp square terminal pads (no frosted circles) --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell {
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell .movement-pad-label {
+    font-family: var(--retro-mono);
+    font-size: 8.5px;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 0 !important;
+    background: rgba(7, 7, 9, 0.86) !important;
+    border: 1px solid var(--retro-border) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.is-valid-exit { color: #86efac !important; }
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.is-closed-door { color: var(--retro-accent) !important; }
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.is-closed-door::before { border-color: rgba(240, 201, 102, 0.45) !important; }
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.is-no-exit {
+    color: #9ca3af !important;
+    opacity: 1 !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.is-no-exit::before {
+    background: transparent !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held, :focus-visible)::before {
+    transform: translate(-50%, -50%) !important;
+    background: var(--retro-surface-active) !important;
+    border-color: var(--retro-accent) !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell:is(.pad-flee, .movement-pad-flee)::before {
+    background: rgba(24, 10, 12, 0.9) !important;
+    border-color: rgba(248, 113, 113, 0.4) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.pad-follow::before {
+    background: rgba(10, 16, 26, 0.9) !important;
+    border-color: rgba(147, 197, 253, 0.35) !important;
+}
+
+/* --- Mobile tile picker, held targets & social tabs: pitch-black square ASCII shells --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:is(.readability-mode, .mobile-command-tiles-mode):not(.light-mode) .command-tree-mobile-readability-popup :is(.command-tree-held-direction-actions, .is-follow-target-branch) {
+    background: var(--retro-bg) !important;
+    border: 1px solid var(--retro-frame) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+}
+
+/* --- Direction-pad hold panels share the tile picker's outer frame and divider --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile.retro-mobile-terminal-deck:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:is(.command-tree-held-direction-actions, .is-follow-target-branch, .mobile-terminal-entity-sheet, .mobile-terminal-observe-pad) {
+    border: 1px solid var(--retro-frame, #26221c) !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile.retro-mobile-terminal-deck:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-observe-pad) > :is(.mobile-terminal-entity-sheet, .is-follow-target-branch) {
+    border-right: 1px solid var(--retro-frame, #26221c) !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile.retro-mobile-terminal-deck:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-observe-pad {
+    border-left: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:is(.readability-mode, .mobile-command-tiles-mode):not(.light-mode) .command-tree-mobile-readability-popup :is(.command-tree-held-direction-actions, .is-follow-target-branch) .command-tree-row {
+    background: var(--retro-surface) !important;
+    border: 1px solid var(--retro-border) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:is(.readability-mode, .mobile-command-tiles-mode):not(.light-mode) .command-tree-mobile-readability-popup :is(.command-tree-held-direction-actions, .is-follow-target-branch) .command-tree-row:is(:active, :focus-visible, .mobile-target-held-hover, .mobile-target-command-sent) {
+    background: var(--retro-surface-active) !important;
+    border-color: var(--retro-accent) !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker,
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:not(.command-tree-main-branch):not(.is-movement-branch) {
+    background: var(--retro-bg) !important;
+    border: 1px solid var(--retro-frame) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-branches:has(> .is-social-branch) .mobile-tile-command-picker {
+    background: transparent !important;
+    border: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-branches:has(> .is-social-branch) .mobile-tile-command-picker footer {
+    background: var(--retro-bg) !important;
+    border-radius: 0 !important;
+    border-top: 1px solid var(--retro-frame) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-choices button,
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:not(.command-tree-main-branch):not(.is-movement-branch) .command-tree-row,
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .is-target-location-branch .mobile-target-location-list .command-tree-row,
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .is-social-themes-list .command-tree-row {
+    background: var(--retro-surface) !important;
+    border: 1px solid var(--retro-border) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+    color: var(--retro-text);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-choices button:is([aria-pressed="true"], :active),
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-row:is(:active, [aria-pressed="true"], [aria-expanded="true"], .mobile-target-held-hover) {
+    background: var(--retro-surface-active) !important;
+    border-color: var(--retro-accent) !important;
+    box-shadow: none !important;
+    color: var(--retro-accent) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker footer {
+    border-top: 1px solid var(--retro-frame) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker footer button {
+    border-radius: 0 !important;
+    border: 1px solid var(--retro-border) !important;
+    background: var(--retro-bg) !important;
+    font-family: var(--retro-mono);
+    color: var(--retro-dim) !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker footer button.mobile-tile-cancel-button:is([data-cancel-hovered="true"], :hover, :active) {
+    background: rgba(248, 113, 113, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.65) !important;
+    color: #fca5a5 !important;
+    box-shadow: none !important;
+}
+
+/* --- Mobile state strip (portrait & landscape) + quick-state dropdowns --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) {
+    --retro-mobile-divider: rgba(255, 255, 255, 0.11);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.state-account) :is(.mobile-command-tiles-branch, .movement-pad-menu) > .compact-prompt-frame {
+    display: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.is-landscape):not(.light-mode):not(.state-account) .command-tree-v2 .mobile-command-tiles-branch {
+    border-right: 1px solid var(--retro-mobile-divider) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile .command-dock-controls, #command-dock-controls) {
+    background: var(--retro-bg) !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile, #command-dock-controls) .command-tree-quick-state > button {
+    border-radius: 0 !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile, #command-dock-controls) .command-tree-quick-state > button .obsidian-mobile-state-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-dock-shell-mobile .command-tree-quick-options {
+    background: var(--retro-bg) !important;
+    border: 1px solid var(--retro-frame) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .command-dock-shell-mobile .command-tree-quick-options .command-tree-row {
+    border-radius: 0 !important;
+    font-family: var(--retro-mono);
+}
+
+/* --- Mobile character footer, landscape composer & bottom drawer sheet --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile .command-dock-summary, #command-dock-summary, .landscape-character-summary-overlay) {
+    background: var(--retro-bg) !important;
+    border-top: 1px solid var(--retro-mobile-divider) !important;
+    font-family: var(--retro-mono);
+}
+
+/* --- Portrait terminal status sits after the command bar and before predictions --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck .command-dock-shell-mobile:has(#command-dock-actions .retro-character-status) {
+    grid-template-rows: minmax(44px, auto) auto 0 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #command-dock-actions:has(.retro-character-status) {
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-character-footer {
+    width: 100%;
+    padding-block: 2px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-character-footer .obsidian-quick-settings {
+    margin-top: 0 !important;
+    padding-block: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-character-footer .obsidian-quick-settings-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-character-footer .obsidian-quick-settings-row > button {
+    min-width: 0 !important;
+    max-width: 100%;
+    overflow: hidden;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-character-footer .obsidian-state-value {
+    display: inline-block;
+    max-width: 5ch;
+    overflow: hidden;
+    vertical-align: bottom;
+    white-space: nowrap;
+    color: var(--ansi-bright-green, var(--ansi-green, #4ade80)) !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-character-footer .retro-character-footer-controls {
+    padding-bottom: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-character-footer .retro-status-actions-row {
+    display: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #portrait-panel-toggles {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    border-top: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12));
+}
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape):not(.state-account).retro-mobile-terminal-deck #command-dock-actions .retro-character-dock-inner.retro-character-status {
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split::before,
+:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split::after {
+    border-color: var(--retro-mobile-divider) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .command-dock-input-main {
+    background: var(--retro-bg) !important;
+    border: 0 !important;
+    border-top: 1px solid var(--retro-mobile-divider) !important;
+    border-bottom: 1px solid var(--retro-mobile-divider) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile, .landscape-character-summary-overlay) :is(
+    .command-tree-you-toggle,
+    .command-tree-quick-gear > button,
+    .group-state-button
+) {
+    border-radius: 0 !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile, .landscape-character-summary-overlay) .command-tree-quick-gear > button[aria-expanded="true"],
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile, .landscape-character-summary-overlay) .command-tree-you-toggle[aria-expanded="true"],
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.command-dock-shell-mobile, .landscape-character-summary-overlay) .group-state-button[aria-expanded="true"] {
+    background: var(--retro-surface-active) !important;
+    border-color: var(--retro-accent) !important;
+    color: var(--retro-accent) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .obsidian-mobile-character-panel {
+    background: var(--retro-bg) !important;
+    border-top: 1px solid var(--retro-frame) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .obsidian-mobile-character-panel-header {
+    border-bottom: 1px solid var(--retro-frame) !important;
+    font-family: var(--retro-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--retro-dim);
+}
+
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) .obsidian-mobile-character-panel-header > button {
+    border-radius: 0 !important;
+    border: 1px solid var(--retro-border) !important;
+    background: transparent !important;
+    color: var(--retro-dim);
+}
+
+/* --- Mobile top header buttons (flat square terminal chrome) --- */
+:root .app-container.retro-mode.obsidian-mode.is-mobile:not(.light-mode) :is(.mobile-header-panel-btn, .client-time-control, .client-menu-trigger) {
+    border-radius: 0 !important;
+    background: var(--retro-bg) !important;
+    border: 1px solid var(--retro-border) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-family: var(--retro-mono);
+}

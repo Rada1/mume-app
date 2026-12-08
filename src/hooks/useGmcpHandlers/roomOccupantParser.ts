@@ -4,6 +4,8 @@
 import type { GmcpOccupant } from '../../types';
 import { normalizeOccupantType } from '../../services/classification/normalizeOccupantType';
 import { getOccupantCommandKeyword } from '../../utils/occupantKeywordUtils';
+import { classifyOccupant } from '../../services/classification/classifyOccupant';
+import { hasSameRoomOccupantName } from '../../utils/roomOccupantReconciliation';
 
 const knownRoomChars = new Map<string, GmcpOccupant>();
 
@@ -24,6 +26,15 @@ export const rememberOccupant = (occupant: GmcpOccupant): void => {
     const key = String(occupant.id);
     knownRoomChars.set(key, { ...(knownRoomChars.get(key) || {}), ...occupant });
 };
+
+export const findRememberedRoomNpc = (name: string): GmcpOccupant | undefined => {
+    if (!name) return;
+    const matches = [...knownRoomChars.values()].filter(occupant =>
+        classifyOccupant(occupant)?.kind === 'npc' && hasSameRoomOccupantName(occupant, { name }));
+    return matches.length === 1 ? matches[0] : undefined;
+};
+
+export const recoveredRoomSpeakerId = (id: string | number) => `syn:speaker:${id}`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => (
     typeof value === 'object' && value !== null && !Array.isArray(value)

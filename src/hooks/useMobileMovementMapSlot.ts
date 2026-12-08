@@ -16,7 +16,8 @@ export const useMobileMovementMapSlot = (enabled: boolean): HTMLElement | null =
         if (!app) return;
 
         const updateSlot = () => {
-            const nextSlot = app.querySelector<HTMLElement>('.command-tree-movement-map-slot');
+            const nextSlot = app.querySelector<HTMLElement>('.mobile-log-map-slot')
+                || app.querySelector<HTMLElement>('.command-tree-movement-map-slot');
             setSlot(current => current === nextSlot ? current : nextSlot);
         };
 

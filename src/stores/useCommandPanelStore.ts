@@ -19,6 +19,8 @@ interface CommandPanelState {
     openRequest: number;
     shopOpenRequest: number;
     practiceOpenRequest: number;
+    gearToggleRequest: number;
+    utilityToggleRequest: { id: number; panel: 'group' | 'players' | 'chat'; openOnly?: boolean } | null;
     targetSectionRequestId: number;
     requestedTargetSection: CommandPanelTargetSection | null;
     requestedTab: CommandPanelTab | null;
@@ -32,6 +34,8 @@ interface CommandPanelState {
     requestShopOpen: () => void;
     clearShopOpenRequest: () => void;
     requestPracticeOpen: () => void;
+    requestGearToggle: () => void;
+    requestUtilityToggle: (panel: 'group' | 'players' | 'chat', openOnly?: boolean) => void;
     clearPracticeOpenRequest: () => void;
     requestTargetSection: (section: CommandPanelTargetSection) => void;
     clearTargetSectionRequest: () => void;
@@ -49,6 +53,8 @@ export const useCommandPanelStore = create<CommandPanelState>()(
             openRequest: 0,
             shopOpenRequest: 0,
             practiceOpenRequest: 0,
+            gearToggleRequest: 0,
+            utilityToggleRequest: null,
             targetSectionRequestId: 0,
             requestedTargetSection: null,
             requestedTab: null,
@@ -88,6 +94,8 @@ export const useCommandPanelStore = create<CommandPanelState>()(
             requestShopOpen: () => set(state => ({ shopOpenRequest: state.shopOpenRequest + 1 })),
             clearShopOpenRequest: () => set({ shopOpenRequest: 0 }),
             requestPracticeOpen: () => set(state => ({ practiceOpenRequest: state.practiceOpenRequest + 1 })),
+            requestGearToggle: () => set(state => ({ gearToggleRequest: state.gearToggleRequest + 1 })),
+            requestUtilityToggle: (panel, openOnly) => set(state => ({ utilityToggleRequest: { id: (state.utilityToggleRequest?.id || 0) + 1, panel, openOnly } })),
             clearPracticeOpenRequest: () => set({ practiceOpenRequest: 0 }),
             requestTargetSection: requestedTargetSection => set(state => ({
                 targetSectionRequestId: state.targetSectionRequestId + 1,

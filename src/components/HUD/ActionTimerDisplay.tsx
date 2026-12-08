@@ -8,7 +8,7 @@ import { useActionTimerStore } from '../../stores/useActionTimerStore';
 
 // --- Logic Section ---
 
-export const ActionTimerDisplay: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+export const ActionTimerDisplay: React.FC<{ compact?: boolean; busyOnly?: boolean }> = ({ compact = false, busyOnly = false }) => {
     const active = useActionTimerStore(state => state.activeTimer);
     const cancelTimer = useActionTimerStore(state => state.cancelTimer);
     const [elapsedMs, setElapsedMs] = useState(0);
@@ -64,6 +64,10 @@ export const ActionTimerDisplay: React.FC<{ compact?: boolean }> = ({ compact = 
     }, [active, cancelTimer]);
 
     if (!active) return null;
+    if (busyOnly) {
+        if (active.isFinished) return null;
+        return <span className="docked-busy-indicator" role="status" aria-label={active.label || 'Busy'} title={active.label || 'Busy'} />;
+    }
     if (active.durationMs <= 1000) return null;
 
     // Get color theme based on action type

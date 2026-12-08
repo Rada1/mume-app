@@ -5,6 +5,7 @@
 
 import { ansiConvert } from './ansi';
 import { sanitizeMumeHtml } from './securityUtils';
+import { convertMumeLinkTagsToHtml, normalizeMumeLinkText } from './mumeLinkXml';
 
 export interface ParsedHelpResult {
     contentHtml: string;
@@ -31,10 +32,10 @@ export function parseHelpContent(helpData: string): ParsedHelpResult {
             .filter(k => k.length > 0);
     }
 
-    let contentHtmlRaw = ansiConvert.toHtml(mainText);
+    let contentHtmlRaw = ansiConvert.toHtml(normalizeMumeLinkText(mainText));
 
-    // Restore escaped XML formatting tags and entities
-    contentHtmlRaw = contentHtmlRaw
+    // Restore escaped XML formatting tags, links, and entities
+    contentHtmlRaw = convertMumeLinkTagsToHtml(contentHtmlRaw)
         .replace(/&lt;code&gt;/gi, '<code>')
         .replace(/&lt;\/code&gt;/gi, '</code>')
         .replace(/&lt;em&gt;/gi, '<em>')
@@ -46,9 +47,9 @@ export function parseHelpContent(helpData: string): ParsedHelpResult {
         .replace(/&amp;apos;/gi, '&apos;')
         .replace(/&amp;#039;/gi, '&#039;');
 
-    // Convert all CAPS words to clickable help button spans (length >= 2) with gold theming (#ffcc00)
-    const contentWithTopics = contentHtmlRaw.replace(/(<[^>]+>)|(\b[A-Z]{2,}\b)/g, (match, tag, word) => {
-        if (tag) return tag;
+    // Convert all CAPS words to clickable help button spans (length >= 2) with gold theming (#ffcc00), skipping links and HTML tags
+    const contentWithTopics = contentHtmlRaw.replace(/(<[aA]\b[^>]*>[\s\S]*?<\/[aA]>|<[^>]+>)|(\b[A-Z]{2,}\b)/g, (match, tagOrLink, word) => {
+        if (tagOrLink) return tagOrLink;
         return `<span class="help-topic-btn" data-cmd="${word}">${word}</span>`;
     });
 

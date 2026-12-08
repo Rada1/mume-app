@@ -29,6 +29,14 @@
     border: none !important;
 }
 
+@media (min-width: 769px) {
+    .newbie-mode .message-log-container {
+        background-color: rgba(255, 255, 255, 0.045) !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.06) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+}
+
 
 .message-log-container::before,
 .message-log-container::after {
@@ -86,6 +94,9 @@
     overscroll-behavior-y: contain;
     /* scroll-padding-bottom: 20px; - Removed to fix manual scroll math conflicts */
     scrollbar-width: thin;
+    /* Terminal font sizing reads clientWidth. Keep it stable when output overflows. */
+    scrollbar-gutter: stable;
+    overflow-anchor: none; /* Live follow and the virtualizer manage scroll position. */
     scrollbar-color: var(--text-faded) transparent;
     font-size: var(--dynamic-log-size, 16px);
     font-family: var(--font-mono, var(--font-main));
@@ -118,6 +129,7 @@
 }
 
 .message-log.keep-text-on-one-line > div[style*="position: relative"],
+.message-log.keep-text-on-one-line .message-log-virtual-window,
 .message-log.keep-text-on-one-line [data-index] {
     width: max-content !important;
     min-width: 100%;
@@ -311,11 +323,16 @@
     background: transparent !important;
 }
 
+.message-log-layout:not(.reading-history) > .latest-log-prompt {
+    flex: 0 0 auto;
+    padding: 0 20px 4px;
+}
+
 .message.batch-end {
     margin-bottom: 0 !important;
 }
 
-.message-log.spectate-mode .message.batch-end {
+.message-log.spectate-mode .message.batch-end:not(.prompt) {
     margin-bottom: 1em !important;
 }
 
@@ -615,6 +632,10 @@
     border-radius: 0;
 }
 
+.message.is-room-block:not(.is-room-name):not(.room-contents-line) {
+    font-style: italic;
+}
+
 .message.is-room-name {
     background: transparent !important;
     border: none !important;
@@ -672,6 +693,20 @@
     align-items: flex-start;
     padding: 0 !important;
     margin: 0 !important;
+}
+
+.message[data-server-compact="true"]:is(.combat-block-start, .room-block-start, .comm-block-start,
+    .social-block-start, .movement-block-start, .weather-block-start, .status-block-start) {
+    padding-top: 0 !important;
+}
+
+/* Keep spacing before room headings consistent after user commands or blank lines. */
+.message.is-room-name.room-block-start[data-follows-user="true"]:not([data-server-compact="true"]) {
+    padding-top: max(0px, calc(1.2em - 8px)) !important;
+}
+
+.message.is-room-name.room-block-start[data-follows-empty="true"]:not([data-server-compact="true"]) {
+    padding-top: 0 !important;
 }
 
 .message.weather,
@@ -756,10 +791,30 @@
     font-weight: 400;
     font-style: italic;
     font-size: var(--dynamic-log-size, 16px);
-    color: rgba(255, 255, 255, 1);
+    color: var(--text-primary, #e6e2d8);
     text-align: left;
     width: 100%;
 }
+
+.message.room-description .message-content {
+    opacity: 0.38 !important;
+}
+
+.message.room-description .message-content span {
+    opacity: 1 !important;
+}
+
+.inline-gear-select-all {
+    display: inline;
+    margin-left: 0.35em;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: var(--retro-accent, #e4c36c);
+    font: inherit;
+    cursor: pointer;
+}
+.inline-gear-select-all[aria-pressed="true"] { text-decoration: underline; }
 
 .newbie-mode .message.is-room-name {
     align-items: flex-start;
@@ -782,6 +837,10 @@
     text-align: left;
     width: 100%;
     font-family: var(--font-mono, monospace);
+}
+
+.message.is-room-name .room-description-merged .room-desc-line {
+    margin-top: 0;
 }
 
 /* Incoming letter-by-letter & space-by-space font-size ripple */
@@ -899,6 +958,28 @@
     text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.45);
 }
 
+/* Prevent spans nested inside a word token from double-dimming, without affecting display:contents wrappers. */
+.message-content .log-text-word span:not(.inline-btn):not(.inline-btn *) {
+    opacity: 1;
+}
+
+/* Server cyan is shared by several message types. Remap it only inside social/emote prose. */
+.message[data-social-action] .message-content {
+    --log-social-color: #d0afea;
+    --ansi-cyan: var(--log-social-color);
+    --ansi-bright-cyan: var(--log-social-color);
+    --message-dim-opacity: 0.8;
+    color: var(--log-social-color);
+}
+
+.message[data-social-action] .message-content span:not(.inline-btn):not(.inline-btn *) {
+    color: var(--log-social-color);
+}
+
+.light-mode .message[data-social-action] .message-content {
+    --log-social-color: #603683;
+}
+
 /* The condition itself stays legible while the surrounding status line remains subdued. */
 .message-content .regen-slow-word {
     opacity: 1 !important;
@@ -918,8 +999,19 @@
 .message.is-room-name .room-desc-line span {
     font-size: var(--dynamic-log-size, 16px) !important;
     font-weight: normal !important;
+    font-style: italic;
     letter-spacing: normal !important;
-    opacity: var(--message-dim-opacity, 0.50) !important;
+}
+
+/* Apply dimmed opacity once on the outer description container so nested lines/word spans don't multiply it. */
+.message.is-room-name .room-description-merged {
+    color: var(--text-primary, #e6e2d8);
+    opacity: 0.38 !important;
+}
+
+.message.is-room-name .room-description-merged .room-desc-line,
+.message.is-room-name .room-description-merged span {
+    opacity: 1 !important;
 }
 
 .message.is-room-name .message-content,
@@ -1278,6 +1370,11 @@
     opacity: 0.75 !important;
 }
 
+.combat-adverb,
+.message-content .combat-adverb {
+    font-style: italic;
+}
+
 .keyword-highlight.combat-verb {
     font-weight: 700;
     opacity: 1;
@@ -1304,7 +1401,7 @@
 }
 
 .combat-dmg-group {
-    color: #bcedf2 !important; /* washed-out tactical cyan */
+    color: inherit;
     font-weight: bold;
 }
 
@@ -1401,6 +1498,50 @@
 
 .comm-row {
     align-items: flex-start;
+    margin: 1px 0;
+}
+
+@keyframes combat-row-arrival {
+    0% {
+        background-color: color-mix(in srgb, var(--combat-wash-color, #94a3b8) 15%, transparent);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.message.is-combat-line {
+    --combat-wash-color: #94a3b8;
+}
+
+.message.is-combat-line.combat-player {
+    --combat-wash-color: #22d3ee;
+}
+
+.message.is-combat-line.combat-opponent {
+    --combat-wash-color: #f87171;
+}
+
+.message.is-combat-line.combat-groupmate > .content-row {
+    background-image: none;
+    animation: none;
+}
+
+.message.is-combat-line > .content-row {
+    padding: 1px 6px;
+    margin-left: -6px;
+    border-radius: 2px;
+    background-image: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--combat-wash-color, #94a3b8) 10.5%, transparent) 0%,
+        color-mix(in srgb, var(--combat-wash-color, #94a3b8) 4%, transparent) 38%,
+        transparent 68%
+    );
+    animation: combat-row-arrival 0.65s ease-out;
+}
+
+.performance-mode .message.is-combat-line > .content-row {
+    animation: none;
 }
 
 .comm-content {
@@ -1537,13 +1678,8 @@
 
 .combat-groupmate .combat-bubble {
     border-left: none;
-    background: linear-gradient(90deg, rgba(0, 139, 139, 0.15), transparent); /* Dark Cyan @ 15% */
+    background: transparent;
     margin-left: 0;
-}
-
-.combat-groupmate .message-content,
-.combat-groupmate .message-content span {
-    color: #008b8b !important; /* Dark Cyan */
 }
 
 .combat-opponent .combat-bubble {
@@ -1569,8 +1705,11 @@
     justify-content: flex-end;
 }
 
-.message.user {
+.message.user:not([data-server-compact="true"]) {
     margin: 8px 0 !important;
+}
+
+.message.user {
     display: flex;
     justify-content: flex-end;
     background: transparent !important;
@@ -1626,8 +1765,33 @@
     -webkit-box-decoration-break: clone;
 }
 .comm-message-highlight {
-    background: color-mix(in srgb, var(--command-panel-surface-raised, #292929) 92%, var(--text-primary, #d4cdb8));
+    display: inline;
+    padding: 1px 8px;
+    margin-left: 2px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--comm-accent, #22d3ee) 7%, rgba(255, 255, 255, 0.04));
+    border: 0;
     opacity: 1 !important;
+    transition: background-color 0.14s ease;
+}
+
+.comm-content:hover .comm-message-highlight {
+    background: color-mix(in srgb, var(--comm-accent, #22d3ee) 12%, rgba(255, 255, 255, 0.06));
+}
+
+.message-content .comm-message-text,
+.message-content .comm-message-text span {
+    opacity: 1 !important;
+}
+
+.light-mode .comm-message-highlight {
+    background: color-mix(in srgb, var(--comm-accent, #0284c7) 7%, rgba(15, 23, 42, 0.04));
+    border: 0;
+    text-shadow: none;
+}
+
+.light-mode .comm-content:hover .comm-message-highlight {
+    background: color-mix(in srgb, var(--comm-accent, #0284c7) 12%, rgba(15, 23, 42, 0.06));
 }
 
 .user-command-bubble .user-command-expansion {
@@ -1775,7 +1939,7 @@
     font-weight: bold;
     opacity: 1;
     line-height: 1.25 !important;
-    padding: 2px 6px !important;
+    padding: 2px 0 !important;
     box-shadow: none !important;
     min-height: 1.25em !important;
 }
@@ -2283,8 +2447,9 @@ span.inline-btn {
     text-shadow: none !important;
 }
 
-.room-name-inline[data-targetable="false"] {
-    cursor: pointer;
+.room-name-inline[data-targetable="false"]:not(:hover):not(:focus-visible) {
+    text-decoration: underline dotted color-mix(in srgb, currentColor 60%, transparent);
+    text-underline-offset: 0.25em;
 }
 
 @keyframes drop-pulse-strong {
@@ -2799,9 +2964,66 @@ span.inline-btn {
     width: 100%;
 }
 
+.room-desc-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    margin-left: 5px;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    opacity: 0.45;
+    cursor: pointer;
+    line-height: 1;
+    transition: opacity 0.12s ease;
+}
+
+.room-desc-toggle:hover,
+.room-desc-toggle:focus-visible {
+    opacity: 0.95;
+}
+
+.room-desc-toggle.is-collapsed {
+    opacity: 0.65;
+}
+
+.room-description-preview {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary, #e6e2d8);
+    font-family: var(--font-mono, var(--font-main));
+    font-size: var(--dynamic-log-size, 16px) !important;
+    font-weight: 400 !important;
+    font-style: italic;
+    font-synthesis: style;
+    letter-spacing: normal !important;
+    line-height: 1.5;
+    text-align: left;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.38 !important;
+    cursor: pointer;
+    transition: opacity 0.12s ease;
+}
+
+.room-description-preview:hover,
+.room-description-preview:focus-visible {
+    opacity: 0.85 !important;
+}
+
 .room-map-note {
     display: block;
-    margin: 2px 0 2px 6px;
+    margin: 0;
+    padding: 2px 0 4px 6px;
     color: var(--text-muted, #9a9a9a);
     font-size: 0.9em;
     line-height: 1.4;
@@ -2896,6 +3118,7 @@ span.inline-btn {
     margin: 0 auto;
     font-size: var(--dynamic-log-size, 1.0rem) !important;
     line-height: 1.5 !important;
+    color: #c0c0c0;
 }
 
 .message.welcome-title {
@@ -2907,7 +3130,36 @@ span.inline-btn {
     font-size: calc(var(--dynamic-log-size, 16px) * 1.3) !important;
     font-weight: bold !important;
     letter-spacing: 0.12em !important;
-    color: #d2b75f !important; /* Match the mobile account brand gold */
+    color: #daa520 !important; /* Official mume.org goldenrod */
+}
+
+.message-log a,
+a.mume-link {
+    color: #cc9933;
+    text-decoration: underline;
+    text-decoration-color: rgba(204, 153, 51, 0.55);
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.message-log a:hover,
+a.mume-link:hover,
+a.mume-link:focus-visible {
+    color: #daa520;
+    text-decoration-color: currentColor;
+}
+
+[data-theme="light"] .message-log a,
+[data-theme="light"] a.mume-link {
+    color: #8a5a00;
+    text-decoration-color: rgba(138, 90, 0, 0.45);
+}
+
+[data-theme="light"] .message-log a:hover,
+[data-theme="light"] a.mume-link:hover,
+[data-theme="light"] a.mume-link:focus-visible {
+    color: #6b4400;
+    text-decoration-color: currentColor;
 }
 
 /* In account mode, all terminal output and inline choices must be rendered at 100% opacity. */
@@ -3374,6 +3626,7 @@ span.inline-btn {
     opacity: 1;
 }
 
+.message[data-subdued-action="true"] .message-content > span,
 .message[data-subdued-action="true"] .message-content .log-text-word,
 .message[data-subdued-action="true"] .message-content .inline-btn {
     opacity: 0.75 !important;
@@ -3401,11 +3654,11 @@ span.inline-btn {
 .message-content .prompt-vital-value[data-vital-type="health"],
 .message-content .prompt-vital-value[data-vital-type="opponentHealth"],
 .message-content .prompt-vital-value[data-vital-type="bufferHealth"] {
-    --prompt-vital-full-color: #ff5555;
+    --prompt-vital-full-color: #ff6b6b;
 }
 
 .message-content .prompt-vital-value[data-vital-type="mana"] {
-    --prompt-vital-full-color: #aa55ff;
+    --prompt-vital-full-color: #d88aff;
 }
 
 .message-content .prompt-vital-value[data-vital-type="move"] {
@@ -3416,16 +3669,327 @@ span.inline-btn {
     color: var(--prompt-vital-full-color) !important;
 }
 
-.message.prompt .message-content,
-.message.prompt .message-content span:not(.prompt-vital-value) {
+.message.prompt > .content-row {
+    position: relative;
+    margin-top: 6px;
+    padding-top: 6px;
+}
+
+.message.prompt > .content-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.05) 45%,
+        transparent 75%
+    );
+    pointer-events: none;
+}
+
+.light-mode .message.prompt > .content-row::before {
+    background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.14) 0%,
+        rgba(15, 23, 42, 0.05) 45%,
+        transparent 75%
+    );
+}
+
+.message.prompt > .original-prompt-row {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.message.prompt > .original-prompt-row::before {
+    content: none;
+}
+
+.message.prompt > .original-prompt-row > .message-content {
+    font-size: var(--dynamic-log-size, 16px);
+}
+
+.message.prompt .message-content {
+    filter: none !important;
+}
+
+.message.prompt .message-content .prompt-line-primary,
+.message.prompt .message-content .prompt-line-combat {
+    opacity: 1;
+}
+
+.message.prompt .message-content .prompt-vital-value,
+.message.prompt .message-content .prompt-cond-word {
     opacity: 1 !important;
     filter: none !important;
+}
+
+.message.prompt .message-content span:has(.prompt-vital-value) {
+    opacity: 1 !important;
+}
+
+.message.prompt .message-content .prompt-non-vital-text {
+    opacity: var(--message-dim-opacity, 0.50) !important;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.message.prompt .message-content {
+    font-weight: 400;
+}
+
+.message.prompt .message-content .keyword-highlight,
+.message.prompt .message-content .pc-highlighter,
+.message.prompt .message-content .npc-highlighter,
+.message.prompt .message-content .room-name-inline span {
+    font-weight: 400 !important;
+    text-shadow: none;
+}
+
+.message.prompt .message-content .prompt-self-label {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 0.85em;
+    font-style: normal;
+    font-weight: 400 !important;
+    letter-spacing: 0.04em;
+    opacity: 0.52 !important;
+    user-select: none;
+}
+
+.message.prompt .message-content .prompt-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.message.prompt .message-content .prompt-line-primary,
+.message.prompt .message-content .prompt-line-combat {
+    display: block;
+}
+
+.message.prompt .message-content .prompt-combat-vs {
+    display: inline-block;
+    margin-right: 6px;
+    font-size: 0.85em;
+    font-style: normal;
+    font-weight: 400 !important;
+    letter-spacing: 0.04em;
+    opacity: 0.52;
+    user-select: none;
+}
+
+.message.prompt .message-content .prompt-full-vitals {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-left: 6px;
+}
+
+.message.prompt .message-content .prompt-full-vital {
+    cursor: help;
+    padding: 0 3px;
+    margin: 0 -3px;
+    border-radius: 4px;
+    transition: background-color 0.14s ease;
+}
+
+.message.prompt .message-content .prompt-full-vital.is-clickable {
+    cursor: pointer;
+}
+
+.message.prompt .message-content .prompt-full-vital.is-clickable:hover,
+.message.prompt .message-content .prompt-full-vital.is-clickable:focus-visible {
+    background: rgba(255, 255, 255, 0.08);
+    outline: none;
+}
+
+.message.prompt .message-content .prompt-full-vital.is-clickable:hover .prompt-full-vital-label,
+.message.prompt .message-content .prompt-full-vital.is-clickable:focus-visible .prompt-full-vital-label {
+    opacity: 0.88 !important;
+}
+
+.message.prompt .message-content .prompt-full-vital.is-clickable:hover .prompt-cond-word.is-full-hint,
+.message.prompt .message-content .prompt-full-vital.is-clickable:focus-visible .prompt-cond-word.is-full-hint {
+    opacity: 1 !important;
+}
+
+.message.prompt .message-content .prompt-cond-word.is-self.is-clickable {
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.message.prompt .message-content .prompt-cond-word.is-self.is-clickable:not(.is-full-hint):hover,
+.message.prompt .message-content .prompt-cond-word.is-self.is-clickable:not(.is-full-hint):focus-visible {
+    background: rgba(255, 255, 255, 0.09);
+    outline: none;
+}
+
+.light-mode .message.prompt .message-content .prompt-full-vital.is-clickable:hover,
+.light-mode .message.prompt .message-content .prompt-full-vital.is-clickable:focus-visible,
+.light-mode .message.prompt .message-content .prompt-cond-word.is-self.is-clickable:not(.is-full-hint):hover,
+.light-mode .message.prompt .message-content .prompt-cond-word.is-self.is-clickable:not(.is-full-hint):focus-visible {
+    background: rgba(15, 23, 42, 0.07);
+}
+
+.message.prompt .message-content .prompt-full-vital-label {
+    opacity: 0.48 !important;
+}
+
+.message.prompt .message-content .prompt-target-hp-label {
+    margin-left: 6px;
+}
+
+.message.prompt .message-content .prompt-cond-word.is-full-hint {
+    opacity: 1 !important;
+    font-weight: 500;
+}
+
+.message.prompt .message-content .prompt-chrome-symbol {
+    opacity: 0.72 !important;
+    cursor: help;
+    transition: opacity 0.14s ease;
+}
+
+.message.prompt .message-content .prompt-chrome-symbol:hover {
+    opacity: 0.95 !important;
+}
+
+.message.prompt .message-content .prompt-chrome-colon,
+.message.prompt .message-content .prompt-chrome-end {
+    opacity: 0.4 !important;
+}
+
+.message.prompt .message-content .prompt-combat-sep {
+    display: inline-block;
+    margin: 0 6px;
+    opacity: 0.36 !important;
+    user-select: none;
+}
+
+.message.prompt .message-content .prompt-cond-word {
+    position: relative;
+    display: inline-block;
+    min-width: 46px;
+    padding-bottom: 4px;
+    font-weight: 500;
+    color: var(--text-primary, #e4e4e7) !important;
+    cursor: help;
+    opacity: 1 !important;
+    filter: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+}
+
+.message.prompt .message-content .prompt-cond-word.is-warn,
+.message.prompt .message-content .prompt-cond-word.is-bad {
+    font-weight: 600;
+    color: #f4f4f5 !important;
+}
+
+.message.prompt .message-content .prompt-seg-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 46px;
+    display: flex;
+    gap: 2px;
+    height: 2px;
+    pointer-events: none;
+}
+
+.message.prompt .message-content .prompt-seg {
+    flex: 1 1 0;
+    height: 100%;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.14);
+    opacity: 1 !important;
+}
+
+.message.prompt .message-content .prompt-buffer-tag {
+    margin-left: 10px;
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="health"],
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"],
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] {
+    color: #ff7373 !important;
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled,
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled,
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] .prompt-seg.is-filled {
+    background: #ff5555;
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] {
+    color: #7aaaff !important;
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] .prompt-seg.is-filled {
+    background: #aa55ff;
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] {
+    color: #55ff55 !important;
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] .prompt-seg.is-filled {
+    background: #55ff55;
+}
+
+.message.prompt .message-content .prompt-cond-word.is-low-vital {
+    --low-vital-opacity: 1;
+    --low-vital-dim-opacity: 0.25;
+    animation: low-vital-pulse var(--low-vital-duration, 1.25s) ease-in-out infinite;
+}
+
+.light-mode .message.prompt .message-content .prompt-seg {
+    background: rgba(15, 23, 42, 0.14);
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"],
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"],
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] {
+    color: #dc2626 !important;
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled,
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled,
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] .prompt-seg.is-filled {
+    background: #dc2626;
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] {
+    color: #7e22ce !important;
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] .prompt-seg.is-filled {
+    background: #7e22ce;
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] {
+    color: #15803d !important;
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] .prompt-seg.is-filled {
+    background: #15803d;
 }
 
 /* All weather messages must be rendered at 100% opacity. */
 .message.weather .message-content,
 .message.weather .message-content *,
 .message.weather .log-text-word,
+.message.weather + .message.game .message-content,
+.message.weather + .message.game .message-content *,
+.message.weather + .message.game .log-text-word,
+.message.weather-block-start + .message.game .message-content,
+.message.weather-block-start + .message.game .message-content *,
+.message.weather-block-start + .message.game .log-text-word,
 .message.weather-block-start .message-content,
 .message.weather-block-start .message-content *,
 .message.weather-block-start .log-text-word,
@@ -3569,10 +4133,10 @@ span.inline-btn {
 }
 
 /* --- Inline entity hover and deliberate selection --- */
-.message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not(.room-name-inline) {
+.message-content .inline-btn:not(.comm-bubble):not(.reply-btn) {
     transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
 }
-.message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not(.room-name-inline):hover {
+.message-content .inline-btn:not(.comm-bubble):not(.reply-btn):hover {
     background: color-mix(in srgb, var(--glow-color, var(--accent)) 12%, transparent) !important;
     -webkit-background-clip: border-box;
     background-clip: border-box;
@@ -3600,6 +4164,9 @@ span.inline-btn {
 }
 .message-content .inline-btn[data-target-kind="ally"]:is(.selected, .menu-active, .is-target, .target-highlighter, .active-target) {
     background: rgba(97, 194, 144, 0.12) !important;
+}
+.message-content .inline-btn[data-target-kind="object"]:is(.selected, .menu-active, .is-target, .target-highlighter, .active-target) {
+    background: rgba(56, 189, 248, 0.14) !important;
 }
 .message-content .target-highlighter.is-target:not(.inline-btn)[data-target-kind="room"] {
     border-left: 0;
@@ -3631,7 +4198,7 @@ span.inline-btn {
     background: rgba(97, 194, 144, 0.18) !important;
 }
 .app-container.immersion-mode:not(.light-mode) .message-content .inline-btn[data-targetable="true"][data-target-kind="object"]:is(.selected, .menu-active, .is-target, .target-highlighter, .active-target) {
-    background: rgba(201, 168, 76, 0.16) !important;
+    background: rgba(56, 189, 248, 0.18) !important;
 }
 .app-container.immersion-mode:not(.light-mode) .message-content .target-highlighter.is-target:not(.inline-btn)[data-target-kind="room"] {
     background: rgba(248, 250, 252, 0.16);
@@ -3643,6 +4210,70 @@ span.inline-btn {
     background: rgba(97, 194, 144, 0.18);
 }
 .app-container.immersion-mode:not(.light-mode) .message-content .target-highlighter.is-target:not(.inline-btn)[data-target-kind="object"] {
-    background: rgba(201, 168, 76, 0.16);
+    background: rgba(56, 189, 248, 0.18);
 }
 
+/* --- Mobile minimap below the log's client controls --- */
+.app-container.is-mobile .message-log-layout > .mobile-log-map-widget {
+    position: absolute;
+    top: calc(var(--client-chrome-height, 40px) + 8px);
+    right: 6px;
+    z-index: 100;
+    width: clamp(112px, 30%, 180px);
+    pointer-events: auto;
+}
+.room-title-service {
+    margin-left: 0.7em;
+    padding: 0 0.2em;
+    border: 0;
+    background: transparent;
+    color: var(--retro-accent, #c9a84c);
+    font: inherit;
+    font-size: 0.7em;
+    cursor: pointer;
+}
+.app-container.is-mobile .mobile-log-map-widget > .mobile-log-map-slot {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--command-tree-surface, #101820);
+}
+
+:root .app-container.is-mobile .message-log-layout .mobile-log-map-slot > .mobile-map-panel {
+    display: flex !important;
+    visibility: visible !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+}
+
+:root .app-container.is-mobile .message-log-layout .mobile-log-map-slot .mobile-mapper-touch-surface {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: auto !important;
+}
+
+:root .app-container.is-mobile .message-log-layout .mobile-log-map-slot .mobile-map-command-overlay {
+    display: none !important;
+}
+
+:root .app-container.is-mobile .message-log-layout .mobile-log-map-slot .map-canvas {
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+}

@@ -55,15 +55,15 @@ export const useCommandShop = (activeState: PopoverState, isVisible: boolean, ac
     const requestStock = (command = 'list') => usePanelDataStore.getState().request('shop', () =>
         game.executeCommand(command, true, true, false, true, { fromUi: true, shouldFocus: false }), true);
     const browse = (command = 'list') => {
-        if (!available || shop.pendingCommand || stockPending) return;
+        if (!available || shop.pendingCommand) return;
         if (!game.viewport?.isMobile) useSettingsStore.getState().setShowChatWindow(false);
         activate();
         shop.openCatalog();
         shop.selectItem(null);
         shop.setCompareFirst(null);
-        useUIStore.setState({ shopItems: [], shopVariants: {}, shopVariantRequest: null });
+        if (!stockPending) useUIStore.setState({ shopItems: [], shopVariants: {}, shopVariantRequest: null });
         if (activeState.category === 'shopitem') selectRoom();
-        requestStock(command);
+        if (!stockPending) requestStock(command);
         refreshBalance();
     };
     useEffect(() => {

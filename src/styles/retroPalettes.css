@@ -1,0 +1,156 @@
+/** @file retroPalettes.css — Alternative dark terminal palettes, including portaled controls. */
+
+/* --- Palette tokens --- */
+:root:has(.app-container.retro-mode.obsidian-mode.retro-palette-parchment:not(.light-mode)),
+:root .app-container.retro-mode.obsidian-mode.retro-palette-parchment:not(.light-mode) {
+    --retro-bg: #1a1410;
+    --retro-surface: #231c16;
+    --retro-readout-surface: #2b2119;
+    --retro-readout-border: #4a3927;
+    --retro-surface-hover: #30251b;
+    --retro-surface-active: #3e3020;
+    --retro-border: #3d3020;
+    --retro-border-strong: #695136;
+    --retro-accent: #c9a84c;
+    --retro-text: #d4c9b0;
+    --retro-dim: #a9a18d;
+    --retro-muted: #8e8069;
+    --bg-app-rgb: 26, 20, 16;
+    --accent-rgb: 201, 168, 76;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode.retro-palette-slate:not(.light-mode)),
+:root .app-container.retro-mode.obsidian-mode.retro-palette-slate:not(.light-mode) {
+    --retro-bg: #101820;
+    --retro-surface: #18232d;
+    --retro-readout-surface: #202d38;
+    --retro-readout-border: #344653;
+    --retro-surface-hover: #253644;
+    --retro-surface-active: #304756;
+    --retro-border: #344653;
+    --retro-border-strong: #577181;
+    --retro-accent: #86c5d6;
+    --retro-text: #d4e0e6;
+    --retro-dim: #a0b3bf;
+    --retro-muted: #8297a6;
+    --bg-app-rgb: 16, 24, 32;
+    --accent-rgb: 134, 197, 214;
+}
+
+/* --- Shared theme bindings (Classic Black remains untouched) --- */
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)),
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode) {
+    --text-primary: var(--retro-text);
+    --text-dim: var(--retro-dim);
+    --text-faded: var(--retro-muted);
+    --text-secondary: var(--retro-dim);
+    --accent: var(--retro-accent);
+    --header-bg: rgba(var(--bg-app-rgb), 0.92);
+    --bg-overlay: rgba(var(--bg-app-rgb), 0.78);
+    --mapper-bg: var(--retro-bg);
+    --command-panel-surface-rgb: var(--bg-app-rgb) !important;
+    --command-panel-value-surface: var(--retro-surface) !important;
+    --desktop-control-muted: var(--retro-dim) !important;
+    --mobile-command-chip-background: var(--retro-surface) !important;
+    --mobile-command-chip-selected: var(--retro-surface-active) !important;
+    --mobile-target-cell-background: var(--retro-surface) !important;
+    --retro-palette-panel: var(--retro-surface);
+    --retro-palette-hover: var(--retro-surface-hover);
+    --retro-palette-edge: var(--retro-border);
+    --retro-palette-foreground: var(--retro-text);
+    --retro-deck-bg: var(--retro-bg);
+    --retro-deck-tile: var(--retro-surface);
+    --retro-deck-tile-hover: var(--retro-surface-active);
+    --retro-deck-border: var(--retro-border);
+    --retro-deck-border-strong: var(--retro-border-strong);
+    --retro-deck-accent: var(--retro-accent);
+    --retro-deck-text: var(--retro-text);
+    --retro-deck-dim: var(--retro-dim);
+}
+
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode) .message-log-container {
+    background-color: var(--retro-bg) !important;
+}
+
+/* --- Terminal deck, pickers, and direction/look sheets --- */
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)) :is(
+    .mobile-terminal-deck,
+    .mobile-terminal-footer-bar,
+    .mobile-terminal-strip,
+    .mobile-terminal-mode-switch,
+    .mobile-terminal-strip-input,
+    .mobile-terminal-bottom-bar,
+    .mobile-terminal-dir-sheet,
+    .mobile-terminal-look-sheet,
+    .mobile-terminal-look-pad,
+    .mobile-terminal-picker-focal-bar
+) {
+    background: var(--retro-bg) !important;
+    border-color: var(--retro-border) !important;
+    color: var(--retro-text);
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)) :is(
+    .mobile-terminal-strip-btn,
+    .mobile-terminal-strip-tool,
+    .mobile-terminal-look-pad-cell,
+    .mobile-terminal-focal-tab:not([data-ability-filter]),
+    .mobile-terminal-section-hdr
+) {
+    background: var(--retro-surface) !important;
+    border-color: var(--retro-border) !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)) :is(
+    .mobile-terminal-row,
+    .mobile-terminal-col-actions,
+    .mobile-terminal-footer-link.mobile-terminal-map-toggle,
+    .mobile-terminal-chat-history .chat-window-entry
+) {
+    border-color: var(--retro-border) !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)) :is(
+    .mobile-terminal-tile:is(.is-active, .is-selected, .is-fired),
+    .mobile-terminal-mode-btn.is-active,
+    .mobile-terminal-strip-tool.is-accent,
+    .mobile-terminal-footer-link.mobile-terminal-map-toggle.is-active,
+    .mobile-terminal-row:is(.is-selected, .is-fired, :hover),
+    .mobile-terminal-focal-tab.is-active:not([data-ability-filter]),
+    .mobile-terminal-look-pad-cell:is(.is-active, :hover)
+) {
+    background: var(--retro-surface-active) !important;
+    border-color: var(--retro-border-strong) !important;
+    color: var(--retro-accent);
+}
+
+/* --- Settings preview --- */
+.retro-palette-setting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.5rem 0.75rem;
+    color: var(--text-primary);
+}
+.retro-palette-setting label { flex: 1; font-weight: bold; }
+.retro-palette-setting select { width: auto; max-width: 100%; }
+.retro-palette-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1ch;
+    flex-basis: 100%;
+    padding: 0.55em;
+    color: var(--retro-text);
+    background: var(--retro-bg);
+    border: 1px solid var(--retro-border);
+    font-family: var(--retro-mono);
+    font-size: 0.8rem;
+}
+.retro-palette-swatch {
+    width: 1em;
+    height: 1em;
+    background: var(--retro-accent);
+    border: 1px solid var(--retro-border-strong);
+}

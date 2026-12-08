@@ -21,6 +21,7 @@ import { GearContainerContents } from './GearContainerContents';
 import { GearSelectionCheckbox } from './GearSelectionCheckbox';
 import { GearSelectionActions } from './GearSelectionActions';
 import { getGearSelectionCommands, getGearScopeKey, toObjectDragItem } from '../utils/gearSelectionUtils';
+import { getCommandGearActionTargets } from '../objects/commandActionTargetModel';
 import './GearPanel.css';
 import { PanelDataEmpty } from './HUD/PanelDataEmpty';
 const ShopPanel = React.lazy(() => import('./Shop/ShopPanel').then(module => ({ default: module.ShopPanel })));
@@ -177,7 +178,7 @@ const GearPanel: React.FC<GearPanelProps> = ({ style }) => {
     const runSelectionAction = (action: GearSelectionAction, destinationNoun?: string) => {
         const selection = gearSelection.selection;
         if (!selection) return;
-        const commands = getGearSelectionCommands(selection, action, destinationNoun);
+        const commands = getGearSelectionCommands(selection, action, destinationNoun, getCommandGearActionTargets(gear.displayEqLines, gear.displayInventoryLines));
         if (!commands.length) return;
         gear.executeCommand(commands.join('; '), false, false, false, false, { fromUi: true });
         if (action === 'give' && selection.section === 'carried' && !selection.parentNoun) {

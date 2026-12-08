@@ -1,0 +1,160 @@
+/** @file retroPractice.css — Option A Tabular DOS Skill Ledger & Pinned Footer for the Practice panel. */
+
+/* --- Outer Practice branch frame --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-branch.is-retro-practice {
+    display: flex !important; flex-direction: column !important;
+    min-width: 340px !important; max-width: min(440px, calc(100vw - 16px)) !important;
+    padding: 0 !important;
+    background: var(--retro-bg, #000000) !important; color: #c8c8c8 !important;
+    border: 1px solid var(--retro-palette-edge, #333333) !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.9) !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: var(--dynamic-log-size, 13px) !important; line-height: 1.35 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-header {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1ch; flex: none;
+    padding: 5px 10px; border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f); font-size: 0.92em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-header strong {
+    color: #d4af37; font-weight: 400; text-transform: uppercase; letter-spacing: 0.05em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-header strong::before { content: '┌─ '; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-header strong::after { content: ' ─┐'; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-sessions {
+    margin-left: 1ch; color: #666666; font-size: 0.92em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-close {
+    padding: 0; border: 0; background: transparent; color: #555555; font: inherit; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-close::before { content: '['; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-close::after { content: ']'; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-close:hover { color: #d4af37; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .command-tree-section-heading { display: none !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .command-tree-section-content {
+    display: flex !important; flex-direction: column !important; padding: 0 !important; margin: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .command-practice-targets {
+    padding: 4px 10px 6px !important; margin: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .command-tree-section-commands {
+    display: flex !important; flex-direction: column !important; gap: 0 !important; padding: 0 !important; margin: 0 !important;
+}
+
+/* --- Bracketed class filter tabs ([All] [Warrior] [Cleric]) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-tabs {
+    display: flex; flex-wrap: wrap; gap: 2px 1ch; padding: 2px 0 5px; margin: 0 0 4px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1a1a1a); font-size: 0.92em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-tabs button {
+    padding: 0; border: 0; background: transparent; color: #8a8a8a; font: inherit; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-tabs button::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-tabs button::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-tabs button:is(:hover, .is-active) {
+    color: #f5e6b3; text-decoration: underline; text-underline-offset: 2px;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-tabs button:is(:hover, .is-active)::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-tabs button:is(:hover, .is-active)::after {
+    color: #d4af37;
+}
+
+/* --- Option A Tabular DOS ledger header & rows --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-ledger-head {
+    display: flex; align-items: baseline; gap: 0.9ch;
+    padding: 2px 3px 3px calc(3px + 2ch + 0.9ch); margin: 0 0 2px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f); color: #555555; font-size: 0.85em; letter-spacing: 0.05em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-dock-popup .command-tree-branch.is-retro-practice .retro-practice-row,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-row {
+    display: flex !important; align-items: baseline !important; justify-content: flex-start !important;
+    gap: 0.9ch !important; width: 100% !important; min-height: 0 !important; height: auto !important;
+    padding: 1px 3px !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; background: transparent !important; color: #c8c8c8 !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: var(--dynamic-log-size, 13px) !important; font-weight: 400 !important; line-height: 1.38 !important;
+    text-align: left !important; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-row::before {
+    content: '  '; white-space: pre; color: #d4af37; flex: none;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-dock-popup .command-tree-branch.is-retro-practice .retro-practice-row:is(:hover, :focus-visible, [aria-current="true"]),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-row:is(:hover, :focus-visible, [aria-current="true"]) {
+    background: var(--retro-palette-hover, #141414) !important; color: #f5e6b3 !important; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-row:is(:hover, :focus-visible, [aria-current="true"])::before {
+    content: '> ';
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-row:is(:hover, :focus-visible, [aria-current="true"]) .retro-skill-name {
+    color: #f5e6b3 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-skill-name {
+    flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #c8c8c8 !important; font-size: inherit !important; line-height: inherit !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-skill-sess {
+    flex: 0 0 6ch; text-align: right; color: #666666 !important; font-size: inherit !important; line-height: inherit !important; white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-skill-know {
+    flex: 0 0 10ch; text-align: right; font-size: inherit !important; line-height: inherit !important; white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-skill-know.is-hi { color: #4ade80 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-skill-know.is-mid { color: #d4af37 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-skill-know.is-low { color: #c27848 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-skill-know.is-none { color: #555555 !important; }
+
+/* --- Inline guildmaster response block right above pinned actions --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response {
+    position: relative; padding: 6px 10px 7px; border-top: 1px solid var(--retro-palette-edge, #333333); background: var(--retro-palette-panel, #060606);
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response-close {
+    position: absolute; top: 5px; right: 10px; z-index: 1; padding: 0; border: 0; background: transparent;
+    color: #555555; font: inherit; font-size: 0.9em; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response-close::before { content: '['; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response-close::after { content: ']'; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response-close:hover { color: #d4af37; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response :is(.captured-practice-report, .captured-detail-panel) {
+    padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response .captured-detail-kicker {
+    padding-right: 4ch; margin-bottom: 3px !important; color: #d4af37 !important;
+    font-family: inherit !important; font-size: 0.9em !important; font-weight: 400 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response .captured-detail-kicker::before { content: '┌─ '; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response .captured-detail-kicker::after { content: ' ─┐'; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-response .command-practice-output-lines {
+    font-family: inherit !important; font-size: inherit !important; line-height: 1.4 !important; color: #4ade80 !important;
+}
+
+/* --- Pinned bottom action bar ([Practice] [Help]) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer {
+    position: sticky; bottom: 0; padding: 6px 10px 7px !important; margin: 0 !important;
+    border-top: 1px solid var(--retro-palette-edge, #1f1f1f) !important; background: var(--retro-bg, #000000) !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-target {
+    color: #8a8a8a; font-size: 0.94em; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-hint { color: #555555; font-size: 0.9em; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-advice { color: #666666; font-size: 0.9em; margin-bottom: 4px; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-buttons {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 1.25ch;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer .retro-practice-act {
+    display: inline-flex !important; align-items: baseline !important;
+    width: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important;
+    background: transparent !important; font-family: inherit !important; font-size: inherit !important;
+    font-weight: 400 !important; line-height: 1.35 !important; color: #e5e5e5 !important; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer .retro-practice-act::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer .retro-practice-act::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer .retro-practice-act[data-practice-action="practice"] { color: #4ade80 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer .retro-practice-act:is(:hover, :focus-visible):not(:disabled) {
+    text-decoration: underline; text-underline-offset: 2px; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer .retro-practice-act:is(:hover, :focus-visible):not(:disabled)::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-footer .retro-practice-act:is(:hover, :focus-visible):not(:disabled)::after {
+    color: #d4af37 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-practice-note {
+    margin-left: auto; color: #555555; font-size: 0.9em;
+}

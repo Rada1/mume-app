@@ -1,0 +1,13 @@
+/** @file MumeTwoSceneText.css — Opacity transitions for the room scene. */
+.mume-two-changing-text { position: relative; }
+.mume-two-text-outgoing { position: absolute; inset: 0 0 auto; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .mume-two-text-incoming { animation: mume-two-text-in .18s ease-out both; }
+    .mume-two-text-outgoing { animation: mume-two-text-out .12s ease-in both; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mume-two-text-outgoing { display: none; }
+}
+@keyframes mume-two-text-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mume-two-text-out { from { opacity: 1; } to { opacity: 0; } }

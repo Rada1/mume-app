@@ -16,6 +16,7 @@ export interface ParleyChannelChipProps {
     onClear?: () => void;
     disabled?: boolean;
     iconOnly?: boolean;
+    aboveCommandBar?: boolean;
 }
 export interface CommandCommunicationIntent {
     command: Exclude<ParleyState['command'], 'none'>;
@@ -27,7 +28,8 @@ export interface ChatTranscriptContentProps {
     isVisible?: boolean;
     focusRequest?: number;
     showComposer?: boolean;
-    onReplyPrepared?: () => void;
+    showFilter?: boolean;
+    onReplyPrepared?: (message: import('./index').Message) => void;
 }
 export interface CommandPanelViewsProps {
     communication: ReturnType<typeof useCommandPanelChat>;

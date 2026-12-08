@@ -5,6 +5,7 @@ import { getCommandTreeSection } from './commandTreeSections';
 import { isCommandTreePracticeAction } from './commandTreePractice';
 import { canCommandAcceptTarget } from './commandTargetUtils';
 import { parseKeyedSpellCommand } from './magicKeyUtils';
+import { isRemotePlayerSpellCommand } from './locateLifeTargets';
 
 // --- Fixed tile positions ---
 export const MOBILE_COMMAND_TILES = [
@@ -22,7 +23,12 @@ export const MOBILE_COMMAND_TILES = [
  {id:'interact', label:'Interact', groups:[3,4], sections:['Modify','Use','Corpses'], preferred:'open'}
 ];
 export const MOBILE_TILE_DIRECTIONS: SwipeDirection[] = ['up','right','down','left','nw','ne','sw','se'];
-export const isMobileCommandTargetless = (button:CustomButton): boolean => {
+export const isMobileCommandTargetless = (button:CustomButton, tileId?: string): boolean => {
+ if (isRemotePlayerSpellCommand(button.command)) return false;
+   if (tileId === 'fight' && /^(?:assist|ass)(?:\s+%n(?:\|[^\s]+)?)?$/i.test(button.command.trim())) return true;
+   if (/^(?:command|order followers)$/i.test(button.command.trim()) && button.actionType === 'modifier') return true;
+  if (/^(?:whois|tell)(?:\s|$)/i.test(button.command.trim()) && !/^tell\s+group\b/i.test(button.command.trim())) return false;
+ if (button.id === 'mobile-terminal-take-all' || button.setId === 'Inn') return true;
  if (parseKeyedSpellCommand(button.command)) return false;
  if (!button.command.trim() || /%n|\$1/.test(button.command)) return false;
  if (/^watch\s*$/i.test(button.command.trim())) return true;

@@ -1,0 +1,299 @@
+/** @file retroAccount.css — Retro Terminal styling for desktop & mobile login, account menu, character list, and creation. */
+
+/* --- Retro Account Palette Tokens (aligned with official mume.org goldenrod on pitch-black) --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode),
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience {
+    --account-bg: var(--retro-bg);
+    --account-surface: var(--retro-bg);
+    --account-surface-raised: var(--retro-bg);
+    --account-surface-deep: var(--retro-bg);
+    --account-border: rgba(255, 255, 255, 0.14);
+    --account-border-strong: var(--retro-accent);
+    --account-gold: var(--mume-gold-dark, #b8860b);
+    --account-gold-bright: var(--retro-accent);
+    --account-gold-wash: var(--retro-surface-active);
+    --account-text: var(--retro-text);
+    --account-text-muted: var(--retro-dim);
+    font-family: var(--retro-mono);
+}
+
+/* --- Desktop & Mobile Retro: OG MUME IX open terminal login --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience.is-login {
+    background: var(--retro-bg, #000000) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-card, .login-card) {
+    padding: 20px 18px !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    text-align: center !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-card h1, .login-card-title) {
+    font-family: inherit !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+    letter-spacing: 0.08em;
+    padding-bottom: 0;
+    margin: 0 0 18px !important;
+    border-bottom: 0;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.is-mobile):not(.light-mode):not(.classic-mode) .message.welcome-title .message-content {
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-card h1, .login-card-title)::before { content: '*** '; color: inherit; }
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-card h1, .login-card-title)::after { content: ' ***'; color: inherit; }
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-tagline, .mobile-account-login-prompt, .login-prompt-text) {
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-style: normal !important;
+    text-align: center !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-tagline {
+    color: #9aa0a6 !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
+    max-width: 38ch;
+    margin: 0 auto 22px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-login-prompt, .login-prompt-text) {
+    justify-content: center !important;
+    min-height: 0 !important;
+    margin-bottom: 14px !important;
+    color: #d4d8dc !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+}
+
+/* --- Inputs --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-input, .login-input-wrapper, .account-input) {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--retro-palette-edge, #2e3440) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #e5e5e5 !important;
+    caret-color: var(--ansi-bright-yellow, #e5a93c);
+    font-family: var(--font-mono, var(--font-main)) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-input {
+    text-align: center;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-input:focus, .login-input-wrapper:focus-within, .account-input:focus) {
+    background: transparent !important;
+    border-bottom-color: var(--ansi-bright-yellow, #e5a93c) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* --- ASCII [x] / [ ] Remember login checkboxes (desktop & mobile) --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.docked-remember-login, .mobile-account-remember) {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 0.6ch !important;
+    color: #8a9199 !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: 12px !important;
+    cursor: pointer;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-remember {
+    justify-content: center !important;
+    margin: 2px auto 6px !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.docked-remember-login, .mobile-account-remember):hover {
+    color: #c8c8c8 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.docked-remember-login, .mobile-account-remember) > input[type="checkbox"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: 1 !important;
+    cursor: pointer;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.docked-remember-login, .mobile-account-remember) > input[type="checkbox"]::before {
+    content: '[ ]';
+    color: #555555;
+    white-space: pre;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.docked-remember-login, .mobile-account-remember) > input[type="checkbox"]:checked::before {
+    content: '[x]';
+    color: var(--ansi-bright-yellow, #e5a93c);
+}
+
+/* --- Mobile & Desktop Account Menu, Tabs, Character List, Data & Creation Panels --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-header {
+    border-bottom: 1px solid var(--retro-frame) !important;
+    background: var(--retro-bg) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-character-list,
+    .mobile-account-character-data,
+    .mobile-account-data,
+    .mobile-account-more-menu,
+    .mobile-account-character-summary
+) {
+    background: var(--retro-bg) !important;
+    border: 1px solid var(--retro-frame) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-head {
+    background: var(--retro-bg) !important;
+    border-bottom: 1px solid var(--retro-frame) !important;
+    color: var(--retro-dim) !important;
+    padding: 8px 6px !important;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-row {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    color: var(--retro-text) !important;
+    padding: 8px 6px !important;
+    min-height: 38px;
+    font-size: 0.76rem;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-row:hover {
+    background: var(--retro-surface-hover) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-character-row.is-selected {
+    background: var(--retro-surface-active) !important;
+    color: var(--retro-accent) !important;
+    box-shadow: inset 2px 0 var(--retro-accent) !important;
+}
+
+/* --- Buttons & Tabs across Mobile & Desktop Account Views --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience :is(button, [role="button"]):not(.mobile-account-character-row),
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .account-deck :is(
+    .account-tab, .account-mini-tab, .account-char-chip, .account-btn, .account-menu-btn, .creation-option-btn, .account-stat-step
+) {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--retro-mono);
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-action.is-primary, .account-btn-primary, .login-btn) {
+    background: var(--retro-surface-active) !important;
+    background-image: none !important;
+    border: 1px solid var(--retro-accent) !important;
+    color: var(--retro-accent) !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(.mobile-account-action.is-primary, .account-btn-primary, .login-btn):hover:not(:disabled) {
+    background: var(--retro-accent) !important;
+    color: var(--retro-bg) !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-action:not(.is-primary), .account-tab, .account-mini-tab, .account-char-chip,
+    .account-btn:not(.account-btn-primary), .account-menu-btn, .creation-option-btn, .account-stat-step
+) {
+    background: transparent !important;
+    border: 1px solid var(--retro-border) !important;
+    color: var(--retro-dim) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) :is(
+    .mobile-account-action:not(.is-primary), .account-tab, .account-mini-tab, .account-char-chip,
+    .account-btn:not(.account-btn-primary), .account-menu-btn, .creation-option-btn, .account-stat-step
+):is(:hover, .is-active, [aria-selected="true"]):not(:disabled) {
+    background: var(--retro-surface-active) !important;
+    border-style: solid !important;
+    border-color: var(--retro-accent) !important;
+    color: var(--retro-accent) !important;
+}
+
+/* --- Bottom account composer bar & bracketed login actions (desktop & mobile) --- */
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(.content-layer, .message-log-wrapper, .desktop-center-column, .message-log-container) {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .message-log-docked-input:not(.command-dock-row) {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 64px !important;
+    margin: 0 !important;
+    padding: 6px 12px 30px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .message-log-docked-input:not(.command-dock-row):focus-within {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action) {
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action)::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action)::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action.is-primary) { color: var(--ansi-bright-yellow, #e5a93c) !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-login-actions .docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action:not(.is-primary)) { color: #8a8a8a !important; }
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action):hover:not(:disabled) {
+    background: transparent !important;
+    color: #f5e6b3 !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action):hover:not(:disabled)::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.docked-send-btn:not(.is-send-icon), .mobile-account-login-card .mobile-account-action):hover:not(:disabled)::after {
+    color: #d4af37 !important;
+}

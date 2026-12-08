@@ -13,12 +13,47 @@ import { CommandTreeTargetHeader } from './CommandTreeTargetHeader';
 import { useSecondaryTouchActivation } from '../../hooks/useSecondaryTouchActivation';
 import { heldTargetPreviewRef } from '../../utils/heldTargetPreview';
 import { DesktopCommandTargetPin } from './DesktopCommandTargetPin';
+import { MobileCommandTargetSections } from './MobileCommandTargetSections';
+
+const formatContainerPillLabel = (target: { keyword?: string; value: string; label: string }) => {
+    const raw = target.keyword?.trim() || target.value.replace(/^\d+\./, '').trim() || target.label;
+    return raw ? `${raw.charAt(0).toUpperCase()}${raw.slice(1)}` : target.label;
+};
+
 // --- Render Section ---
 export const CommandTreeTransferTargets = ({controller, tree, command, heldMenu = false}: {
     controller: ReturnType<typeof useCommandTreeController>; tree: ReturnType<typeof useCommandTree>; command: CustomButton; heldMenu?: boolean;
 }) => {
     const transfer = useCommandTreeTransfer(controller, command);
     const touchActivation = useSecondaryTouchActivation();
+    const isPortraitMobilePut = transfer.label === 'Put' && controller.game.viewport?.isMobile === true && !controller.game.viewport?.isLandscape;
+    const [mobileContainerKey, setMobileContainerKey] = React.useState<string | null>(null);
+    const activeContainer = transfer.containers.find(container => container.key === mobileContainerKey) || transfer.containers[0] || null;
+    if (isPortraitMobilePut) {
+        const puttableSources = transfer.sources.filter(source =>
+            !activeContainer || (source.key !== activeContainer.key && (!source.objectId || source.objectId !== activeContainer.objectId))
+        );
+        return <MobileCommandTargetSections label="Put targets" heldMenu={heldMenu}
+            options={transfer.containers.map(container => ({key: container.key, label: formatContainerPillLabel(container)}))}
+            selectedKey={activeContainer?.key || ''}
+            onSelect={key => {
+                setMobileContainerKey(key);
+                const chosen = transfer.containers.find(container => container.key === key);
+                if (chosen) controller.game.setCommandPreview?.(`put <item> ${chosen.value}`);
+            }}>
+            <div className="command-tree-location-content command-tree-section-commands" role="group" aria-label="Inventory items to put" tabIndex={0}>
+                {activeContainer && puttableSources.map(source => <button key={source.key} type="button" data-menu-item="true" className="command-tree-row"
+                    ref={heldTargetPreviewRef(() => controller.game.setCommandPreview?.(`put ${source.value} ${activeContainer.value}`))}
+                    disabled={transfer.disabled} title={`Put ${source.label} in ${activeContainer.label}`}
+                    onClick={event => transfer.transferDirect(source, activeContainer, event)}>
+                    <span className={`command-tree-row-label${source.value === 'all' ? '' : ' is-gear-target'}`}>{source.value === 'all'
+                        ? source.label : <CommandTreeObjectTargetLabel label={source.label} location={source.meta}>{getCommandObjectTargetDisplayLabel(source.value, source.label)}</CommandTreeObjectTargetLabel>}</span>
+                </button>)}
+                {!activeContainer && <p className="command-tree-section-empty">{transfer.emptyLabel}</p>}
+                {activeContainer && !puttableSources.length && <p className="command-tree-section-empty">No inventory objects available.</p>}
+            </div>
+        </MobileCommandTargetSections>;
+    }
     const branchClass = `command-tree-branch terminal-inline-popover${heldMenu ? ' command-tree-held-command-targets' : ''}`;
     const isTargetDestination = (value: string) => transfer.label === 'Give' && controller.entries.some(entry => entry.context === value && isCurrentCommandTarget(entry, controller.vitals.target));
     const renderDestinations = (section: (typeof transfer.sections)[number]) => <div className="command-tree-section-commands" role="group" aria-label={`${section.label} destinations`} tabIndex={0}>

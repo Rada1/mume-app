@@ -1,0 +1,311 @@
+/** @file retroTargetPopovers.css — Compact DOS/Roguelike terminal surfaces for inline and portaled target menus. */
+
+/* --- Legacy portaled popover-menu surfaces --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) :is(
+    .popover-menu,
+    .popover-menu.readability-inline-actions
+) {
+    background: var(--retro-bg, #000000) !important;
+    background-image: none !important;
+    border: 1px solid var(--retro-palette-edge, #333333) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .popover-menu :is(.popover-item, .popover-action-button) {
+    background: transparent !important;
+    background-image: none !important;
+    border-color: #333333 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .popover-menu :is(.popover-item, .popover-action-button):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"]) {
+    background: var(--retro-palette-hover, #141414) !important;
+    border-color: #666666 !important;
+    box-shadow: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .popover-menu .popover-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f) !important;
+    box-shadow: none !important;
+}
+
+/* --- Compact 2-line DOS / Roguelike inline target popover (Option B) --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-floating.is-mobile-target-workspace.is-inline-target-popover {
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: min(calc(64ch + 16px), var(--target-popover-max-width, calc(100vw - 16px))) !important;
+    padding: 4px 8px 5px !important;
+    background: var(--retro-bg, #000000) !important;
+    background-image: none !important;
+    border: 1px solid var(--retro-palette-edge, #333333) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: var(--dynamic-log-size, 13px) !important;
+    line-height: 1.35 !important;
+    color: #c8c8c8 !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-floating.is-mobile-target-workspace.is-inline-target-popover.is-desktop-inline-target {
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: min(calc(64ch + 16px), var(--target-popover-max-width, calc(100vw - 16px))) !important;
+}
+
+/* --- Compact header: omit target title, keep [×] inline beside commands --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover.is-commands-only {
+    display: flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    gap: 1.5ch !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover.is-commands-only .desktop-target-workspace-header {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: flex-end !important;
+    flex: 0 0 auto !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover.is-commands-only .desktop-target-workspace-header .desktop-target-workspace-name {
+    display: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .desktop-target-workspace-header > button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    height: auto !important;
+    padding: 4px 6px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #9a9488 !important;
+    font-family: inherit !important;
+    font-size: 1.15em !important;
+    line-height: 1.2 !important;
+    font-weight: 400 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .desktop-target-workspace-header > button::before {
+    content: '[';
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .desktop-target-workspace-header > button::after {
+    content: ']';
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .desktop-target-workspace-header > button:is(:hover, :focus-visible) {
+    color: #d4af37 !important;
+    background: transparent !important;
+}
+
+/* --- Action strip: [Examine]  [Get]  [Drink] --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target {
+    gap: 0 !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    column-gap: 1.25ch !important;
+    row-gap: 2px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transform: none !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: 1.35 !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-floating.is-mobile-target-workspace.is-inline-target-popover {
+    padding: 6px 10px !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover.is-commands-only {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover.is-commands-only .desktop-target-workspace-header {
+    display: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    row-gap: 2px !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button {
+    padding: 6px 4px !important;
+    min-height: 34px !important;
+    align-items: center !important;
+}
+
+.mobile-quick-target-action-pair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1ch;
+}
+
+.mobile-quick-target-all-btn {
+    opacity: 0.85;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button svg,
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button .desktop-command-category-icon,
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button > span[aria-hidden="true"] {
+    display: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button::before {
+    content: '[';
+    color: #4a4a4a;
+    font-weight: 400;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button::after {
+    content: ']';
+    color: #4a4a4a;
+    font-weight: 400;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button:is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"]) {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    outline: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button:is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"])::before,
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-actions button:is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"])::after {
+    color: #d4af37 !important;
+}
+
+/* --- Inspection details & ally chat channels --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-details {
+    padding: 2px 0 5px !important;
+    margin: 0 0 4px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f) !important;
+    background: transparent !important;
+    color: #a8a8a8 !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: 1.35 !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-details + .mobile-quick-target-actions {
+    border-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-channels {
+    margin-top: 4px !important;
+    padding-top: 3px !important;
+    border-top: 1px solid var(--retro-palette-edge, #1f1f1f) !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .desktop-target-workspace.is-inline-target-popover .mobile-quick-target-empty {
+    padding: 0 !important;
+    color: #666666 !important;
+}
+
+/* --- Command / Target / Spell suggestion popup (DOS terminal style) --- */
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup {
+    padding: 4px 8px 5px !important;
+    background: var(--retro-bg, #000000) !important;
+    border: 1px solid var(--retro-palette-edge, #333333) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85) !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: var(--dynamic-log-size, 13px) !important;
+    line-height: 1.35 !important;
+    color: #c8c8c8 !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup:not([data-popup-kind="recovery"])::before {
+    display: block;
+    content: '┌─ COMMANDS ─┐';
+    padding-bottom: 2px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f);
+    color: #d4af37;
+    font-size: 0.85em;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup[data-popup-kind="targets"]::before { content: '┌─ TARGETS ─┐'; }
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup[data-popup-kind="portkeys"]::before { content: '┌─ PORTKEYS ─┐'; }
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup[data-popup-kind="spells"]::before { content: '┌─ SPELLS ─┐'; }
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup .command-suggestion-heading {
+    padding: 0 0 2px 0 !important;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f);
+    color: #d4af37 !important;
+    font-size: 0.85em !important;
+    line-height: 1.25;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup .command-suggestion-option {
+    min-height: 0 !important; padding: 0 2px !important; gap: 1ch !important;
+    background: transparent !important; font-family: inherit !important;
+    font-size: inherit !important; line-height: 1.35 !important; font-weight: 400 !important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup .command-suggestion-option::before {
+    content: '  '; white-space: pre; color: #d4af37; flex: none;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup .command-suggestion-option:is(:hover, :focus-visible, .is-selected) {
+    background: var(--retro-palette-hover, #141414) !important; outline: none !important;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup .command-suggestion-option:is(:hover, :focus-visible, .is-selected)::before {
+    content: '> '; color: #d4af37;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup .command-suggestion-name { font-weight: 400 !important; }
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup .command-suggestion-full { color: #666666 !important; font-size: 0.88em !important; font-weight: 400 !important; }

@@ -1,0 +1,278 @@
+/** @file retroCharacterPanels.css — Option 1 Tabular DOS Ledger for Equipment, Inventory, Group, and Character panels. */
+
+/* --- Outer panel shells (beats retroPreferences.css #retro-character-footer border strip) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode):not(.retro-panel-containers) #retro-character-footer .obsidian-character-panel,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel, #retro-character-footer .obsidian-character-panel),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel, #retro-character-footer .obsidian-character-panel):is(:hover, :focus-within) {
+    padding: 0 !important;
+    background: var(--retro-bg, #000000) !important; background-image: none !important;
+    border: 1px solid var(--retro-palette-edge, #333333) !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.9) !important; filter: none !important;
+    font-family: var(--font-mono, var(--font-main)) !important;
+    font-size: var(--dynamic-log-size, 13px) !important; line-height: 1.38 !important; color: #c8c8c8 !important;
+}
+
+/* --- Vertical Stack: DOS Ledger on top, pinned action bar on bottom --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(#retro-character-footer .obsidian-dock-gear, .obsidian-character-panel .obsidian-dock-gear) {
+    position: static !important; display: flex !important; flex-direction: column !important;
+    width: 100% !important; max-width: none !important; gap: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(#retro-character-footer .obsidian-dock-gear, .obsidian-character-panel .obsidian-dock-gear) > .command-tree-gear-quick-list {
+    position: static !important; flex: 1 1 auto !important; width: 100% !important; max-width: none !important;
+    max-height: min(320px, 42dvh) !important; padding: 4px 10px 6px !important;
+    overflow-y: auto !important; overflow-x: hidden !important; scrollbar-width: thin; scrollbar-color: #262626 transparent;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-inline-accordion {
+    display: flex; align-items: baseline; gap: 0.7ch;
+    padding: 2px 3px 4px 2.4ch; margin: 0 0 2px;
+    background: var(--retro-palette-panel, #080808); border-bottom: 1px solid var(--retro-palette-edge, #1a1a1a);
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-accordion-branch {
+    color: #555555; flex: none; user-select: none;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-accordion-body {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 1.25ch;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-accordion-body :is(.command-tree-gear-quick-actions, .command-tree-section, .command-tree-section-content, .command-tree-section-commands) {
+    display: contents !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(#retro-character-footer .obsidian-dock-gear, .obsidian-character-panel .obsidian-dock-gear) > .command-tree-gear-quick-details {
+    position: static !important; flex: none !important; width: 100% !important; max-width: none !important;
+    max-height: 120px !important; overflow-y: auto !important; margin: 0 !important; padding: 6px 10px 7px !important;
+    background: var(--retro-bg, #000000) !important; border: 0 !important; border-top: 1px solid var(--retro-palette-edge, #1f1f1f) !important;
+    border-radius: 0 !important; box-shadow: none !important; scrollbar-width: thin; scrollbar-color: #262626 transparent;
+}
+
+/* --- Headers: ┌─ EQUIPMENT ─┐  caption   [×] --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) {
+    display: flex !important; align-items: baseline !important; justify-content: space-between !important;
+    gap: 1.5ch !important; padding: 5px 10px !important; margin: 0 !important;
+    background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f) !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    font-family: inherit !important; font-size: 0.92em !important; line-height: 1.3 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) > div {
+    display: inline-flex; align-items: baseline; gap: 1ch; min-width: 0;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) strong {
+    color: #d4af37 !important; font-size: inherit !important; font-weight: 400 !important;
+    letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) strong::before { content: '┌─ '; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) strong::after { content: ' ─┐'; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .obsidian-character-panel-heading small {
+    color: #666666 !important; font-size: 0.92em !important; font-weight: 400 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) > button {
+    flex: 0 0 auto !important; display: inline-flex !important; align-items: baseline !important;
+    width: auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+    color: #555555 !important; font-family: inherit !important; font-size: inherit !important; line-height: 1.3 !important; cursor: pointer;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) > button svg { display: none !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) > button::after { content: '[×]'; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel-header, .obsidian-character-panel-heading) > button:is(:hover, :focus-visible) {
+    background: transparent !important; color: #d4af37 !important; outline: none !important;
+}
+
+/* --- Inner containers (flat pure black, zero nested chrome) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-gear-quick-menu, .command-tree-gear-quick-actions, .command-tree-gear-quick-contents, .command-tree-gear-quick-put-targets, .obsidian-character-details, .obsidian-group-contents) {
+    --group-tile: #000000; --group-hover: #141414;
+    background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; filter: none !important; padding: 0 !important; gap: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.obsidian-character-details, .obsidian-group-contents) {
+    padding: 5px 10px 7px !important;
+}
+
+/* --- Option 1 Tabular DOS Ledger Header (SLOT / TYPE | ITEM | COND) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-gear-ledger-head {
+    display: flex; align-items: baseline; gap: 0.9ch;
+    padding: 2px 3px 3px calc(3px + 2ch + 0.9ch); margin: 0 0 2px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f); color: #555555; font-size: 0.85em; letter-spacing: 0.05em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-gear-col-slot { flex: 0 0 11ch; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-gear-col-item { flex: 1 1 auto; min-width: 0; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-gear-col-cond { flex: 0 0 10ch; text-align: right; }
+
+/* --- Option 1 Aligned 1-Line DOS Rows (zero a) b) c), zero olive bar) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel, #retro-character-footer .obsidian-character-panel) :is(.command-tree-object, .command-tree-gear-empty-slot, .mobile-group-target) {
+    display: flex !important; align-items: baseline !important; justify-content: flex-start !important;
+    gap: 0.9ch !important; width: 100% !important; min-height: 0 !important; height: auto !important;
+    padding: 1px 3px !important; margin: 0 !important;
+    background: transparent !important; border: 0 !important; border-left: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; text-shadow: none !important; text-align: left !important;
+    font-family: inherit !important; font-size: inherit !important; line-height: 1.38 !important; font-weight: 400 !important;
+    color: #c8c8c8 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-object, .command-tree-gear-empty-slot, .mobile-group-target)::before {
+    content: '  '; white-space: pre; color: #d4af37; flex: none;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel, #retro-character-footer .obsidian-character-panel) :is(.command-tree-object, .mobile-group-target):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"]) {
+    background: var(--retro-palette-hover, #141414) !important; color: #f5e6b3 !important; border: 0 !important; border-left: 0 !important; box-shadow: none !important; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-object, .mobile-group-target):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"])::before {
+    content: '> ';
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-row-chevron { display: none !important; }
+
+/* --- Aligned SLOT / TYPE, ITEM, and COND columns inside GearItemLabel --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-gear-object-label, .obsidian-inventory-item-label) {
+    display: flex !important; align-items: baseline !important; gap: 0.9ch !important;
+    flex: 1 1 auto !important; min-width: 0 !important; width: 100% !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.gear-slot, .obsidian-inventory-item-type, .command-tree-gear-empty-slot > span:first-child) {
+    flex: 0 0 11ch !important; width: 11ch !important; text-align: left !important;
+    color: #666666 !important; font-size: 0.94em !important; font-weight: 400 !important;
+    text-transform: lowercase !important; letter-spacing: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-object:is(:hover, :focus-visible, [aria-expanded="true"]) :is(.gear-slot, .obsidian-inventory-item-type) {
+    color: #d4af37 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .gear-item-text {
+    display: flex !important; align-items: baseline !important; gap: 0.45ch !important;
+    flex: 1 1 auto !important; min-width: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.gear-article, .gear-item-name) {
+    color: #c8c8c8 !important; font-size: inherit !important; font-weight: 400 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .gear-item-name {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-object:is(:hover, :focus-visible, [aria-expanded="true"]) :is(.gear-article, .gear-item-name) {
+    color: #f5e6b3 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .gear-condition-text {
+    margin-left: auto !important; padding-left: 1ch !important; flex: none !important;
+    font-size: 0.92em !important; white-space: nowrap !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-object[data-target-id$="-all"] > span:first-child {
+    padding-left: calc(11ch + 0.9ch);
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-gear-empty-slot {
+    color: #444444 !important; cursor: default;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-gear-empty-slot > span:first-child { color: #444444 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-gear-empty-slot > span:last-child { color: #3a3a3a !important; }
+
+/* --- Pinned bottom action bar: item: [Examine] [Remove] [Put] [Drop] --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .retro-gear-footer-hint {
+    color: #555555; font-size: 0.9em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .obsidian-gear-action-heading {
+    display: flex !important; align-items: baseline !important; gap: 1ch !important;
+    padding: 0 0 3px 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important;
+    font-size: 0.94em !important; line-height: 1.25 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .obsidian-gear-action-heading strong {
+    color: #8a8a8a !important; font-weight: 400 !important; text-transform: none !important; letter-spacing: 0 !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .obsidian-gear-action-heading strong::after { content: ':'; color: #555555; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-section-heading { display: none !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-section-commands {
+    display: flex !important; flex-wrap: wrap !important; align-items: baseline !important;
+    column-gap: 1.2ch !important; row-gap: 2px !important; padding: 1px 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row) {
+    flex: 0 0 auto !important; display: inline-flex !important; align-items: baseline !important;
+    width: auto !important; min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+    text-shadow: none !important; font-family: inherit !important; font-size: inherit !important;
+    line-height: 1.35 !important; font-weight: 400 !important; color: #c8c8c8 !important; white-space: nowrap !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row)::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row)::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"]) {
+    background: transparent !important; color: #f5e6b3 !important; text-decoration: underline; text-underline-offset: 2px; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"])::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) :is(.command-tree-row, .popover-action-button, .terminal-inspect-row):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"])::after {
+    color: #d4af37 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.obsidian-mobile-character-panel, .obsidian-character-panel) .command-tree-gear-quick-put-targets {
+    margin-top: 4px !important; padding-top: 3px !important; border-top: 1px solid var(--retro-palette-edge, #1f1f1f) !important;
+}
+
+/* --- Equipment & Inventory Container Drill-In --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .obsidian-dock-gear .desktop-target-container-row {
+    display: flex !important; align-items: baseline !important; gap: 0.6ch !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.retro-gear-container-open, .retro-gear-back, .retro-grp-act) {
+    display: inline-flex !important; align-items: baseline !important; flex: none;
+    width: auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+    color: #666666 !important; font-family: inherit !important; font-size: inherit !important; font-weight: 400 !important; line-height: 1.35 !important; cursor: pointer; white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.retro-gear-container-open, .retro-gear-back, .retro-grp-act)::before { content: '['; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.retro-gear-container-open, .retro-gear-back, .retro-grp-act)::after { content: ']'; color: #4a4a4a; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.retro-gear-container-open, .retro-gear-back, .retro-grp-act):is(:hover, :focus-visible) {
+    color: #f5e6b3 !important; text-decoration: underline; text-underline-offset: 2px; outline: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.retro-gear-container-open, .retro-gear-back, .retro-grp-act):is(:hover, :focus-visible)::before,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.retro-gear-container-open, .retro-gear-back, .retro-grp-act):is(:hover, :focus-visible)::after { color: #d4af37 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-gear-container-bar {
+    display: flex; align-items: baseline; gap: 1ch; padding: 2px 3px 4px; margin-bottom: 3px; border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f);
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-gear-container-name {
+    color: #f5e6b3; font-size: 0.94em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-gear-container-view .command-tree-gear-content-items {
+    display: flex !important; flex-direction: column !important; gap: 0 !important; padding: 0 !important;
+}
+
+/* --- Option 1 DOS Group Ledger (MEMBER / HP / MN / MV + Others in room + Pinned Footer) --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .obsidian-character-panel .obsidian-group-contents {
+    padding: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-shell {
+    display: flex; flex-direction: column; width: 100%;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-scroll {
+    padding: 4px 10px 6px; max-height: min(320px, 42dvh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #262626 transparent;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .obsidian-group-contents .retro-group-section {
+    display: flex !important; flex-direction: column !important; gap: 0 !important; margin: 0 !important; padding: 0 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-ledger-head {
+    display: flex; align-items: baseline; gap: 0.9ch;
+    padding: 2px 3px 3px calc(3px + 2ch + 0.9ch); margin: 0 0 2px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f); color: #555555; font-size: 0.85em; letter-spacing: 0.05em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-subhead {
+    padding: 7px 3px 3px; margin: 2px 0 2px; border-bottom: 1px solid var(--retro-palette-edge, #1a1a1a);
+    color: #555555; font-size: 0.85em; letter-spacing: 0.05em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .obsidian-group-contents .retro-group-row {
+    display: flex !important; flex-direction: row !important; align-items: baseline !important; justify-content: flex-start !important;
+    gap: 0.9ch !important; width: 100% !important; min-height: 0 !important; height: auto !important;
+    padding: 1px 3px !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+    background: transparent !important; color: #c8c8c8 !important; font-size: inherit !important; line-height: 1.38 !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-name {
+    flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-stat { text-align: right; font-size: 0.94em; white-space: nowrap; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-stat.is-hp-col { flex: 0 0 9ch; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-stat.is-mn-col { flex: 0 0 7ch; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-stat.is-mv-col { flex: 0 0 10ch; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-stat.is-hp { color: #4ade80 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-stat.is-mn { color: #60a5fa !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-stat.is-mv { color: #666666 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-empty {
+    padding: 2px 3px 2px calc(3px + 2ch + 0.9ch); color: #555555; font-size: 0.92em;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-footer {
+    padding: 6px 10px 7px; border-top: 1px solid var(--retro-palette-edge, #1f1f1f); background: var(--retro-bg, #000000);
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-footer-target {
+    color: #8a8a8a; font-size: 0.94em; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-group-footer-acts {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 1.25ch;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-act.is-green { color: #4ade80 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-act.is-amber { color: #fbbf24 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-act.is-white { color: #e5e5e5 !important; }
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-grp-act.is-blue { color: #60a5fa !important; }

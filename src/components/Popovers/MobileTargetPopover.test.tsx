@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 /** @file MobileTargetPopover.test.tsx — Mobile log target actions use a compact anchored surface. */
 import React from 'react';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DesktopTargetWorkspaceHost } from './DesktopTargetWorkspace';
 import { useDesktopTargetWorkspaceStore } from '../../stores/useDesktopTargetWorkspaceStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { useCorpseContentsStore } from '../../stores/useCorpseContentsStore';
 import type { CommandActionTargetEntry } from '../../objects/commandActionTargetModel';
+import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
 
 // --- Mobile workspace boundaries ---
 const state = vi.hoisted(() => ({ entries: [] as CommandActionTargetEntry[], executeCommand: vi.fn(), setPendingFlags: vi.fn() }));
@@ -30,9 +31,34 @@ afterEach(() => {
     useDesktopTargetWorkspaceStore.getState().close();
     useUIStore.setState({ popoverState: null });
     useCorpseContentsStore.getState().clearContents();
+    usePinnedGearReportStore.setState({ report:null, pending:null, results:{ equipment:[], inventory:[] } });
     state.executeCommand.mockClear();
     state.setPendingFlags.mockClear();
     state.entries = [];
+});
+
+it('closes the gear menu and starts a report for the selected action', async () => {
+    usePinnedGearReportStore.getState().toggle('inventory');
+    useUIStore.setState({popoverState:{x:80,y:120,setId:'cat-inventory-object',category:'cat-inventory-object',entityId:'sword',context:'sword',displayName:'a sword'}});
+    render(<DesktopTargetWorkspaceHost />);
+    await waitFor(() => expect(document.querySelector('[aria-label="Target commands"]')).not.toBeNull());
+    const panel = document.querySelector<HTMLElement>('[aria-label="Target commands"]')!;
+    fireEvent.click([...panel.querySelectorAll('button')].find(button => button.textContent === 'Drop')!);
+    expect(state.executeCommand).toHaveBeenCalledWith('drop sword', false, false, false, false, {shouldFocus:false, fromUi:true});
+    expect(usePinnedGearReportStore.getState().pending).toEqual({report:'inventory',command:'drop sword'});
+    await waitFor(() => expect(document.querySelector('[aria-label="Target commands"]')).toBeNull());
+});
+
+it.each(['Examine', 'Consider'])('sends %s to the inventory report', async label => {
+    usePinnedGearReportStore.getState().toggle('inventory');
+    useUIStore.setState({popoverState:{x:80,y:120,setId:'cat-inventory-object',category:'cat-inventory-object',entityId:'sword',context:'sword',displayName:'a sword'}});
+    render(<DesktopTargetWorkspaceHost />);
+    await waitFor(() => expect(document.querySelector('[aria-label="Target commands"]')).not.toBeNull());
+    const panel = document.querySelector<HTMLElement>('[aria-label="Target commands"]')!;
+    const command = `${label.toLowerCase()} sword`;
+    fireEvent.click([...panel.querySelectorAll('button')].find(button => button.textContent === label)!);
+    expect(state.executeCommand).toHaveBeenCalledWith(command, true, true, false, true, {shouldFocus:false, fromUi:true});
+    expect(usePinnedGearReportStore.getState().pending).toEqual({report:'inventory',command});
 });
 
 it('opens beside the selected target without offering an unrelated target list', async () => {
@@ -49,12 +75,7 @@ it('opens beside the selected target without offering an unrelated target list',
     expect(panel.textContent).not.toContain('Look');
     expect(state.executeCommand).not.toHaveBeenCalled();
     fireEvent.click([...panel.querySelectorAll('button')].find(button => button.textContent === 'Examine')!);
-    expect(state.executeCommand).toHaveBeenCalledWith('examine elf', true, true, false, true, {shouldFocus:false, fromUi:true});
-    act(() => useCorpseContentsStore.getState().captureContents('examine elf', [{ id:'description', html:'A watchful elf stands here.', text:'A watchful elf stands here.' }]));
-    expect(panel.textContent).toContain('A watchful elf stands here.');
-    expect(panel.querySelector('[role="listbox"]')).toBeNull();
-    fireEvent.click([...panel.querySelectorAll('button')].find(button => button.textContent === 'Hit')!);
-    expect(state.executeCommand).toHaveBeenCalledWith('hit elf', false, false, false, false, {shouldFocus:false, fromUi:true});
+    expect(state.executeCommand).toHaveBeenCalledWith('examine elf', false, false, false, false, {shouldFocus:false, fromUi:true});
     await waitFor(() => expect(document.querySelector('[aria-label="Target commands"]')).toBeNull());
 });
 
@@ -63,7 +84,7 @@ it.each([
     ['cat-inventory-object', 'some bread', 'bread'],
     ['cat-worn-object', 'a cloak', 'cloak'],
     ['cat-npc', 'a pack horse', 'horse'],
-])('lets the user examine %s targets in the popover', async (category, displayName, context) => {
+])('sends examine for %s targets to the log', async (category, displayName, context) => {
     useUIStore.setState({ popoverState: { x: 80, y: 120, setId: category, category,
         entityId: context, context, displayName } });
     render(<DesktopTargetWorkspaceHost />);
@@ -71,9 +92,8 @@ it.each([
     const panel = document.querySelector<HTMLElement>('[aria-label="Target commands"]')!;
     expect(state.executeCommand).not.toHaveBeenCalled();
     fireEvent.click([...panel.querySelectorAll('button')].find(button => button.textContent === 'Examine')!);
-    expect(state.executeCommand).toHaveBeenCalledWith(`examine ${context}`, true, true, false, true, {shouldFocus:false, fromUi:true});
-    act(() => useCorpseContentsStore.getState().captureContents(`examine ${context}`, [{id:'description', html:'A detailed description.', text:'A detailed description.'}]));
-    expect(panel.textContent).toContain('A detailed description.');
+    expect(state.executeCommand).toHaveBeenCalledWith(`examine ${context}`, false, false, false, false, {shouldFocus:false, fromUi:true});
+    expect(state.setPendingFlags).not.toHaveBeenCalled();
 });
 
 it('examines a corpse using the corpse keyword rather than the living creature keyword', async () => {
@@ -82,7 +102,16 @@ it('examines a corpse using the corpse keyword rather than the living creature k
     render(<DesktopTargetWorkspaceHost />);
     await waitFor(() => expect(document.querySelector('[aria-label="Target commands"]')).not.toBeNull());
     fireEvent.click([...document.querySelectorAll('button')].find(button => button.textContent === 'Examine')!);
-    expect(state.executeCommand).toHaveBeenCalledWith('examine rider-corpse', true, true, false, true, {shouldFocus:false, fromUi:true});
+    expect(state.executeCommand).toHaveBeenCalledWith('examine rider-corpse', false, false, false, false, {shouldFocus:false, fromUi:true});
+});
+
+it('sends consider to the log without capturing its response', async () => {
+    useUIStore.setState({popoverState:{x:80,y:120,setId:'cat-npc',category:'cat-npc',entityId:'elf',context:'elf',displayName:'an elf'}});
+    render(<DesktopTargetWorkspaceHost />);
+    await waitFor(() => expect(document.querySelector('[aria-label="Target commands"]')).not.toBeNull());
+    fireEvent.click([...document.querySelectorAll('button')].find(button => button.textContent === 'Consider')!);
+    expect(state.executeCommand).toHaveBeenCalledWith('consider elf', false, false, false, false, {shouldFocus:false, fromUi:true});
+    expect(state.setPendingFlags).not.toHaveBeenCalled();
 });
 
 it('offers corpse actions when a living pony shares the clicked corpse identity', async () => {
@@ -97,5 +126,5 @@ it('offers corpse actions when a living pony shares the clicked corpse identity'
     expect(panel.textContent).toContain('Butcher');
     expect(panel.textContent).not.toContain('Ride');
     fireEvent.click([...panel.querySelectorAll('button')].find(button => button.textContent === 'Examine')!);
-    expect(state.executeCommand).toHaveBeenCalledWith('examine pony-corpse', true, true, false, true, {shouldFocus:false, fromUi:true});
+    expect(state.executeCommand).toHaveBeenCalledWith('examine pony-corpse', false, false, false, false, {shouldFocus:false, fromUi:true});
 });

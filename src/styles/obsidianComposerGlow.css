@@ -1,0 +1,264 @@
+/** @file obsidianComposerGlow.css — Singular Antigravity-style spotlight that follows hover and focus in Obsidian Focus Mode. */
+
+/* --- Spotlight color tokens (MUME.org burnished ring-gold default, crimson in combat) --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) {
+    --obsidian-glow-color: #d4a234;
+    --obsidian-glow-rim: #f0c966;
+    --obsidian-spotlight-shadow:
+        0 12px 34px rgba(0, 0, 0, 0.7),
+        0 0 28px -4px color-mix(in srgb, var(--obsidian-glow-color) 42%, transparent),
+        0 0 56px -12px color-mix(in srgb, var(--obsidian-glow-color) 28%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--obsidian-glow-rim) 44%, transparent),
+        inset 0 14px 26px -18px color-mix(in srgb, var(--obsidian-glow-color) 38%, transparent);
+}
+
+:root .app-container.obsidian-mode.in-combat:not(.light-mode):not(.classic-mode) {
+    --obsidian-glow-color: #ef4444;
+    --obsidian-glow-rim: #fca5a5;
+}
+
+/* --- Command composer: backlit aura only when hovered or focused --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main {
+    position: relative;
+    z-index: auto;
+    overflow: visible !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main::before {
+    content: '';
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -14px;
+    height: 118px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(
+        ellipse 56% 78% at 50% 78%,
+        color-mix(in srgb, var(--obsidian-glow-rim) 36%, transparent) 0%,
+        color-mix(in srgb, var(--obsidian-glow-color) 28%, transparent) 28%,
+        color-mix(in srgb, var(--obsidian-glow-color) 12%, transparent) 54%,
+        transparent 76%
+    );
+    filter: blur(18px);
+    opacity: 0;
+    transform-origin: 50% 85%;
+    transition: opacity 0.24s ease, background 0.6s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main::after {
+    content: '';
+    position: absolute;
+    inset: -1px 14% auto;
+    height: 1px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--obsidian-glow-rim) 64%, transparent) 50%,
+        transparent 100%
+    );
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main:is(:hover, :focus-within) {
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 color-mix(in srgb, var(--obsidian-glow-rim) 36%, transparent),
+        inset 0 14px 26px -18px color-mix(in srgb, var(--obsidian-glow-color) 42%, transparent) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main:is(:hover, :focus-within)::before {
+    opacity: 0.92;
+    animation: obsidian-composer-breathe 7s ease-in-out infinite;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main:is(:hover, :focus-within)::after {
+    opacity: 0.9;
+}
+
+/* Hand off the composer spotlight whenever another command/menu/character surface is hovered */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode):has(
+    .command-tree-dock-popup:hover,
+    .command-tree-dock-action-bar:hover,
+    .command-tree-gear-quick-menu:hover,
+    .command-tree-quick-options:hover,
+    .command-dock-summary:hover,
+    .command-tree-dock-controls-inner:hover,
+    .floating-client-panel:hover
+) .command-dock-input-main:not(:hover)::before,
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode):has(
+    .command-tree-dock-popup:hover,
+    .command-tree-dock-action-bar:hover,
+    .command-tree-gear-quick-menu:hover,
+    .command-tree-quick-options:hover,
+    .command-dock-summary:hover,
+    .command-tree-dock-controls-inner:hover,
+    .floating-client-panel:hover
+) .command-dock-input-main:not(:hover)::after {
+    opacity: 0;
+    animation: none;
+}
+
+/* --- Spotlight follows open command menus, gear menus, popovers & floating panels --- */
+:root .app-container.obsidian-mode:not(.retro-mode):not(.light-mode):not(.classic-mode) :is(
+    .command-tree-dock-popup .command-tree-branch:not(.mobile-command-tiles-branch):not(.is-movement-branch),
+    .desktop-command-category-branch,
+    .command-tree-quick-options,
+    .command-tree-you-expanded,
+    .command-tree-gear-quick-list,
+    .command-tree-gear-quick-actions,
+    .command-tree-gear-quick-contents,
+    .command-tree-gear-quick-put-targets,
+    .floating-client-panel
+):is(:hover, :focus-within),
+:root:has(.app-container.obsidian-mode:not(.retro-mode):not(.light-mode):not(.classic-mode)) :is(
+    .command-suggestion-popup,
+    .client-menu-popover,
+    .desktop-map-movement-menu.command-tree-v2,
+    .is-inline-target-popover
+):is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--obsidian-glow-rim) 34%, rgba(255, 255, 255, 0.1)) !important;
+    box-shadow: var(--obsidian-spotlight-shadow) !important;
+}
+
+/* Command rail, movement pad, and character controls glow softly when hovered or focused */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .command-tree-dock-action-bar,
+    .desktop-movement-pad-slot,
+    .command-tree-you-summary,
+    .command-tree-dock-controls-inner
+) {
+    transition: box-shadow 0.24s ease, border-color 0.2s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-action-bar:is(:hover, :focus-within) {
+    box-shadow: none;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-movement-pad-slot .movement-pad-cell:is(:hover, :focus-visible, :active, .is-key-pressed) {
+    border-color: color-mix(in srgb, var(--obsidian-glow-rim) 50%, transparent) !important;
+    box-shadow:
+        0 0 16px -3px color-mix(in srgb, var(--obsidian-glow-color) 52%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--obsidian-glow-rim) 36%, transparent) !important;
+}
+
+/* Suppress legacy yellow press flashes on movement pad and command menu buttons in Obsidian Mode */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .movement-pad-map .movement-pad-cell.is-key-pressed {
+    border-color: rgba(240, 201, 102, 0.58) !important;
+    background: transparent !important;
+    color: inherit !important;
+    box-shadow: none !important;
+    animation: none !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .movement-pad-map .movement-pad-cell.is-key-pressed .movement-pad-label {
+    color: inherit !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-v2 .command-tree-row:is(:active, .mobile-target-command-sent) {
+    background: rgba(212, 162, 52, 0.22) !important;
+    color: #fef3c7 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .mobile-command-swipe-edge {
+    border-color: #e2b44b !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .command-dock-summary:is(:hover, :focus-within) .command-tree-you-toggle,
+    .command-dock-summary:is(:hover, :focus-within) .group-state-button,
+    .command-dock-summary:is(:hover, :focus-within) .command-tree-quick-gear > button,
+    .command-tree-dock-controls-inner:is(:hover, :focus-within) .command-tree-quick-state > button
+):is(:hover, :focus-visible, [aria-expanded="true"]) {
+    border-color: color-mix(in srgb, var(--obsidian-glow-rim) 36%, transparent) !important;
+    box-shadow:
+        0 0 20px -6px color-mix(in srgb, var(--obsidian-glow-color) 44%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--obsidian-glow-rim) 36%, transparent) !important;
+}
+
+/* --- Ambient HUD dimming: peripheral zones stay legible at rest, wake to full brightness on hover/focus --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .command-tree-desktop-category-actions,
+    .desktop-movement-pad-slot,
+    .command-tree-you-summary.obsidian-character-dock,
+    .obsidian-quick-settings,
+    .client-time-control,
+    .client-menu-trigger
+) {
+    opacity: 0.78;
+    transition: opacity 0.22s ease, box-shadow 0.24s ease, border-color 0.2s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
+    .command-tree-desktop-category-actions,
+    .desktop-movement-pad-slot,
+    .command-tree-you-summary.obsidian-character-dock,
+    .obsidian-quick-settings,
+    .client-time-control,
+    .client-menu-trigger
+):is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) {
+    opacity: 1;
+}
+
+/* Keep vitals / combat state visibly awake when low, critical, or actively fighting */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-you-summary.obsidian-character-dock:has([data-low="true"], [data-critical="true"]),
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings:has([data-tone="combat"]) {
+    opacity: 0.92;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-input-main {
+    opacity: 0.88;
+    transition: opacity 0.2s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-input-main:is(:hover, :focus-within) {
+    opacity: 1;
+}
+
+/* Keep the glow static in Performance Mode or when reduced motion is preferred */
+:root .app-container.obsidian-mode.performance-mode .command-dock-input-main::before {
+    animation: none !important;
+}
+
+:root .app-container.obsidian-mode.performance-mode :is(
+    .command-tree-desktop-category-actions,
+    .desktop-movement-pad-slot,
+    .command-tree-you-summary.obsidian-character-dock,
+    .obsidian-quick-settings,
+    .client-time-control,
+    .client-menu-trigger,
+    .command-dock-input-main
+) {
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root .app-container.obsidian-mode .command-dock-input-main::before {
+        animation: none !important;
+    }
+}
+
+@keyframes obsidian-composer-breathe {
+    0%, 100% {
+        transform: scale(0.98, 0.96);
+        opacity: 0.78;
+    }
+    50% {
+        transform: scale(1.03, 1.04);
+        opacity: 0.96;
+    }
+}
+
+/* --- Suppress legacy yellow tap/swipe light pulses in Obsidian Mode --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .btn-glow-active {
+    animation: none !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) :is(.swipe-glow, .swipe-trail) {
+    display: none !important;
+}

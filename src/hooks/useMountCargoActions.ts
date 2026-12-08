@@ -106,9 +106,9 @@ export const useMountCargoActions = ({ executeCommand, inventoryLines }: MountCa
     }, []);
 
     const collectValuables = useCallback(async (corpseId: string, corpseTarget: string, mountTarget: string | null,
-        startRoom: string, inventory: DrawerLine[]): Promise<string> => {
+        startRoom: string, inventory: DrawerLine[], includeAll = false): Promise<string> => {
         const contents = await examineContents(corpseId, corpseTarget, startRoom);
-        const groups = getValuableLootGroups(contents);
+        const groups = getValuableLootGroups(contents, includeAll);
         if (!groups.length) return 'No valuable items found on this corpse.';
         let transferred = 0;
         let lootedItems = 0;
@@ -164,12 +164,12 @@ export const useMountCargoActions = ({ executeCommand, inventoryLines }: MountCa
         });
     }, [collectValuables, refreshInventory, runAction]);
 
-    const lootAllValuables = useCallback((corpses: Array<{containerId: string; commandTarget: string}>, mountTarget: string | null = null) => {
+    const lootAllValuables = useCallback((corpses: Array<{containerId: string; commandTarget: string}>, mountTarget: string | null = null, includeAll = false) => {
         void runAction('Looting valuables…', async startRoom => {
             const inventory = mountTarget ? await refreshInventory(startRoom) : [];
             let looted = 0;
             for (const corpse of corpses) {
-                const result = await collectValuables(corpse.containerId, corpse.commandTarget, mountTarget, startRoom, inventory);
+                const result = await collectValuables(corpse.containerId, corpse.commandTarget, mountTarget, startRoom, inventory, includeAll);
                 if (/^(?:Stopped|Could not|Unable)/i.test(result)) return result;
                 if (!/^No valuable/i.test(result)) looted += 1;
             }
@@ -177,7 +177,7 @@ export const useMountCargoActions = ({ executeCommand, inventoryLines }: MountCa
         });
     }, [collectValuables, refreshInventory, runAction]);
 
-    const transferLootToMount = useCallback((items: Array<{target: string; label: string}>, mountTarget: string,
+    const transferLootToMount = useCallback((items: Array<{target: string; label: string; source?: string}>, mountTarget: string,
         corpse?: {containerId: string; commandTarget: string}) => {
         void runAction('Giving loot to mount…', async startRoom => {
             const initialInventory = await refreshInventory(startRoom);
@@ -195,7 +195,8 @@ export const useMountCargoActions = ({ executeCommand, inventoryLines }: MountCa
             try {
                 for (const item of ordered) {
                     const keyword = item.target.replace(/^\d+\./, '');
-                    const response = await sendAndWait(`get ${item.target}${corpse ? ` ${corpse.commandTarget}` : ''}`, startRoom);
+                    const from = item.source || corpse?.commandTarget;
+                    const response = await sendAndWait(`get ${item.target}${from ? ` ${from}` : ''}`, startRoom);
                     if (!hasGotItem(response)) return `Stopped at ${item.label}; remaining loot was left in place.`;
                     if (/^(?:coins?|gold|silver|copper|lauren|celeb|busc)$/i.test(keyword)) continue;
                     const inventorySelector = makeItemSelector(keyword, (baseline.get(keyword) || 0) + 1);
@@ -266,5 +267,17 @@ export const useMountCargoActions = ({ executeCommand, inventoryLines }: MountCa
         });
     }, [examineContents, refreshInventory, runAction, sendAndWait]);
 
-    return { isBusy, status, lootValuables, lootAllValuables, transferLootToMount, sellMountLoot };
+    const unloadCargo = useCallback((mount: string, selectors: string[], toInventory: boolean) => runAction('Unloading cargo…', async startRoom => {
+        for (const selector of selectors) {
+            const dropped = await sendAndWait(`unsaddle ${mount} ${selector}`, startRoom);
+            if (!hasDroppedItem(dropped)) return `Could not confirm cargo was dropped. Check the log before retrying.`;
+            if (toInventory) {
+                const target = selector === 'all' ? 'all' : selector.replace(/^\d+\./, '');
+                const picked = await sendAndWait(`get ${target}`, startRoom);
+                if (!hasGotItem(picked)) return 'Cargo was dropped but pickup could not be confirmed.';
+            }
+        }
+        return 'Cargo unloaded.';
+    }), [runAction, sendAndWait]);
+    return { isBusy, status, lootValuables, lootAllValuables, transferLootToMount, sellMountLoot, unloadCargo };
 };

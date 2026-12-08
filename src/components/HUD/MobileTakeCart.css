@@ -1,0 +1,12 @@
+/** @file MobileTakeCart.css - Two quiet lists and a fixed action. */
+.mobile-take-cart { display:flex; flex-direction:column; flex:1; min-height:0; }
+.mobile-take-cart-columns { display:grid; grid-template-columns:1fr 1fr; flex:1; min-height:0; }
+.mobile-take-cart-list { display:flex; flex-direction:column; min-width:0; overflow-y:auto; overscroll-behavior:contain; }
+.mobile-take-cart-list + .mobile-take-cart-list { border-left:1px solid var(--retro-border,#38332d); }
+.mobile-take-cart-list button, .mobile-take-cart-footer button { min-height:44px; padding:8px 10px; text-align:left; border:0; background:transparent; color:inherit; font:inherit; }
+.mobile-take-cart-list button[aria-pressed="true"] { background:var(--retro-surface-active,#292620); color:var(--retro-accent,#e4c774); }
+.mobile-take-cart-list .mobile-take-all { color:var(--retro-accent,#e4c774); }
+.mobile-take-empty { padding:12px; color:var(--text-muted,#aaa); }
+.mobile-take-cart-footer { display:flex; justify-content:space-between; border-top:1px solid var(--retro-border,#38332d); }
+.mobile-take-cart-footer button:last-child { color:var(--retro-accent,#e4c774); }
+.mobile-take-cart-footer button:disabled { opacity:.4; }

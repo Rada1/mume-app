@@ -12,6 +12,7 @@ import { useSecondaryTouchActivation } from '../../hooks/useSecondaryTouchActiva
 import { CommandTreeAction } from './CommandTreeAction';
 import { CommandTreeCollapsibleSection } from './CommandTreeCollapsibleSection';
 import { CommandTreeTargetHeader } from './CommandTreeTargetHeader';
+import { DesktopCommandCategoryIcon } from './DesktopCommandCategoryIcon';
 import { DesktopCommandPin } from './DesktopCommandPin';
 import { DesktopCommandTargetPin } from './DesktopCommandTargetPin';
 import { useDesktopCommandDefaults } from '../../hooks/useDesktopCommandDefaults';
@@ -22,13 +23,19 @@ import './CommandTreeSocialTargets.css';
 // --- Render Section ---
 const Chevron = () => <span className="command-tree-row-chevron" aria-hidden="true">&#8249;</span>;
 const POINT_DIRECTIONS = ['north', 'east', 'south', 'west', 'up', 'down'];
+const MOBILE_PORTRAIT_THEME_LABELS: Record<string, string> = {
+    signals: 'Sign', happy: 'Happy', sad: 'Sad', ponder: 'Think', angry: 'Angry', affection: 'Warm', silly: 'Silly'
+};
 
 export const CommandTreeSocialTargets = ({controller, button, targets, onCommandExecuted, heldMenu = false, desktopPin = false, heldSocialRelease}: {
     controller: ReturnType<typeof useCommandTreeController>; button: CustomButton; targets: CommandActionTargetEntry[];
     onCommandExecuted?: () => void; heldMenu?: boolean; desktopPin?: boolean;
     heldSocialRelease?: React.MutableRefObject<(() => void) | null>;
 }) => {
-    const [themeId, setThemeId] = React.useState<string | null>(null);
+    const isPortraitMobile = controller.game.viewport.isMobile && !controller.game.viewport.isLandscape;
+    const [themeId, setThemeId] = React.useState<string | null>(() =>
+        controller.game.viewport.isMobile ? COMMAND_TREE_SOCIAL_THEMES[0]?.id ?? null : null
+    );
     const [selected, setSelected] = React.useState<CommandTreeSocialEntry | null>(null);
     const character = controller.game.characterName?.toLowerCase() || 'guest';
     const recent = useMobileCommandTilesStore(state => state.socialRecent[character]);
@@ -59,17 +66,23 @@ export const CommandTreeSocialTargets = ({controller, button, targets, onCommand
     };
     React.useEffect(() => () => { if (heldSocialRelease) heldSocialRelease.current = null; }, [heldSocialRelease]);
     return <>
-        <section className={branchClass} aria-label={`Themes for ${button.label}`} {...touchActivation}>
+        <section className={`${branchClass} is-social-themes-branch`} aria-label={`Themes for ${button.label}`} {...touchActivation}>
+            {desktopPin && !controller.game.viewport.isMobile && <header className="desktop-command-category-header">
+                <DesktopCommandCategoryIcon categoryId="social"/>
+                <span className="desktop-command-category-header-title">Social</span>
+            </header>}
             <CommandTreeTargetHeader/>
-            <div className="command-tree-section-commands" role="group" aria-label="Social themes" tabIndex={0}>
+            <div className="command-tree-section-commands is-social-themes-list" role="group" aria-label="Social themes" tabIndex={0}>
                 {COMMAND_TREE_SOCIAL_THEMES.map(entry => <button key={entry.id} type="button" data-menu-item="true" className="command-tree-row"
-                    aria-expanded={themeId === entry.id} onClick={() => chooseTheme(entry.id)}
+                    aria-label={entry.label} aria-expanded={themeId === entry.id} aria-pressed={themeId === entry.id}
+                    onClick={() => chooseTheme(entry.id)}
                     onPointerEnter={event => { if (event.pointerType === 'mouse') chooseTheme(entry.id); }}>
-                    <span className="command-tree-row-label">{entry.label}</span><Chevron/>
+                    <span className="command-tree-row-label">{isPortraitMobile ? (MOBILE_PORTRAIT_THEME_LABELS[entry.id] ?? entry.label) : entry.label}</span>
+                    {!isPortraitMobile && <Chevron/>}
                 </button>)}
             </div>
         </section>
-        {theme && <section className={branchClass} aria-label={`${theme.label} socials`} {...touchActivation}>
+        {theme && <section className={`${branchClass} is-social-list-branch`} aria-label={`${theme.label} socials`} {...touchActivation}>
             <CommandTreeCollapsibleSection label={theme.label}>
                 <div className="command-tree-section-commands" role="group" aria-label={`${theme.label} socials`} tabIndex={0}>
                     {(controller.game.viewport.isMobile && recent?.length ? [...theme.socials].sort((a, b) => {
@@ -90,7 +103,7 @@ export const CommandTreeSocialTargets = ({controller, button, targets, onCommand
                 </div>
             </CommandTreeCollapsibleSection>
         </section>}
-        {theme && selected && <section className={branchClass} aria-label={`Targets for ${selected.label}`} {...touchActivation}>
+        {theme && selected && <section className={`${branchClass} is-social-targets-branch`} aria-label={`Targets for ${selected.label}`} {...touchActivation}>
             <CommandTreeCollapsibleSection label={selected.label}>
                 <div className="command-tree-section-commands" role="group" aria-label={`${selected.label} targets`} tabIndex={0}>
                     {selected.targetOptions?.map(option => {

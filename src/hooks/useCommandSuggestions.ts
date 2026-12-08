@@ -10,6 +10,7 @@ import { getCastSpellFragment, getCastSpellSuggestions, replaceCastSpellArgument
 import { useRoomStore } from '../stores/useRoomStore';
 import { useRoomDrinkWater } from './useRoomDrinkWater';
 import { useCommandActionSuggestions } from './useCommandActionSuggestions';
+import { SOCIAL_BUTTONS } from '../constants/buttons/socials';
 import { getCommandTextColor } from '../utils/swipeCommandColors';
 import { useInputStore } from '../stores/useInputStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
@@ -29,8 +30,11 @@ import {
     prioritizeTargetSuggestion
 } from '../utils/commandSuggestionUtils';
 import { BLANK_TARGET_VALUE, getCommandTargetMenuKind } from '../utils/commandTargetUtils';
-import { getMagicKeyId, parseKeyedSpellCommand } from '../utils/magicKeyUtils';
+import { getMagicKeyId, getMagicKeysForSpell, parseKeyedSpellCommand } from '../utils/magicKeyUtils';
 import { stripShopProductQuantity } from '../utils/shopVariantParser';
+import { getCommandRecoverySuggestions, type CommandRecoverySuggestion } from '../utils/commandRecoverySuggestions';
+import { getCommandRecoveryLesson } from '../utils/commandRecoveryLesson';
+import { useCommandRecoveryStore } from '../stores/useCommandRecoveryStore';
 import {
     replaceActiveCommandArgumentToken,
     replaceFirstCommandArgument,
@@ -47,6 +51,8 @@ export interface UseCommandSuggestionsOptions {
     isMobile?: boolean; targetPickerRequestId?: number; placement?: 'top' | 'bottom';
     positionOverMap?: boolean;
     openCommunicationComposer?: (command: string) => boolean;
+    onAutoExecute?: (command: string) => void;
+    onSubmitSuggestion?: () => void;
     inventoryLines?: DrawerLine[]; wornLines?: DrawerLine[];
     characterName?: string; practiceSkills?: PracticeSkill[]; preferredTarget?: string | null;
 }
@@ -55,20 +61,25 @@ export interface UseCommandSuggestionsReturn {
     commandTextColor?: string;
     commandTextParts: CommandTextParts | null; mumeCommandMatch: MumeCommandMatch;
     showCompletionPopup: boolean; showCommandPopup: boolean; showTargetPopup: boolean; showSpellPopup: boolean;
+    showRecoveryPopup: boolean; recoverySuggestions: CommandRecoverySuggestion[]; recoveryInput: string | null; recoveryExplanation?: string;
     visibleCommandSuggestions: MumeCommandEntry[]; targetSuggestions: CommandTargetSuggestion[];
     commandArgumentChips: Array<{ key: string; label: string; value: string; start: number; end: number; suggestions: CommandTargetSuggestion[] }>;
     commandArgumentCaretKey: string | null;
-    selectedTargetSuggestion: CommandTargetSuggestion | null; spellSuggestions: SpellSuggestion[];
+    selectedTargetSuggestion: CommandTargetSuggestion | null; spellSuggestions: SpellSuggestion[]; targetRailSpells: SpellSuggestion[];
     popupStyle: CSSProperties; placement: 'top' | 'bottom';
     isFocused: boolean; setIsFocused: (val: boolean) => void; setIsTargetPickerForced: (val: boolean) => void;
-    chooseCommandSuggestion: (entry: MumeCommandEntry) => void; chooseTargetSuggestion: (val: string) => void;
+    chooseCommandSuggestion: (entry: MumeCommandEntry, send?: boolean) => void; chooseRailCommand: (entry: MumeCommandEntry) => void; chooseTargetSuggestion: (val: string, send?: boolean) => void;
+    chooseRecoverySuggestion: (entry: CommandRecoverySuggestion, send?: boolean) => void;
     chooseCommandArgumentSuggestion: (key: string, value: string) => void;
     clearCommandArgumentCaret: () => void;
     handleCommandArgumentKeyDown: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => boolean;
-    chooseSpellSuggestion: (val: string) => void; toggleMagicKeyFavorite: (key: string) => void;
+    chooseSpellSuggestion: (val: string, send?: boolean) => void; toggleMagicKeyFavorite: (key: string) => void;
     clearMagicKey: (key: string) => void;
     handleSuggestionKeyDown: (e: KeyboardEvent) => boolean;
+    suggestionSelectionIndex: number | null;
 }
+
+const SOCIAL_COMMAND_NAMES = new Set(SOCIAL_BUTTONS.map(button => button.command.split(/\s+/, 1)[0].toLowerCase()));
 
 const getCommandArgumentLabel = (suggestion: CommandTargetSuggestion): string => {
     if (suggestion.meta === 'magic-key' || suggestion.meta === 'shop-item'
@@ -87,6 +98,8 @@ export const useCommandSuggestions = ({
     disabled = false,
     abilities = {},
     characterClass = '',
+    onAutoExecute,
+    onSubmitSuggestion,
     wrapRef,
     inputRef,
     isMobile = false,
@@ -110,6 +123,8 @@ export const useCommandSuggestions = ({
             && current.transform === next.transform ? current : next);
     }, []);
     const [isTargetPickerForced, setIsTargetPickerForced] = useState(false);
+    const [suggestionSelectionIndex, setSuggestionSelectionIndex] = useState<number | null>(null);
+    useEffect(() => setSuggestionSelectionIndex(null), [input]);
     const [selectedCommandArguments, setSelectedCommandArguments] = useState<SelectedCommandArgumentChip[]>([]);
     const [commandArgumentCaretKey, setCommandArgumentCaretKey] = useState<string | null>(null);
     const commandArgumentChipId = useRef(0);
@@ -124,8 +139,10 @@ export const useCommandSuggestions = ({
     const teleportTargets = useSettingsStore(s => s.teleportTargets);
     const setTeleportTargets = useSettingsStore(s => s.setTeleportTargets);
     const showCommandSuggestions = useSettingsStore(s => s.showCommandSuggestions);
+    const isClassicMode = useSettingsStore(s => s.isClassicMode);
     const storeTargetPickerRequestId = useInputStore(s => s.targetPickerRequestId);
     const targetPickerRequestId = propTargetPickerRequestId ?? storeTargetPickerRequestId;
+    const rejectedCommand = useCommandRecoveryStore(state => state.rejectedCommand);
 
     const shouldSuggest = showCommandSuggestions && !disabled && gameState === 'playing' && currentMode === 'command' && !isPasswordMode;
     const aliases = useCommandAliasStore(state => state.aliases);
@@ -134,6 +151,29 @@ export const useCommandSuggestions = ({
         () => shouldSuggest ? getMumeCommandMatch(input, 8, aliases) : getMumeCommandMatch(''),
         [aliases, input, shouldSuggest]
     );
+    const rejectedCommandMatch = useMemo(() => rejectedCommand
+        ? getMumeCommandMatch(rejectedCommand, 8, aliases)
+        : null, [aliases, rejectedCommand]);
+    const rejectionReply = useCommandRecoveryStore(state => state.rejectionReply);
+    const lesson = useMemo(() => shouldSuggest && rejectedCommand && input.trim() === rejectedCommand
+        ? getCommandRecoveryLesson(rejectedCommand, rejectionReply, Object.values(chars || {}), characterName)
+        : null, [characterName, chars, input, rejectedCommand, rejectionReply, shouldSuggest]);
+    const recoverySuggestions = useMemo(() => shouldSuggest && rejectedCommand
+        && input.trim() === rejectedCommand.trim() && rejectedCommandMatch
+        ? lesson?.options.length ? lesson.options : getCommandRecoverySuggestions(
+            rejectedCommand,
+            roomItems,
+            Object.values(chars || {}),
+            aliases,
+            !rejectedCommandMatch.isValid && rejectedCommandMatch.suggestions.length === 0
+        )
+        : [], [aliases, chars, input, lesson, rejectedCommand, rejectedCommandMatch, roomItems, shouldSuggest]);
+
+    useEffect(() => {
+        if (rejectedCommand && input.trim() !== rejectedCommand.trim()) {
+            useCommandRecoveryStore.getState().clearRejectedCommand();
+        }
+    }, [input, rejectedCommand]);
     const isAliasInput = Boolean(mumeCommandMatch.entry?.aliasExpansion);
 
     const commandTextParts = useMemo<CommandTextParts | null>(() => {
@@ -210,6 +250,10 @@ export const useCommandSuggestions = ({
 
     const targetSuggestionResolution = useMemo<ResolvedCommandTargetSuggestions>(() => {
         const suggestionCommand = aliasCommand?.command || `${commandToken}${commandTextParts?.suffix || ''}`;
+        // Social verbs are valid without a target. Keep command completion until the user accepts the verb or types a space.
+        if (!hasCommandArgumentSpace && !hasExplicitCommandArgument && SOCIAL_COMMAND_NAMES.has(commandTokenKey)) {
+            return { suggestions: [], fragment: '', argumentIndex: 0 };
+        }
         const isRoomInspectionCommand = /^(?:look|examine|consider)(?:\s|$)/i.test(suggestionCommand.trim());
         if (!keyedSpellInput && !isRoomInspectionCommand && commandTextParts && (!isAliasInput || aliasCommand)) {
             const reversed = reverseCommandTargets((aliasCommand?.command || `${commandToken}${commandTextParts.suffix}`).trim());
@@ -220,7 +264,7 @@ export const useCommandSuggestions = ({
         }
         if (keyedSpellInput) {
             const fragment = keyedSpellInput.target.toLowerCase();
-            const suggestions = getMagicKeyTargetSuggestions(teleportTargets)
+            const suggestions = getMagicKeyTargetSuggestions(getMagicKeysForSpell(teleportTargets, keyedSpellInput.spell))
                 .filter(entry => !fragment || [entry.value, entry.label, entry.customLabel]
                     .some(value => value?.toLowerCase().startsWith(fragment)))
                 .slice(0, 10);
@@ -254,7 +298,7 @@ export const useCommandSuggestions = ({
             roomWaterAvailable,
             groupMembers
         });
-    }, [abilities, aliasCommand, characterName, chars, rawExits, commandTextParts, commandToken, groupMembers, hasCommandArgumentSpace, inventoryLines, isAliasInput, keyedSpellInput, practiceSkills, reverseCommandTargets, roomItems, roomWaterAvailable, shopItems, teleportTargets, whoList, wornLines]);
+    }, [abilities, aliasCommand, characterName, chars, rawExits, commandTextParts, commandToken, groupMembers, hasCommandArgumentSpace, hasExplicitCommandArgument, commandTokenKey, inventoryLines, isAliasInput, keyedSpellInput, practiceSkills, reverseCommandTargets, roomItems, roomWaterAvailable, shopItems, teleportTargets, whoList, wornLines]);
 
     const canSuggestLockedTarget = Boolean(preferredTarget?.trim()) && !keyedSpellInput
         && !/^(?:assist|ass)(?:\s|$)/i.test(suggestionInput.trim()) && (
@@ -319,21 +363,38 @@ export const useCommandSuggestions = ({
 
     const isSpellCastInput = (!isAliasInput || Boolean(aliasCommand)) && getCastSpellFragment(suggestionInput) !== null;
 
-    const chooseSpellSuggestion = useCallback((spell: string) => {
+    const chooseSpellSuggestion = useCallback((spell: string, send = false) => {
         const completed = replaceCastSpellArgument(suggestionInput, spell);
         setInput(aliasCommand
             ? `${input.match(/^\s*\S+/)?.[0] || ''} ${completed.slice(aliasCommand.prefix.length).trimStart()}`
             : completed);
-        requestAnimationFrame(() => inputRef?.current?.focus());
-    }, [aliasCommand, input, inputRef, setInput, suggestionInput]);
+        if (send && onSubmitSuggestion) { onSubmitSuggestion(); return; }
+        if (!isMobile) requestAnimationFrame(() => inputRef?.current?.focus());
+    }, [aliasCommand, input, inputRef, isMobile, onSubmitSuggestion, setInput, suggestionInput]);
 
-    const chooseCommandSuggestion = useCallback((entry: MumeCommandEntry) => {
+    const chooseRecoverySuggestion = useCallback((suggestion: CommandRecoverySuggestion, send = false) => {
+        useCommandRecoveryStore.getState().clearRejectedCommand();
+        setInput(suggestion.command);
+        if (send && onSubmitSuggestion) { onSubmitSuggestion(); return; }
+        if (!isMobile) requestAnimationFrame(() => inputRef?.current?.focus());
+    }, [inputRef, isMobile, onSubmitSuggestion, setInput]);
+
+    const chooseCommandSuggestion = useCallback((entry: MumeCommandEntry, send = false) => {
         const nextInput = replaceMumeCommandToken(input, entry);
+        if (send && onSubmitSuggestion) { setInput(nextInput); onSubmitSuggestion(); return; }
         if (entry.aliasExpansion || !openCommunicationComposer?.(nextInput)) setInput(nextInput);
-        requestAnimationFrame(() => inputRef?.current?.focus());
-    }, [input, inputRef, setInput, openCommunicationComposer]);
+        if (!isMobile) requestAnimationFrame(() => inputRef?.current?.focus());
+    }, [input, inputRef, isMobile, onSubmitSuggestion, setInput, openCommunicationComposer]);
 
-    const chooseTargetSuggestion = useCallback((value: string) => {
+    const chooseRailCommand = useCallback((entry: MumeCommandEntry) => {
+        const nextInput = `${entry.full} `;
+        setSelectedCommandArguments([]);
+        setCommandArgumentCaretKey(null);
+        if (entry.aliasExpansion || !openCommunicationComposer?.(nextInput)) setInput(nextInput);
+        if (!isMobile) requestAnimationFrame(() => inputRef?.current?.focus());
+    }, [inputRef, isMobile, openCommunicationComposer, setInput]);
+
+    const chooseTargetSuggestion = useCallback((value: string, send = false) => {
         const keyedSpell = parseKeyedSpellCommand(input);
         const quotedSpell = input.match(/^(\s*(?:cast|c|commune)\s+(['"])[^'"]+\2)\s*(.*)$/i);
         const chosenSuggestion = targetSuggestions.find(entry => entry.value === value);
@@ -371,16 +432,40 @@ export const useCommandSuggestions = ({
                 nextInput = replaceActiveCommandArgumentToken(input, value);
             }
         }
+        if (send && onSubmitSuggestion) {
+            setSelectedCommandArguments([]); setCommandArgumentCaretKey(null); setIsTargetPickerForced(false);
+            setInput(nextInput); onSubmitSuggestion(); return;
+        }
         if (!aliasCommand && openCommunicationComposer?.(nextInput)) {
             setSelectedCommandArguments([]);
             setCommandArgumentCaretKey(null);
             setIsTargetPickerForced(false);
-            requestAnimationFrame(() => {
-                const element = inputRef?.current;
-                element?.focus();
-                element?.setSelectionRange(element.value.length, element.value.length);
-            });
+            if (!isMobile) {
+                requestAnimationFrame(() => {
+                    const element = inputRef?.current;
+                    element?.focus();
+                    element?.setSelectionRange(element.value.length, element.value.length);
+                });
+            }
             return;
+        }
+        if (isTargetPickerForced && onAutoExecute && value !== BLANK_TARGET_VALUE) {
+            const isStagedFirstArg = /^(give|put|fill)$/.test(commandTokenKey)
+                && targetSuggestionResolution.argumentIndex === 0;
+            if (isStagedFirstArg) {
+                setInput(`${nextInput.trimEnd()} `);
+                setIsTargetPickerForced(true);
+                return;
+            }
+            const trimmedCommand = nextInput.trim();
+            if (trimmedCommand) {
+                setInput('');
+                setSelectedCommandArguments([]);
+                setCommandArgumentCaretKey(null);
+                setIsTargetPickerForced(false);
+                onAutoExecute(trimmedCommand);
+                return;
+            }
         }
         setInput(nextInput);
         let nextCaretChipKey: string | null = null;
@@ -406,12 +491,14 @@ export const useCommandSuggestions = ({
         const caretPosition = value === BLANK_TARGET_VALUE || value === '__room__' || hasFollowingText
             ? nextInput.length
             : chipEnd;
-        requestAnimationFrame(() => {
-            const inputElement = inputRef?.current;
-            inputElement?.focus();
-            inputElement?.setSelectionRange(caretPosition, caretPosition);
-        });
-    }, [aliasCommand, commandTextParts, commandTokenKey, input, inputRef, setInput, targetSuggestionResolution, targetSuggestions, openCommunicationComposer]);
+        if (!isMobile) {
+            requestAnimationFrame(() => {
+                const inputElement = inputRef?.current;
+                inputElement?.focus();
+                inputElement?.setSelectionRange(caretPosition, caretPosition);
+            });
+        }
+    }, [aliasCommand, commandTextParts, commandTokenKey, input, inputRef, isMobile, isTargetPickerForced, onAutoExecute, onSubmitSuggestion, setInput, targetSuggestionResolution, targetSuggestions, openCommunicationComposer]);
 
     const chooseCommandArgumentSuggestion = useCallback((key: string, value: string) => {
         const chip = commandArgumentChips.find(candidate => candidate.key === key);
@@ -517,32 +604,39 @@ export const useCommandSuggestions = ({
 
     const suggestionInputActive = isFocused || isMobile;
 
-    const showCommandPopup = shouldSuggest &&
+    const showRecoveryPopup = shouldSuggest && suggestionInputActive && Boolean(rejectedCommand)
+        && input.trim() === rejectedCommand?.trim() && recoverySuggestions.length > 0;
+
+    const showCommandPopup = !showRecoveryPopup && shouldSuggest &&
         !hasCommandArgumentSpace &&
         suggestionInputActive &&
         mumeCommandMatch.suggestions.length > 0 &&
         input.trim().length > 0;
 
-    const showTargetPopup = Boolean(shouldSuggest &&
+    const showTargetPopup = Boolean(!showRecoveryPopup && shouldSuggest &&
         (keyedSpellInput
             ? suggestionInputActive
             : (hasCommandArgumentSpace && !isSpellCastInput && (suggestionInputActive || isTargetPickerForced))
                 || (Boolean(targetSuggestionResolution.isActionDerived) && suggestionInputActive)) &&
         targetSuggestions.length > 0);
 
-    const showSpellPopup = shouldSuggest &&
+    const showSpellPopup = !showRecoveryPopup && shouldSuggest &&
         hasCommandArgumentSpace &&
         isSpellCastInput &&
-        suggestionInputActive &&
+        (suggestionInputActive || isTargetPickerForced) &&
         spellSuggestions.length > 0;
 
-    const showCompletionPopup = showCommandPopup || showTargetPopup || showSpellPopup;
+    const showCompletionPopup = showRecoveryPopup || showCommandPopup || showTargetPopup || showSpellPopup;
 
     const visibleCommandSuggestions = useMemo(() => {
         if (!mumeCommandMatch.entry) return mumeCommandMatch.suggestions;
         const otherSuggestions = mumeCommandMatch.suggestions.filter(entry => entry.full !== mumeCommandMatch.entry?.full);
         return [...otherSuggestions, mumeCommandMatch.entry];
     }, [mumeCommandMatch.entry, mumeCommandMatch.suggestions]);
+
+    const targetRailSpells = useMemo(() => showTargetPopup && !isMobile && /^(?:cast|c)\s+/i.test(suggestionInput.trimStart())
+        ? getCastSpellSuggestions('cast ', abilities, characterClass, 100) : [],
+        [abilities, characterClass, isMobile, showTargetPopup, suggestionInput]);
 
     // Popup positioning
     useEffect(() => {
@@ -565,7 +659,8 @@ export const useCommandSuggestions = ({
             }, 360);
             const desiredWidth = Math.min(
                 viewportWidth - viewportPadding * 2,
-                magicKeyEntries.length > 0 ? Math.min(640, magicKeyWidth) : 320
+                magicKeyEntries.length > 0 ? Math.min(740, magicKeyWidth + (!isMobile && showTargetPopup ? 140 : 0))
+                    : !isMobile && showTargetPopup && !showSpellPopup && !showRecoveryPopup ? 440 : 320
             );
             const left = Math.max(viewportPadding, Math.min(rect.left, viewportWidth - desiredWidth - viewportPadding));
 
@@ -625,27 +720,40 @@ export const useCommandSuggestions = ({
             window.removeEventListener('scroll', updatePopupPosition, true);
             window.visualViewport?.removeEventListener('resize', updatePopupPosition);
         };
-    }, [effectivePlacement, positionOverMap, showCompletionPopup, showTargetPopup, targetSuggestions, wrapRef, updatePopupStyle]);
+    }, [effectivePlacement, isMobile, positionOverMap, showCompletionPopup, showTargetPopup, showSpellPopup, showRecoveryPopup, targetSuggestions, wrapRef, updatePopupStyle]);
 
     const handleSuggestionKeyDown = useCallback((e: KeyboardEvent): boolean => {
         if (disabled) return false;
 
+        if (!isClassicMode && showCompletionPopup && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.location !== 3 && !e.code.startsWith('Numpad')) {
+            const count = showRecoveryPopup ? recoverySuggestions.length : showSpellPopup ? spellSuggestions.length : showTargetPopup ? targetSuggestions.length : visibleCommandSuggestions.length;
+            if (count) {
+                const initial = showCommandPopup ? Math.max(0, visibleCommandSuggestions.findIndex(entry => entry.full === mumeCommandMatch.entry?.full)) : 0;
+                e.preventDefault();
+                setSuggestionSelectionIndex(current => Math.max(0, Math.min(count - 1, (current ?? initial) + (e.key === 'ArrowDown' ? 1 : -1))));
+                return true;
+            }
+        }
+
         if (e.key === 'Tab' && !isMobile) {
             e.preventDefault();
-            if (showSpellPopup && spellSuggestions[0]) {
-                chooseSpellSuggestion(spellSuggestions[0].value);
+            if (showRecoveryPopup && recoverySuggestions[suggestionSelectionIndex ?? 0]) {
+                chooseRecoverySuggestion(recoverySuggestions[suggestionSelectionIndex ?? 0]);
                 return true;
-            } else if (showTargetPopup && selectedTargetSuggestion && (hasCommandArgumentSpace || isTargetPickerForced)) {
-                chooseTargetSuggestion(selectedTargetSuggestion.value);
+            } else if (showSpellPopup && spellSuggestions[suggestionSelectionIndex ?? 0]) {
+                chooseSpellSuggestion(spellSuggestions[suggestionSelectionIndex ?? 0].value);
                 return true;
-            } else if (mumeCommandMatch.entry) {
-                chooseCommandSuggestion(mumeCommandMatch.entry);
+            } else if (showTargetPopup && selectedTargetSuggestion && (hasCommandArgumentSpace || isTargetPickerForced || selectedTargetSuggestion.meta === 'magic-key')) {
+                chooseTargetSuggestion((targetSuggestions[suggestionSelectionIndex ?? 0] || selectedTargetSuggestion).value);
+                return true;
+            } else if (suggestionSelectionIndex !== null && visibleCommandSuggestions[suggestionSelectionIndex] || mumeCommandMatch.entry) {
+                chooseCommandSuggestion((suggestionSelectionIndex !== null && visibleCommandSuggestions[suggestionSelectionIndex]) || mumeCommandMatch.entry!);
                 return true;
             }
         }
 
         return false;
-    }, [chooseCommandSuggestion, chooseSpellSuggestion, chooseTargetSuggestion, disabled, hasCommandArgumentSpace, isMobile, isTargetPickerForced, mumeCommandMatch.entry, selectedTargetSuggestion, showSpellPopup, showTargetPopup]);
+    }, [chooseCommandSuggestion, chooseRecoverySuggestion, chooseSpellSuggestion, chooseTargetSuggestion, disabled, hasCommandArgumentSpace, isClassicMode, isMobile, isTargetPickerForced, mumeCommandMatch.entry, recoverySuggestions, selectedTargetSuggestion, showCompletionPopup, showCommandPopup, showRecoveryPopup, showSpellPopup, showTargetPopup, spellSuggestions, suggestionSelectionIndex, targetSuggestions, visibleCommandSuggestions]);
 
     return {
         commandTextColor,
@@ -655,7 +763,13 @@ export const useCommandSuggestions = ({
         showCommandPopup,
         showTargetPopup,
         showSpellPopup,
+        showRecoveryPopup,
+        recoverySuggestions,
+        recoveryInput: rejectedCommand,
+        recoveryExplanation: lesson?.explanation,
         visibleCommandSuggestions,
+        targetRailSpells,
+        chooseRailCommand,
         targetSuggestions,
         commandArgumentChips,
         commandArgumentCaretKey,
@@ -664,11 +778,11 @@ export const useCommandSuggestions = ({
         popupStyle,
         placement: effectivePlacement,
         isFocused, setIsFocused, setIsTargetPickerForced,
-        chooseCommandSuggestion, chooseTargetSuggestion, chooseSpellSuggestion,
+        chooseCommandSuggestion, chooseTargetSuggestion, chooseSpellSuggestion, chooseRecoverySuggestion,
         chooseCommandArgumentSuggestion,
         clearCommandArgumentCaret,
         handleCommandArgumentKeyDown,
         toggleMagicKeyFavorite, clearMagicKey,
-        handleSuggestionKeyDown
+        handleSuggestionKeyDown, suggestionSelectionIndex
     };
 };

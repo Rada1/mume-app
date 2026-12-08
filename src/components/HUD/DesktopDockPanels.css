@@ -86,8 +86,14 @@
 }
 .app-container:not(.is-mobile) .command-dock-shell:has(.desktop-character-toggle[aria-expanded="false"]) .command-dock-summary { display:none; }
 .app-container:not(.is-mobile):has(.command-dock-shell:not(.command-dock-shell-mobile)) .left-drawer-stack {
+ bottom:env(safe-area-inset-bottom,0px)!important;
+}
+.app-container:not(.is-mobile):has(.command-dock-shell:not(.command-dock-shell-mobile) .command-dock-actions :is(.desktop-dock-toggle, .command-tree-desktop-category-actions, .desktop-movement-pad-slot:not([hidden]):not(:empty))) .left-drawer-stack {
  bottom:calc(58px + env(safe-area-inset-bottom,0px))!important;
 }
 .app-container:not(.is-mobile):has(.command-dock-shell:not(.command-dock-shell-mobile) .desktop-dock-toggle[aria-controls="desktop-commands-panel"][aria-expanded="true"]) .left-drawer-stack {
  bottom:calc(58px + var(--desktop-command-category-height,184px) + env(safe-area-inset-bottom,0px))!important;
+}
+.app-container:not(.is-mobile) .command-dock-shell:not(.command-dock-shell-mobile) .command-dock-actions:not(:has(.desktop-dock-toggle, .command-tree-desktop-category-actions, .desktop-movement-pad-slot:not([hidden]):not(:empty))) {
+ pointer-events:none!important;
 }

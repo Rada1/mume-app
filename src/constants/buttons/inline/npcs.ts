@@ -28,6 +28,9 @@ export const NPC_BUTTONS = [
     // --- SHOP ITEMS ---
     createButton({ id: 'btn-shopitem-buy', label: 'Buy', command: 'buy %n', setId: 'inline-shopitem', color: '#8b5cf6' }),
     createButton({ id: 'btn-shopitem-show', label: 'Show Item', command: 'show item %n', setId: 'inline-shopitem', color: '#3b82f6' }),
+    createButton({ id: 'btn-shopitem-compare', label: 'Compare', command: 'compare %n', setId: 'trait-shop-stock', color: '#eab308' }),
+    createButton({ id: 'btn-practice-skill', label: 'Practice', command: 'practice %n', setId: 'trait-practice-skill', color: '#eab308' }),
+    createButton({ id: 'btn-practice-help', label: 'Help', command: 'help %n', setId: 'trait-practice-skill', color: '#eab308' }),
 
     // --- LEGACY/FALLBACK ---
     createButton({ id: 'btn-hit', label: 'Hit', command: 'hit %n', setId: 'inline-default', color: '#ef4444' })

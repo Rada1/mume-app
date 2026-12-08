@@ -1,0 +1,75 @@
+/** @file CommandTreeDirectionPad.css — Spatial 3x3 direction pad layout for directional command targets. */
+
+/* --- 3x3 Compass Grid (high specificity so mobile readability flex-wrap rules never flatten it) --- */
+.command-tree-direction-pad,
+.app-container.is-mobile .command-tree-mobile-readability-popup .command-tree-branch .command-tree-section-content > .command-tree-direction-pad,
+.app-container.is-mobile .command-tree-mobile-readability-popup .command-tree-branch .command-tree-direction-pad {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(46px, 1fr)) !important;
+    grid-template-areas:
+        "dir-u dir-n ."
+        "dir-w . dir-e"
+        ". dir-s dir-d" !important;
+    gap: 5px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 154px;
+    box-sizing: border-box;
+    padding: 2px;
+}
+
+.command-tree-direction-pad > .command-tree-direction-cell,
+.app-container.is-mobile .command-tree-mobile-readability-popup .command-tree-branch .command-tree-section-content > .command-tree-direction-pad > .command-tree-direction-cell {
+    flex: initial !important;
+    max-width: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 4px 2px !important;
+    margin: 0 !important;
+    text-align: center !important;
+    font: 500 9.5px/1.1 var(--font-mono, monospace);
+    white-space: nowrap !important;
+    border-radius: 9px !important;
+    cursor: pointer;
+}
+
+.command-tree-direction-cell > span {
+    white-space: nowrap;
+}
+
+.command-tree-direction-cell.dir-u { grid-area: dir-u !important; }
+.command-tree-direction-cell.dir-n { grid-area: dir-n !important; }
+.command-tree-direction-cell.dir-w { grid-area: dir-w !important; }
+.command-tree-direction-cell.dir-e { grid-area: dir-e !important; }
+.command-tree-direction-cell.dir-s { grid-area: dir-s !important; }
+.command-tree-direction-cell.dir-d { grid-area: dir-d !important; }
+
+.command-tree-direction-cell.is-unavailable {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.04) !important;
+    color: #9ca3af !important;
+    cursor: default;
+    pointer-events: none;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .command-tree-direction-cell:not(.is-unavailable) {
+    background: radial-gradient(circle at 50% 0%, #22222c 0%, #16161d 85%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    color: #e4e4e7 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .command-tree-direction-cell:not(.is-unavailable):is(:hover, :active, :focus-visible, .mobile-target-held-hover) {
+    background: rgba(59, 130, 246, 0.28) !important;
+    border-color: rgba(147, 197, 253, 0.65) !important;
+    box-shadow: 0 0 14px -3px rgba(59, 130, 246, 0.55) !important;
+    color: #eff6ff !important;
+}

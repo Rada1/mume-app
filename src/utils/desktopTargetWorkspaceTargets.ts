@@ -12,11 +12,21 @@ export const getDesktopWorkspaceKind = (request: PopoverState): 'Room'|'Inventor
 };
 
 export const getDesktopWorkspaceTarget = (request: PopoverState, entries: CommandActionTargetEntry[]): CommandActionTargetEntry => {
+ if (request.parentNoun) return {
+  id: request.entityId || `container-item:${request.context}`, label: request.displayName || request.context || 'Item',
+  keyword: request.keyword || request.context || '', context: request.context || request.keyword || '',
+  category: 'cat-container-item', group: 'inventory', scope: 'self', parentNoun: request.parentNoun
+ };
  const corpse = getCorpseLogTarget(request.displayName, request.context || request.keyword, request.category || request.setId);
  const isCorpseEntry = (entry: CommandActionTargetEntry) => getInlineCategoryAxes(entry.category).isObject &&
   (getObjectTraits(entry.gearRow?.line || entry.label).includes('trait-corpse') || /(?:^|-)corpse$/i.test(entry.context.replace(/^\d+\./, '')));
  const exact = entries.find(entry => entry.id === request.entityId && (!corpse || isCorpseEntry(entry)));
- if (exact) return exact;
+ if (exact) {
+  if (exact.category === 'cat-exit' && !exact.hasDoor && request.hasDoor) {
+   return { ...exact, hasDoor: true, isClosed: request.isClosed, isLocked: request.isLocked };
+  }
+  return exact;
+ }
  const category = corpse?.category || normalizeInlineCategoryId(request.category || request.setId || 'cat-room-object');
  const kind = getDesktopWorkspaceKind({...request, category});
  const context = corpse?.context || request.context || request.keyword || '';
@@ -39,6 +49,6 @@ export const getDesktopWorkspaceTarget = (request: PopoverState, entries: Comman
   keyword, context, category, parentNoun:request.parentNoun,
   group:kind === 'Equipment' ? 'worn' : kind === 'Inventory' ? 'inventory'
    : getInlineCategoryAxes(category).isCharacter ? 'npcs' : 'objects',
-  scope:kind === 'Room' ? 'room' : 'self', hasDoor:request.hasDoor
+  scope:kind === 'Room' ? 'room' : 'self', hasDoor:request.hasDoor, isClosed:request.isClosed, isLocked:request.isLocked
  };
 };

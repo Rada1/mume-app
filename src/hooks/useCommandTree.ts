@@ -6,7 +6,7 @@ import { getCommandMenuSectionKey, useCommandMenuSectionsStore } from '../stores
 import { useGearPanelData } from './useGearPanelData';
 import { useCommandTreeCatalog } from './useCommandTreeCatalog';
 import { useSettingsStore } from '../stores/useSettingsStore';
-import { SELF_STATE_BUTTONS } from '../constants/buttons/state';
+import { SELF_STATE_BUTTONS, WAKE_STATE_BUTTON } from '../constants/buttons/state';
 import { getSelectedStateCommand } from '../utils/playerStateOptions';
 import { commandTreeMountSection } from '../utils/commandTreeGroups';
 import { COMMAND_TREE_SHOP_BUTTONS, COMMAND_TREE_SHOP_LIST_BUTTON, isCommandTreeShopAction } from '../utils/commandTreeShop';
@@ -19,6 +19,7 @@ import { COMMAND_TREE_ABILITY_CLASS_ORDER } from '../utils/commandTreeSections';
 import { uiPerformance } from '../utils/uiPerformance';
 import type { CustomButton } from '../types';
 import { useCommandTreeEligibility } from './useCommandTreeEligibility';
+import { useTutorialHintCommand } from './useTutorialHintCommand';
 // --- Logic Section ---
 export { COMMAND_TREE_GROUPS } from './useCommandTreeCatalog';
 export const useCommandTree = (controller: ReturnType<typeof useCommandTreeController>) => {
@@ -26,6 +27,7 @@ export const useCommandTree = (controller: ReturnType<typeof useCommandTreeContr
  const isReadabilityMode = useSettingsStore(state => state.isReadabilityMode);
  const isMobileReadabilityMode = controller.game.viewport?.isMobile === true && isReadabilityMode;
  const [group, setGroup] = useState<number | null>(() => isMobileReadabilityMode ? 0 : null);
+ const tutorialCommand = useTutorialHintCommand();
  const previousMobileReadabilityMode = useRef(isMobileReadabilityMode);
  const [command, setCommand] = useState<CustomButton | null>(null);
  const [section, setSection] = useState<string | null>(null);
@@ -71,7 +73,8 @@ export const useCommandTree = (controller: ReturnType<typeof useCommandTreeContr
  }, [group, command?.id, command?.command, controller.game.setCommandPreview]);
  const needsGearTargets = group === 1 || group === 2 || group === 3
   || isCommandTreeObservation(command) || Boolean(command && isCommandTreeContainer(command));
- const panelData = useGearPanelData(needsGearTargets, needsGearTargets);
+ // Let the player select the tutorial's information command before requesting that snapshot.
+ const panelData = useGearPanelData(needsGearTargets && tutorialCommand !== 'equipment', needsGearTargets && tutorialCommand !== 'inventory');
  const finishCatalog = uiPerformance.startWork('Tree catalog');
  const {variantsByAction, preparedCatalog} = useCommandTreeCatalog(controller, atShop);
  finishCatalog();
@@ -106,7 +109,12 @@ export const useCommandTree = (controller: ReturnType<typeof useCommandTreeContr
    && !grouped[group].buttons.some(button => button.id === command.id)) setCommand(null);
  }, [group, command, grouped, isMobileReadabilityMode]);
  const targets = command ? targetsFor(command) : [];
- const quickButtons = SELF_STATE_BUTTONS.filter(button => button.inlineSubgroup === quick);
+ const quickButtons = (() => {
+  const base = SELF_STATE_BUTTONS.filter(button => button.inlineSubgroup === quick);
+  if (quick !== 'Position') return base;
+  const sleepIdx = base.findIndex(b => b.command.trim().toLowerCase() === 'sleep');
+  return sleepIdx >= 0 ? [...base.slice(0, sleepIdx), WAKE_STATE_BUTTON, ...base.slice(sleepIdx)] : [...base, WAKE_STATE_BUTTON];
+ })();
  const quickValues: Record<string, string | undefined> = {Position: controller.game.playerPosition, Mood: controller.game.mood, 'Cast Speed': controller.game.spellSpeed, Alertness: controller.game.alertness};
  const selectedQuickButtonId = quickButtons.find(button => button.command === getSelectedStateCommand(quick, quickValues[quick || '']))?.id;
  finishEligibility();

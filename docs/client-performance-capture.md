@@ -162,3 +162,5 @@ their times overlap with the browser's forced-layout attribution.
 Reset clears the UI, parser, dispatch, and main-thread diagnostic samples. The
 worker map counters have their own collection window. Toggle `/perf` off to stop
 collecting. Profiling boundaries remain mounted, preserving menu and log state.
+
+Desktop render attribution includes the Client shell, Mapper provider subtree, Main content, Command input, Header, Panel stack, Quick buttons, Room details, Drawers and map, Map React, HUD controls, Atmosphere and Modals. These are inclusive boundaries. Compare the largest child with its parent to narrow the source of long renders; do not sum nested timings.

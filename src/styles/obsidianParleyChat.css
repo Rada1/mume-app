@@ -1,0 +1,184 @@
+/** @file obsidianParleyChat.css — Obsidian Focus Mode styling for the Parley channel picker, pills, and chat history. */
+
+/* --- Docked channel pill in command bar --- */
+:root .app-container.obsidian-mode:not(.light-mode) .docked-parley-chip.parley-channel-chip:not(.is-chat-icon) {
+    background: #1c1c22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 999px !important;
+    padding: 3px 9px !important;
+}
+
+/* Active channel color follows the selected Parley channel into the composer. */
+:root .app-container.obsidian-mode:not(.light-mode) .command-dock-input-main.has-parley .docked-parley-chip .parley-action {
+    color: var(--parley-channel-color) !important;
+}
+:root .app-container.obsidian-mode:not(.light-mode) .command-dock-input-main.has-parley .docked-input-form {
+    border-color: color-mix(in srgb, var(--parley-channel-color) 48%, transparent) !important;
+}
+:root .app-container.obsidian-mode:not(.light-mode) .command-dock-input-main.has-parley .docked-input-form:focus-within {
+    border-color: color-mix(in srgb, var(--parley-channel-color) 72%, transparent) !important;
+}
+:root .app-container .command-dock-input-main.has-parley .docked-input-form,
+:root .app-container .command-dock-input-main.has-parley .docked-input-form:focus-within {
+    border-color: var(--parley-channel-color) !important;
+}
+:root .app-container.obsidian-mode:not(.light-mode) .parley-command-channels > button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--parley-channel-color) 18%, transparent) !important;
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--parley-channel-color) 70%, transparent);
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-parley-chip.parley-channel-chip:not(.is-chat-icon):is(:hover, :focus-within) {
+    background: #24242c !important;
+    border-color: rgba(240, 201, 102, 0.42) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .parley-channel-chip .parley-clear {
+    color: #8b8b96;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .parley-channel-chip .parley-clear:hover {
+    color: #f4f4f5;
+}
+
+/* --- Portaled Parley communication popover & docked history surfaces --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-communication-popover:not(.is-split),
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-communication-popover.is-split :is(.parley-branch-menu, .parley-history) {
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    color: #e4e4e7;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-communication-popover:not(.is-split) {
+    padding: 6px !important;
+    gap: 6px !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history {
+    background: #111116 !important;
+    border-radius: 10px;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-toolbar {
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-filter-icon {
+    color: #8b8b96;
+    opacity: 0.9;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    color: #a1a1aa;
+    font-size: 16px;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4f4f5;
+}
+
+/* --- 1-line horizontal filter bar: matching Obsidian pills --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-filter {
+    gap: 4px;
+    padding: 0;
+    scrollbar-width: none;
+    border-bottom: 0;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-filter::-webkit-scrollbar,
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-branch-menu::-webkit-scrollbar {
+    display: none;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-filter button {
+    min-height: 26px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #1c1c22;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 500;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-filter button:hover {
+    background: #24242c;
+    color: #e4e4e7;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-filter button[aria-pressed="true"] {
+    background: rgba(212, 162, 52, 0.24);
+    border-color: rgba(240, 201, 102, 0.55);
+    color: #fef3c7;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-filter button:focus-visible {
+    outline: none;
+    border-color: rgba(240, 201, 102, 0.72);
+    box-shadow: 0 0 0 2px rgba(212, 162, 52, 0.3);
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-recent-count {
+    color: #f0c966;
+    font-size: 9.5px;
+}
+
+/* --- Channel & recipient buttons --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-branch-menu {
+    gap: 4px;
+    scrollbar-width: none;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-branch-menu > button {
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #1c1c22;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: #d4d4d8;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+/* Horizontal channel bars use the same rounded pill style */
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-communication-popover.is-mobile:not(.is-split) .parley-branch-menu > button {
+    min-height: 28px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 10.5px;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-branch-menu > button:is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"]) {
+    background: rgba(212, 162, 52, 0.24);
+    border-color: rgba(240, 201, 102, 0.55);
+    color: #fef3c7;
+    outline: none;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-branch-menu p,
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history-scroll p,
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .parley-history .chat-window-time {
+    color: #71717a;
+}
+
+/* --- Desktop command-bar channel picker --- */
+:root .app-container.obsidian-mode:not(.light-mode) .parley-command-bar-picker {
+    background: #141418;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    color: #e4e4e7;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .parley-command-bar-picker .parley-command-channels > button {
+    min-height: 28px;
+    padding: 3px 9px;
+    border-radius: 999px;
+}

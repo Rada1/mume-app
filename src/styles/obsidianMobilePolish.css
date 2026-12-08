@@ -1,0 +1,278 @@
+/** @file obsidianMobilePolish.css — Mobile Obsidian discoverability cues, frosted map-pad pills, and 2-column one-handed picker. */
+
+/* --- Idle command orbs: circular focus ring, subtle rim pip, clearer locked slots --- */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile:focus,
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile:focus-visible {
+    outline: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile:focus-visible .desktop-command-category-icon {
+    border-color: rgba(240, 201, 102, 0.72) !important;
+    box-shadow: 0 0 0 2px rgba(212, 162, 52, 0.35), 0 0 14px -3px rgba(212, 162, 52, 0.52) !important;
+}
+
+/* Clean orb + whisper-faint 4-way swipe ticks (N/S/E/W) + quiet label chevron */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-label {
+    position: relative;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell:not(.is-unavailable) .desktop-command-category-icon {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 1px;
+}
+
+/* Crisp chevron beside the command label signals "more options inside" */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell:not(.is-unavailable) .mobile-command-tile-label strong::after {
+    content: ' ▾';
+    font-size: 13px;
+    line-height: 1;
+    color: #8b8b96;
+    vertical-align: -1px;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell:not(.is-unavailable) .mobile-command-tile:is(:active, .is-swipe-feedback) .mobile-command-tile-label strong::after {
+    color: #f0c966;
+}
+
+/* One-time auto-dismissing gesture whisper */
+.mobile-orb-gesture-hint {
+    display: none;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-orb-gesture-hint {
+    display: block;
+    margin: 2px 0 0;
+    padding: 0 4px;
+    text-align: center;
+    font: 500 9px/1.2 var(--font-mono, monospace);
+    letter-spacing: 0.04em;
+    color: rgba(161, 161, 170, 0.58);
+    pointer-events: none;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell.is-unavailable .desktop-command-category-icon {
+    opacity: 0.48;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-command-tiles .mobile-command-tile-cell.is-unavailable .mobile-command-tile-label small {
+    color: #6b6b76 !important;
+}
+
+/* --- Mobile minimap direction pad: full-cell finger hitbox + compact frosted visual pill --- */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell {
+    position: relative;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 !important;
+    gap: 1px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell > * {
+    position: relative;
+    z-index: 1;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell svg {
+    width: 13px;
+    height: 13px;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell .movement-pad-label {
+    font-size: 8.5px;
+    line-height: 1;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell:not(.is-no-exit)::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 42px;
+    height: 42px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: radial-gradient(circle at 50% 24%, rgba(32, 32, 41, 0.84) 0%, rgba(12, 12, 17, 0.82) 78%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    pointer-events: none;
+    z-index: 0;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.is-no-exit {
+    opacity: 1;
+    color: #9ca3af !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held, :focus-visible)::before {
+    transform: translate(-50%, -50%) scale(0.94);
+    background: rgba(34, 30, 22, 0.92);
+    border-color: rgba(240, 201, 102, 0.62);
+    box-shadow: 0 0 14px -2px rgba(212, 162, 52, 0.55), inset 0 1px 0 rgba(240, 201, 102, 0.24);
+}
+
+/* Distinguish Flee (coral-red) and Follow (cool blue) from room movement exits */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell:is(.pad-flee, .movement-pad-flee) {
+    color: #fca5a5 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell:is(.pad-flee, .movement-pad-flee)::before {
+    background: rgba(34, 14, 17, 0.8);
+    border-color: rgba(248, 113, 113, 0.3);
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.pad-follow {
+    color: #93c5fd !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-v2 .movement-pad-menu .movement-pad-cell.pad-follow::before {
+    background: rgba(14, 20, 34, 0.8);
+    border-color: rgba(147, 197, 253, 0.26);
+}
+
+/* --- One-handed held picker: locked 50/50 split with non-wrapping scope pills --- */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .command-tree-branches:has(.is-target-location-branch) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    gap: 5px !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .command-tree-branches:has(.is-target-location-branch) > .command-tree-main-branch {
+    grid-column: 1 !important;
+    grid-row: 1 / -1 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .command-tree-branches:has(.is-target-location-branch) > .is-target-location-branch {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 4px !important;
+    overflow: hidden !important;
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .command-tree-branches:has(.is-target-location-branch) > .command-tree-branch:not(.command-tree-main-branch):not(.is-target-location-branch) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .is-target-location-branch .mobile-target-location-list {
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: nowrap !important;
+    gap: 3px;
+    overflow: hidden !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .is-target-location-branch .mobile-target-location-list .command-tree-row {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    min-height: 28px !important;
+    padding: 3px 2px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    border-radius: 999px !important;
+    background: #1c1c22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    color: #a1a1aa !important;
+    font-size: 9px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .is-target-location-branch .mobile-target-location-list .command-tree-row .command-tree-row-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode):not(.is-landscape) .command-tree-v2.command-tree-mobile-readability-popup .is-target-location-branch .mobile-target-location-list .command-tree-row[aria-pressed="true"] {
+    background: rgba(212, 162, 52, 0.22) !important;
+    border-color: rgba(240, 201, 102, 0.48) !important;
+    color: #fef3c7 !important;
+}
+
+/* --- Unified Obsidian surfaces, left-aligned targets, sleek rows & hidden scrollbars --- */
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:not(.command-tree-main-branch):not(.is-target-location-branch):not(.is-movement-branch) {
+    background: #141418 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    padding: 5px !important;
+    scrollbar-width: none;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:not(.command-tree-main-branch):not(.is-target-location-branch):not(.is-movement-branch)::-webkit-scrollbar,
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker .mobile-tile-command-choices::-webkit-scrollbar {
+    display: none;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker .mobile-tile-command-choices {
+    scrollbar-width: none;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-choices button {
+    min-height: 36px !important;
+    padding: 6px 9px !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:not(.command-tree-main-branch):not(.is-target-location-branch):not(.is-movement-branch) .command-tree-row {
+    justify-content: flex-start !important;
+    text-align: left !important;
+    min-height: 36px !important;
+    padding: 6px 9px !important;
+    background: #1c1c22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 8px !important;
+    color: #e4e4e7 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:not(.command-tree-main-branch):not(.is-target-location-branch):not(.is-movement-branch) .command-tree-row .command-tree-row-label {
+    text-align: left !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup :is(.command-tree-get-contents, .command-tree-location-content) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .command-tree-branch:not(.command-tree-main-branch):not(.is-target-location-branch):not(.is-movement-branch) .command-tree-row:is(:active, [aria-pressed="true"], [aria-expanded="true"], .mobile-target-held-hover),
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .command-tree-mobile-readability-popup .is-target-location-branch .mobile-target-location-list .command-tree-row.mobile-target-held-hover {
+    background: rgba(212, 162, 52, 0.26) !important;
+    border-color: rgba(240, 201, 102, 0.65) !important;
+    box-shadow: 0 0 12px -3px rgba(212, 162, 52, 0.55) !important;
+    color: #fef3c7 !important;
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker footer {
+    padding: 4px 6px !important;
+    gap: 5px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+:root .app-container.obsidian-mode.is-mobile:not(.light-mode) .mobile-tile-command-picker footer button {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 2px 8px !important;
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    color: #8b8b96 !important;
+    font-size: 10px !important;
+}

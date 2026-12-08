@@ -17,7 +17,7 @@ interface ActiveHold<T> {
 // --- Touch Hold Section ---
 export const usePressAndHold = <T,>(
     onHold: (value: T) => void,
-    onRelease: (value: T) => void,
+    onRelease: (value: T, canceled: boolean) => void,
     enabled: boolean,
     delayMs = 120
 ) => {
@@ -33,7 +33,7 @@ export const usePressAndHold = <T,>(
         activeHoldRef.current = null;
         if (!activeHold.activated) return;
         if (!canceled) suppressedClickRef.current = activeHold.value;
-        onRelease(activeHold.value);
+        onRelease(activeHold.value, canceled);
     }, [onRelease]);
 
     const cancelMovedHold = useCallback((pointerId: number, clientX: number, clientY: number) => {

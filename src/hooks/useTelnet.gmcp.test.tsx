@@ -45,7 +45,7 @@ async function connect() {
     const receiveBytes = async (bytes: Uint8Array) => {
         await act(async () => transport.receive!(new Uint8Array(bytes).buffer));
     };
-    return {handlers, config, receiveBytes, receive: async (pkg: string, payload: unknown) => {
+    return {handlers, config, receiveBytes, reconnect: () => client!.connect(), receive: async (pkg: string, payload: unknown) => {
         const bytes = packet(pkg, payload);
         await receiveBytes(bytes);
     }};
@@ -143,4 +143,14 @@ it('keeps two room changes in one socket event as two distinct ordered updates',
     expect(handlers.onRoomInfo.mock.calls).toEqual([
         [{num: 123, name: 'A road'}], [{num: 124, name: 'A field'}],
     ]);
+});
+
+it('discards partial telnet frames and partial text when a new connection starts', async () => {
+    const {config, receiveBytes, reconnect} = await connect();
+    await receiveBytes(new TextEncoder().encode('stale text without a newline'));
+    await receiveBytes(new Uint8Array([IAC, SB, TELNET_GMCP]));
+    reconnect();
+    await receiveBytes(new TextEncoder().encode('By what name do you wish to be known?'));
+    expect(config.processLine).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(config.processLine).mock.calls[0][0]).toBe('By what name do you wish to be known?');
 });

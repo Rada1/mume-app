@@ -12,6 +12,8 @@
  flex-direction:column; gap:2px; padding:4px; background:transparent; font-size:10px; line-height:13px; white-space:normal; overflow:hidden;
  text-align:center; text-transform:uppercase;
 }
+.desktop-command-category-icon { display:none; flex:none; }
+.desktop-command-category-text { display:contents; }
 .desktop-command-category-name { overflow:hidden; max-width:100%; color:#a49b81; font-size:8px; line-height:10px; text-overflow:ellipsis; white-space:nowrap; }
 .desktop-command-category-action { overflow:hidden; max-width:100%; color:#e4dfd3; font-size:11px; line-height:14px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; text-transform:none; }
 .command-tree-v2 .command-tree-desktop-category-actions > .command-tree-row[aria-pressed="true"] {

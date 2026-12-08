@@ -19,6 +19,7 @@ import type { CustomButton, SwipeDirection } from '../types';
 import { getCommandTreeBasePreview } from '../utils/commandTreePreview';
 import { useTacticalCommandPrefixStore } from '../stores/useTacticalCommandPrefixStore';
 import { isCommandTreeSocial, MOBILE_SOCIAL_SHORTCUTS } from '../utils/commandTreeSocial';
+import { useUIStore } from '../stores/useUIStore';
 
 // --- Catalog and character bindings ---
 export const useMobileCommandTiles = (controller: ReturnType<typeof useCommandTreeController>, tree: ReturnType<typeof useCommandTree>) => {
@@ -27,10 +28,14 @@ export const useMobileCommandTiles = (controller: ReturnType<typeof useCommandTr
  const characters = useMobileCommandTilesStore(state => state.characters);
  const customized = useMobileCommandTilesStore(state => state.customized);
  const socialDefaultUpdated = useMobileCommandTilesStore(state => state.socialDefaultUpdated);
+ const lastActions = useMobileCommandTilesStore(state => state.lastActions);
  const update = useMobileCommandTilesStore(state => state.update);
  const arrange = useMobileCommandTilesStore(state => state.arrange);
  const markSocialDefaultUpdated = useMobileCommandTilesStore(state => state.markSocialDefaultUpdated);
+ const recordLastAction = useMobileCommandTilesStore(state => state.recordLastAction);
+ const clearLastAction = useMobileCommandTilesStore(state => state.clearLastAction);
  const panelData = usePanelData();
+ const selectedInlineTarget = useUIStore(state => state.selectedTarget);
  // Eligibility belongs to the target snapshot, not saved bindings. Completing or
  // arranging a tile must not refilter the entire catalog on the resulting render.
  const membership = useRef(new WeakMap<CustomButton, string[]>());
@@ -90,8 +95,13 @@ export const useMobileCommandTiles = (controller: ReturnType<typeof useCommandTr
    }
   }
   if (!manuallyArranged) button = completeMobileTileBindings(button,commands);
+  const lastCmd = lastActions?.[character]?.[tile.id];
+  const lastMatch = lastCmd ? commands.find(entry => entry.command === lastCmd) : undefined;
+  if (lastMatch && button.command !== lastMatch.command) {
+   button = {...button, command: lastMatch.command, actionType: lastMatch.actionType || 'command', setId: lastMatch.setId};
+  }
   return {...tile,commands,button};
- }), [families,character,characters,customized,socialDefaultUpdated]);
+ }), [families,character,characters,customized,socialDefaultUpdated,lastActions]);
  useEffect(() => {
   const changed = tiles.filter(tile => tile.commands.length
    && characters[character]?.find(button => button.id === tile.button.id) !== tile.button);
@@ -127,28 +137,36 @@ export const useMobileCommandTiles = (controller: ReturnType<typeof useCommandTr
    && MOBILE_SOCIAL_SHORTCUTS.some(entry => entry.command === button.command))
    useMobileCommandTilesStore.getState().recordSocial(character,button.command.trim().split(/\s+/)[0]);
   if (isCommandTreeTransfer(button)) executeUntargetedTransferCommand(controller,button,event);
-  else if (isCommandTreeObservation(button) || /^(?:assist|ass)(?:\s|$)/i.test(button.command)) {
-   controller.game.handleButtonClick({...button,command:button.command.replace(/%n(?:\|[^\s]+)?/g,'').replace(/\s+/g,' ').trim()},event);
-  } else if (!executeDefaultCommandTarget(controller,button,tree.targetsFor(button) || [],event)) {
-   if (button.setId === 'trait-communication') controller.communication.handleCommand(button.command.replace(/%n(?:\|[^\s]+)?/g,'').trim());
+  else if (!executeDefaultCommandTarget(controller,button,tree.targetsFor(button) || [],event,selectedInlineTarget)) {
+   if (isCommandTreeObservation(button) || /^(?:assist|ass)(?:\s|$)/i.test(button.command)) {
+    controller.game.handleButtonClick({...button,command:button.command.replace(/%n(?:\|[^\s]+)?/g,'').replace(/\s+/g,' ').trim()},event);
+   } else if (button.setId === 'trait-communication') controller.communication.handleCommand(button.command.replace(/%n(?:\|[^\s]+)?/g,'').trim());
    else controller.game.handleButtonClick(button,event);
   }
  };
  const usesTargetChip = (button:CustomButton) => {
   if (controller.isHelpMode || controller.game.gameState !== 'playing' || controller.game.isSpectateMode
-   || !usesCommandTargetChip(button)
    || !canCommandAcceptTarget(button.command) || isCommandTreeTransfer(button) || isCommandTreeObservation(button)
    || /^(?:assist|ass|practice)(?:\s|$)/i.test(button.command.trim())
    || tiles.find(tile => tile.id === 'information')?.commands.some(entry => entry.command === button.command)) return false;
-  return Boolean(getDefaultCommandTarget(controller,tree.targetsFor(button) || [],button)
-   || (controller.vitals.target && /%n/.test(button.command) && button.setId !== 'trait-communication'));
+  const targets = tree.targetsFor(button) || [];
+  const selected = getDefaultCommandTarget(controller,targets,button,selectedInlineTarget);
+  return Boolean(selected || (usesCommandTargetChip(button) && (getDefaultCommandTarget(controller,targets,button)
+   || (controller.vitals.target && /%n/.test(button.command) && button.setId !== 'trait-communication'))));
  };
  const assignCommand = (tileId:string,command:CustomButton,slot:SwipeDirection | 'center' | 'extra') => {
   const button = tiles.find(tile => tile.id === tileId)?.button;
   if (!button) return;
+  if (slot === 'center' || slot === 'extra') clearLastAction(character, tileId);
   arrange(character,slot === 'extra' ? removeMobileTileBinding(button,command.command)
    : assignPinnedWheelCell(button,slot,command.command,command.actionType || 'command',command.setId));
   controller.game.triggerHaptic(20);
  };
- return {tiles,execute,assignCommand,previewCommand,usesTargetChip};
+ const rememberAction = (tileId:string,command:CustomButton) => {
+  if (controller.isHelpMode || !command.command.trim()) return;
+  const tile = tiles.find(entry => entry.id === tileId);
+  if (!tile?.commands.some(entry => entry.command === command.command)) return;
+  recordLastAction(character,tileId,command.command);
+ };
+ return {tiles,execute,assignCommand,rememberAction,previewCommand,usesTargetChip};
 };

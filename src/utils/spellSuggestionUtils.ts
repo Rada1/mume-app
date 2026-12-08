@@ -41,13 +41,18 @@ export const getCastSpellSuggestions = (
     limit = 10,
     recentSpells: string[] = []
 ): SpellSuggestion[] => {
-    const fragment = getCastSpellFragment(input);
+    const castFragment = getCastSpellFragment(input);
+    const trimmed = input.trim().toLowerCase();
+    const isBareSpell = castFragment === null;
+    const fragment = isBareSpell
+        ? (trimmed.length >= 2 && !/['"]/.test(trimmed) ? trimmed : null)
+        : castFragment;
     if (fragment === null) return [];
     const known = allSpells.filter(spell => (abilities[spell.toLowerCase()] || 0) > 0);
     const normalizedClass = characterClass.trim().toLowerCase();
     const fallback = normalizedClass === 'mage' ? MAGE_SPELLS : normalizedClass === 'cleric' ? CLERIC_SPELLS : [];
     const classMatches = fragment
-        ? fallback.filter(spell => spell.toLowerCase().startsWith(fragment))
+        ? (isBareSpell ? allSpells : fallback).filter(spell => spell.toLowerCase().startsWith(fragment))
         : [];
     const candidates = known.length > 0 ? [...known] : [...fallback];
     classMatches.forEach(spell => {
@@ -65,7 +70,12 @@ export const getCastSpellSuggestions = (
             return 0;
         })
         .slice(0, limit)
-        .map(spell => ({ key: spell.toLowerCase(), label: spell, value: spell, meta: 'spell' }));
+        .map(spell => ({
+            key: spell.toLowerCase(),
+            label: isBareSpell ? `cast '${spell.toLowerCase()}'` : spell,
+            value: spell,
+            meta: 'spell',
+        }));
 };
 
 export const replaceCastSpellArgument = (input: string, spell: string) => {

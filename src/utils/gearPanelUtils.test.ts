@@ -19,4 +19,9 @@ describe('gear panel rows', () => {
     it('does not render container headings as items', () => {
         expect(visibleContainerLine({ id: 'heading', text: 'In your pouch:', html: '', isHeader: true })).toBe(false);
     });
+
+    it('maps two-handed bow prefixes to the Wield slot', () => {
+        const line: DrawerLine = { id: 'bow', text: 'a fine yew bow', html: '', isItem: true, prefix: '<wielded two-handed>', context: 'bow' };
+        expect(toGearRow(line)).toMatchObject({ slot: '<wielded two-handed>', slotLabel: 'Wield', name: 'fine yew bow' });
+    });
 });

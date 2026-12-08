@@ -1,0 +1,2068 @@
+/** @file MobileTerminalDeck.css — Pure retro terminal styling for the 12-tile mobile deck, 8-way swipe compass, and zero-log-overlap picker. */
+
+/* --- Hide redundant mobile Equipment/Inventory/Group buttons & chips when Mobile Terminal Deck is active --- */
+:root .app-container.is-mobile .desktop-command-views-nav {
+    display: none !important;
+}
+:root .app-container.is-mobile .mobile-terminal-footer-bar {
+    display: none !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck #retro-character-footer .retro-footer-panel-triggers,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .retro-mobile-loot-chip,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .desktop-command-views-nav,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .obsidian-character-tabs,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-gear-controls,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-group-control,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .group-state-button,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .retro-status-actions-row .prompt-character-actions,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .retro-character-status .prompt-character-actions,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck #desktop-room-actions-slot {
+    display: none !important;
+}
+
+/* --- Keep Unified Strip visible above the mobile keyboard when adding a quick command --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) {
+    display: block !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .command-tree-branches {
+    top: auto !important;
+    bottom: 0 !important;
+    height: 40px !important;
+    grid-template-rows: 40px !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .command-tree-branches > :not(.mobile-terminal-top-rows) {
+    display: none !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .mobile-terminal-prediction-row { display: none; }
+
+/* --- Unified 36px Context / Quick / Bind Strip + Lower Deck + Quiet 24px Footer Bar --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: 78px minmax(0, 1fr) 24px !important;
+    bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
+    column-gap: 8px !important;
+    row-gap: 4px !important;
+    padding: 0 6px 4px !important;
+    box-sizing: border-box !important;
+}
+
+.mobile-terminal-footer-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    z-index: 8 !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    height: 24px;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    background: transparent;
+    pointer-events: auto !important;
+    font-family: var(--retro-mono, ui-monospace, monospace);
+}
+.mobile-terminal-footer-bar .prompt-character-actions {
+    width: 100%;
+    justify-content: space-around;
+    flex-wrap: nowrap;
+    gap: 2px;
+}
+.mobile-terminal-footer-bar .prompt-character-actions button {
+    border: 0 !important;
+    background: transparent !important;
+    color: #8b857b;
+    padding: 2px 4px;
+    font-size: 10.5px;
+    line-height: 1;
+}
+
+.mobile-terminal-footer-link {
+    flex: 1 1 0;
+    height: 100%;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #6b655c;
+    font: inherit;
+    font-size: 10.5px;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-terminal-footer-link.is-active,
+.mobile-terminal-footer-link:active {
+    color: #f5e6b3;
+    font-weight: 600;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) > .command-tree-branch,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) > .command-tree-movement-map-slot {
+    grid-row: 2 !important;
+}
+
+.mobile-terminal-strip {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    z-index: 8 !important;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 6px;
+    border-top: 1px solid var(--retro-palette-edge, #221f1a);
+    border-bottom: 1px solid var(--retro-palette-edge, #221f1a);
+    background: #100f0c;
+    pointer-events: auto !important;
+    font-family: var(--retro-mono, ui-monospace, monospace);
+    overflow: hidden;
+}
+.mobile-terminal-top-rows { grid-column: 1 / -1; grid-row: 1; z-index: 8; min-width: 0; display: flex; flex-direction: column; pointer-events: auto; }
+.mobile-terminal-top-rows .mobile-terminal-suggestions { flex: 0 0 40px; pointer-events: auto; }
+.mobile-terminal-top-rows .mobile-terminal-strip { flex: 0 0 36px; box-sizing: border-box; }
+
+/* --- Prediction cues --- */
+.prediction-animated { animation: prediction-arrive 360ms ease-out both; }
+.prediction-animated.is-leaving { pointer-events:none; animation: prediction-leave 240ms ease-in both; }
+@keyframes prediction-arrive { from { opacity:0; transform:translateY(5px); filter:brightness(1.5); } to { opacity:1; transform:translateY(0); filter:brightness(1); } }
+@keyframes prediction-leave { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .prediction-animated { animation-duration:1ms !important; } }
+
+.mobile-terminal-strip.is-entity,
+.mobile-terminal-strip.is-bind {
+    border-bottom-color: rgba(201, 168, 76, 0.7);
+    background: #14120e;
+}
+
+.mobile-terminal-strip-prefix {
+    flex: none;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 6px;
+    border-right: 1px solid var(--retro-palette-edge, #3a342a);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-mode-switch {
+    flex: none;
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid #26221c;
+    background: #0b0a09;
+    margin-right: 2px;
+}
+
+.mobile-terminal-mode-btn {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--retro-dim, #78716c);
+    font: inherit;
+    font-size: 10px;
+    line-height: 1.1;
+    padding: 4px 7px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mobile-terminal-mode-btn + .mobile-terminal-mode-btn {
+    border-left: 1px solid #221f1a !important;
+}
+
+.mobile-terminal-mode-btn.is-active {
+    background: #221c12 !important;
+    color: #f5e6b3;
+    font-weight: 600;
+}
+
+.mobile-terminal-strip-scroll {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.mobile-terminal-strip-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.mobile-terminal-quick-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid #24201a;
+    background: #0b0a09;
+}
+
+.mobile-terminal-quick-chip .mobile-terminal-strip-btn {
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.mobile-terminal-quick-del {
+    border: 0 !important;
+    border-left: 1px solid #1d1a16 !important;
+    background: transparent !important;
+    color: var(--retro-muted, #57534e);
+    font: inherit;
+    font-size: 10px;
+    padding: 0 4px;
+    cursor: pointer;
+}
+
+.mobile-terminal-strip-btn {
+    flex: none;
+    padding: 4px 7px;
+    border: 1px solid #24201a !important;
+    border-radius: 0 !important;
+    background: #0b0a09 !important;
+    color: var(--retro-text, #dcd6ca);
+    font: inherit;
+    font-size: 10.5px;
+    line-height: 1.1;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mobile-terminal-strip-btn:active {
+    border-color: var(--retro-accent, #c9a84c) !important;
+    background: #221c12 !important;
+}
+
+.mobile-terminal-strip-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 5px;
+    border-left: 1px solid var(--retro-palette-edge, #221f1a);
+}
+
+.mobile-terminal-strip-tool {
+    flex: none;
+    padding: 4px 6px;
+    border: 1px solid #26221c !important;
+    border-radius: 0 !important;
+    background: #0d0c0b !important;
+    color: var(--retro-dim, #78716c);
+    font: inherit;
+    font-size: 10px;
+    line-height: 1.1;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mobile-terminal-strip-tool.is-accent {
+    border-color: var(--retro-accent, #c9a84c) !important;
+    background: #221c12 !important;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-strip-hint {
+    font-size: 10px;
+    color: var(--retro-muted, #6b655c);
+    white-space: nowrap;
+}
+
+.mobile-terminal-strip-input {
+    flex: 1 1 0;
+    min-width: 60px;
+    padding: 3px 6px;
+    border: 1px solid #3a342a;
+    border-radius: 0;
+    background: #080807;
+    color: var(--retro-text, #dcd6ca);
+    font: inherit;
+    font-size: 11px;
+    outline: none;
+}
+
+.mobile-terminal-strip-input:focus {
+    border-color: var(--retro-accent, #c9a84c);
+}
+
+.mobile-terminal-tile.is-bind-selectable {
+    border-color: rgba(201, 168, 76, 0.45) !important;
+}
+
+/* --- 3x3 Swipe & Tap Binder inside Lower Deck --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-binder,
+.mobile-terminal-binder {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    z-index: 6 !important;
+    display: grid !important;
+    grid-template-columns: 52% 48%;
+    grid-template-rows: minmax(0, 1fr);
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: var(--retro-bg, #0b0a09) !important;
+    border: 1px solid var(--retro-frame, #26221c) !important;
+    border-radius: 0 !important;
+    pointer-events: auto !important;
+    font-family: var(--retro-mono, ui-monospace, monospace) !important;
+}
+
+.mobile-terminal-binder-compass {
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    gap: 5px;
+    border-right: 1px solid var(--retro-palette-edge, #221f1a);
+    min-width: 0;
+    min-height: 0;
+}
+
+.mobile-terminal-binder-hint {
+    flex: 0 0 auto;
+    font-size: 9px;
+    color: var(--retro-dim, #78716c);
+    text-align: center;
+}
+
+.mobile-terminal-binder-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.mobile-terminal-bind-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 0;
+    padding: 3px 2px;
+    border: 1px solid #221f1a !important;
+    border-radius: 0 !important;
+    background: #0d0c0b !important;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+.mobile-terminal-bind-cell.is-center {
+    border-color: #363026 !important;
+    background: #12100d !important;
+}
+
+.mobile-terminal-bind-cell.is-selected {
+    border-color: var(--retro-accent, #c9a84c) !important;
+    background: #221c12 !important;
+}
+
+.mobile-terminal-bind-dir {
+    font-size: 9px;
+    color: var(--retro-dim, #78716c);
+    line-height: 1;
+}
+
+.mobile-terminal-bind-cell.is-selected .mobile-terminal-bind-dir {
+    color: #f5e6b3;
+}
+
+.mobile-terminal-bind-cmd {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9.5px;
+    font-weight: 600;
+}
+
+.mobile-terminal-bind-cmd.is-empty {
+    color: var(--retro-muted, #57534e);
+    font-weight: 400;
+}
+
+.mobile-terminal-binder-list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* --- Keep held direction / Follow / Look target sheets on the LEFT column (never over the right map) --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch:is(.command-tree-held-command-targets, .command-tree-held-direction-actions) {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    z-index: 5 !important;
+    padding: 0 !important;
+    background: var(--retro-bg, #0a0908) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    pointer-events: auto !important;
+    font-family: var(--retro-mono, ui-monospace, monospace) !important;
+}
+
+/* Concise retro-terminal styling for held direction actions (North / Up / East / etc.) */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .held-direction-header {
+    padding: 6px 9px !important;
+    border-bottom: 1px solid var(--retro-palette-edge, #26221c) !important;
+    background: var(--retro-palette-panel, #12100d) !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .desktop-command-category-icon,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-intent-group-dot {
+    display: none !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .desktop-command-category-header-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #f5e6b3 !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-intent-group-header {
+    padding: 3px 9px 2px !important;
+    font-size: 8.5px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: #6b655c !important;
+    background: #0f0e0c !important;
+    border-bottom: 1px solid #181612 !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-section-commands {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 0 !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row {
+    min-height: 30px !important;
+    padding: 5px 9px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #161411 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    justify-content: flex-start !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row:active {
+    background: #221c12 !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row-label {
+    color: var(--retro-text, #dcd6ca) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+}
+
+/* --- Left-Pane Inline Entity Target Sheet (overlays left 50% grid, keeps Map live on right) --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-entity-sheet,
+.mobile-terminal-entity-sheet {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    z-index: 5 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: var(--retro-bg, #0a0908) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    pointer-events: auto !important;
+    font-family: var(--retro-mono, ui-monospace, monospace) !important;
+}
+
+.mobile-terminal-entity-hdr {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.45);
+    background: var(--retro-palette-panel, #13110e);
+}
+
+.mobile-terminal-entity-title {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mobile-terminal-entity-name {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.mobile-terminal-entity-kind {
+    font-size: 9px;
+    color: var(--retro-dim, #78716c);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 1px;
+}
+
+.mobile-terminal-entity-close {
+    flex: none;
+    border: 1px solid #2a251d !important;
+    border-radius: 0 !important;
+    background: #0d0c0b !important;
+    color: #f5e6b3;
+    font: inherit;
+    font-size: 11px;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.mobile-terminal-entity-list {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.mobile-terminal-entity-list.is-multitouch-scroll {
+    touch-action: none !important;
+    overscroll-behavior: contain;
+}
+
+/* --- Left-Pane Intent / Task Grid (for inv / eq / info / social) --- */
+.mobile-terminal-intent-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 4px;
+    padding: 4px;
+    overflow-y: auto;
+}
+
+.mobile-terminal-intent-grid.is-dense {
+    grid-auto-rows: minmax(42px, 1fr);
+}
+
+.mobile-terminal-intent-tile {
+    padding: 5px 6px !important;
+    gap: 3px !important;
+}
+
+.mobile-terminal-intent-tile .mobile-terminal-tile-label {
+    font-size: 12px;
+}
+
+.mobile-terminal-intent-tile .mobile-terminal-tile-cmd {
+    font-size: 9.5px;
+}
+
+/* --- Right-Pane 3x3 Observe Pad (overlays map while holding center Look) --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-observe-pad,
+.mobile-terminal-observe-pad {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    z-index: 6 !important;
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 4px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #080807 !important;
+    pointer-events: none !important;
+    font-family: var(--retro-mono, ui-monospace, monospace) !important;
+}
+
+.mobile-terminal-observe-grid {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+}
+
+.mobile-terminal-observe-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 1px solid #1f1c18;
+    background: #0d0c0b;
+    color: var(--retro-dim, #78716c);
+    font-size: 10.5px;
+    text-align: center;
+    pointer-events: auto;
+}
+
+.mobile-terminal-observe-cell strong {
+    font-weight: 600;
+}
+
+.mobile-terminal-observe-cell span {
+    font-size: 8.5px;
+    color: var(--retro-muted, #57534e);
+}
+
+.mobile-terminal-observe-cell.is-center {
+    border-color: #2e2922;
+    color: var(--retro-text, #dcd6ca);
+}
+
+.mobile-terminal-observe-cell.is-active {
+    border-color: rgba(201, 168, 76, 0.78);
+    background: #221c12;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-observe-cell.is-active span {
+    color: var(--retro-accent, #c9a84c);
+}
+
+.mobile-terminal-entity-row {
+    width: 100%;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 0 !important;
+    border-bottom: 1px solid #181612 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mobile-terminal-entity-row.is-selected,
+.mobile-terminal-entity-row:active {
+    background: #221c12 !important;
+}
+
+.mobile-terminal-entity-cmd {
+    font-size: 9.5px;
+    font-weight: 400;
+    color: var(--retro-muted, #57534e);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- Left Pure-Text Terminal Grid --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-grid-branch,
+.mobile-terminal-grid-branch {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    z-index: 1 !important;
+    display: flex !important;
+    flex-direction: column;
+    padding: 4px 4px 4px 0 !important;
+    background: var(--retro-bg, #080807) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.mobile-terminal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--retro-mono, ui-monospace, monospace);
+}
+
+.mobile-terminal-grid.is-suggested-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.mobile-terminal-grid.is-suggested-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.mobile-terminal-grid.is-suggested-9 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.mobile-terminal-grid.is-suggested-12 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+.mobile-terminal-suggestions {
+    display: flex;
+    flex: 0 0 42px;
+    gap: 6px;
+    padding: 3px 0;
+    box-sizing: border-box;
+    overflow-x: auto;
+    align-items: stretch;
+}
+
+.mobile-terminal-suggestion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex: 0 0 auto;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 999px !important;
+    font: inherit;
+    font-size: 10px;
+    padding: 2px 9px;
+    touch-action: pan-x;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.mobile-terminal-suggestion-label,
+.mobile-terminal-suggestion-command {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.1;
+}
+
+.mobile-terminal-suggestion-command {
+    color: var(--retro-dim, #78716c);
+    font-size: 9px;
+}
+
+.mobile-terminal-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 0;
+    padding: 3px 4px;
+    border: 1px solid var(--retro-palette-edge, #1f1c18) !important;
+    border-radius: 0 !important;
+    background: var(--retro-palette-panel, #0d0c0b) !important;
+    box-shadow: none !important;
+    text-align: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+}
+
+.mobile-terminal-tile.is-holding-center {
+    background: #14120e !important;
+    border-color: rgba(201, 168, 76, 0.45) !important;
+}
+
+/* When swiping in a direction, keep the tile surface calm — only light the active directional indicator */
+.mobile-terminal-tile.is-swiping {
+    background: var(--retro-palette-panel, #0d0c0b) !important;
+    border-color: var(--retro-palette-edge, #1f1c18) !important;
+}
+
+.mobile-terminal-tile.is-dim {
+    opacity: 0.4;
+}
+
+/* Flipped typography: bold colored label on top, quiet neutral command subtitle below */
+.mobile-terminal-tile-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.mobile-terminal-tile-cmd {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    line-height: 1.15;
+    color: var(--retro-dim, #78716c);
+}
+
+.mobile-terminal-grid.is-suggested .mobile-terminal-tile {
+    gap: 3px;
+    padding: 5px 6px;
+}
+
+.mobile-terminal-grid.is-suggested .mobile-terminal-tile-label {
+    font-size: 13px;
+}
+
+.mobile-terminal-grid.is-suggested .mobile-terminal-tile-cmd {
+    font-size: 10.5px;
+}
+
+.mobile-terminal-tile.is-swiping .mobile-terminal-tile-cmd {
+    color: #f5e6b3;
+    font-weight: 600;
+}
+
+/* --- Active swipe direction --- */
+.mobile-terminal-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--swipe-dot-color); box-shadow: 0 0 6px 2px var(--swipe-dot-color); pointer-events: none; }
+.mobile-terminal-dot.dot-up { top: 4px; left: 50%; transform: translateX(-50%); }
+.mobile-terminal-dot.dot-down { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.mobile-terminal-dot.dot-left { left: 4px; top: 50%; transform: translateY(-50%); }
+.mobile-terminal-dot.dot-right { right: 4px; top: 50%; transform: translateY(-50%); }
+.mobile-terminal-dot.dot-nw { top: 4px; left: 4px; }
+.mobile-terminal-dot.dot-ne { top: 4px; right: 4px; }
+.mobile-terminal-dot.dot-sw { bottom: 4px; left: 4px; }
+.mobile-terminal-dot.dot-se { bottom: 4px; right: 4px; }
+
+/* --- Subtle 8-way directional edge & corner ticks --- */
+.mobile-terminal-tick {
+    position: absolute;
+    background: rgba(201, 168, 76, 0.34);
+    pointer-events: none;
+}
+
+.mobile-terminal-tick.tick-up { top: 2px; left: 50%; transform: translateX(-50%); width: 10px; height: 1.5px; }
+.mobile-terminal-tick.tick-down { bottom: 2px; left: 50%; transform: translateX(-50%); width: 10px; height: 1.5px; }
+.mobile-terminal-tick.tick-left { left: 2px; top: 50%; transform: translateY(-50%); width: 1.5px; height: 10px; }
+.mobile-terminal-tick.tick-right { right: 2px; top: 50%; transform: translateY(-50%); width: 1.5px; height: 10px; }
+.mobile-terminal-tick.tick-nw { top: 2.5px; left: 2.5px; width: 3px; height: 3px; }
+.mobile-terminal-tick.tick-ne { top: 2.5px; right: 2.5px; width: 3px; height: 3px; }
+.mobile-terminal-tick.tick-sw { bottom: 2.5px; left: 2.5px; width: 3px; height: 3px; }
+.mobile-terminal-tick.tick-se { bottom: 2.5px; right: 2.5px; width: 3px; height: 3px; }
+
+.mobile-terminal-tile.is-swiping .mobile-terminal-tick { background: rgba(201, 168, 76, 0.16); }
+.mobile-terminal-tick.is-lit { background: #f5e6b3 !important; box-shadow: 0 0 6px rgba(245, 230, 179, 0.9); }
+.mobile-terminal-tick.tick-up.is-lit, .mobile-terminal-tick.tick-down.is-lit { width: 16px; height: 2.5px; }
+.mobile-terminal-tick.tick-left.is-lit, .mobile-terminal-tick.tick-right.is-lit { width: 2.5px; height: 16px; }
+.mobile-terminal-tick.tick-nw.is-lit, .mobile-terminal-tick.tick-ne.is-lit,
+.mobile-terminal-tick.tick-sw.is-lit, .mobile-terminal-tick.tick-se.is-lit { width: 5px; height: 5px; }
+
+/* --- Concept A: Quiet 8-way perimeter micro-abbrevs on Suggested tiles --- */
+.mobile-terminal-hint {
+    position: absolute;
+    font-size: 7.5px;
+    line-height: 1;
+    color: #4a453e;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.mobile-terminal-hint.hint-nw { top: 2.5px; left: 3px; }
+.mobile-terminal-hint.hint-up { top: 2.5px; left: 50%; transform: translateX(-50%); }
+.mobile-terminal-hint.hint-ne { top: 2.5px; right: 3px; }
+.mobile-terminal-hint.hint-sw { bottom: 2.5px; left: 3px; }
+.mobile-terminal-hint.hint-down { bottom: 2.5px; left: 50%; transform: translateX(-50%); }
+.mobile-terminal-hint.hint-se { bottom: 2.5px; right: 3px; }
+.mobile-terminal-hint.hint-left { left: -7px; top: 50%; transform: translateY(-50%) rotate(-90deg); width: 28px; text-align: center; }
+.mobile-terminal-hint.hint-right { right: -7px; top: 50%; transform: translateY(-50%) rotate(90deg); width: 28px; text-align: center; }
+
+.mobile-terminal-tile.is-swiping .mobile-terminal-hint { color: #36322d; }
+.mobile-terminal-hint.is-lit { color: #f5e6b3 !important; font-weight: 700; }
+
+/* --- Right-Pane Live Two-Handed Target List (overlays the map without unmounting it) --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-targets-branch,
+.mobile-terminal-targets-branch {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    z-index: 5 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: var(--retro-bg, #0a0908) !important;
+    border: 0 !important;
+    border-left: 1px solid var(--retro-palette-edge, #24201b) !important;
+    border-radius: 0 !important;
+    pointer-events: auto !important;
+    font-family: var(--retro-mono, ui-monospace, monospace) !important;
+}
+
+.mobile-terminal-targets-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--retro-palette-edge, #24201b);
+    background: var(--retro-palette-panel, #13110e);
+    font-size: 10.5px;
+    font-weight: 600;
+}
+
+.mobile-terminal-targets-cmd {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-terminal-targets-header small {
+    flex: none;
+    color: var(--retro-muted, #6b655c);
+    font-weight: 400;
+    font-size: 9.5px;
+}
+
+.mobile-terminal-targets-list {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: none;
+}
+
+/* --- Full-Deck Zero-Log-Overlap Two-Column Terminal Picker (overlays the map without resizing/unmounting it) --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-picker),
+.command-tree-branches:has(.mobile-terminal-picker) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: 76px minmax(0, 1fr) !important;
+    padding: 0 4px !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-picker) > .command-tree-movement-map-slot,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-targets-branch) > .command-tree-movement-map-slot,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-binder) > .command-tree-movement-map-slot {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-picker,
+.mobile-terminal-picker {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    z-index: 6 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid var(--retro-frame, #26221c) !important;
+    border-radius: 0 !important;
+    pointer-events: auto !important;
+    background: var(--retro-bg, #0b0a09) !important;
+    color: var(--retro-text, #dcd6ca) !important;
+    font-family: var(--retro-mono, ui-monospace, monospace) !important;
+}
+
+/* Use JS multi-touch drag-scroll so a second finger can scroll Targets even while finger #1 holds a left tile */
+.mobile-terminal-picker .mobile-terminal-col-body {
+    touch-action: none !important;
+}
+
+.mobile-terminal-picker * {
+    pointer-events: auto;
+}
+
+.mobile-terminal-picker-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--retro-palette-edge, #26221c);
+    background: var(--retro-palette-panel, #12100d);
+    font-size: 11px;
+}
+
+.mobile-terminal-picker-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.mobile-terminal-picker-title-wrap strong {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.mobile-terminal-picker-status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--retro-dim, #78716c);
+    font-size: 10px;
+}
+
+.mobile-terminal-back-btn,
+.mobile-terminal-reset-btn {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 2px;
+    font: inherit;
+    cursor: pointer;
+    flex: none;
+}
+
+.mobile-terminal-back-btn { color: var(--retro-accent, #c9a84c); }
+.mobile-terminal-back-btn.is-hovered { background: #272013 !important; color: #f5e6b3; }
+.mobile-terminal-reset-btn { color: var(--retro-dim, #78716c); font-size: 10px; }
+
+.mobile-terminal-group-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--retro-palette-edge, #1d1a16);
+    background: var(--retro-palette-panel, #0e0d0b);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.mobile-terminal-group-tab {
+    flex: none;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--retro-dim, #78716c);
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.mobile-terminal-group-tab.is-active {
+    border-color: rgba(201, 168, 76, 0.7);
+    background: #241e13;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-tab-sep {
+    flex: none;
+    width: 1px;
+    height: 12px;
+    background: #2e2922;
+    margin: 0 2px;
+}
+
+.mobile-terminal-row-right {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.mobile-terminal-class-tag {
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    color: var(--retro-dim, #78716c);
+    opacity: 0.75;
+}
+
+.mobile-terminal-picker-cols {
+    display: grid;
+    grid-template-columns: 42% 58%;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.mobile-terminal-picker-cols-clean {
+    grid-template-columns: 36% 64%;
+}
+
+/* --- Single Focal Category Bar for Decluttered Picker --- */
+.mobile-terminal-focal-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--retro-palette-edge, #26221c);
+    background: var(--retro-palette-panel, #12100d);
+}
+
+.mobile-terminal-focal-tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.mobile-terminal-focal-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.mobile-terminal-focal-tab {
+    flex: none;
+    padding: 4px 8px;
+    border: 1px solid transparent !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #9e978c;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mobile-terminal-focal-tab.is-active {
+    border-color: rgba(201, 168, 76, 0.72) !important;
+    background: #221c12 !important;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-focal-title {
+    flex: 1 1 0;
+    padding-left: 4px;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.mobile-terminal-focal-close {
+    flex: none;
+    border: 0 !important;
+    border-left: 1px solid #221f1a !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--retro-dim, #78716c);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    padding: 3px 7px;
+    cursor: pointer;
+}
+
+.mobile-terminal-focal-close.is-hovered,
+.mobile-terminal-focal-close:active {
+    color: #f5e6b3;
+}
+
+.mobile-terminal-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.mobile-terminal-col-actions {
+    border-right: 1px solid var(--retro-palette-edge, #221f1a);
+}
+
+.mobile-terminal-col-hdr {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--retro-muted, #6b655c);
+    border-bottom: 1px solid var(--retro-palette-edge, #1a1814);
+    background: var(--retro-palette-panel, #0e0d0b);
+}
+
+.mobile-terminal-col-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+.mobile-terminal-section-hdr {
+    padding: 2px 8px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #8e7d5b;
+    background: var(--retro-palette-panel, #12100d);
+    border-bottom: 1px solid var(--retro-palette-edge, #1a1814);
+}
+
+.mobile-terminal-section-hdr.is-shop { color: #b79b52; }
+.mobile-terminal-section-hdr.is-inv { color: #5aa3c4; }
+
+/* --- Pure Retro Terminal Shop Picker --- */
+.mobile-terminal-shop-hdr-tools {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mobile-terminal-shop-cols {
+    grid-template-columns: 32% 68% !important;
+}
+
+.mobile-terminal-shop-picker .mobile-terminal-col-body {
+    touch-action: pan-y !important;
+}
+
+.mobile-terminal-shop-right-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.mobile-terminal-shop-right-hdr.is-shop { color: #b79b52; }
+.mobile-terminal-shop-right-hdr.is-inv { color: #67b4d8; }
+
+.mobile-terminal-shop-search {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-text, #dcd6ca);
+    font: inherit;
+    font-size: 10px;
+    text-transform: none;
+    letter-spacing: 0;
+    outline: none;
+    padding: 0 0 0 6px;
+}
+
+.mobile-terminal-shop-search::placeholder {
+    color: var(--retro-muted, #57534e);
+}
+
+.mobile-terminal-shop-compare {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #17140e;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.35);
+    color: #f5e6b3;
+    font-size: 10px;
+}
+
+.mobile-terminal-shop-compare button {
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-dim, #78716c);
+    font: inherit;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+.mobile-terminal-shop-left {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    flex: 1 1 0;
+}
+
+.mobile-terminal-shop-num {
+    flex: none;
+    min-width: 18px;
+    font-size: 9.5px;
+    color: var(--retro-muted, #57534e);
+}
+
+.mobile-terminal-shop-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-terminal-shop-meta {
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 10px;
+}
+
+.mobile-terminal-shop-qty {
+    color: var(--retro-dim, #78716c);
+    font-size: 9.5px;
+}
+
+.mobile-terminal-shop-price .shop-coin-g { color: #eab308; font-weight: 600; }
+.mobile-terminal-shop-price .shop-coin-s { color: #cbd5e1; font-weight: 600; }
+.mobile-terminal-shop-price .shop-coin-c { color: #d97706; font-weight: 600; }
+
+/* --- Pure Retro Terminal Practice Picker --- */
+.mobile-terminal-practice-cols {
+    grid-template-columns: 38% 62% !important;
+}
+
+.mobile-terminal-practice-picker .mobile-terminal-col-body {
+    touch-action: pan-y !important;
+}
+
+.mobile-terminal-practice-detail {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px 8px;
+    gap: 6px;
+}
+
+.mobile-terminal-practice-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.mobile-terminal-practice-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f5e6b3;
+    line-height: 1.25;
+}
+
+.mobile-terminal-practice-meta {
+    font-size: 10px;
+    color: var(--retro-dim, #78716c);
+    line-height: 1.35;
+}
+
+.mobile-terminal-practice-advice {
+    font-size: 9.5px;
+    color: #a8a29e;
+    line-height: 1.35;
+    padding-top: 3px;
+    border-top: 1px solid #1a1814;
+}
+
+.mobile-terminal-practice-actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mobile-terminal-practice-btn {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #2a251d !important;
+    border-radius: 0 !important;
+    background: var(--retro-palette-panel, #0d0c0b) !important;
+    color: var(--retro-text, #dcd6ca);
+    font: inherit;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mobile-terminal-practice-btn.is-primary {
+    border-color: rgba(201, 168, 76, 0.7) !important;
+    background: #221c12 !important;
+    color: #f5e6b3;
+    font-weight: 600;
+}
+
+.mobile-terminal-practice-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.mobile-terminal-practice-btn small {
+    font-size: 9.5px;
+    color: var(--retro-dim, #78716c);
+    font-weight: 400;
+}
+
+.mobile-terminal-practice-btn.is-primary small {
+    color: var(--retro-accent, #c9a84c);
+}
+
+.mobile-terminal-know-hi { color: #44ff70; font-weight: 600; }
+.mobile-terminal-know-mid { color: #eab308; font-weight: 600; }
+.mobile-terminal-know-low { color: #a8a29e; }
+.mobile-terminal-know-none { color: var(--retro-muted, #57534e); }
+
+/* --- Embedded Chat History inside MobileTerminalDeckPicker --- */
+.mobile-terminal-chat-history {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    touch-action: pan-y !important;
+    font-size: 11px;
+}
+
+.mobile-terminal-chat-history .chat-filter-row {
+    display: none !important;
+}
+
+.mobile-terminal-chat-history .chat-window-content,
+.mobile-terminal-chat-history .chat-messages-list,
+.mobile-terminal-chat-history .chat-transcript-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y !important;
+    padding: 4px 6px;
+}
+
+.mobile-terminal-chat-history .chat-window-entry {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    column-gap: 6px;
+    margin: 0 !important;
+    padding: 3px 0 !important;
+    border-bottom: 1px solid #171512;
+    text-align: left;
+    line-height: 1.35;
+}
+
+.mobile-terminal-chat-history .chat-window-time {
+    position: static !important;
+    flex: 0 0 auto;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10px !important;
+    color: #5c564e !important;
+}
+
+.mobile-terminal-chat-history .comm-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    text-align: left;
+}
+
+.mobile-terminal-chat-history .comm-message-highlight {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+.mobile-terminal-row {
+    width: 100%;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 0 !important;
+    border-bottom: 1px solid #171512 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--retro-text, #dcd6ca);
+    font: inherit;
+    font-size: 11.5px;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mobile-terminal-row.is-selected,
+.mobile-terminal-row.is-fired {
+    background: #221c12 !important;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-row.is-disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+
+.mobile-terminal-row-main {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-terminal-row-glyph {
+    flex: none;
+    font-size: 10px;
+    color: var(--retro-accent, #c9a84c);
+}
+
+.mobile-terminal-row-meta,
+.mobile-terminal-cond {
+    flex: none;
+    font-size: 9.5px;
+    color: var(--retro-muted, #6b655c);
+}
+
+.mobile-terminal-row-equip {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.mobile-terminal-slot {
+    flex: none;
+    font-size: 9.5px;
+    color: var(--retro-dim, #78716c);
+}
+
+.mobile-terminal-item-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--retro-text, #eae6dc);
+}
+
+.mobile-terminal-item-name.is-inv {
+    color: #a8a29e;
+}
+
+.mobile-terminal-empty {
+    margin: 0;
+    padding: 10px 8px;
+    font-size: 11px;
+    color: var(--retro-muted, #57534e);
+}
+
+/* --- 2-Argument Staged Target Picker --- */
+.mobile-terminal-staged {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.mobile-terminal-stage-slots {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--retro-palette-edge, #221f1a);
+    background: var(--retro-palette-panel, #11100d);
+    min-width: 0;
+}
+
+.mobile-terminal-slot-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3px 5px;
+    border: 1px solid #26221c !important;
+    border-radius: 0 !important;
+    background: #0d0c0b !important;
+    color: var(--retro-dim, #78716c);
+    font: inherit;
+    font-size: 9.5px;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.mobile-terminal-slot-btn.is-active {
+    border-color: var(--retro-accent, #c9a84c) !important;
+    background: #221c12 !important;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-slot-btn.is-filled {
+    border-color: #3d3527 !important;
+    color: var(--retro-text, #dcd6ca);
+}
+
+.mobile-terminal-slot-btn.is-pinned {
+    border-color: rgba(201, 168, 76, 0.7) !important;
+    background: #1a160e !important;
+    color: #f5e6b3;
+}
+
+.mobile-terminal-slot-prep {
+    flex: none;
+    font-size: 9px;
+    color: var(--retro-muted, #57534e);
+}
+
+.mobile-terminal-stage-footer {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 7px;
+    border-top: 1px solid #1c1915;
+    background: var(--retro-palette-panel, #0e0d0b);
+    font-size: 9.5px;
+    color: var(--retro-dim, #78716c);
+}
+
+.mobile-terminal-stage-pin {
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--retro-accent, #c9a84c);
+    font: inherit;
+    font-size: 9.5px;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* --- Mobile D-pad with an opaque panel and ghost-typography controls --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .ascii-frame,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell svg,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell::before,
+:root .app-container.obsidian-mode.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-v2 .movement-pad-menu .movement-pad-cell::before {
+    display: none !important;
+    content: none !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu {
+    background: transparent !important;
+    border: 0 !important;
+    gap: 4px !important;
+    padding: 0 !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px !important;
+    opacity: 1 !important;
+    font-family: var(--retro-mono, ui-monospace, monospace) !important;
+    text-shadow: 0 0 6px #000, 0 0 10px #000, 0 1px 2px #000 !important;
+}
+
+/* Replace full direction words with crisp monospace short tokens; keep Follow and Flee full */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-label {
+    font-size: 0 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.04em;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-label::after {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n .movement-pad-label::after { content: 'N'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s .movement-pad-label::after { content: 'S'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e .movement-pad-label::after { content: 'E'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w .movement-pad-label::after { content: 'W'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u .movement-pad-label::after { content: 'U'; font-size: 13px; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d .movement-pad-label::after { content: 'D'; font-size: 13px; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-follow .movement-pad-label::after { content: 'Follow'; font-size: 13px; font-weight: 700; color: #38bdf8; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-flee .movement-pad-label::after { content: 'Flee'; font-size: 13px; font-weight: 700; color: rgba(248, 113, 113, 0.85); }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look { grid-area: 2 / 2; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::before { content: 'View'; display: block; font-size: 13px; line-height: 1.15; font-weight: 700; letter-spacing: 0.01em; color: #dcd6ca; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::after { content: 'look'; font-size: 10.5px; line-height: 1.15; font-weight: 400; color: var(--retro-dim, #78716c); }
+
+/* Show the command being swiped in the original D-pad cell. */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label {
+    display: block !important; font: 700 13px/1.15 var(--retro-mono, monospace) !important;
+    color: var(--retro-text, #e6e2d8) !important; text-transform: capitalize;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label::before,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label::after { content: none !important; }
+
+/* Closed doors get orange [brackets]; open doors get orange (parentheses) */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n.is-closed-door .movement-pad-label::after { content: '[N]'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s.is-closed-door .movement-pad-label::after { content: '[S]'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e.is-closed-door .movement-pad-label::after { content: '[E]'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w.is-closed-door .movement-pad-label::after { content: '[W]'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u.is-closed-door .movement-pad-label::after { content: '[U]'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d.is-closed-door .movement-pad-label::after { content: '[D]'; }
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n.is-open-door .movement-pad-label::after { content: '(N)'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s.is-open-door .movement-pad-label::after { content: '(S)'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e.is-open-door .movement-pad-label::after { content: '(E)'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w.is-open-door .movement-pad-label::after { content: '(W)'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u.is-open-door .movement-pad-label::after { content: '(U)'; }
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d.is-open-door .movement-pad-label::after { content: '(D)'; }
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-valid-exit .movement-pad-label::after {
+    color: #44ff70;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(.is-closed-door, .is-open-door) .movement-pad-label::after {
+    color: #f97316;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-no-exit .movement-pad-label::after {
+    color: #9ca3af;
+    font-weight: 500;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held):not(:disabled) {
+    border-color: rgba(201, 168, 76, 0.65) !important;
+    background: rgba(34, 28, 18, 0.55) !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held):not(:disabled) .movement-pad-label::after {
+    color: #f5e6b3 !important;
+}
+
+/* --- Minimap interaction toggle, aligned below the map within the existing footer --- */
+.mobile-terminal-footer-link.mobile-terminal-map-toggle {
+    flex: 0 0 54px;
+    border-left: 1px solid var(--retro-palette-edge, #26221c) !important;
+    color: var(--retro-dim, #78716c);
+}
+.mobile-terminal-footer-link.mobile-terminal-map-toggle.is-active {
+    color: #f5e6b3;
+    background: #221c12 !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-movement-map-slot.is-map-interactive[data-map-visible="true"] .mobile-mapper-touch-surface {
+    pointer-events: auto !important;
+    touch-action: none !important;
+}
+
+/* Keep the movement branch mounted: minimap layout and visibility depend on it. */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch.is-map-control-hidden,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch.is-map-control-hidden * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* The compact map normally suppresses overlays, but Map mode needs the search route action. */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-movement-map-slot.is-map-interactive[data-map-visible="true"] .mapper-container > .map-go-there-popup {
+    display: flex !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    inset: auto 4px 4px 4px;
+    transform: none;
+    min-width: 0;
+    max-width: calc(100% - 8px);
+}
+
+/* Shared loot workspace embedded in the Scavenge target lane. */
+.scavenge-loot-slot { display: flex; flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
+:root .app-container .scavenge-loot-slot > .room-loot-panel.is-scavenge-embedded,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .scavenge-loot-slot > .room-loot-panel.retro-loot-panel.is-scavenge-embedded {
+    display: flex; flex-direction: column; width: 100% !important; height: 100%; max-width: none !important;
+    min-height: 0; max-height: none !important; border: 0 !important; box-shadow: none !important;
+    padding: 0 !important; gap: 0; font-size: 12px !important; background: transparent !important; overflow: hidden;
+}
+.scavenge-loot-slot .room-loot-panel-header, .scavenge-loot-slot .retro-loot-dest, .scavenge-loot-slot .retro-loot-footer { flex: 0 0 auto; }
+.scavenge-loot-slot .room-loot-list { flex: 1 1 0; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.scavenge-loot-slot .retro-loot-mount-select { max-width: 100%; min-width: 0; }
+.scavenge-loot-slot .retro-loot-item-label { white-space: normal !important; overflow-wrap: anywhere; }
+.scavenge-loot-status { flex: 0 0 auto; padding: 4px 8px; color: #d4af37; font-size: 10px; overflow-wrap: anywhere; }
+
+/* --- Spell and skill filter colors --- */
+.mobile-terminal-focal-tab[style*="--ability-color"] { color: var(--ability-color); }
+.mobile-terminal-focal-tab.is-active[style*="--ability-color"] { border-color: var(--ability-color) !important; color: var(--ability-color); }
+.mobile-terminal-row[style*="--ability-color"] .mobile-terminal-row-main { color: var(--ability-color); }
+
+/* --- One horizontally scrollable row for spell and skill filters --- */
+.mobile-terminal-focal-tabs.has-ability-rows {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    touch-action: pan-x;
+}
+.mobile-terminal-focal-tabs.has-ability-rows .mobile-terminal-focal-tab {
+    flex: 0 0 auto;
+    padding: 3px 6px;
+}
+
+/* --- Colored borders and labels for ability filters --- */
+.mobile-terminal-picker .mobile-terminal-focal-tab[data-ability-filter] {
+    color: var(--ability-color) !important;
+    background: transparent !important;
+    border-color: var(--retro-palette-border, #334653) !important;
+    text-align: center;
+}
+.mobile-terminal-picker .mobile-terminal-focal-tab[data-ability-filter].is-active {
+    background: color-mix(in srgb, var(--ability-color) 20%, var(--retro-palette-panel, #12100d)) !important;
+    border-color: var(--ability-color) !important;
+    box-shadow: inset 0 0 0 1px var(--ability-color);
+}
+
+/* --- Direction colors follow the assigned command --- */
+.mobile-terminal-hint.is-lit[style*="--swipe-color"] { color: var(--swipe-color) !important; opacity: 1; }
+.mobile-terminal-tick.is-lit[style*="--swipe-color"] { background: var(--swipe-color) !important; }
+
+/* --- Tile-styled movement grid matching the left 3x3 tactical tiles --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.kb-open) :is(.mobile-command-column, .command-dock-shell-mobile, .command-tree-mobile-readability-popup, .command-tree-mobile-readability-popup .command-tree-branches, .mobile-terminal-grid-branch) {
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .command-tree-movement-map-slot),
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel),
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) :is(.drawer-content, .mapper-container) {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch {
+    background: var(--retro-bg, #080807) !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck :is(.command-dock-shell-mobile .command-dock-controls, #command-dock-controls, .command-dock-shell-mobile .command-dock-summary, #command-dock-summary) {
+    border-top: 0 !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .is-movement-branch .movement-pad-menu)::before,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .is-movement-branch .movement-pad-menu)::after {
+    content: none !important;
+    display: none !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch:not(.is-map-control-hidden) .movement-pad-menu {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    gap: 4px !important;
+    padding: 0 !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-terminal-grid .mobile-terminal-tile {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .mobile-terminal-grid .mobile-terminal-tile,
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell {
+    box-sizing: border-box;
+    border: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.16)) !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch:not(.is-map-control-hidden) .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held, :focus-visible) {
+    background: color-mix(in srgb, var(--retro-accent, #86c5d6) 28%, transparent) !important;
+}
+/* Ability commands are loaded on the first tap after login. */
+.mobile-terminal-tile.is-awaiting-sync .mobile-terminal-tile-label,
+.mobile-terminal-tile.is-awaiting-sync .mobile-terminal-tile-cmd { color: #777 !important; }
+.mobile-terminal-tile.is-awaiting-sync .mobile-terminal-tile-cmd { font-style: italic; }
+/* Shop actions use the same gold as other shop commands. */
+.mobile-gear-popover.is-shop-action-popover .mobile-gear-popover-actions .mobile-terminal-row { color: #eab308; }
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck :is(.is-movement-branch, .mobile-terminal-deck, .command-tree-mobile-readability-popup, .command-tree-mobile-readability-popup .command-tree-branches, .mobile-terminal-footer-bar) {
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck :is(.movement-pad-menu, .command-tree-movement-pad, .command-tree-movement-pad-wrap, .mobile-terminal-deck-grid) {
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+}
+
+/* --- Reclaim quick row: divider under prediction row + floating bottom-right log quick stack --- */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape):not(.kb-open) .command-tree-mobile-readability-popup .command-tree-branches {
+    grid-template-rows: 0 minmax(0, 1fr) 40px !important;
+    border-top: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12)) !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .mobile-terminal-top-rows {
+    position: relative;
+    height: 40px !important;
+    min-height: 40px !important;
+    justify-content: center;
+    border-bottom: 0 !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape):not(.kb-open) .mobile-terminal-top-rows {
+    grid-row: 3 !important;
+    border-top: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12)) !important;
+}
+.mobile-terminal-edit-corner {
+    position: static;
+    right: auto;
+    top: auto;
+    transform: none;
+    z-index: auto;
+    font-size: 11px !important;
+    padding: 2px 6px !important;
+    opacity: 0.72;
+}
+.mobile-terminal-strip.is-log-floating {
+    position: absolute !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    left: auto !important;
+    top: auto !important;
+    z-index: 60 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 5px !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    pointer-events: none !important;
+}
+.mobile-terminal-strip.is-log-floating .mobile-terminal-strip-tools {
+    pointer-events: auto !important;
+    border: 0 !important;
+    padding: 0 !important;
+}
+.mobile-terminal-strip.is-log-floating :is(.mobile-terminal-quick-list, .mobile-terminal-strip-scroll) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 4px !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+}
+
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-main-branch {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+}
+
+/* --- Match desktop [Label] / [+] retro quick-button look on mobile --- */
+.mobile-terminal-strip.is-log-floating .mobile-terminal-quick-chip {
+    background: rgba(8, 8, 10, 0.72) !important;
+    border: 0 !important;
+    padding: 2px 4px !important;
+    border-radius: 2px !important;
+}
+.mobile-terminal-strip.is-log-floating .mobile-terminal-quick-btn {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 2px !important;
+    font: 12px/1.2 var(--font-mono, ui-monospace, monospace) !important;
+    color: var(--retro-text, #dcd6ca) !important;
+}
+.mobile-terminal-strip.is-log-floating .mobile-terminal-quick-btn::before {
+    content: '[';
+    color: rgba(255, 255, 255, 0.35);
+}
+.mobile-terminal-strip.is-log-floating .mobile-terminal-quick-btn::after {
+    content: ']';
+    color: rgba(255, 255, 255, 0.35);
+}
+.mobile-terminal-strip.is-log-floating .mobile-terminal-strip-tool {
+    border: 0 !important;
+    background: rgba(8, 8, 10, 0.72) !important;
+    color: var(--retro-dim, #8c8479) !important;
+    padding: 2px 5px !important;
+    font: 12px/1.2 var(--font-mono, ui-monospace, monospace) !important;
+}
+.mobile-terminal-strip.is-log-floating .mobile-terminal-strip-tool::before {
+    content: '[';
+    color: rgba(255, 255, 255, 0.3);
+}
+.mobile-terminal-strip.is-log-floating .mobile-terminal-strip-tool::after {
+    content: ']';
+    color: rgba(255, 255, 255, 0.3);
+}
+/* --- Permanent mount and independently scrolling predictions --- */
+.mobile-terminal-prediction-row { overflow: hidden; }
+.mobile-terminal-pinned-mount { flex: none; display: flex; min-width: 0; }
+.mobile-terminal-pinned-mount > .mobile-terminal-suggestion { height: 100%; box-sizing: border-box; }
+.mobile-terminal-prediction-scroll { display: flex; flex: 1 1 auto; min-width: 0; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; }
+:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-top-rows .mobile-terminal-prediction-row { display:flex !important; overflow:hidden; pointer-events:auto; }
+:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > .mobile-terminal-pinned-mount { width:auto; flex:none; }
+
+/* A held prediction opens a full-height portrait picker above the character status card. */
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) {
+    top: var(--mobile-prediction-picker-top, var(--mobile-readability-menu-top, calc(50dvh + clamp(72px, 11dvh, 96px)))) !important;
+    z-index: 2147483002 !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) > .mobile-terminal-picker.is-prediction-picker {
+    grid-row: 1 / -1 !important;
+}
+:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) > .mobile-terminal-top-rows {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > .mobile-terminal-prediction-scroll { width:auto; flex:1 1 auto; min-width:0; overflow-x:auto; }
+.mobile-terminal-suggestion.is-permanent-mount { touch-action: none; }
+.mobile-terminal-suggestion.is-permanent-mount { position: relative; }
+
+/* --- Inline target commands replace the prediction row --- */
+.mobile-inline-prediction-actions, .mobile-inline-prediction-actions .mobile-quick-target, .mobile-inline-prediction-actions .mobile-quick-target-actions { display: flex !important; flex-direction: row !important; align-items: center !important; flex-wrap: nowrap !important; width: max-content !important; min-width: 0; gap: 8px; }
+.mobile-inline-prediction-actions button { flex: none; white-space: nowrap; }
+.mobile-inline-prediction-actions .mobile-quick-target-actions button { min-height: 36px; }
+
+/* --- Mount and contextual prediction pills --- */
+:root .app-container.is-mobile .mobile-terminal-prediction-row button.mobile-terminal-suggestion {
+    border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
+    border-radius: 999px !important;
+    box-sizing: border-box;
+}

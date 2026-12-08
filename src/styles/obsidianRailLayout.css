@@ -1,0 +1,257 @@
+/** @file obsidianRailLayout.css — Circular RPG Orb HUD & Compass Rose for desktop Obsidian Focus Mode. */
+
+/* --- Left rail height & clean dock framing --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) {
+    --desktop-command-category-height: 178px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):has(.command-tree-desktop-category-actions > .command-tree-row:nth-child(13)) {
+    --desktop-command-category-height: 214px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-dock-action-bar {
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 10px;
+    border-top: 0;
+    background: transparent;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):has(.command-dock-shell:not(.command-dock-shell-mobile)) .left-drawer-stack {
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):has(.command-dock-shell:not(.command-dock-shell-mobile) .command-tree-dock-action-bar :is(.command-tree-desktop-category-actions, .desktop-movement-pad-slot:not([hidden]):not(:empty))) .left-drawer-stack {
+    bottom: calc(var(--desktop-command-category-height, 158px) + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell:not(.command-dock-shell-mobile) .command-dock-actions:not(:has(.command-tree-desktop-category-actions, .desktop-movement-pad-slot:not([hidden]):not(:empty))) {
+    pointer-events: none !important;
+}
+
+/* --- Circular HUD Orbs: 5 tightly grouped class orbs on row 1 + 7 world orbs on row 2 --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions {
+    display: grid !important;
+    flex: 1 1 0;
+    grid-template-columns: repeat(7, minmax(0, 52px));
+    grid-template-rows: auto auto;
+    gap: 10px 6px;
+    align-content: center;
+    justify-content: start;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    background: transparent !important;
+}
+
+/* Base orb wrapper button (transparent hit area holding the circular orb + label) */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 2px 0;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: center;
+    text-transform: none;
+    overflow: visible;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[data-category-tier="class"] {
+    grid-row: 1;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[data-category-tier="utility"] {
+    grid-row: 2;
+    padding-top: 2px;
+    border-top: 0 !important;
+}
+
+/* Tactile circular obsidian orb built directly on the icon element */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row .desktop-command-category-icon {
+    display: block;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border-radius: 999px;
+    color: var(--command-action-color, #b4b4be);
+    background: radial-gradient(circle at 50% 24%, #22222b 0%, #14141a 78%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    opacity: 1;
+    transition: transform 0.14s ease, color 0.14s ease, border-color 0.16s ease, box-shadow 0.18s ease, background 0.16s ease, opacity 0.14s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row:is(:hover, :focus-visible) .desktop-command-category-icon {
+    transform: translateY(-2px);
+    opacity: 1;
+    color: var(--command-action-color, #f4f4f5);
+    background: radial-gradient(circle at 50% 24%, #252530 0%, #16161c 76%);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.6),
+        0 0 14px -4px rgba(255, 255, 255, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[aria-pressed="true"] .desktop-command-category-icon {
+    opacity: 1;
+    color: #fef3c7;
+    border-color: rgba(240, 201, 102, 0.6);
+    background: radial-gradient(circle at 50% 24%, #252b34 0%, #151922 80%);
+    box-shadow:
+        0 0 18px -4px rgba(212, 162, 52, 0.48),
+        inset 0 1px 0 rgba(240, 201, 102, 0.28);
+}
+
+/* Crisp 1-word label beneath each orb */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row .desktop-command-category-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[data-has-action="true"] .desktop-command-category-name,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[data-has-action="false"] .desktop-command-category-action {
+    display: none;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row .desktop-command-category-name,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row .desktop-command-category-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: auto;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #b8b8c2 !important;
+    font-size: 10px;
+    line-height: 12px;
+    font-weight: 500;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row .desktop-command-category-action .mobile-command-action-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row[data-has-action="true"] .desktop-command-category-action::after {
+    content: '▾';
+    flex: none;
+    font-size: 10px;
+    line-height: 1;
+    color: #8b8b96;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row:is(:hover, :focus-visible, [aria-pressed="true"]) .desktop-command-category-action::after {
+    color: #f0c966;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row:is(:hover, :focus-visible, [aria-pressed="true"]) :is(.desktop-command-category-name, .desktop-command-category-action) {
+    color: #f4f4f5 !important;
+}
+
+/* --- Matching rounded compass pad beside the orbs (zero corner clipping) --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .desktop-movement-pad-slot {
+    position: static;
+    flex: 0 1 164px;
+    width: min(164px, 38%);
+    min-width: 112px;
+    max-width: 164px;
+    aspect-ratio: 1;
+    height: auto;
+    max-height: 164px;
+    align-self: center;
+    padding: 7px;
+    border-radius: 30px;
+    background: radial-gradient(circle at 50% 30%, #1e1e26 0%, #141419 80%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu {
+    gap: 4px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell {
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px;
+    gap: 2px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell svg {
+    width: 15px;
+    height: 15px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell:is(:hover, :focus-visible):not(:disabled) {
+    background: rgba(212, 162, 52, 0.14) !important;
+    border-color: rgba(240, 201, 102, 0.48) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-label {
+    font-size: 9.5px;
+    line-height: 11px;
+}
+
+/* --- Right side: slim 2-row character footer --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-dock-summary {
+    padding: 0 8px;
+    transform: translateY(-48px);
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-you-summary {
+    padding: 0;
+    background: transparent;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-you-header .command-tree-you-toggle,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-you-header .group-state-button,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-you-header .command-tree-quick-gear > button {
+    min-height: 36px;
+    background: #16161b;
+    border-radius: 8px !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-dock-controls-inner {
+    height: 46px;
+    padding: 4px 8px;
+    background: transparent;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-dock-controls-inner .command-tree-quick-state > button {
+    flex-direction: column;
+    gap: 2px;
+    height: 38px;
+    min-height: 38px;
+    padding: 4px 6px;
+    border-radius: 8px !important;
+    background: #16161b;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-dock-controls-inner .command-tree-quick-state > button .desktop-control-label {
+    color: #71717a;
+    font-size: 8.5px;
+    line-height: 10px;
+    letter-spacing: 0.03em;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-tree-dock-controls-inner .command-tree-quick-state > button small {
+    font-size: 11px;
+    line-height: 13px;
+    color: #e4e4e7;
+}

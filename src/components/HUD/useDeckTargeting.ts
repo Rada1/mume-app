@@ -12,6 +12,7 @@ import {
     isCompatibleGlobalTarget,
     rememberCommandTarget,
 } from '../../utils/commandTargetMemory';
+import { getContainerContentSuggestions } from '../../objects/containerContentSuggestions';
 import {
     getContainerTargetSuggestions,
     getDrinkTargetSuggestions,
@@ -256,7 +257,7 @@ export const useDeckTargeting = ({
             if (source?.containerId && loadingContainer?.id === source.containerId
                 && containerContents[source.containerId] === loadingContainer.previousContents) return [];
             const contents = source?.containerId ? containerContents[source.containerId] ?? [] : [];
-            return [ALL_ARGUMENT_SUGGESTION, ...getGearTargetSuggestions(contents, 'inventory').map(suggestion => ({
+            return [ALL_ARGUMENT_SUGGESTION, ...getContainerContentSuggestions(contents).map(suggestion => ({
                 ...suggestion,
                 meta: 'container',
                 objectLocation: 'container' as const

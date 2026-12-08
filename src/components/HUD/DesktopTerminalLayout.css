@@ -1,0 +1,24 @@
+/** @file DesktopTerminalLayout.css - Desktop map, deck, status, and utility-rail placement. */
+
+/* --- Reserve the map's bottom row for the contextual deck --- */
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) .left-drawer-stack,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):has(.command-dock-shell:not(.command-dock-shell-mobile)):has(.desktop-terminal-deck) .left-drawer-stack {
+    bottom: var(--desktop-terminal-deck-reserve, 316px) !important;
+}
+
+/* --- Place character status above the desktop utility controls --- */
+:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) #retro-character-footer {
+    left: var(--desktop-right-column-left, auto) !important;
+    width: var(--desktop-right-column-width, 320px) !important;
+    max-width: var(--desktop-right-column-width, 320px) !important;
+    border: 0 !important;
+}
+
+/* --- Keep the deck visibility control with the relocated deck --- */
+.desktop-deck-corner-toggle {
+    top: calc(var(--desktop-terminal-deck-top, 452px) + 8px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: calc(var(--desktop-left-column-left, 12px) + var(--desktop-left-column-width, 240px) - 64px) !important;
+}
+.desktop-terminal-predictions { padding-right: 64px; }

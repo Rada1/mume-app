@@ -20,6 +20,7 @@ import { decodeCommandEntities } from '../utils/commandTextUtils';
 import { recordCombatRechargeCommand } from '../stores/useCombatRechargeStore';
 import { recordActionTimerCommand } from '../services/timers/actionTimerParser';
 import { isGameplayPagerControl, useGameplayPagerStore } from '../stores/useGameplayPagerStore';
+import { useTutorialHintStore } from '../stores/useTutorialHintStore';
 
 export interface ExecutorDeps {
     telnet: { sendCommand: (cmd: string) => void };
@@ -147,6 +148,9 @@ export const useCommandExecutor = (deps: ExecutorDeps) => {
                 window.dispatchEvent(new CustomEvent('mume-command-sent', { detail: { cmd: finalCmd, silent, isSystem } }));
             } else {
                 telnet.sendCommand(finalCmd);
+            }
+            if (d.gameState === 'playing' && !silent && !isSystem) {
+                useTutorialHintStore.getState().commandSent(finalCmd);
             }
         } else if (!silent) {
             addMessage('error', 'Not connected.');

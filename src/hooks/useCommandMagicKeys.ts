@@ -3,7 +3,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import type { CustomButton, TeleportTarget } from '../types';
 import type { useCommandTreeController } from './useCommandTreeController';
 import { useSettingsStore } from '../stores/useSettingsStore';
-import { buildKeyedSpellCommand, parseKeyedSpellCommand, pruneExpiredMagicKeys } from '../utils/magicKeyUtils';
+import { buildKeyedSpellCommand, getMagicKeysForSpell, parseKeyedSpellCommand, pruneExpiredMagicKeys } from '../utils/magicKeyUtils';
 
 // --- Saved destination lifetime and execution ---
 export const useCommandMagicKeys = (controller: ReturnType<typeof useCommandTreeController>, button: CustomButton,
@@ -15,7 +15,7 @@ export const useCommandMagicKeys = (controller: ReturnType<typeof useCommandTree
         return () => clearInterval(timer);
     }, []);
     const spell = parseKeyedSpellCommand(button.command);
-    const targets = pruneExpiredMagicKeys(saved, now).sort((a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite)));
+    const targets = getMagicKeysForSpell(pruneExpiredMagicKeys(saved, now), spell?.spell || '').sort((a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite)));
     const commandFor = (target: TeleportTarget) => spell ? buildKeyedSpellCommand(spell.prefix, target) : '';
     const disabled = controller.game.gameState !== 'playing' || controller.game.isSpectateMode;
     const choose = (target: TeleportTarget, event: MouseEvent) => {

@@ -2,22 +2,31 @@ import { useCallback, useRef, useEffect, useMemo, useState } from 'react';
 import { commandLatency } from '../utils/commandLatency';
 import { MessageType, Message } from '../types';
 import { useMessageStore } from '../stores/useMessageStore';
+import { useSessionStore } from '../stores/useSessionStore';
+import { useTutorialHintStore } from '../stores/useTutorialHintStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useRoomStore } from '../stores/useRoomStore';
 import { useSpectateRoomStore } from '../stores/spectate/useSpectateRoomStore';
 import { gmcpBus } from '../events/gmcpBus';
 import { ansiConvert } from '../utils/ansi';
-import { isEnvironmentEventLine } from '../utils/environmentEventUtils';
-import { hasXmlTag } from '../utils/xmlTagUtils';
-import { getActiveVitals, getActiveCombat } from '../stores/useActiveGameState';
+import { useVitalsStore } from '../stores/useVitalsStore';
+import { useCombatStore } from '../stores/useCombatStore';
+import { useSpectateLiveVitalsStore } from '../stores/spectate/useSpectateLiveVitalsStore';
+import { useSpectateLiveCombatStore } from '../stores/spectate/useSpectateLiveCombatStore';
 import { normalizeMovementDirection, MovementDirection } from '../utils/movementDirections';
 import { matchSpellCompletion } from '../constants/spellCompletionMessages';
 import { foldRoomEntityStatus } from '../utils/roomEntityStatus';
+import { annotateRoomBlockBatch, type ActiveRoomBlockState } from '../utils/roomBlockBatch';
 import { isChatMessage } from '../utils/chatWindowUtils';
 import { useVisibleRoomOrder } from './useVisibleRoomOrder';
 import { LogFlushScheduler } from './logFlushScheduler';
 import { useCommandAliasStore } from '../stores/useCommandAliasStore';
 import { getCommandAliasDisplay } from '../utils/commandAliasDisplay';
+import { markMovementEventVerb } from '../utils/movementEventTokens';
+import { isCommandRecoveryReply } from '../utils/commandRecoveryLesson';
+import { useCommandRecoveryStore } from '../stores/useCommandRecoveryStore';
+import { useInputStore } from '../stores/useInputStore';
+import { markPromptBuffer } from '../utils/promptBufferTokens';
 
 // ---------------------------------------------------------------------------
 // Regex constants
@@ -25,6 +34,7 @@ import { getCommandAliasDisplay } from '../utils/commandAliasDisplay';
 
 import { ARRIVE_REGEX, LEAVE_REGEX } from '../utils/highlighterUtils';
 import { noteArrivalText, noteDepartureText, normalizeArrivalDir } from '../utils/followerSync';
+import { recoverRoomNpcSpeaker } from './GameParser/recoverRoomNpcSpeaker';
 export const NPC_LINE_REGEX = /^((?:A|An|The|Some)?\s*[\w\s,-]+?'?s?)\s+(\w+s)\b\s*(.*)$/i;
 
 export const ROOM_EXIT_REGEX = /^(North|South|East|West|Up|Down|North|Southwest|Northeast|Southwest|Southeast)\s+-\s+/i;
@@ -71,6 +81,9 @@ const isResourceGainTriggerLine = (m: Message): boolean =>
     m.type !== 'status-event' &&
     !m.isComm && !m.isSocial;
 
+const isTravelGainTriggerLine = (m: Message): boolean =>
+    !m.isSnoop && /\byou (?:move|ride|walk|run|swim|climb|sail|fly|crawl)\s+(?:north|south|east|west|up|down)\b/i.test(m.textOnly || m.textRaw || '');
+
 // Fold queued gains (summed per kind) onto a message's resourceGain badge.
 const mergeResourceGains = <T extends Message>(m: T, gains: import('../types').ResourceGain[]): T => {
     let resourceGain = m.resourceGain;
@@ -109,7 +122,8 @@ export function useMessageLog(
     setPendingMove?: (val: { dir: string; timestamp: number } | null) => void,
     isAccountModeRef?: React.RefObject<boolean>,
     playCommMessageSound?: () => void,
-    isSpectateSession?: boolean
+    isSpectateSession?: boolean,
+    characterName?: string | null
 ) {
     const uiMode = useSettingsStore(state => state.uiMode);
     const [windowWidth, setWindowWidth] = useState(() =>
@@ -147,6 +161,8 @@ export function useMessageLog(
     }, [isSpectateSession, messageLimit, setMessages]);
 
     const lastMessageRef = useRef<Message | null>(null);
+    const activeRoomBlockRef = useRef<ActiveRoomBlockState | null>(null);
+    const serverCompactRef = useRef({ key: '', enabled: false });
     const messageBufferRef = useRef<Message[]>([]);
     const flushMessagesRef = useRef<() => void>(() => undefined);
     const flushSchedulerRef = useRef<LogFlushScheduler | null>(null);
@@ -253,10 +269,14 @@ export function useMessageLog(
         // Attach any queued resource gains (GMCP arrived just before this text) to the
         // first real action line in this batch — the line that actually earned them.
         if (pendingGainsRef.current.length > 0) {
-            const idx = pending.findIndex(isResourceGainTriggerLine);
-            if (idx !== -1) {
-                pending[idx] = mergeResourceGains(pending[idx], pendingGainsRef.current);
-                pendingGainsRef.current = [];
+            const remaining = [] as import('../types').ResourceGain[];
+            for (const gain of pendingGainsRef.current) {
+                const idx = pending.findIndex(gain.kind === 'tp' ? isTravelGainTriggerLine : isResourceGainTriggerLine);
+                if (idx === -1) remaining.push(gain);
+                else pending[idx] = mergeResourceGains(pending[idx], [gain]);
+            }
+            pendingGainsRef.current = remaining;
+            if (!remaining.length) {
                 if (pendingGainTimerRef.current) {
                     clearTimeout(pendingGainTimerRef.current);
                     pendingGainTimerRef.current = null;
@@ -265,67 +285,18 @@ export function useMessageLog(
         }
 
         // Extend the room block to cover the room's contents (mob/player/object/
-        // exit lines) that immediately follow the room name in this batch, so the
-        // log can render the whole room as one card with a divider before the
-        // contents. We stop at the prompt or any non-room line (comm/combat/etc).
-        const roomNameIdx = pending.findIndex(m => m.isRoomName);
-        if (roomNameIdx !== -1) {
-            const roomBlockTerrain = pending[roomNameIdx].terrain;
-            const roomArrivalDirection = pending[roomNameIdx].roomArrivalDirection;
-            const roomDescNorm = ((roomDescRef && roomDescRef.current) || roomContext.roomDesc || '')
-                .replace(/\x1b\[[0-9;]*m/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-            const isRoomArrival = !!roomArrivalDirection || !!pending[roomNameIdx].isRoomArrival;
-            let markedContentsStart = false;
-            let prevSection: RoomSection | null = null;
-            for (let i = roomNameIdx + 1; i < pending.length; i++) {
-                const m = pending[i];
-                if (
-                    m.type === 'prompt' || m.type === 'user' || m.type === 'snoop-command' ||
-                    m.type === 'weather' || m.type === 'gmcp-event' || m.type === 'movement' ||
-                    m.type === 'status-event' || hasXmlTag(m.textRaw, 'status') ||
-                    isEnvironmentEventLine(m.textOnly || m.textRaw) || m.isComm || m.isSocial || m.isCombat
-                ) break;
-                const lineNorm = (m.textRaw || '')
-                    .replace(/\x1b\[[0-9;]*m/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-                const isDescLine = !!roomDescNorm && lineNorm.length >= 6 && roomDescNorm.includes(lineNorm);
-                const isContents = !m.isEmpty && !isDescLine;
+        // exit lines) that immediately follow the room name across one or more
+        // flush batches. We stop at the prompt or any non-room line (comm/combat/etc).
+        const hadActiveRoomBlock = activeRoomBlockRef.current !== null;
+        const { nextActiveRoomBlock } = annotateRoomBlockBatch(
+            pending,
+            activeRoomBlockRef.current,
+            (roomDescRef && roomDescRef.current) || roomContext.roomDesc || '',
+            classifyRoomSection
+        );
+        activeRoomBlockRef.current = nextActiveRoomBlock;
 
-                // Group contents into sections (objects / NPCs / players / exits)
-                // and flag the first line of each section so the card can draw a
-                // labelled divider between the groups.
-                let roomSection: RoomSection | undefined;
-                let isRoomSectionStart = false;
-                if (isContents) {
-                    const section = classifyRoomSection(m) || prevSection || 'objects';
-                    isRoomSectionStart = section !== prevSection;
-                    prevSection = section;
-                    roomSection = section;
-                }
-
-                // Everything from the first contents line onward (including any
-                // trailing blank lines before the prompt) gets the solid panel so
-                // the bottom of the card fills in rather than showing the map.
-                const isRoomContentsLine = isContents || markedContentsStart;
-
-                pending[i] = {
-                    ...m,
-                    isRoomBlock: true,
-                    terrain: m.terrain ?? roomBlockTerrain,
-                    roomArrivalDirection,
-                    isRoomArrival,
-                    isRoomContentsStart: !markedContentsStart && isContents,
-                    isRoomContentsLine,
-                    roomSection,
-                    isRoomSectionStart
-                };
-                if (isContents) markedContentsStart = true;
-            }
-            pending[roomNameIdx] = {
-                ...pending[roomNameIdx],
-                isRoomArrival
-            };
-        }
-
+        let markPreviousRoomBlockEnd = false;
         if (containsPrompt) {
             let lastRoomIdx = -1;
             for (let i = pending.length - 1; i >= 0; i--) {
@@ -336,7 +307,10 @@ export function useMessageLog(
             }
             if (lastRoomIdx !== -1) {
                 pending[lastRoomIdx].isRoomBlockEnd = true;
+            } else if (hadActiveRoomBlock) {
+                markPreviousRoomBlockEnd = true;
             }
+            activeRoomBlockRef.current = null;
         }
 
         for (let i = 0; i < pending.length; i++) {
@@ -350,6 +324,10 @@ export function useMessageLog(
         // Register all flushed mids before committing to state so deduplication
         // is current even before the next render cycle.
         ordered.forEach(m => { if (m.id) addedMidSetRef.current.add(m.id); });
+
+        if (!isSpectateSession && useSessionStore.getState().sessionMode === 'live') {
+            useTutorialHintStore.getState().observe(ordered);
+        }
 
         setMessages(prev => {
             const overflow = Math.max(0, prev.length + ordered.length - messageLimit);
@@ -373,10 +351,20 @@ export function useMessageLog(
             const retained = new Array<Message>(retainedPreviousCount + retainedIncomingCount);
             let index = 0;
             for (let i = evictedPreviousCount; i < prev.length; i++) retained[index++] = prev[i];
+            if (markPreviousRoomBlockEnd) {
+                for (let i = index - 1; i >= 0; i--) {
+                    if (retained[i].isRoomBlock) {
+                        if (!retained[i].isRoomBlockEnd) {
+                            retained[i] = { ...retained[i], isRoomBlockEnd: true };
+                        }
+                        break;
+                    }
+                }
+            }
             for (let i = evictedIncomingCount; i < ordered.length; i++) retained[index++] = ordered[i];
             return retained;
         });
-    }, [messageLimit]);
+    }, [messageLimit, isSpectateSession, setMessages]);
     flushMessagesRef.current = flushMessages;
 
     useEffect(() => {
@@ -403,6 +391,7 @@ export function useMessageLog(
             isXmlRoomName?: boolean;
             xmlRoomArea?: string | null;
             isRedrawPrompt?: boolean;
+            movementEvent?: 'in' | 'out';
         }, // Maps to htmlProps
         _shopItem?: any,       // Maps to sender (unused — shop system removed)
         practiceSkill?: any,   // Maps to channel
@@ -434,6 +423,21 @@ export function useMessageLog(
         let currentTextOnly = precalculated?.textOnly || text.replace(/\x1b\[[0-9;]*m/g, '').trim();
         let currentTextLower = precalculated?.lower || currentTextOnly.toLowerCase();
 
+        const recovery = useCommandRecoveryStore.getState();
+        const pendingCommand = recovery.pending?.command;
+        if (pendingCommand && !isSpectateSession && !providedIsSnoop && !providedIsSnoopInput
+            && !isSystem && !isAccountModeRef?.current && useSessionStore.getState().sessionMode === 'live') {
+            if (type === 'prompt' && !precalculated?.isRedrawPrompt) recovery.finishPendingCommand();
+        }
+        if (pendingCommand && type === 'game' && !isSpectateSession && !providedIsSnoop && !providedIsSnoopInput
+            && !isSystem && !isAccountModeRef?.current && useSessionStore.getState().sessionMode === 'live'
+            && isCommandRecoveryReply(pendingCommand, currentTextOnly)) {
+            const rejectedCommand = recovery.rejectPendingCommand(currentTextOnly);
+            if (rejectedCommand && !useInputStore.getState().input.trim()) {
+                useInputStore.getState().setInput(rejectedCommand);
+            }
+        }
+
         // If combatOverride is provided directly (from parser), trust it.
         // The parser handles inCombat context for ambiguous verbs like 'dodge'.
         const isCombat = !!combatOverride || type === 'combat';
@@ -441,7 +445,7 @@ export function useMessageLog(
         const isPostureAction = /^You\s+(?:go\s+to\s+sleep|fall\s+asleep|(?:(?:are|are now|start|stop|begin(?:\s+to)?|continue(?:\s+to)?)\s+)?(?:stand(?:ing)?|sit(?:ting)?|sleep(?:ing)?|rest(?:ing)?|ride|riding|lead(?:ing)?|mount(?:ing)?|dismount(?:ing)?|wake(?:\s+up)?|lie(?:\s+down)?|lay(?:\s+down)?))\b/i.test(currentTextOnly);
         const isSubduedAction = isItemAction || isPostureAction;
         const combatSide = isCombat
-            ? (providedCombatSide || ((currentTextLower.startsWith('you ') || currentTextLower.startsWith('your ')) ? 'player' : 'opponent'))
+            ? (providedCombatSide || ((currentTextLower.startsWith('you ') || currentTextLower.startsWith('your ')) ? 'player' : /\b(?:you|your)\b/i.test(currentTextLower) ? 'opponent' : 'groupmate'))
             : undefined;
         const isTaggedSocial = /<(social|emote)(?:\s+[^>]*)?>/i.test(currentText) ||
             /<(social|emote)(?:\s+[^>]*)?>/i.test(String(precalculated?.html || ''));
@@ -452,8 +456,25 @@ export function useMessageLog(
         const isNarrate = currentTextLower.includes('narrate') || replyCommand === 'narrate';
         const curRoom = roomContext.roomName;
         const curDesc = roomContext.roomDesc;
-        const commRoomKey = roomContext.roomNum ? `#${roomContext.roomNum}` : (curRoom || undefined);
-        const commRoomName = curRoom || undefined;
+        const isLivePlayerLine = !isSpectateSession && !providedIsSnoop && useSessionStore.getState().sessionMode === 'live';
+        const compactKey = characterName ? `mume-server-compact:${characterName.toLowerCase()}` : '';
+        if (isLivePlayerLine && serverCompactRef.current.key !== compactKey) {
+            let enabled = false;
+            try { enabled = Boolean(compactKey) && sessionStorage.getItem(compactKey) === 'on'; } catch { /* Storage unavailable. */ }
+            serverCompactRef.current = { key: compactKey, enabled };
+        }
+        if (isLivePlayerLine && !isAccountModeRef?.current && !isSystem && type !== 'user') {
+            const compact = /^Compact mode (on|off)\.?$/i.exec(currentTextOnly.trim());
+            if (compact) {
+                const mode = compact[1].toLowerCase();
+                serverCompactRef.current.enabled = mode === 'on';
+                try { if (compactKey) sessionStorage.setItem(compactKey, mode); } catch { /* Storage unavailable. */ }
+            }
+        }
+        const liveRoom = isLivePlayerLine ? useRoomStore.getState() : undefined;
+        const commRoomNum = liveRoom?.roomNum || roomContext.roomNum;
+        const commRoomName = liveRoom?.roomName || curRoom || undefined;
+        const commRoomKey = commRoomNum ? `#${commRoomNum}` : commRoomName;
 
         // --- Removed Surgical Silence (Newbie Mode) ---
         // We no longer strip descriptions or fragments from the log.
@@ -479,9 +500,21 @@ export function useMessageLog(
             : undefined;
         if (isActuallyRoomName) pendingRoomArrivalRef.current = null;
 
-        const arriveMatch = currentTextOnly.match(ARRIVE_REGEX);
-        const leaveMatch = currentTextOnly.match(LEAVE_REGEX);
-        const isArriveLeave = !!arriveMatch ||
+        const isRoomText = type === 'room-description' || isActuallyRoomName;
+        const hasXmlMoveIn = !isRoomText && (precalculated?.movementEvent === 'in' || /(?:<|&lt;)(?:movein|move_in)\b/i.test(currentText));
+        const hasXmlMoveOut = !isRoomText && (precalculated?.movementEvent === 'out' || /(?:<|&lt;)(?:moveout|move_out)\b/i.test(currentText));
+        const arriveMatch = isRoomText ? null : currentTextOnly.match(ARRIVE_REGEX);
+        const leaveMatch = isRoomText ? null : currentTextOnly.match(LEAVE_REGEX);
+        const movementDirection = '(?:north|south|east|west|up|down|northeast|northwest|southeast|southwest)';
+        const movementSubject = "(?:(?:a|an|the|some)\\s+)?[A-Z][\\w'-]*(?:\\s+[a-z][\\w'-]*){0,3}";
+        const isArrivalSentence = new RegExp(`^${movementSubject}\\s+(?:has arrived from|arrives from|enters from)\\s+(?:the\\s+)?${movementDirection}(?:\\s+riding\\b.*)?[.!]?$`, 'i').test(currentTextOnly.trim());
+        const isDepartureSentence = new RegExp(`^${movementSubject}\\s+(?:(?:and you\\s+)?leave|leaves|flees|fled|enters)\\s+(?:the\\s+)?${movementDirection}(?:\\s+riding\\b.*)?[.!]?$`, 'i').test(currentTextOnly.trim());
+        const movementEvent: 'in' | 'out' | undefined = hasXmlMoveIn || isArrivalSentence
+            ? 'in'
+            : hasXmlMoveOut || isDepartureSentence ? 'out' : undefined;
+        const isArriveLeave = !isRoomText && (
+            !!movementEvent ||
+            !!arriveMatch ||
             !!leaveMatch ||
             currentTextLower.includes('arrives from') ||
             currentTextLower.includes('has arrived from') ||
@@ -489,7 +522,8 @@ export function useMessageLog(
             currentTextLower.includes(' leave ') ||
             currentTextLower.includes(' flees ') ||
             currentTextLower.includes(' flee ') ||
-            currentTextLower.includes(' fled ');
+            currentTextLower.includes(' fled ')
+        );
 
         // Bridge text-only arrival/departure into roomChars when GMCP is silent
         // (e.g. mounts/followers walking in alongside the player). The followerSync
@@ -500,9 +534,15 @@ export function useMessageLog(
                 noteArrivalText(arriveMatch[1].trim(), dir);
             } else if (leaveMatch && leaveMatch[1]) {
                 noteDepartureText(leaveMatch[1].trim());
+            } else if (!isActuallyRoomName && type === 'game') {
+                // A mount can be announced separately from the room scan when
+                // another player rides it, without a Room.Chars.Add packet.
+                const riddenMount = currentTextOnly.trim().match(
+                    /^((?:a|an|the)\s+.+?\b(?:horse|pony|mule|warg|wolf|steed))\s+is standing here,\s+ridden by\s+[^.]+\.$/i
+                );
+                if (riddenMount) noteArrivalText(riddenMount[1], null);
             }
         }
-
         const isLiveEvent = isCombat || isComm || isArriveLeave || type === 'user';
 
 
@@ -618,6 +658,8 @@ export function useMessageLog(
 
         let processedText = currentText;
         const isEmpty = currentTextOnly.length === 0;
+        const serverCompact = isLivePlayerLine && !isAccountModeRef?.current && serverCompactRef.current.enabled;
+        if (serverCompact && !currentTextOnly.trim() && finalType !== 'prompt' && finalType !== 'user') return;
 
 
         const rawHtml = (precalculated as any)?.html;
@@ -668,6 +710,7 @@ export function useMessageLog(
         let promptManaStatus: string | undefined = undefined;
         let promptMoveStatus: string | undefined = undefined;
         let promptOpponentName: string | null | undefined = undefined;
+        let promptBufferName: string | null | undefined = undefined;
         let promptOpponentHealthStatus: Message['promptOpponentHealthStatus'] = undefined;
         let promptHPPercent: number | undefined = undefined;
         let promptManaPercent: number | undefined = undefined;
@@ -677,18 +720,18 @@ export function useMessageLog(
 
         if (finalType === 'prompt') {
             try {
-                const vitals = getActiveVitals();
-                const combat = getActiveCombat();
+                const vitals = (isSpectateSession ? useSpectateLiveVitalsStore : useVitalsStore).getState();
+                const combat = (isSpectateSession ? useSpectateLiveCombatStore : useCombatStore).getState();
+                promptOpponentName = combat.opponentName;
+                promptBufferName = combat.bufferName;
 
-                promptHPStatus = vitals.gmcpVitals.hpStatus || 'Healthy';
-
+                const maxHp = vitals.gmcpVitals.maxHp;
                 const maxMana = vitals.gmcpVitals.maxMana;
                 const mana = vitals.gmcpVitals.mana;
                 const maxMove = vitals.gmcpVitals.maxMove;
                 const move = vitals.gmcpVitals.move;
 
-                const getManaPercent = (current: number, max: number): number => max > 0 ? (current / max) * 100 : 0;
-                const getMovePercent = (current: number, max: number): number => max > 0 ? (current / max) * 100 : 0;
+                const getPercent = (current: number, max: number): number => max > 0 ? (current / max) * 100 : 0;
                 const getTierStatus = (percent: number, tiers: readonly string[]): string => {
                     if (tiers.length === 0) return '';
                     const clamped = Math.max(0, Math.min(100, percent));
@@ -698,42 +741,46 @@ export function useMessageLog(
                     return tiers[index];
                 };
 
-                promptManaStatus = vitals.gmcpVitals.manaStatus || (maxMana > 0 ? getTierStatus(getManaPercent(mana, maxMana), ['Full', 'Burning', 'Hot', 'Warm', 'Cold', 'Icy', 'Frozen']) : 'Full');
-                promptMoveStatus = vitals.gmcpVitals.moveStatus || (maxMove > 0 ? getTierStatus(getMovePercent(move, maxMove), ['Unwearied', 'Steadfast', 'Rested', 'Tired', 'Slow', 'Weak', 'Fainting', 'Exhausted']) : 'Unwearied');
+                promptHPStatus = vitals.gmcpVitals.hpStatus || (
+                    isSpectateSession && maxHp > 0
+                        ? getTierStatus(getPercent(vitals.gmcpVitals.hp, maxHp), ['Healthy', 'Fine', 'Hurt', 'Wounded', 'Bad', 'Awful', 'Dying'])
+                        : isSpectateSession ? undefined : 'Healthy'
+                );
+                promptManaStatus = vitals.gmcpVitals.manaStatus || (maxMana > 0 ? getTierStatus(getPercent(mana, maxMana), ['Full', 'Burning', 'Hot', 'Warm', 'Cold', 'Icy', 'Frozen']) : isSpectateSession ? undefined : 'Full');
+                promptMoveStatus = vitals.gmcpVitals.moveStatus || (maxMove > 0 ? getTierStatus(getPercent(move, maxMove), ['Unwearied', 'Steadfast', 'Rested', 'Tired', 'Slow', 'Weak', 'Fainting', 'Exhausted']) : isSpectateSession ? undefined : 'Unwearied');
 
                 const hpPercentMap: Record<string, number> = {
                     'healthy': 100, 'fine': 83, 'hurt': 66, 'wounded': 50,
                     'bad': 33, 'awful': 16, 'dying': 0, 'stunned': 25, 'none': 0
                 };
-                promptHPPercent = vitals.gmcpVitals.maxHp > 0 
-                    ? (vitals.gmcpVitals.hp / vitals.gmcpVitals.maxHp) * 100
-                    : (hpPercentMap[promptHPStatus.trim().toLowerCase()] ?? 100);
+                promptHPPercent = maxHp > 0
+                    ? getPercent(vitals.gmcpVitals.hp, maxHp)
+                    : promptHPStatus ? hpPercentMap[promptHPStatus.trim().toLowerCase()] ?? 100 : undefined;
 
                 const manaPercentMap: Record<string, number> = {
                     'full': 100, 'burning': 83, 'hot': 66, 'warm': 50,
                     'cold': 33, 'icy': 16, 'frozen': 0
                 };
                 promptManaPercent = maxMana > 0
-                    ? getManaPercent(mana, maxMana)
-                    : (manaPercentMap[promptManaStatus.trim().toLowerCase()] ?? 100);
+                    ? getPercent(mana, maxMana)
+                    : promptManaStatus ? manaPercentMap[promptManaStatus.trim().toLowerCase()] ?? 100 : undefined;
 
                 const movePercentMap: Record<string, number> = {
                     'unwearied': 100, 'steadfast': 85, 'rested': 71, 'tired': 57,
                     'slow': 42, 'weak': 28, 'fainting': 14, 'exhausted': 0
                 };
                 promptMovePercent = maxMove > 0
-                    ? getMovePercent(move, maxMove)
-                    : (movePercentMap[promptMoveStatus.trim().toLowerCase()] ?? 100);
+                    ? getPercent(move, maxMove)
+                    : promptMoveStatus ? movePercentMap[promptMoveStatus.trim().toLowerCase()] ?? 100 : undefined;
 
                 if (vitals.position === 'fighting') {
-                    promptOpponentName = combat.opponentName;
                     promptOpponentHealthStatus = combat.opponentHealthStatus;
-                    const oppRawStatus = combat.opponentHealthStatus || 'Healthy';
-                    promptOpponentHealthPercent = hpPercentMap[oppRawStatus.trim().toLowerCase()] ?? 50;
+                    if (combat.opponentHealthStatus) {
+                        promptOpponentHealthPercent = hpPercentMap[combat.opponentHealthStatus.trim().toLowerCase()];
+                    }
 
-                    if (combat.bufferName) {
-                        const bufferRawStatus = combat.bufferHealthStatus || 'Healthy';
-                        promptBufferHealthPercent = hpPercentMap[bufferRawStatus.trim().toLowerCase()] ?? 50;
+                    if (combat.bufferName && combat.bufferHealthStatus) {
+                        promptBufferHealthPercent = hpPercentMap[combat.bufferHealthStatus.trim().toLowerCase()];
                     }
                 }
             } catch (e) {
@@ -758,7 +805,7 @@ export function useMessageLog(
         const msg: Message = {
             id: mid || Math.random().toString(36).substring(7),
             html,
-            tokens,
+            tokens: finalType === 'prompt' && tokens ? markPromptBuffer(tokens, promptBufferName, promptOpponentName, Object.values((isSpectateSession ? useSpectateRoomStore : useRoomStore).getState().chars)) : movementEvent && tokens ? markMovementEventVerb(tokens, movementEvent) : tokens,
             textRaw: processedText,
             aliasCommandDisplay: finalType === 'user'
                 ? getCommandAliasDisplay(echoedCommand, useCommandAliasStore.getState().aliases) : undefined,
@@ -767,9 +814,11 @@ export function useMessageLog(
             isCombat,
             isSubduedAction,
             combatSide,
+            movementEvent,
             dimmedInCombat,
             isUrgent,
             isEmpty,
+            serverCompact,
             isWelcomeBlock,
             isWelcomeTitle,
             isComm,
@@ -809,6 +858,7 @@ export function useMessageLog(
             promptManaStatus,
             promptMoveStatus,
             promptOpponentName,
+            promptBufferName,
             promptOpponentHealthStatus,
             promptHPPercent,
             promptManaPercent,
@@ -816,6 +866,10 @@ export function useMessageLog(
             promptOpponentHealthPercent,
             promptBufferHealthPercent
         };
+
+        if (isLivePlayerLine && !isAccountModeRef?.current && !isRoomText && useSettingsStore.getState().isMumeTwoMode) {
+            recoverRoomNpcSpeaker({ ...msg, textOnly: currentTextOnly });
+        }
 
         if (isCombat) {
             // Throttled haptic feedback for combat to avoid browser API spam
@@ -913,15 +967,17 @@ export function useMessageLog(
             // and measuring the log repeatedly before the screen can show them.
             flushSchedulerRef.current?.schedule();
         }
-    }, [inCombatRef, setMessages, flushMessages, roomContext, isAccountModeRef, playCommMessageSound, messageLimit, observeRoomLine]);
+    }, [inCombatRef, setMessages, flushMessages, roomContext, isAccountModeRef, playCommMessageSound, messageLimit, observeRoomLine, isSpectateSession, characterName]);
 
     const clearLog = useCallback(() => {
         messageBufferRef.current = [];
         addedMidSetRef.current.clear();
         lastMessageRef.current = null;
+        activeRoomBlockRef.current = null;
         flushSchedulerRef.current?.cancel();
         clearStoreMessages();
-    }, [clearStoreMessages]);
+        if (!isSpectateSession) useTutorialHintStore.getState().clear();
+    }, [clearStoreMessages, isSpectateSession]);
 
     const addSystemMessage = useCallback((text: string) => {
         const msg: Message = {
@@ -950,21 +1006,28 @@ export function useMessageLog(
         pendingGainsRef.current = [];
 
         const buf = messageBufferRef.current;
-        for (let i = buf.length - 1; i >= 0; i--) {
-            if (isResourceGainTriggerLine(buf[i])) {
-                buf[i] = mergeResourceGains(buf[i], gains);
-                return;
-            }
-        }
-        setMessages(prev => {
-            for (let i = prev.length - 1; i >= 0; i--) {
-                if (isResourceGainTriggerLine(prev[i])) {
-                    const copy = prev.slice();
-                    copy[i] = mergeResourceGains(prev[i], gains);
-                    return copy;
+        const remaining = gains.filter(gain => {
+            for (let i = buf.length - 1; i >= 0; i--) {
+                if ((gain.kind === 'tp' ? isTravelGainTriggerLine : isResourceGainTriggerLine)(buf[i])) {
+                    buf[i] = mergeResourceGains(buf[i], [gain]);
+                    return false;
                 }
             }
-            return prev;
+            return true;
+        });
+        if (!remaining.length) return;
+        setMessages(prev => {
+            let copy = prev;
+            for (const gain of remaining) {
+                for (let i = copy.length - 1; i >= 0; i--) {
+                    if ((gain.kind === 'tp' ? isTravelGainTriggerLine : isResourceGainTriggerLine)(copy[i])) {
+                        if (copy === prev) copy = prev.slice();
+                        copy[i] = mergeResourceGains(copy[i], [gain]);
+                        break;
+                    }
+                }
+            }
+            return copy;
         });
     }, [setMessages]);
 

@@ -25,7 +25,7 @@ import { LinkedColorTheme } from './themeLinkedColors';
 export const COLOR_NPC = '#d8be18';
 export const COLOR_PLAYER = '#4173e6';
 export const COLOR_OBJ = '#ababab';
-export const COLOR_ALLY = '#55b054';
+export const COLOR_ALLY = '#6cb4de';
 export const COLOR_ENEMY = '#f35353';
 export const COLOR_NEUTRAL = '#61c290';
 export const COLOR_ROOM = '#59bd3d';

@@ -22,7 +22,8 @@ export const useMovementPadExits = (exits: string[], rawExits: GmcpExitMap) => {
                 || (typeof exit.door === 'number' && exit.door > 0)
                 || Boolean(exit.doorName || exit.name) || isClosed
                 || flags.some(flag => /door|gate|portcullis/i.test(flag));
-            return { hasDoor, isLocked, isClosed };
+            const doorName = typeof exit.doorName === 'string' ? exit.doorName : typeof exit.name === 'string' ? exit.name : '';
+            return { hasDoor, isLocked, isClosed, doorName };
         };
         return { normalizedExitSet, getDoorState, isExitClosed: (direction: string) => Boolean(getDoorState(direction)?.isClosed) };
     }, [exits, rawExits]);

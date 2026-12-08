@@ -1,4 +1,15 @@
-/** @file silentLootCapture.ts — Hide background loot snapshots while preserving live game messages. */
+/** @file silentLootCapture.ts — Hide background loot and popover inspection snapshots while preserving live game messages. */
+
+const SILENT_HIDDEN_CAPTURE_TYPES = new Set([
+ 'inventory',
+ 'equipment',
+ 'container',
+ 'examine',
+ 'consider',
+ 'board_read',
+ 'mail_read',
+ 'mail_list',
+]);
 
 // --- Response visibility ---
 export const shouldHideSilentLootCapture = ({activeType, expectedType, activeSilent, pendingSilent,
@@ -7,6 +18,6 @@ export const shouldHideSilentLootCapture = ({activeType, expectedType, activeSil
  isSnoop: boolean; isPrompt: boolean; isLive: boolean; isCommunication: boolean; isEnvironment: boolean;
 }): boolean => {
  if (isSnoop || isPrompt || isLive || isCommunication || isEnvironment) return false;
- return (activeSilent && ['inventory', 'examine', 'board_read', 'mail_read', 'mail_list'].includes(activeType))
-  || (pendingSilent && ['inventory', 'examine', 'board_read', 'mail_read', 'mail_list'].includes(expectedType));
+ return (activeSilent && SILENT_HIDDEN_CAPTURE_TYPES.has(activeType))
+  || (pendingSilent && SILENT_HIDDEN_CAPTURE_TYPES.has(expectedType));
 };

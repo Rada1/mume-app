@@ -11,18 +11,23 @@ const normalizeName = (value: string | number | undefined): string => normalize(
     .replace(/^(?:a|an|the)\s+/, '')
     .replace(/\s+/g, ' ');
 
+const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const containsWholePhrase = (haystack: string, needle: string): boolean => Boolean(needle)
+    && (haystack === needle || new RegExp(`(?:^|\\s)${escapeRegex(needle)}(?:\\s|$)`).test(haystack));
+
 export const isGroupMemberOccupant = (entity: string | GmcpOccupant, groupMembers: GroupMember[]): boolean => {
-    const groupNames = new Set(groupMembers.flatMap(member => [normalizeName(member.name), normalizeName(member.label)]).filter(Boolean));
+    const groupNames = Array.from(new Set(groupMembers.flatMap(member => [normalizeName(member.name), normalizeName(member.label)]).filter(Boolean)));
     const id = typeof entity === 'string' ? undefined : entity.id;
     const values = typeof entity === 'string'
         ? [entity]
         : [entity.name, entity.short, entity.shortdesc, entity.keyword];
     const names = values.map(value => normalizeName(value || '')).filter(Boolean);
-    const matchesGroupName = names.some(name => groupNames.has(name));
+    const matchesGroupName = names.some(name => groupNames.some(memberName => containsWholePhrase(name, memberName)));
     const idMatchesMember = id !== undefined && groupMembers.some(member => {
         if (normalize(member.id) !== normalize(id)) return false;
         const memberNames = [normalizeName(member.name), normalizeName(member.label)].filter(Boolean);
-        return names.length === 0 || memberNames.length === 0 || names.some(name => memberNames.includes(name));
+        return names.length === 0 || memberNames.length === 0
+            || names.some(name => memberNames.some(memberName => containsWholePhrase(name, memberName) || containsWholePhrase(memberName, name)));
     });
     // Room character IDs and group IDs can collide across GMCP entity types.
     // When both records have names, require those names to confirm the ID match.

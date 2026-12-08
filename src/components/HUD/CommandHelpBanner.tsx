@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { HelpCircle, X } from 'lucide-react';
+import { CommandColorLegend } from './CommandColorLegend';
 
 // --- Logic Section ---
 
@@ -75,6 +76,7 @@ export const CommandHelpBanner: React.FC<CommandHelpBannerProps> = ({
                     Help
                 </button>
             </form>
+            <CommandColorLegend compact />
         </div>
     );
 };

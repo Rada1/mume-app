@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMessageStore } from '../stores/useMessageStore';
 
 // --- Response Tracking ---
-const sendAndWait = (command: string, send: (command: string) => void, signal: AbortSignal): Promise<void> => new Promise((resolve, reject) => {
+export const sendAndWait = (command: string, send: (command: string) => void, signal: AbortSignal): Promise<void> => new Promise((resolve, reject) => {
     const previous = useMessageStore.getState().user.filter(message => message.type === 'prompt').at(-1);
     let unsubscribe = () => {};
     const finish = (error?: Error) => {

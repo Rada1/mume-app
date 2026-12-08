@@ -153,3 +153,16 @@ it('refreshes inventory once for a mount batch and protects previously carried m
         'examine 2.rider-corpse','get all.mail 2.rider-corpse','give 2.mail mount','give 2.mail mount'
     ]);
 });
+it.each([true,false])('only picks up cargo after a confirmed drop (%s)', async dropped => {
+ let sequence = 0;
+ const executeCommand = vi.fn((command:string) => queueMicrotask(() => {
+  const text = command.startsWith('unsaddle') ? (dropped ? 'A pack horse drops a ring.' : 'Your mount is not here.') : 'You get a ring.';
+  const message = (type:Message['type'], value:string):Message => ({id:String(++sequence),type,textRaw:value,html:value,timestamp:Date.now()});
+  useMessageStore.getState().setUserMessages(previous => [...previous,message('game',text),message('prompt','>')]);
+ }));
+ const {result} = renderHook(() => useMountCargoActions({executeCommand,inventoryLines:[]}));
+ act(() => { void result.current.unloadCargo('mount',['ring'],true); });
+ await waitFor(() => expect(result.current.isBusy).toBe(false));
+ expect(executeCommand.mock.calls.map(([command]) => command)).toEqual(dropped ? ['unsaddle mount ring','get ring'] : ['unsaddle mount ring']);
+ expect(result.current.status).toContain(dropped ? 'Cargo unloaded' : 'Could not confirm');
+});

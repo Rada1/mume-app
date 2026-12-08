@@ -62,6 +62,10 @@
         height: max(0px, calc(100% - 58px - var(--command-dock-summary-height, 0px)));
         align-self: flex-start;
     }
+    .app-container.obsidian-mode:has(.obsidian-character-dock) .client-panels-stack[data-active="true"] {
+        height: max(0px, calc(100% - var(--command-dock-summary-height, 0px)));
+        align-self: flex-start;
+    }
 
     .client-panel-stack-slot {
         position: relative;

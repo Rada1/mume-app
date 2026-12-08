@@ -1,0 +1,119 @@
+/** @file ObsidianMobileCharacterPanel.css — Full-width character views in the mobile Obsidian command area. */
+
+/* --- Panel bounds --- */
+.app-container.obsidian-mode.is-mobile > .obsidian-mobile-character-panel {
+    position: fixed;
+    inset: var(--mobile-readability-menu-top, calc(50dvh + clamp(72px, 11dvh, 96px)))
+        0 var(--mobile-readability-menu-bottom, 76px) 0;
+    z-index: 2147483001;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #141418 !important;
+    color: #e4e4e7;
+    pointer-events: auto;
+}
+
+.app-container.obsidian-mode.is-mobile.is-landscape > .obsidian-mobile-character-panel {
+    top: 50dvh;
+    bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px) !important;
+}
+
+.app-container.obsidian-mode.is-mobile.kb-open > .obsidian-mobile-character-panel {
+    display: none;
+}
+
+.app-container.obsidian-mode.is-mobile:has(.content-layer.has-client-panel-overlay) > .obsidian-mobile-character-panel {
+    z-index: 64999;
+}
+
+/* --- Panel header --- */
+.obsidian-mobile-character-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    padding: 6px 8px 6px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font: 10.5px/1.2 var(--font-mono, monospace);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #a1a1aa;
+}
+.obsidian-mobile-character-panel-header > button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #a1a1aa;
+    cursor: pointer;
+}
+.obsidian-mobile-character-panel-header > button:is(:hover, :active, :focus-visible) {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4f4f5;
+}
+.app-container.obsidian-mode.is-mobile > .obsidian-mobile-character-panel .command-tree-gear-quick-menu {
+    position: static !important;
+    inset: auto !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 6px;
+    padding: 6px;
+    box-sizing: border-box;
+    background: #141418 !important;
+    box-shadow: none !important;
+    overflow: hidden;
+}
+.obsidian-mobile-character-panel .command-tree-gear-quick-menu :is(
+    .command-tree-gear-quick-list,
+    .command-tree-gear-quick-actions,
+    .command-tree-gear-quick-contents,
+    .command-tree-gear-quick-put-targets
+) {
+    max-height: none;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    overflow-y: auto;
+    padding: 2px;
+    background: #141418 !important;
+}
+.obsidian-mobile-character-panel .command-tree-gear-quick-list :is(.command-tree-object, .command-tree-gear-empty-slot),
+.obsidian-mobile-character-panel .command-tree-gear-quick-actions :is(.command-tree-row, .popover-action-button, .terminal-inspect-row),
+.obsidian-mobile-character-panel .command-tree-gear-quick-put-targets .command-tree-row {
+    min-height: 36px;
+    margin-bottom: 3px;
+    padding: 6px 8px;
+    border-radius: 7px !important;
+    background: #1c1c22 !important;
+    color: #e4e4e7;
+}
+.obsidian-mobile-character-panel .command-tree-gear-quick-list :is(.command-tree-object, .command-tree-gear-empty-slot):is(:hover, :active, :focus-visible, [aria-expanded="true"]),
+.obsidian-mobile-character-panel .command-tree-gear-quick-actions :is(.command-tree-row, .popover-action-button, .terminal-inspect-row):is(:hover, :active, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]),
+.obsidian-mobile-character-panel .command-tree-gear-quick-put-targets .command-tree-row:is(:hover, :active, :focus-visible, [aria-pressed="true"]) {
+    background: rgba(212, 162, 52, 0.22) !important;
+    color: #fef3c7;
+}
+
+/* --- Scrollable character and group details --- */
+.obsidian-mobile-character-panel > :is(.obsidian-character-details, .obsidian-group-contents) {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}
+
+.obsidian-mobile-character-panel > .obsidian-group-contents {
+    --group-tile: #1c1c22;
+    --group-hover: #342a1e;
+}

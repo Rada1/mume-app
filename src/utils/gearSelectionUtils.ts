@@ -2,6 +2,8 @@
 
 import type { GearPanelSection, GearRow, GearSelection, GearSelectionAction, GearSelectionItem, ObjectDragItem } from '../types';
 import { getObjectTraits } from '../objects/objectTargetModel';
+import type { CommandActionTargetEntry } from '../objects/commandActionTargetModel';
+import { buildSelectedGearCommands } from './selectedGearBatch';
 
 // --- Logic Section ---
 export const getGearScopeKey = (section: GearPanelSection, parentId?: string): string =>
@@ -30,7 +32,8 @@ const isCompleteLevel = (selection: GearSelection): boolean => {
 export const getGearSelectionCommands = (
     selection: GearSelection,
     action: GearSelectionAction,
-    destinationNoun?: string
+    destinationNoun?: string,
+    levelEntries?: CommandActionTargetEntry[]
 ): string[] => {
     const items = selection.items;
     if (!items.length) return [];
@@ -52,6 +55,16 @@ export const getGearSelectionCommands = (
         }
         if (action === 'remove' && selection.section === 'worn' && !selection.parentNoun) return ['remove all'];
     }
+
+    const scope = selection.section === 'carried' ? 'inventory' : selection.section === 'worn' ? 'worn' : 'objects';
+    const level = (levelEntries || []).filter(entry => entry.group === scope && entry.parentId === items[0]?.parentId && entry.gearRow && selection.sourceLevelItemIds.includes(entry.gearRow.line.id));
+    const selectedIds = new Set(items.map(item => item.row.line.id));
+    const chosen = level.filter(entry => entry.gearRow && selectedIds.has(entry.gearRow.line.id));
+    const destination = action === 'get' ? selection.parentNoun : action === 'give' || action === 'put' ? destinationNoun : undefined;
+    const canBatch = level.length === selection.sourceLevelItemIds.length && chosen.length === items.length
+        && !selection.parentNoun && (action !== 'wear' || items.every(item => !getObjectTraits(item.row.line).includes('trait-weapon')))
+        && (!['give', 'put'].includes(action) || Boolean(destination));
+    if (canBatch) return buildSelectedGearCommands(`${action} %n${destination ? ` ${destination}` : ''}`, chosen, level, true, scope);
 
     return items.map(item => {
         const noun = item.row.noun;

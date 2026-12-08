@@ -8,14 +8,15 @@ import { COMMAND_TREE_FOLLOW_BUTTON } from '../utils/commandTreeMovement';
 export const useDesktopMapMovement = () => {
     const game = useGame();
     const {target} = useVitals();
-    const visible = game.gameState === 'playing' && !game.viewport.isMobile && !game.isSpectateMode;
+    const canSend = game.gameState === 'playing' && !game.viewport.isMobile && !game.isSpectateMode;
+    const visible = (game.gameState === 'playing' || game.sessionMode === 'replay') && !game.viewport.isMobile && !game.isSpectateMode;
     const move = (command: string) => {
-        if (!visible) return;
+        if (!canSend) return;
         game.executeCommand(applyTacticalCommandPrefix(command), false, false, false, false, {fromUi: true, shouldFocus: false});
         game.setCommandPreview?.(null);
     };
     const follow = (event: MouseEvent<HTMLButtonElement>) => {
-        if (!visible || !target) return;
+        if (!canSend || !target) return;
         game.handleButtonClick(COMMAND_TREE_FOLLOW_BUTTON, event, target);
         game.setCommandPreview?.(null);
     };

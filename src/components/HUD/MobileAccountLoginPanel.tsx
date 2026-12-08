@@ -4,17 +4,17 @@
  */
 
 // --- Logic Section ---
-import React, { FC, FormEvent, useEffect, useRef } from 'react';
+import React, { FC, FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGame } from '../../context/GameContext';
 import type { GameContextType } from '../../context/GameContext/types';
 import { useInputStore } from '../../stores/useInputStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
+import { classifyAccountLoginPrompt } from '../../utils/accountLoginPrompt';
 import './MobileAccountLoginPanel.css';
 
 export const MobileAccountLoginPanel: FC = () => {
-    const { accountState, isPasswordMode, status, executeCommand, triggerHaptic } = useGame() as GameContextType;
-    const input = useInputStore(state => state.input);
-    const setInput = useInputStore(state => state.setInput);
+    const { accountState, setAccountState, isPasswordMode, status, executeCommand, triggerHaptic, telnet } = useGame() as GameContextType;
+    const [input, setInput] = useState('');
     const rememberLogin = useSettingsStore(state => state.rememberLogin);
     const setRememberLogin = useSettingsStore(state => state.setRememberLogin);
     const loginName = useSettingsStore(state => state.loginName);
@@ -22,64 +22,123 @@ export const MobileAccountLoginPanel: FC = () => {
     const setLoginName = useSettingsStore(state => state.setLoginName);
     const setLoginPassword = useSettingsStore(state => state.setLoginPassword);
     const lastFilledPromptRef = useRef('');
+    const pendingRef = useRef<string | null>(null);
+    const [timedOut, setTimedOut] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+    const [pendingPromptSeq, setPendingPromptSeq] = useState<number | null>(null);
 
-    const loginPrompt = (accountState.currentPrompt ?? '').toLowerCase();
-    const isLoginPassword = isPasswordMode || loginPrompt.includes('password') || loginPrompt.includes('verify');
-    const isLoginName = loginPrompt.includes('by what name') || loginPrompt.includes('enter new account name');
-    const isLoginReady = status === 'connected' && Boolean(accountState.currentPrompt?.trim());
-    const waitingLabel = status === 'connected' ? 'Waiting for server response…'
-        : status === 'connecting' ? 'Connecting to MUME…' : 'Connect to MUME to begin.';
+    const promptInfo = classifyAccountLoginPrompt(
+        accountState.currentPrompt,
+        isPasswordMode,
+        Boolean(accountState.isCreatingAccount)
+    );
+    const currentPromptSeq = accountState.promptSeq ?? 0;
+    const promptKey = `${currentPromptSeq}:${accountState.currentPrompt ?? ''}`;
+    const isSubmitting = pendingPromptSeq !== null && pendingRef.current === promptKey;
+    const isLoginReady = status === 'connected' && Boolean(accountState.currentPrompt?.trim()) && !isSubmitting;
+    const waitingLabel = isSubmitting
+        ? 'Waiting for server response…'
+        : status === 'connected'
+            ? 'Waiting for server response…'
+            : status === 'connecting'
+                ? 'Connecting to MUME…'
+                : 'Connect to MUME to begin.';
 
-    useEffect(() => {
-        if (!rememberLogin) {
+    // Only a new server prompt permits another response. A timeout is not a prompt.
+    useLayoutEffect(() => {
+        if (pendingRef.current !== promptKey || status !== 'connected') {
+            pendingRef.current = null;
+            setPendingPromptSeq(null);
+            setTimedOut(false);
+        }
+        if (status !== 'connected') {
             lastFilledPromptRef.current = '';
+            setInput('');
             return;
         }
-        const promptKey = isLoginPassword ? 'password' : isLoginName ? 'name' : '';
-        if (!promptKey || lastFilledPromptRef.current === promptKey) return;
+        if (!accountState.currentPrompt || lastFilledPromptRef.current === promptKey) return;
         lastFilledPromptRef.current = promptKey;
-        const savedValue = isLoginPassword ? loginPassword : loginName;
-        if (savedValue) setInput(savedValue);
-    }, [isLoginName, isLoginPassword, loginName, loginPassword, rememberLogin, setInput]);
+        setInput(rememberLogin && promptInfo.shouldAutoFillSavedCredentials && !accountState.loginError
+            ? (promptInfo.isPasswordPrompt ? loginPassword : loginName) : '');
+        console.info('[Login] Server prompt:', promptInfo.isPasswordPrompt ? 'password' : 'name', currentPromptSeq);
+    }, [promptKey, status, accountState.currentPrompt, accountState.loginError, rememberLogin,
+        promptInfo.shouldAutoFillSavedCredentials, promptInfo.isPasswordPrompt, loginPassword, loginName, currentPromptSeq]);
+
+    useEffect(() => {
+        if (!isSubmitting) return;
+        const timer = window.setTimeout(() => {
+            setTimedOut(true);
+            console.warn('[Login] No next prompt received within 6 seconds');
+        }, 6000);
+        return () => window.clearTimeout(timer);
+    }, [isSubmitting]);
 
     const submitLogin = (event: FormEvent) => {
         event.preventDefault();
-        if (!isLoginReady) return;
-        const value = input.trim();
-        if (!value) return;
+        if (!isLoginReady || pendingRef.current === promptKey) return;
+        const value = promptInfo.isPasswordPrompt ? (inputRef.current?.value ?? input) : (inputRef.current?.value ?? input).trim();
+        if (!value || /[\r\n]/.test(value)) return;
+        pendingRef.current = promptKey;
         if (rememberLogin) {
-            if (isLoginPassword) setLoginPassword(value);
-            else if (isLoginName) setLoginName(value);
+            if (promptInfo.isPasswordPrompt) setLoginPassword(value);
+            else if (promptInfo.isNamePrompt) setLoginName(value);
         }
-        useInputStore.getState().addToHistory(value);
+        setPendingPromptSeq(currentPromptSeq);
+        if (accountState.loginError) {
+            setAccountState?.(prev => ({ ...prev, loginError: undefined }));
+        }
         setInput('');
-        const savedPasswordWillBeAvailable = isLoginName && Boolean(loginPassword.trim());
+        useInputStore.getState().setInput('');
+        const savedPasswordWillBeAvailable = !promptInfo.isNewAccountFlow
+            && promptInfo.isExistingLoginNamePrompt
+            && Boolean(loginPassword.trim());
         executeCommand(value, false, false, false, false, {
-            shouldFocus: !isLoginPassword && !savedPasswordWillBeAvailable
+            shouldFocus: !promptInfo.isPasswordPrompt && !savedPasswordWillBeAvailable
         });
-        if (isLoginPassword) inputRef.current?.blur();
+        if (promptInfo.isPasswordPrompt && !promptInfo.isNewAccountFlow) inputRef.current?.blur();
     };
 
     return (
-        <main className="mobile-account-experience is-login">
-            <div className="mobile-account-login-card">
+        <main className={`mobile-account-experience is-login${promptInfo.isNewAccountFlow ? ' is-new-account' : ''}`}>
+            <div className={`mobile-account-login-card${promptInfo.isNewAccountFlow ? ' is-new-account' : ''}`}>
                 <h1>MUME IX</h1>
-                <p className="mobile-account-tagline">Even the smallest hobbit can change the course of the world.</p>
+                {promptInfo.isNewAccountFlow ? (
+                    <>
+                        <div className="mobile-account-mode-badge">{promptInfo.stepBadge}</div>
+                        <p className="mobile-account-tagline is-helper">{promptInfo.helperText}</p>
+                    </>
+                ) : (
+                    <p className="mobile-account-tagline">Even the smallest hobbit can change the course of the world.</p>
+                )}
+                {accountState.loginError && (
+                    <div className="mobile-account-login-error" role="alert">
+                        {accountState.loginError}
+                    </div>
+                )}
                 <div className="mobile-account-login-prompt">
                     {isLoginReady ? accountState.currentPrompt : waitingLabel}
                 </div>
+                {timedOut && <div role="alert" className="mobile-account-login-error">
+                    No new login prompt received. Restart the connection without reloading the page.
+                    <button type="button" className="mobile-account-action" onClick={() => {
+                        setInput('');
+                        useInputStore.getState().setInput('');
+                        setAccountState(prev => ({ ...prev, currentPrompt: undefined, loginError: undefined }));
+                        telnet?.connect();
+                    }}>Reconnect</button>
+                </div>}
                 <form onSubmit={submitLogin} autoComplete="off">
                     <input
                         ref={inputRef}
-                        id="mud-input"
-                        name="mud-input"
+                        key={promptInfo.isPasswordPrompt ? 'password' : 'name'}
+                        id={promptInfo.isPasswordPrompt ? 'mume-login-password' : 'mume-login-name'}
+                        name={promptInfo.isPasswordPrompt ? 'mume-login-password' : 'mume-login-name'}
                         className="mobile-account-input"
-                        type={isLoginPassword ? 'password' : 'text'}
+                        type={promptInfo.isPasswordPrompt ? 'password' : 'text'}
                         value={input}
                         disabled={!isLoginReady}
                         onChange={event => setInput(event.target.value)}
-                        placeholder={isLoginPassword ? 'Enter password' : 'Enter username'}
+                        placeholder={promptInfo.placeholder}
                         autoComplete="off"
                         autoCapitalize="none"
                         autoCorrect="off"
@@ -87,24 +146,36 @@ export const MobileAccountLoginPanel: FC = () => {
                     />
                     <label className="mobile-account-remember">
                         <input type="checkbox" checked={rememberLogin} onChange={event => setRememberLogin(event.target.checked)} />
-                        <span>Remember login</span>
+                        <span>{promptInfo.rememberLabel}</span>
                     </label>
                     <button
                         className="mobile-account-action is-primary"
                         type="submit"
-                        disabled={!isLoginReady || !input.trim()}
+                        disabled={!isLoginReady || !input}
                         onClick={() => triggerHaptic?.(40)}
-                    >{isLoginReady ? 'Login' : status === 'connected' ? 'Waiting…' : status === 'connecting' ? 'Connecting…' : 'Offline'}</button>
-                    <button
-                        className={`mobile-account-action${isLoginName ? '' : ' is-reserved-hidden'}`}
-                        type="button"
-                        disabled={!isLoginReady || !isLoginName}
-                        aria-hidden={!isLoginName}
-                        tabIndex={isLoginName ? 0 : -1}
-                        onClick={() => { triggerHaptic?.(25); executeCommand('new'); }}
-                    >
-                        Create new account
-                    </button>
+                    >{isLoginReady ? promptInfo.primaryButtonLabel : isSubmitting ? 'Sending…' : status === 'connected' ? 'Waiting…' : status === 'connecting' ? 'Connecting…' : 'Offline'}</button>
+                    {!promptInfo.isNewAccountFlow && (
+                        <button
+                            className={`mobile-account-action${promptInfo.canStartNewAccount ? '' : ' is-reserved-hidden'}`}
+                            type="button"
+                            disabled={!isLoginReady || !promptInfo.canStartNewAccount}
+                            aria-hidden={!promptInfo.canStartNewAccount}
+                            tabIndex={promptInfo.canStartNewAccount ? 0 : -1}
+                            onClick={() => {
+                                if (pendingRef.current === promptKey) return;
+                                pendingRef.current = promptKey;
+                                triggerHaptic?.(25);
+                                setPendingPromptSeq(currentPromptSeq);
+                                if (accountState.loginError) {
+                                    setAccountState?.(prev => ({ ...prev, loginError: undefined }));
+                                }
+                                setInput('');
+                                executeCommand('new');
+                            }}
+                        >
+                            Create new account
+                        </button>
+                    )}
                 </form>
             </div>
         </main>

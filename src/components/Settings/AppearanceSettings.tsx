@@ -5,7 +5,7 @@
 
 import React from 'react';
 import FontSizeSetting from './FontSizeSetting';
-import { ToggleRow } from './SettingHelpers';
+import { SettingSlider, ToggleRow } from './SettingHelpers';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { AliasSyncControl } from '../Controls/AliasSyncControl';
 import { FullscreenSetting } from './FullscreenSetting';
@@ -23,34 +23,6 @@ interface AppearanceSettingsProps {
     setIsPerformanceMode: (val: boolean) => void;
 }
 
-const SettingSlider: React.FC<{
-    label: string;
-    description: string;
-    value: number;
-    max: number;
-    onChange: (value: number) => void;
-    step?: number;
-    displayValue?: string;
-}> = ({ label, description, value, max, onChange, step = 0.01, displayValue }) => (
-    <label style={{ display: 'grid', gridTemplateColumns: 'minmax(130px, 1fr) minmax(100px, 1.4fr) 42px', alignItems: 'center', gap: '8px', padding: '7px 0' }}>
-        <span>
-            <span className="setting-label" style={{ display: 'block', margin: 0 }}>{label}</span>
-            <span style={{ display: 'block', color: 'var(--text-dim)', fontSize: '0.68rem', marginTop: '3px' }}>{description}</span>
-        </span>
-        <input
-            type="range"
-            aria-label={label}
-            min={0}
-            max={max}
-            step={step}
-            value={value}
-            onChange={event => onChange(Number(event.target.value))}
-            style={{ width: '100%' }}
-        />
-        <output style={{ color: 'var(--text-dim)', fontSize: '0.72rem', textAlign: 'right' }}>{displayValue ?? `${Math.round(value * 100)}%`}</output>
-    </label>
-);
-
 export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     fontFamily,
     setFontFamily,
@@ -64,6 +36,8 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
 }) => {
     const uiMode = useSettingsStore(s => s.uiMode);
     const setUiMode = useSettingsStore(s => s.setUiMode);
+    const isObsidianMode = useSettingsStore(s => s.isObsidianMode);
+    const setIsObsidianMode = useSettingsStore(s => s.setIsObsidianMode);
     const keepScreenAwake = useSettingsStore(s => s.keepScreenAwake);
     const setKeepScreenAwake = useSettingsStore(s => s.setKeepScreenAwake);
     const isEdgeLightingEnabled = useSettingsStore(s => s.isEdgeLightingEnabled);
@@ -89,6 +63,15 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     const setShowCommandSuggestions = useSettingsStore(s => s.setShowCommandSuggestions);
     const isTimestampEnabled = useSettingsStore(s => s.isTimestampEnabled);
     const setIsTimestampEnabled = useSettingsStore(s => s.setIsTimestampEnabled);
+    const keepOnlyLatestPrompt = useSettingsStore(s => s.keepOnlyLatestPrompt);
+    const setKeepOnlyLatestPrompt = useSettingsStore(s => s.setKeepOnlyLatestPrompt);
+    const useEnhancedPrompt = useSettingsStore(s => s.useEnhancedPrompt);
+    const setUseEnhancedPrompt = useSettingsStore(s => s.setUseEnhancedPrompt);
+    const collapseRoomDescriptions = useSettingsStore(s => s.collapseRoomDescriptions);
+    const setCollapseRoomDescriptions = useSettingsStore(s => s.setCollapseRoomDescriptions);
+    const collapseCombatDetails = useSettingsStore(s => s.collapseCombatDetails);
+    const setCollapseCombatDetails = useSettingsStore(s => s.setCollapseCombatDetails);
+    const isRetroMode = useSettingsStore(s => s.isRetroMode);
 
     const screenWakeLockDescription = screenWakeLockStatus === 'insecure-context'
         ? 'Chrome supports this, but the app must be opened over HTTPS (localhost is also secure).'
@@ -133,6 +116,14 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
             <div className="setting-group" style={{ border: '1px solid var(--border-modal)', background: 'var(--bg-panel)', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
                 <label className="setting-label" style={{ color: 'var(--accent)', fontWeight: 'bold', margin: 0 }}>Appearance</label>
                 <FullscreenSetting />
+
+                {/* Obsidian Focus Mode */}
+                <ToggleRow
+                    label="Obsidian Focus Mode"
+                    description="Neutral obsidian surfaces, rounded reading stage, floating command composer, and quiet monochrome controls."
+                    value={isObsidianMode}
+                    onToggle={() => setIsObsidianMode(!isObsidianMode)}
+                />
 
                 {/* Immersion Mode */}
                 <ToggleRow
@@ -238,6 +229,31 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                     value={isTimestampEnabled}
                     onToggle={() => setIsTimestampEnabled(!isTimestampEnabled)}
                 />
+
+                {!isRetroMode && <>
+                    <ToggleRow
+                        label="Enhanced Game Prompt"
+                        description="Show the client’s vitals and combat layout. Turn this off to see the game’s original prompt."
+                        value={useEnhancedPrompt}
+                        onToggle={() => setUseEnhancedPrompt(!useEnhancedPrompt)}
+                    />
+
+                    <ToggleRow
+                        label="Keep Only Latest Prompt"
+                        description="Hide older game prompts from scrollback so only the single most recent prompt appears at the bottom."
+                        value={keepOnlyLatestPrompt}
+                        onToggle={() => setKeepOnlyLatestPrompt(!keepOnlyLatestPrompt)}
+                    />
+
+                    <ToggleRow
+                        label="Collapse Room Details"
+                        description="Show a one-line room description and shorten occupant and object listings. Use the room title chevron to toggle full details."
+                        value={collapseRoomDescriptions}
+                        onToggle={() => setCollapseRoomDescriptions(!collapseRoomDescriptions)}
+                    />
+
+                    <ToggleRow label="Collapse Combat Details" description="Hide body-part and damage-flavor tails on combat hits. Toggle directly with the chevron on any combat line." value={collapseCombatDetails} onToggle={() => setCollapseCombatDetails(!collapseCombatDetails)} />
+                </>}
 
                 {/* Main Font Family */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-modal)' }}>

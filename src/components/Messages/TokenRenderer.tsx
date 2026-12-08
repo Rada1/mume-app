@@ -1,7 +1,8 @@
 /** @file TokenRenderer.tsx — Renders parsed game text and inline entity highlights. */
 
 import React, { useMemo } from 'react';
-import { Token, EntityToken, AnsiToken, TextToken } from '../../types';
+import { Token, EntityToken, AnsiToken, TextToken, UrlToken } from '../../types';
+import { buildMumeLinkTitle, extractMumeHelpTopicFromUrl, sanitizeMumeLinkHref } from '../../utils/mumeLinkXml';
 import { useTokenHighlight } from '../../context/GameContext';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -58,6 +59,7 @@ export interface TokenRendererProps {
     forceBoldEntities?: boolean;
     splitFirstWord?: boolean;
     wordReveal?: boolean;
+    disableWordWrap?: boolean;
     disableRoomInline?: boolean;
     isRoomContentsLine?: boolean;
     preferSettingsEntityColor?: boolean;
@@ -80,6 +82,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
     forceBoldEntities = false,
     splitFirstWord = false,
     wordReveal = false,
+    disableWordWrap = false,
     disableRoomInline = false,
     isRoomContentsLine = false,
     preferSettingsEntityColor = false,
@@ -91,6 +94,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         target,
         opponentId,
         opponentName,
+        groupMemberNames,
         inlineCategories,
         selectedObjectIds,
         inCombat,
@@ -142,12 +146,20 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         return byToken;
     }, [highlightPromptVitals, promptVitalPercentages, tokens]);
 
+    const targetMatcher = useMemo(() => buildTargetMatcher(target), [target]);
+    const currentTarget = targetMatcher?.value || null;
+    const matchesTarget = useLogTargetMatch(currentTarget);
+    const shouldWrapWords = !disableWordWrap && (
+        wordReveal ||
+        (!settings.isPerformanceMode && settings.isImmersionMode && settings.isImmersionTextAnimationsEnabled)
+    );
+
     if (!tokens || tokens.length === 0) {
         if (!fallbackHtml) return null;
         if (settings.isClassicMode) {
             return <span dangerouslySetInnerHTML={{ __html: fallbackHtml }} />;
         }
-        if (splitFirstWord) {
+        if (splitFirstWord && settings.isTextRevealEnabled) {
             if (fallbackHtml.includes('<')) {
                 return <span className="first-word-static" dangerouslySetInnerHTML={{ __html: fallbackHtml }} />;
             } else {
@@ -180,15 +192,37 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         return <span dangerouslySetInnerHTML={{ __html: fallbackHtml }} />;
     }
 
-    const targetMatcher = useMemo(() => buildTargetMatcher(target), [target]);
-    const currentTarget = targetMatcher?.value || null;
-    const matchesTarget = useLogTargetMatch(currentTarget);
-
     if (settings.isClassicMode) {
-        return <>{tokens.map(token => token.content).join('')}</>;
+        return (
+            <>
+                {tokens.map((token, idx) => {
+                    if (token.type === 'url') {
+                        const u = token as UrlToken;
+                        const safeHref = sanitizeMumeLinkHref(u.href);
+                        if (!safeHref) return <React.Fragment key={idx}>{u.content}</React.Fragment>;
+                        const helpTopic = extractMumeHelpTopicFromUrl(safeHref);
+                        return (
+                            <a
+                                key={idx}
+                                className="mume-link"
+                                href={safeHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-help-topic={helpTopic || undefined}
+                                title={buildMumeLinkTitle(safeHref, helpTopic)}
+                                style={u.style}
+                            >
+                                {u.content}
+                            </a>
+                        );
+                    }
+                    return <React.Fragment key={idx}>{token.content}</React.Fragment>;
+                })}
+            </>
+        );
     }
 
-    const shopLine = (!type || type === 'game') && tokens.every(token => token.type === 'text' || token.type === 'ansi')
+    const shopLine = (!type || type === 'game')
         ? parseShopLogLine(tokens.map(token => token.content).join('')) : null;
 
     const propCategoryAxes = propMetadata?.category ? getInlineCategoryAxes(propMetadata.category) : null;
@@ -198,9 +232,21 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         'data-target-kind': selectedTargetKind,
     });
 
-    const renderTextWithTarget = (text: string, key: string | number) => {
+    const renderTextWithTarget = (
+        text: string,
+        key: string | number,
+        extraClasses?: string,
+        extraStyle?: React.CSSProperties
+    ) => {
+        const segmentClassName = shouldWrapWords
+            ? `log-text-word${extraClasses ? ` ${extraClasses}` : ''}`
+            : (extraClasses || undefined);
         if (!targetMatcher || !text.toLowerCase().includes(targetMatcher.value)) {
-            return <ItemConditionText key={key} content={text} />;
+            return (
+                <span key={key} className={segmentClassName} style={extraStyle}>
+                    <ItemConditionText content={text} />
+                </span>
+            );
         }
 
         const parts = [];
@@ -221,13 +267,18 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
 
             // Add the text before the match
             if (matchIndex > lastIndex) {
-                parts.push(<ItemConditionText key={`condition-${lastIndex}`} content={text.substring(lastIndex, matchIndex)} source={text} offset={lastIndex} />);
+                parts.push(
+                    <span key={`condition-${lastIndex}`} className={segmentClassName} style={extraStyle}>
+                        <ItemConditionText content={text.substring(lastIndex, matchIndex)} source={text} offset={lastIndex} />
+                    </span>
+                );
             }
 
             parts.push(
                 <span
                     key={`target-${matchIndex}`}
                     {...getTargetHighlightProps()}
+                    style={extraStyle}
                 >
                     <ItemConditionText content={targetMatch} source={text} offset={matchIndex} />
                 </span>
@@ -238,13 +289,20 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         }
 
         if (lastIndex < text.length) {
-            parts.push(<ItemConditionText key={`condition-${lastIndex}`} content={text.substring(lastIndex)} source={text} offset={lastIndex} />);
+            parts.push(
+                <span key={`condition-${lastIndex}`} className={segmentClassName} style={extraStyle}>
+                    <ItemConditionText content={text.substring(lastIndex)} source={text} offset={lastIndex} />
+                </span>
+            );
         }
 
         return <React.Fragment key={key}>{parts}</React.Fragment>;
     };
 
-    if (shopLine) return <ShopLogText line={shopLine} itemContent={renderTextWithTarget(shopLine.item, 'shop-item')} />;
+    if (shopLine) {
+        const stockNumber = shopLine.number.match(/\d+/)?.[0];
+        return <ShopLogText line={shopLine} itemContent={stockNumber ? <span className="inline-btn" data-id={`shopitem:${stockNumber}`} data-cmd="inline-shopitem" data-category="cat-shop-stock" data-context={stockNumber} data-action="menu" data-menu-display="list">{renderTextWithTarget(shopLine.item, 'shop-item')}</span> : undefined} />;
+    }
 
     const renderPromptVitalText = (text: string, tokenIndex: number, textOffset = 0): React.ReactNode => {
         const ranges = promptVitalRangesByToken.get(tokenIndex) || [];
@@ -253,10 +311,13 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
 
         const parts: React.ReactNode[] = [];
         let cursor = 0;
+        const pushContext = (content: string, key: string) => {
+            if (content) parts.push(<span key={key} className="prompt-non-vital-text">{content}</span>);
+        };
         matchingRanges.forEach((range, rangeIndex) => {
             const start = Math.max(range.start, textOffset) - textOffset;
             const end = Math.min(range.end, textOffset + text.length) - textOffset;
-            if (start > cursor) parts.push(text.slice(cursor, start));
+            if (start > cursor) pushContext(text.slice(cursor, start), `prompt-context-${tokenIndex}-${rangeIndex}`);
             parts.push(
                 <span
                     key={`prompt-vital-${tokenIndex}-${rangeIndex}`}
@@ -270,7 +331,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
             );
             cursor = end;
         });
-        if (cursor < text.length) parts.push(text.slice(cursor));
+        if (cursor < text.length) pushContext(text.slice(cursor), `prompt-context-tail-${tokenIndex}`);
         return <>{parts}</>;
     };
 
@@ -355,6 +416,12 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
             if (parent) {
                 props['data-parent-noun'] = parent;
             }
+            if (e.metadata?.hasDoor !== undefined) {
+                props['data-has-door'] = e.metadata.hasDoor ? 'true' : 'false';
+            }
+            if (e.metadata?.isClosed !== undefined) {
+                props['data-exit-closed'] = e.metadata.isClosed ? 'true' : 'false';
+            }
 
             const selectedId = props['data-id'];
             if (selectedId) {
@@ -365,15 +432,22 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
                 }
             }
 
+            const isLivingCategory = tokenCategoryId === 'cat-enemy'
+                || tokenCategoryId === 'cat-npc'
+                || tokenCategoryId === 'cat-ally'
+                || tokenCategoryId === 'cat-ally-remote'
+                || tokenCategoryId === 'cat-neutral'
+                || tokenCategoryId === 'cat-mount';
+
             let isOpponentMatch = false;
-            if (inCombat) {
+            if (isLivingCategory && (inCombat || opponentId || opponentName)) {
                 if (opponentId && entityId && String(opponentId) === String(entityId)) {
                     isOpponentMatch = true;
                 } else if (opponentName) {
                     const normOpponent = opponentName.replace(/^[*-]+|[*-]+$/g, '').replace(/^(a|an|the)\s+/i, '').trim().toLowerCase();
-                    const entityName = (e.metadata?.context || content || '').toLowerCase();
+                    const entityName = (content || e.metadata?.context || '').toLowerCase();
                     const normEntity = entityName.replace(/^[*-]+|[*-]+$/g, '').replace(/^(a|an|the)\s+/i, '').trim().toLowerCase();
-                    if (normOpponent && normEntity && (normOpponent === normEntity || normOpponent.includes(normEntity) || normEntity.includes(normOpponent))) {
+                    if (normOpponent && normEntity && (normOpponent === normEntity || (normEntity.length >= 4 && normOpponent.length >= 4 && (normOpponent.includes(normEntity) || normEntity.includes(normOpponent))))) {
                         isOpponentMatch = true;
                     }
                 }
@@ -381,12 +455,22 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
 
             if (isOpponentMatch) {
                 props.className = `${props.className} is-opponent`.trim();
+            } else if (isLivingCategory && groupMemberNames && groupMemberNames.size > 0) {
+                const normalizeName = (raw: string) => raw.replace(/^[*-]+|[*-]+$/g, '').replace(/^(a|an|the)\s+/i, '').trim().toLowerCase();
+                const candidates = [content, e.metadata?.context].filter((v): v is string => typeof v === 'string' && v.trim().length > 0).map(normalizeName);
+                const isGroupmateMatch = candidates.some(candidate =>
+                    groupMemberNames.has(candidate) ||
+                    (candidate.length >= 4 && Array.from(groupMemberNames).some(member => member.length >= 4 && (candidate.includes(member) || member.includes(candidate))))
+                );
+                if (isGroupmateMatch) {
+                    props.className = `${props.className} is-groupmate`.trim();
+                }
             }
 
             // The selected category or kind color takes priority over parser hints.
             let style: React.CSSProperties = { ...(e.metadata?.style || {}) };
 
-            const categoryColor: string | null = getInlineGlowColor(tokenCategoryId, inlineCategories, {
+            const categoryColor: string | null = getInlineGlowColor(tokenCategoryId ? categoryAxes.categoryId : isNpc ? 'cat-npc' : tokenCategoryId, inlineCategories, {
                     player:  settings.playerColor  || undefined,
                     ally:    settings.playerColor  || undefined,
                     all:     settings.playerColor  || undefined,
@@ -400,10 +484,10 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
             const senderSettingsColor = preferSettingsEntityColor
                 ? categoryAxes.categoryId === 'cat-enemy' ? settings.enemyColor
                     : categoryAxes.categoryId === 'cat-neutral' ? settings.neutralColor
-                        : categoryAxes.categoryId === 'cat-npc' ? settings.npcColor
-                            : settings.playerColor
+                        : categoryAxes.categoryId === 'cat-npc' || (!tokenCategoryId && isNpc) ? categoryColor
+                            : categoryAxes.isCharacter ? categoryColor : settings.playerColor
                 : null;
-            const entityColor = senderSettingsColor || (isRoom && e.metadata?.style?.color
+            const entityColor = senderSettingsColor || ((isRoom || categoryAxes.family === 'exit') && e.metadata?.style?.color
                 ? e.metadata.style.color
                 : categoryColor);
             if (entityColor) {
@@ -431,20 +515,43 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         }
 
         switch (token.type) {
+            case 'url': {
+                const u = token as UrlToken;
+                const safeHref = sanitizeMumeLinkHref(u.href);
+                const urlClasses = [
+                    'mume-link',
+                    ...(u.classes || []),
+                    ...(isTargetMatch && targetMatcher ? ['is-target', 'target-highlighter'] : [])
+                ].filter(Boolean).join(' ');
+                if (!safeHref) {
+                    return <span key={idx} className={u.classes?.join(' ') || undefined} style={u.style}>{content}</span>;
+                }
+                const helpTopic = extractMumeHelpTopicFromUrl(safeHref);
+                return (
+                    <a
+                        key={idx}
+                        className={urlClasses}
+                        href={safeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-help-topic={helpTopic || undefined}
+                        title={buildMumeLinkTitle(safeHref, helpTopic)}
+                        style={u.style}
+                    >
+                        {content}
+                    </a>
+                );
+            }
             case 'ansi':
                 const a = token as AnsiToken;
                 const ansiClasses = [
                     ...(a.classes || []),
                     ...(isTargetMatch && targetMatcher ? ['is-target', 'target-highlighter'] : [])
                 ].filter(Boolean).join(' ');
-                if (targetMatcher && !isTargetMatch) {
-                    return (
-                        <span key={idx} className={ansiClasses || undefined} style={a.style}>
-                            {renderTextWithTarget(content, idx)}
-                        </span>
-                    );
+                if (targetMatcher && !isTargetMatch && content.toLowerCase().includes(targetMatcher.value)) {
+                    return renderTextWithTarget(content, idx, ansiClasses || undefined, a.style);
                 }
-                if (!splitFirstWord && !wordReveal && (settings.isPerformanceMode || !settings.isImmersionMode || !settings.isImmersionTextAnimationsEnabled)) {
+                if (!shouldWrapWords) {
                     return <span key={idx} className={ansiClasses || undefined} style={a.style}>{renderTokenText(content, idx)}</span>;
                 }
                 const ansiWords = content.split(' ');
@@ -492,14 +599,10 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
                     ...(textToken.classes || []),
                     ...(isTargetMatch && targetMatcher ? ['is-target', 'target-highlighter'] : [])
                 ].filter(Boolean).join(' ');
-                if (targetMatcher && !isTargetMatch) {
-                    return (
-                        <span key={idx} className={textClasses || undefined} style={textToken.style}>
-                            {renderTextWithTarget(content, idx)}
-                        </span>
-                    );
+                if (targetMatcher && !isTargetMatch && content.toLowerCase().includes(targetMatcher.value)) {
+                    return renderTextWithTarget(content, idx, textClasses || undefined, textToken.style);
                 }
-                if (!splitFirstWord && !wordReveal && (settings.isPerformanceMode || !settings.isImmersionMode || !settings.isImmersionTextAnimationsEnabled)) {
+                if (!shouldWrapWords) {
                     return <span key={idx} className={textClasses || undefined} style={textToken.style}>{renderTokenText(content, idx)}</span>;
                 }
                 const textWords = content.split(' ');
@@ -575,7 +678,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         );
     }
 
-    if (splitFirstWord) {
+    if (splitFirstWord && settings.isTextRevealEnabled) {
         let firstWordTokenFound = false;
         const firstWordNodes: React.ReactNode[] = [];
         const remainingNodes: React.ReactNode[] = [];

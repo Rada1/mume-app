@@ -7,7 +7,7 @@ import { MapperRef } from '../../components/Mapper/mapperTypes';
 import { occupantAnims, getOccupantKey } from '../../components/Mapper/occupantAnimStore';
 import { getOccupantCommandKeyword } from '../../utils/occupantKeywordUtils';
 import { initFollowerSync, cancelArrival, cancelDeparture } from '../../utils/followerSync';
-import { getRoomCharKey, parseOccupants, rememberOccupant } from './roomOccupantParser';
+import { getRoomCharKey, parseOccupants, recoveredRoomSpeakerId, rememberOccupant } from './roomOccupantParser';
 import { hasSameRoomOccupantName, reconcileSyntheticRoomOccupants } from '../../utils/roomOccupantReconciliation';
 
 interface UseGmcpOccupantsProps {
@@ -248,6 +248,7 @@ export const useGmcpOccupants = ({
         if (setRoomChars) setRoomChars(prev => {
             const next = { ...prev };
             delete next[getRoomCharKey(id)];
+            delete next[getRoomCharKey(recoveredRoomSpeakerId(id))];
             return next;
         });
         mapperRef.current?.triggerRender?.();

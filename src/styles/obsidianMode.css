@@ -1,0 +1,322 @@
+/** @file obsidianMode.css — Antigravity-inspired Obsidian Focus Mode for calm, high-clarity reading. */
+
+/* --- Neutral obsidian surface tokens (scoped to obsidian-mode, including body portals) --- */
+:root:has(.app-container.obsidian-mode:not(.light-mode)),
+:root .app-container.obsidian-mode:not(.light-mode) {
+    --bg-app-rgb: 7, 7, 9;
+    --bg-app: #070709;
+    --bg-panel: #141418;
+    --bg-overlay: rgba(7, 7, 9, 0.78);
+    --bg-modal: #141418;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-modal: rgba(255, 255, 255, 0.09);
+    --input-bg: #141418;
+    --command-surface-bg: #141418;
+    --header-bg: rgba(7, 7, 9, 0.92);
+    --mapper-bg: #070709;
+    --mapper-border: transparent;
+    --map-water-surface: #0e161d;
+    --map-underground-surface: #141417;
+    --map-land-surface: #141418;
+
+    --text-primary: #e6e2d8;
+    --text-dim: #928e85;
+    --text-faded: #5a5752;
+
+    --command-panel-surface: #141418 !important;
+    --command-panel-surface-rgb: 20, 20, 24 !important;
+    --command-panel-surface-deep: #0c0c0f !important;
+    --command-panel-surface-raised: #18181d !important;
+    --command-panel-surface-alt: #111114 !important;
+    --command-panel-surface-hover: #222229 !important;
+    --command-panel-value-surface: #18181d !important;
+
+    --desktop-control-panel: #141418 !important;
+    --desktop-control-surface: #18181d !important;
+    --desktop-control-hover: rgba(212, 162, 52, 0.2) !important;
+    --desktop-control-muted: #7c7c88 !important;
+
+    --command-tree-surface: #141418 !important;
+    --command-tree-surface-raised: #1a1a20 !important;
+    --command-tree-surface-hover: rgba(212, 162, 52, 0.2) !important;
+    --mobile-command-chip-background: #1a1a20 !important;
+    --mobile-command-chip-selected: rgba(212, 162, 52, 0.22) !important;
+    --mobile-target-cell-background: #1a1a20 !important;
+
+    --obsidian-stage-bg: #070709;
+    --obsidian-hairline: rgba(255, 255, 255, 0.08);
+    --obsidian-hairline-strong: rgba(218, 165, 32, 0.34);
+    --obsidian-accent: #daa520;
+    --obsidian-accent-soft: rgba(184, 134, 11, 0.2);
+    --floating-menu-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+}
+
+/* --- Center reading stage: seamless pitch-obsidian world canvas --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.immersion-mode) .message-log-container {
+    background-color: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-container {
+    margin-top: 0;
+    margin-bottom: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.immersion-mode) .log-opaque-backdrop {
+    background-color: var(--obsidian-stage-bg) !important;
+    border-radius: 0;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-container > .log-opaque-backdrop {
+    background-color: #161618 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-container > .log-opaque-backdrop {
+    background-color: var(--retro-surface) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-docked-input {
+    margin: 6px 12px 8px !important;
+    padding: 2px 8px !important;
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 3px !important;
+    transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-docked-input:focus-within {
+    border-color: rgba(228, 195, 108, 0.45) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log {
+    color: var(--text-primary);
+    line-height: 1.52;
+    padding: 12px 20px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .message-log:hover::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* --- Floating rounded command composer --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main {
+    background: #141418 !important;
+    border: 1px solid var(--obsidian-hairline) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55) !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-shell .command-dock-input-main {
+    min-height: 46px;
+    margin: 0 10px 8px;
+    padding: 6px 12px;
+    width: calc(100% - 20px);
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main:focus-within {
+    background: #18181d !important;
+    border-color: var(--obsidian-hairline-strong) !important;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.68) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-input-field:not(.command-highlight-source),
+:root .app-container.obsidian-mode:not(.light-mode) .docked-input-highlight {
+    color: #f4f4f5 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-input-field.command-highlight-source {
+    color: transparent !important;
+    caret-color: #f4f4f5;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-input-field::placeholder {
+    color: #63636e !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-prompt-symbol,
+:root .app-container.obsidian-mode:not(.light-mode) .docked-repeat-btn {
+    color: #71717a;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-repeat-btn:is(:hover, :focus-visible) {
+    color: #f4f4f5;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-send-btn {
+    border-radius: 999px !important;
+    background: #27272e;
+    color: #f4f4f5;
+    width: 30px;
+    height: 30px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .docked-send-btn:is(:hover, :focus-visible) {
+    background: var(--obsidian-accent);
+    color: #ffffff;
+}
+
+/* --- Quiet, borderless, rounded monochrome peripheral controls --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) :is(
+    .command-tree-row,
+    .movement-pad-cell,
+    .command-tree-quick-state > button,
+    .command-tree-quick-gear > button,
+    .command-tree-you-toggle,
+    .group-state-button,
+    .desktop-dock-toggle
+) {
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell :is(
+    .command-tree-desktop-category-actions > .command-tree-row,
+    .movement-pad-cell,
+    .command-tree-quick-state > button,
+    .command-tree-quick-gear > button,
+    .command-tree-you-toggle,
+    .group-state-button
+):is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"]) {
+    background: var(--desktop-control-hover) !important;
+    border-color: var(--obsidian-hairline) !important;
+    color: #f4f4f5 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell .desktop-command-category-action {
+    color: #b4b4be;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell .command-tree-desktop-category-actions > .command-tree-row:is(:hover, :focus-visible, [aria-pressed="true"]) .desktop-command-category-action {
+    color: #f4f4f5;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell .command-tree-you-identity strong {
+    color: #e4e4e7;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell :is(.command-tree-you-gold, .command-tree-you-progression) {
+    color: #8b8b96;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell .command-tree-dock-controls-inner .command-tree-quick-state > button small,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell .command-tree-you-header .group-state-button small {
+    color: #c4c4cc;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .command-dock-shell .desktop-dock-toggle:focus-visible,
+:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile) .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell:focus-visible {
+    outline: 1px solid var(--obsidian-accent);
+    outline-offset: -1px;
+}
+
+/* --- Top-right time/weather chip & menu trigger --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.client-time-control, .client-time-chip, .client-menu-trigger, .client-fullscreen-trigger) {
+    border-radius: 10px !important;
+    background: rgba(20, 20, 24, 0.86) !important;
+    border: 1px solid var(--obsidian-hairline) !important;
+    color: #a1a1aa;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .client-time-control .client-time-chip {
+    border: 0 !important;
+    background: transparent !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) :is(.client-time-chip, .client-menu-trigger, .client-fullscreen-trigger):is(:hover, :focus-visible) {
+    color: #f4f4f5;
+    border-color: var(--obsidian-hairline-strong) !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode) .client-time-chip .mobile-header-time-weather,
+:root .app-container.obsidian-mode:not(.light-mode) .client-time-chevron {
+    color: #71717a;
+}
+
+/* --- Floating menus, popovers, suggestions & modals (always opaque) --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) :is(
+    .command-tree-you-expanded,
+    .command-tree-branch,
+    .desktop-command-category-branch,
+    .command-tree-quick-options,
+    .command-tree-gear-quick-list,
+    .command-tree-gear-quick-actions,
+    .command-tree-gear-quick-contents,
+    .command-tree-gear-quick-put-targets,
+    .popover-inspection-panel,
+    .client-panel-stack-empty,
+    .floating-client-panel
+),
+:root:has(.app-container.obsidian-mode:not(.light-mode):not(.classic-mode)) :is(
+    .command-suggestion-popup,
+    .client-menu-popover,
+    .mume-editor-panel,
+    .desktop-map-movement-menu.command-tree-v2,
+    .mobile-group-popover,
+    .is-inline-target-popover
+) {
+    background: #141418 !important;
+    background-color: #141418 !important;
+    border: 1px solid var(--obsidian-hairline) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--floating-menu-shadow) !important;
+    color: var(--text-primary);
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-v2 :is(.desktop-command-pin-row, .command-tree-branch .command-tree-row, .command-tree-quick-options .command-tree-row) {
+    background: #141418 !important;
+}
+
+:root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-tree-v2 :is(.desktop-command-pin-row:hover, .command-tree-branch .command-tree-row:is(:hover, :focus-visible), .command-tree-quick-options .command-tree-row:is(:hover, :focus-visible)) {
+    background: #22222a !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .client-menu-heading {
+    background: #141418;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .command-suggestion-popup .command-suggestion-option {
+    border-radius: 8px !important;
+    color: #d4d4d8 !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .command-suggestion-popup .command-suggestion-option:is(:hover, :focus-visible, .is-selected) {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+:root:has(.app-container.obsidian-mode:not(.light-mode)) .command-suggestion-popup .command-suggestion-full {
+    color: #71717a !important;
+}
+
+/* --- Seamless map HUD overlay (no column border or background step) --- */
+:root .app-container.obsidian-mode:not(.light-mode):not(.immersion-mode) .map-drawer-desktop {
+    background: var(--retro-bg, #070709) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}

@@ -56,12 +56,15 @@
 :is(.command-tree-v2,.desktop-map-movement-pad) .movement-pad-menu .pad-flee:hover:not(:disabled) .movement-pad-label { color:#86efac; }
 }
 
-/* --- Translucent movement controls over the mobile map --- */
+/* --- Movement controls over the mobile map --- */
 :is(.app-container.is-mobile.readability-mode .command-tree-mobile-readability-popup .is-movement-branch,.desktop-map-movement-pad:not(.is-docked)) .movement-pad-menu {
     position:relative;
     z-index:2;
     background:transparent;
     pointer-events:none;
+}
+.app-container.is-mobile.readability-mode .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu {
+    background:var(--command-tree-surface, #211b16);
 }
 :is(.app-container.is-mobile.readability-mode .command-tree-mobile-readability-popup .is-movement-branch,.desktop-map-movement-pad:not(.is-docked)) .movement-pad-menu .movement-pad-cell {
     border:1px solid rgba(201, 168, 76, 0.22);

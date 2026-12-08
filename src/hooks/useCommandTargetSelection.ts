@@ -73,7 +73,7 @@ export const useCommandTargetSelection = (entries: CommandActionTargetEntry[]) =
     }, settings.theme) || undefined;
     const runAction = (action: GearSelectionAction, destination?: string) => {
         if (!selection.selection) return;
-        const commands = getGearSelectionCommands(selection.selection, action, destination);
+        const commands = getGearSelectionCommands(selection.selection, action, destination, entries);
         if (!commands.length) return;
         gear.executeCommand(commands.join('; '), false, false, false, false, { fromUi: true });
         if (action === 'give') gear.executeCommand('inventory', true, true, false, true);

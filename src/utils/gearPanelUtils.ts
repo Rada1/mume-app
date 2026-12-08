@@ -1,16 +1,29 @@
 /** @file gearPanelUtils.ts — Turn captured MUME equipment lines into terminal rows. */
 import type { DrawerLine, GearRecipient, GearRow, GmcpOccupant } from '../types';
 import { extractMumeKeyword, isItemContainer } from './gameUtils';
-import { getDrawerObjectKeyword, getRoomObjectKeyword, isEmptyObjectListing } from '../objects/objectTargetModel';
+import { getDrawerObjectKeyword, getObjectTraits, getRoomObjectKeyword, isEmptyObjectListing } from '../objects/objectTargetModel';
 import { getOccupantCommandKeyword } from './occupantKeywordUtils';
 import { normalizeOccupantType } from '../services/classification/normalizeOccupantType';
 
 const ROOM_CHARACTER_TYPES = new Set(['ally', 'enemy', 'neutral', 'npc', 'mount', 'player', 'character', 'self', 'you', 'mob', 'mobile']);
 export type { GearRecipient, GearRow } from '../types';
 
+// --- Inventory type labels ---
+const inventoryTypes = [
+    ['trait-shield', 'Shield'], ['trait-armour', 'Armour'], ['trait-ammunition', 'Ammo'],
+    ['trait-herb', 'Herb'], ['trait-food', 'Food'], ['trait-fluid-container', 'Drink'],
+    ['trait-container', 'Container'], ['trait-lightsource', 'Light'], ['trait-jewelry', 'Jewelry'],
+    ['trait-book', 'Book'], ['trait-tool', 'Tool'], ['trait-weapon', 'Weapon'],
+] as const;
+
+export function getInventoryItemType(row: GearRow): string | undefined {
+    const traits = getObjectTraits(row.line);
+    return inventoryTypes.find(([trait]) => traits.includes(trait))?.[1] ?? (row.isContainer ? 'Container' : undefined);
+}
+
 const MUME_DEFAULT_EQUIPMENT_ORDER = 'WSHbcahlfnwF-qB';
 export const WORN_EQUIPMENT_SLOTS = [
-    { key: 'wield', order: 'W', label: 'Wield', prefixes: ['<wielded>', '<held in weapon hand>'] },
+    { key: 'wield', order: 'W', label: 'Wield', prefixes: ['<wielded>', '<wielded two-handed>', '<held in weapon hand>', '<held in both hands>', '<used with both hands>'] },
     { key: 'shield', order: 'S', label: 'Shield', prefixes: ['<held in shield hand>', '<worn as shield>'] },
     { key: 'head', order: 'H', label: 'On head', prefixes: ['<worn on head>'] },
     { key: 'body', order: 'b', label: 'On body', prefixes: ['<worn on body>'] },
@@ -35,7 +48,7 @@ export function getWornSlotLabel(prefix?: string): string | undefined {
     const raw = prefix?.replace(/[<>]/g, '').trim().replace(/\s+/g, ' ');
     if (!raw) return undefined;
     const normalized = raw.toLowerCase();
-    if (normalized === 'wielded' || normalized === 'wield') return 'Wield';
+    if (normalized === 'wielded' || normalized === 'wield' || normalized === 'wielded two-handed' || normalized === 'held in both hands' || normalized === 'used with both hands') return 'Wield';
 
     let label = raw.replace(/^worn\s+/i, '');
     if (/^(?:used\s+)?as\s+/i.test(label)) label = label.replace(/^(?:used\s+)?as\s+/i, '');

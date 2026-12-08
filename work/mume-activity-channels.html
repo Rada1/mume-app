@@ -1,0 +1,91 @@
+<div id="mume-channel-demo">
+  <div class="demo-switch" role="group" aria-label="Preview activity">
+    <button type="button" data-mode="move" aria-pressed="true">Moving</button>
+    <button type="button" data-mode="fight" aria-pressed="false">Fighting</button>
+    <button type="button" data-mode="talk" aria-pressed="false">Talking</button>
+  </div>
+  <div class="demo-game">
+    <aside class="demo-map" aria-label="Local map">
+      <svg viewBox="0 0 160 144" role="img" aria-label="A small map with the current room marked in green">
+        <path d="M46 60h68m-34-34v68h34m-34 0v26" fill="none" stroke="#5c5242" stroke-width="2"/>
+        <g fill="#26241d" stroke="#71644c"><rect x="37" y="51" width="18" height="18"/><rect x="71" y="17" width="18" height="18"/><rect x="105" y="51" width="18" height="18"/><rect x="71" y="85" width="18" height="18"/><rect x="105" y="85" width="18" height="18"/><rect x="71" y="111" width="18" height="18"/></g>
+        <rect x="71" y="51" width="18" height="18" fill="#264928" stroke="#78d380"/><circle cx="80" cy="60" r="3" fill="#b4f4b9"/>
+      </svg>
+    </aside>
+    <main class="demo-room">
+      <p class="demo-ambient"><em>A shadow stirs beneath the trees.</em></p>
+      <h2>A Bend in the Woodland Trail</h2>
+      <p>A narrow trail winds between the dark trunks. Beyond a low stone wall, the ground slopes toward a stream.</p>
+      <p class="demo-weather"><em>Rain patters on the leaves.</em></p>
+      <div class="demo-exits">Exits <strong>North</strong> <strong>East</strong> <strong>West</strong></div>
+      <p class="demo-movement" aria-live="polite"><span>Movement</span> <em data-field="movement">You go east.</em></p>
+      <ul class="demo-roster" aria-label="Characters">
+        <li><strong>You</strong><em class="demo-vitals">Healthy · full · unwearied</em></li>
+        <li><strong class="demo-orc">An orc guard</strong> <em data-field="presence"></em><em class="demo-vitals" data-field="health"></em></li>
+        <li><strong>Junebug</strong></li>
+      </ul>
+      <section class="demo-combat" aria-label="Combat" aria-live="polite">
+        <h3>Combat</h3>
+        <p class="demo-outgoing" data-field="hit"></p>
+        <p class="demo-incoming" data-field="counter"></p>
+      </section>
+    </main>
+    <footer class="demo-footer">
+      <div class="demo-comms" aria-live="polite"><span>Conversation</span> <p data-field="speech"></p></div>
+      <div class="demo-input">› <span>Enter a command</span></div>
+    </footer>
+  </div>
+</div>
+<style>
+#mume-channel-demo { --ink:#eee5cf; --soft:#bdb6a3; --edge:#33302a; --action:#9ce5ff; --danger:#ffab9f; }
+#mume-channel-demo .demo-switch { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+#mume-channel-demo button { font:inherit; color:light-dark(#28231b,#eee5cf); background:light-dark(#eee9dd,#22201d); border:1px solid light-dark(#aaa08e,#61574a); border-radius:4px; padding:6px 11px; }
+#mume-channel-demo button[aria-pressed=true] { color:#17130e; background:#e7d4a7; border-color:#e7d4a7; }
+#mume-channel-demo .demo-game { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,620px) minmax(0,1fr); gap:0 14px; padding:20px 20px 10px; background:#0a0a0a; color:var(--ink); font:16px/1.45 Georgia,serif; }
+#mume-channel-demo .demo-room { grid-column:2; min-width:0; }
+#mume-channel-demo .demo-map { grid-column:1; grid-row:1; align-self:start; margin-top:30px; }
+#mume-channel-demo .demo-map svg { display:block; width:100%; }
+#mume-channel-demo h2 { color:#55ff55; font-size:1.55rem; margin:.15rem 0 .35rem; }
+#mume-channel-demo p { margin:0; }
+#mume-channel-demo .demo-ambient, #mume-channel-demo .demo-weather, #mume-channel-demo .demo-vitals { color:var(--soft); }
+#mume-channel-demo .demo-weather { margin:.7rem 0; }
+#mume-channel-demo .demo-exits { display:flex; gap:.65rem; color:#dfc68c; }
+#mume-channel-demo .demo-exits, #mume-channel-demo h3, #mume-channel-demo .demo-movement span, #mume-channel-demo .demo-comms span { font:500 .78rem/1.5 ui-monospace,monospace; }
+#mume-channel-demo .demo-movement { display:grid; grid-template-columns:6.5rem minmax(0,1fr); gap:.35rem; align-items:baseline; min-height:2.5rem; margin-top:.4rem; }
+#mume-channel-demo .demo-movement span, #mume-channel-demo h3, #mume-channel-demo .demo-comms span { color:var(--soft); }
+#mume-channel-demo .demo-roster { list-style:none; padding:0; margin:.6rem 0 .8rem; }
+#mume-channel-demo .demo-roster li { min-height:1.55rem; }
+#mume-channel-demo .demo-vitals { float:right; margin-left:.5rem; font-size:.85em; }
+#mume-channel-demo .demo-roster strong { color:#e7cc8e; }
+#mume-channel-demo [data-mode=fight] .demo-orc { color:var(--danger); }
+#mume-channel-demo .demo-combat { border-top:1px solid var(--edge); padding-top:.55rem; min-height:6.5rem; }
+#mume-channel-demo h3 { margin:0 0 .25rem; }
+#mume-channel-demo .demo-outgoing { color:var(--action); }
+#mume-channel-demo .demo-incoming { color:var(--danger); }
+#mume-channel-demo .demo-footer { grid-column:1/-1; margin-top:.55rem; border-top:1px solid var(--edge); }
+#mume-channel-demo .demo-comms { display:grid; grid-template-columns:6.5rem minmax(0,1fr); gap:.5rem; align-items:baseline; min-height:2.7rem; padding:.45rem 0; }
+#mume-channel-demo .demo-input { background:#1a1712; padding:.45rem .65rem; color:#e7cc8e; }
+#mume-channel-demo .demo-input span { margin-left:.45rem; color:var(--soft); }
+@media(max-width:700px) { #mume-channel-demo .demo-game { grid-template-columns:minmax(0,1fr); padding-inline:14px; } #mume-channel-demo .demo-room { grid-column:1; } #mume-channel-demo .demo-map { display:none; } }
+@media(pointer:coarse) { #mume-channel-demo button { min-height:44px; } }
+</style>
+<script>
+{
+  const root = document.getElementById('mume-channel-demo');
+  const game = root.querySelector('.demo-game');
+  const fields = Array.from(root.querySelectorAll('[data-field]'));
+  const buttons = Array.from(root.querySelectorAll('[data-mode]'));
+  const examples = {
+    move: {movement:'You go east.', presence:'stands beside the trail.'},
+    fight: {presence:'is fighting you.', health:'Fine', hit:'You pound the orc guard hard.', counter:'You parry the orc guard’s thrust.'},
+    talk: {presence:'stands beside the trail.', speech:'Junebug says, “There’s a ford to the north.”'}
+  };
+  function show(mode) {
+    game.dataset.mode = mode;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+    fields.forEach(field => { field.textContent = examples[mode][field.dataset.field] ?? ''; });
+  }
+  buttons.forEach(button => button.addEventListener('click', () => show(button.dataset.mode)));
+  show('move');
+}
+</script>

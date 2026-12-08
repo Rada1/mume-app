@@ -6,7 +6,8 @@ import { useCommandPanelConditionTimers } from '../../hooks/useCommandPanelCondi
 import { useCharacterSessionProgress } from '../../hooks/useCharacterSessionProgress';
 import { useVitalsScoreSnapshot } from '../../hooks/useVitalsScoreSnapshot';
 import { useActiveVitals } from '../../stores/useActiveGameState';
-import type { DrawerLine, ExecuteCommand } from '../../types';
+import { useSettingsStore } from '../../stores/useSettingsStore';
+import type { DrawerLine, ExecuteCommand, ObsidianCharacterView } from '../../types';
 import { calculateRegen, formatRegen } from '../../utils/regenUtils';
 import { useCommandInfoStore } from '../../stores/useCommandInfoStore';
 import { useCommandSummaryHeight } from '../../hooks/useCommandSummaryHeight';
@@ -15,6 +16,7 @@ import { useQuickStateMenuPosition } from '../../hooks/useQuickStateMenuPosition
 import { useWimpyThresholdControl } from '../../hooks/useWimpyThresholdControl';
 import { getMovementModeActions } from '../../hooks/useMovementModeActions';
 import { MobileGroupControl } from './MobileGroupControl';
+import { ObsidianMobileCharacterPanel } from './ObsidianMobileCharacterPanel';
 import './CommandPanelYouSummary.css';
 import './MobileCharacterPopover.css';
 
@@ -31,7 +33,9 @@ export const CommandPanelYouSummary = ({
     headerActions,
     frontMenu,
     onActivateCharacter,
-    onActivateGroup
+    onActivateGroup,
+    mobileDock,
+    renderObsidianDock
 }: {
     fallbackName: string | null;
     scoreLines: DrawerLine[];
@@ -41,18 +45,22 @@ export const CommandPanelYouSummary = ({
     frontMenu?: 'character' | 'gear' | 'group';
     onActivateCharacter?: () => void;
     onActivateGroup?: () => void;
+    mobileDock?: { view: ObsidianCharacterView | null; select: (view: ObsidianCharacterView | null) => void };
+    renderObsidianDock?: (details: React.ReactNode, meta: { name: string; subtitle?: string; level?: number | string; vitalsSlot: React.ReactNode }) => React.ReactNode;
 }) => {
     const vitals = useActiveVitals();
+    const isRetroMode = useSettingsStore(state => state.isRetroMode);
     const summaryRef = useCommandSummaryHeight();
     const collapsed = useCommandInfoStore(state => state.collapsed);
     const toggle = useCommandInfoStore(state => state.toggle);
     const detailsId = React.useId();
+    const groupId = React.useId();
     const { characterInfo: gameCharacterInfo, gameState, isSpectateMode, triggerHaptic, viewport } = useGame();
-    const hoverPreview = useDesktopHoverPreview(viewport?.isMobile === false);
+    const hoverPreview = useDesktopHoverPreview(viewport?.isMobile === false && !renderObsidianDock);
     const desktopActive = viewport?.isMobile !== false || !frontMenu || frontMenu === 'character';
-    const expanded = desktopActive && (!collapsed || hoverPreview.open);
+    const expanded = mobileDock ? mobileDock.view === 'Character' : desktopActive && (!collapsed || hoverPreview.open);
     React.useEffect(() => { if (!desktopActive) hoverPreview.clear(); }, [desktopActive, hoverPreview.clear]);
-    const mobilePopover = useQuickStateMenuPosition(viewport?.isMobile && expanded ? 'character' : null, true);
+    const mobilePopover = useQuickStateMenuPosition(!mobileDock && viewport?.isMobile && expanded ? 'character' : null, true);
     const { displayEqLines } = useUI();
     const { value: wimpyValue, canChange: canChangeWimpy, changeThreshold } = useWimpyThresholdControl();
     const activeTimers = useActiveEffectTimers();
@@ -62,7 +70,7 @@ export const CommandPanelYouSummary = ({
     const previousSnapshot = React.useRef(snapshot);
     const character = vitals.characterInfo;
     const name = formatCharacterName(character.name, fallbackName);
-    const subtext = [character.race, character.subclass || character.class].filter(Boolean).join(' ');
+    const subtext = [character.subrace || character.race, character.subclass || character.class].filter(Boolean).join(' ');
     const { conditions, getDetails: getConditionTimerDetails } = useCommandPanelConditionTimers(
         vitals.characterInfo.affectedBy,
         vitals.conditions,
@@ -143,27 +151,10 @@ export const CommandPanelYouSummary = ({
         move: vitals.move, maxMove: vitals.maxMove
     };
 
-    return <section ref={summaryRef} className="command-tree-you-summary" aria-label="Character status" data-front-menu={frontMenu}>
-        <div className="command-tree-you-header">
-        <button ref={node => { mobilePopover.anchorRef.current = node; }} type="button" className="command-tree-you-identity command-tree-you-toggle"
-            aria-expanded={expanded} aria-controls={detailsId}
-            aria-label={`${collapsed ? 'Expand' : 'Collapse'} character info`} onPointerEnter={event => { if (event.pointerType !== 'touch') onActivateCharacter?.(); hoverPreview.enter(event); }} onPointerLeave={hoverPreview.leave}
-            onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onActivateCharacter?.(); }}
-            onClick={() => { onActivateCharacter?.(); hoverPreview.clear(); toggle(); }}>
-            <strong title={name}>{name}</strong>
-            <span>Lv.{character.level || '\u2014'}</span>
-            <span className="command-tree-you-gold">{(character.gold || 0).toLocaleString()} gold</span>
-            <span className="command-tree-you-progression" title={`+${sessionXp.toLocaleString()} XP and +${sessionTp.toLocaleString()} TP gained this session`} aria-label={`${sessionXp.toLocaleString()} XP and ${sessionTp.toLocaleString()} TP gained this session`}>
-                XP +{sessionXp.toLocaleString()} · TP +{sessionTp.toLocaleString()}
-            </span>
-            {subtext && <small title={subtext} hidden={!expanded}>{subtext}</small>}
-        </button>
-        {headerActions}
-        <MobileGroupControl dock active={viewport?.isMobile !== false || !frontMenu || frontMenu === 'group'} onActivate={viewport?.isMobile === false ? onActivateGroup : undefined} />
-        </div>
-        <div id={detailsId} ref={node => { mobilePopover.menuRef.current = node; }} popover={viewport?.isMobile ? 'manual' : undefined} className="command-tree-you-expanded" hidden={!expanded}
-            style={viewport?.isMobile ? {...mobilePopover.position, width:'min(340px, calc(100vw - 16px))'} : undefined}
-            onPointerEnter={event => { if (event.pointerType !== 'touch') onActivateCharacter?.(); hoverPreview.enter(event); }} onPointerLeave={hoverPreview.leave}>
+    const progression = <span className="command-tree-you-progression" title={`+${sessionXp.toLocaleString()} XP and +${sessionTp.toLocaleString()} TP gained this session`} aria-label={`${sessionXp.toLocaleString()} XP and ${sessionTp.toLocaleString()} TP gained this session`}>
+        XP +{sessionXp.toLocaleString()} · TP +{sessionTp.toLocaleString()}
+    </span>;
+    const details = <>
         <div className={`command-tree-you-vitals${isRequestingVitalsScore ? ' is-requesting' : ''}`}
             role="button" aria-label="Refresh vitals with score command" aria-disabled={!canRefreshCombatStats}
             aria-busy={isRequestingVitalsScore} tabIndex={canRefreshCombatStats ? 0 : -1}
@@ -227,6 +218,46 @@ export const CommandPanelYouSummary = ({
                 </button>
             </div>
         </div>
+    </>;
+
+    const dockedDetails = <div className="obsidian-character-details">
+        <div className="obsidian-character-profile">{subtext && <span>{subtext}</span>}<span>{(character.gold || 0).toLocaleString()} gold</span>{progression}</div>
+        {details}
+    </div>;
+    if (renderObsidianDock) {
+        return <section ref={summaryRef} className="command-tree-you-summary obsidian-character-dock" aria-label="Character controls">
+            {renderObsidianDock(dockedDetails, { name, subtitle: subtext || undefined, level: character.level, vitalsSlot: null })}
+        </section>;
+    }
+
+    return <section ref={summaryRef} className="command-tree-you-summary" aria-label="Character status" data-front-menu={frontMenu}>
+        <div className="command-tree-you-header">
+            <button ref={node => { mobilePopover.anchorRef.current = node; }} type="button" className="command-tree-you-identity command-tree-you-toggle"
+                aria-expanded={expanded} aria-controls={detailsId} aria-haspopup={mobileDock ? 'dialog' : undefined}
+                aria-label={`${(mobileDock ? expanded : !collapsed) ? 'Collapse' : 'Expand'} character info`}
+                onPointerEnter={event => { if (event.pointerType !== 'touch') onActivateCharacter?.(); hoverPreview.enter(event); }} onPointerLeave={hoverPreview.leave}
+                onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onActivateCharacter?.(); }}
+                onClick={() => {
+                    if (mobileDock) mobileDock.select(expanded ? null : 'Character');
+                    else { onActivateCharacter?.(); hoverPreview.clear(); toggle(); }
+                }}>
+                <strong title={subtext ? `${name} — ${subtext}` : name}>{isRetroMode && mobileDock && subtext ? subtext : name}</strong>
+                <span>Lv.{character.level || '—'}</span>
+                <span className="command-tree-you-gold">{(character.gold || 0).toLocaleString()} gold</span>
+                {progression}
+                {!mobileDock && subtext && <small title={subtext} hidden={!expanded}>{subtext}</small>}
+            </button>
+            {headerActions}
+            <MobileGroupControl dock active={viewport?.isMobile !== false || !frontMenu || frontMenu === 'group'}
+                onActivate={viewport?.isMobile === false ? onActivateGroup : undefined}
+                panel={mobileDock && { id: groupId, open: mobileDock.view === 'Group', setOpen: open => mobileDock.select(open ? 'Group' : null) }} />
         </div>
+        {mobileDock ? (expanded && <ObsidianMobileCharacterPanel id={detailsId} title="Character info" onClose={() => mobileDock.select(null)}>
+            {dockedDetails}
+        </ObsidianMobileCharacterPanel>) : <div id={detailsId} ref={node => { mobilePopover.menuRef.current = node; }} popover={viewport?.isMobile ? 'manual' : undefined} className="command-tree-you-expanded" hidden={!expanded}
+            style={viewport?.isMobile ? {...mobilePopover.position, width:'min(340px, calc(100vw - 16px))'} : undefined}
+            onPointerEnter={event => { if (event.pointerType !== 'touch') onActivateCharacter?.(); hoverPreview.enter(event); }} onPointerLeave={hoverPreview.leave}>
+            {details}
+        </div>}
     </section>;
 };

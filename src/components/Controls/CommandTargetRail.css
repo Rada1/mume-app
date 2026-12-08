@@ -1,0 +1,56 @@
+/** @file CommandTargetRail.css — Independent compact command and target columns in desktop suggestions. */
+.command-suggestion-popup .command-target-lane,
+.command-suggestion-popup .command-target-lane-list {
+    display: contents;
+}
+.command-suggestion-popup.has-command-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 6px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+:root:has(.app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode)) .command-suggestion-popup.has-command-rail::before {
+    display: none !important;
+    content: none !important;
+}
+.command-suggestion-popup.has-command-rail :is(.command-target-rail, .command-target-lane) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+.command-suggestion-popup.has-command-rail .command-target-rail {
+    border-inline-end: 1px solid var(--retro-readout-border, var(--border-color));
+    padding-inline-end: 6px;
+}
+.command-suggestion-popup.has-command-rail .command-suggestion-heading {
+    flex: none;
+    padding-inline: 2px;
+}
+.command-suggestion-popup.has-command-rail :is(.command-target-rail-list, .command-target-lane-list) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+.command-suggestion-popup.has-command-rail :is(.command-target-rail-list, .command-target-lane-list) > * {
+    flex-shrink: 0;
+}
+.command-suggestion-popup.has-command-rail .command-target-rail .command-suggestion-option {
+    gap: 0.3em !important;
+    min-width: 0;
+}
+.command-suggestion-popup.has-command-rail .command-target-rail .command-suggestion-name {
+    color: var(--suggestion-command-color, var(--text-primary)) !important;
+}
+.command-suggestion-popup.has-command-rail .command-target-rail .is-selected {
+    color: var(--retro-accent, var(--accent)) !important;
+}

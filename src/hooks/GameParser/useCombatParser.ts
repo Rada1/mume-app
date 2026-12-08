@@ -257,6 +257,12 @@ export function useCombatParser(deps: CombatParserDeps) {
                 }
             }
 
+            if ((hasHitTag || isBackstabMessage) && !isMissOrAvoid && typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('mume:prompt-hit-flicker', { detail: { target: 'opponent' } }));
+            }
+            if (hasDamageTag && !isMissOrAvoid && typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('mume:prompt-hit-flicker', { detail: { target: 'player' } }));
+            }
             if (hasHitTag) {
                 if (isSnoop) {
                     if (isPlayerShootHit) {
@@ -300,6 +306,7 @@ export function useCombatParser(deps: CombatParserDeps) {
             return 'combat';
         }
 
+        if (match.isNearbyCombatImpact) return 'combat';
         return null;
     }, [handleCombatExit, handleXpTicker, checkCombatMatch, deps]);
 

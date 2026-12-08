@@ -11,6 +11,7 @@ import { CaptureParserDeps, useCaptureParser } from './useCaptureParser';
 import { useCorpseContentsStore } from '../../stores/useCorpseContentsStore';
 import { canBootstrapExpectedCapture } from './captureBootstrap';
 import { useArchiveStore } from '../../stores/useArchiveStore';
+import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
 
 // --- Tests Section ---
 
@@ -35,6 +36,32 @@ const createDeps = (): CaptureParserDeps => ({
 });
 
 describe('inline inspection capture', () => {
+    it('delivers a Whois response to the originating People view', () => {
+        usePinnedGearReportStore.setState({pending:null, peopleResults:{group:[],online:[],nearby:[]}});
+        usePinnedGearReportStore.getState().beginPeopleAction('online', 'whois Friend');
+        const {result} = renderHook(() => useCaptureParser(createDeps()));
+        act(() => {
+            result.current.setPendingFlags(false, false, 'whois Friend');
+            result.current.startSession('whois');
+            result.current.accumulateLine('Friend is a ranger.');
+            result.current.finalizeSession();
+        });
+        expect(usePinnedGearReportStore.getState().peopleResults.online).toMatchObject([{command:'whois Friend', lines:['Friend is a ranger.'], pending:false}]);
+        usePinnedGearReportStore.setState({pending:null, peopleResults:{group:[],online:[],nearby:[]}});
+    });
+    it('delivers a gear response after its item popover has closed', () => {
+        usePinnedGearReportStore.setState({report:'inventory', pending:null, results:{equipment:[], inventory:[]}});
+        usePinnedGearReportStore.getState().beginAction('examine bread');
+        const {result} = renderHook(() => useCaptureParser(createDeps()));
+        act(() => {
+            result.current.setPendingFlags(true, true, 'examine bread');
+            result.current.startSession('examine');
+            result.current.accumulateLine('Fresh bread.');
+            result.current.finalizeSession();
+        });
+        expect(usePinnedGearReportStore.getState().results.inventory).toMatchObject([{command:'examine bread', lines:['Fresh bread.'], pending:false}]);
+        usePinnedGearReportStore.setState({report:null, pending:null, results:{equipment:[], inventory:[]}});
+    });
     it('keeps numbered mailbox rows with their mailbox heading', () => {
         const deps = createDeps();
         deps.captureStage.current = 'mail_list';
@@ -157,5 +184,22 @@ describe('inline inspection capture', () => {
             [loadingKey]: false,
             [linesKey]: [reply]
         });
+    });
+
+    it('does not attach an older Consider response to a different room target', () => {
+        const { result } = renderHook(() => useCaptureParser(createDeps()));
+        act(() => {
+            result.current.setPendingFlags(true, true, 'consider guard');
+            result.current.startSession('consider');
+            result.current.accumulateLine('The guard is badly wounded.');
+            useUIStore.getState().setPopoverState({
+                x: 0, y: 0, setId: 'cat-npc', entityId: 'ranger', sceneInlineTarget: '#1',
+                sceneInspectionCommand: 'consider ranger', isCapturingConsider: true,
+            });
+            result.current.finalizeSession();
+        });
+
+        expect(useUIStore.getState().popoverState).toMatchObject({ entityId: 'ranger', isCapturingConsider: true });
+        expect(useUIStore.getState().popoverState?.capturedConsiderLines).toBeUndefined();
     });
 });

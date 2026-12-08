@@ -43,6 +43,14 @@ export class ProtocolHandler {
 
     constructor(private options: ProtocolOptions) { }
 
+    public reset() {
+        this.state = 'DATA';
+        this.negotiationCmd = 0;
+        this.subBuffer = [];
+        this.gmcpReady = false;
+        this.decoder = new TextDecoder();
+    }
+
     public setGmcpReady(ready: boolean) {
         this.gmcpReady = ready;
     }

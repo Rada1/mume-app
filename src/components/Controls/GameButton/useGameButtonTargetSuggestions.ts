@@ -20,6 +20,7 @@ import {
     LOOK_IN_TARGET_VALUE,
     type CommandTargetMenuKind
 } from '../../../utils/commandTargetUtils';
+import { getContainerContentSuggestions } from '../../../objects/containerContentSuggestions';
 import {
     getContainerTargetSuggestions,
     appendNamedTargetSuggestions,
@@ -372,7 +373,7 @@ export const useGameButtonTargetSuggestions = (
                 : source?.containerId && loadingContainerId !== source.containerId
                     ? [
                         { key: 'all-argument', label: 'All', value: 'all', meta: 'all' },
-                        ...getGearTargetSuggestions(containerContents[source.containerId] || [], 'inventory')
+                        ...getContainerContentSuggestions(containerContents[source.containerId] || [])
                             .map(suggestion => ({ ...suggestion, meta: 'container', objectLocation: 'container' as const }))
                     ]
                     : [];

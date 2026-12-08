@@ -40,6 +40,7 @@ import { useCurrentRoomHasDoor } from '../../../hooks/useCurrentRoomHasDoor';
 import { isDoorPresenceSpellCommand } from '../../../utils/doorCommandUtils';
 import { getNonGroupmateRoomTargetSuggestions } from '../../../utils/groupTargetSuggestions';
 import { applyTacticalCommandPrefix, FOLLOWERS_COMMAND_PREFIX, useTacticalCommandPrefixStore } from '../../../stores/useTacticalCommandPrefixStore';
+import { useUIStore } from '../../../stores/useUIStore';
 import './TacticalCommandPrefix.css';
 
 // --- Logic Section ---
@@ -365,7 +366,13 @@ export const GameButton: React.FC<GameButtonProps> = ({
     const wheelButton = useMemo(() => {
         const normalizedButton = normalizePinnedWheelCommands(button);
         const defaultPaletteCommands = paletteCommands.filter(item => !item.isCustomCell);
-        if (button.id !== 'tactical-mage') return fillEmptyWheelCells(normalizedButton, defaultPaletteCommands);
+        if (button.id !== 'tactical-mage') {
+            const initial = defaultPaletteCommands.find(item => item.isLearned !== false && item.command.trim());
+            const withCenter = !normalizedButton.command.trim() && initial
+                ? { ...normalizedButton, command: initial.command, actionType: initial.actionType || 'command', rebindCenterSetId: initial.setId }
+                : normalizedButton;
+            return fillEmptyWheelCells(withCenter, defaultPaletteCommands);
+        }
         const missile = paletteCommands.find(item => /^cast\s+'magic missile'$/i.test(item.command.trim()));
         const shouldChooseLearnedCenter = !normalizedButton.command.trim()
             || (isLegacyMageMissileDefault && missile?.isLearned === false);
@@ -633,10 +640,6 @@ export const GameButton: React.FC<GameButtonProps> = ({
     const targetCommand = tacticalTargeting.isTargetColumnOpen || heldButton?.id === button.id
         ? gestures.currentCommandRef?.current ?? wheelButton.command
         : wheelButton.command;
-    const targetChipTarget = target || (autoTargetEnabled
-        ? automaticTarget || getAutoRoomTarget(targetCommand, roomOccupants, characterName || '', groupMembers) : null);
-    const wheelTargetChipTarget = target || (autoTargetEnabled
-        ? automaticTarget || getAutoRoomTarget(wheelButton.command, roomOccupants, characterName || '', groupMembers) : null);
     const commandKey = (targetCommand || '').trim().toLowerCase().split(/\s+/)[0];
     const targetMenu = useGameButtonTargetSuggestions(
         targetCommand || '',
@@ -646,6 +649,21 @@ export const GameButton: React.FC<GameButtonProps> = ({
         stagedArguments[1]?.value || null,
         loadingContainer?.id || null
     );
+    const selectedInlineTarget = useUIStore(state => state.selectedTarget);
+    const selectedInlineCharacterTarget = useMemo(() => {
+        if (!selectedInlineTarget) return null;
+        const names = [selectedInlineTarget.context, selectedInlineTarget.keyword, selectedInlineTarget.displayName]
+            .filter((value): value is string => Boolean(value?.trim()));
+        const candidates = [...(targetMenu.suggestions || []), ...targetMenu.firstArgumentSuggestions, ...targetMenu.secondArgumentSuggestions];
+        const match = candidates.find(suggestion => names.some(name => isTargetSuggestionMatch(suggestion, name)));
+        if (match) return match.value;
+        if (/^(?:look|examine)(?:\s|$)/i.test(targetCommand.trim())) return selectedInlineTarget.context || selectedInlineTarget.keyword || null;
+        return null;
+    }, [selectedInlineTarget, targetMenu.suggestions, targetMenu.firstArgumentSuggestions, targetMenu.secondArgumentSuggestions, targetCommand]);
+    const targetChipTarget = selectedInlineCharacterTarget || target || (autoTargetEnabled
+        ? automaticTarget || getAutoRoomTarget(targetCommand, roomOccupants, characterName || '', groupMembers) : null);
+    const wheelTargetChipTarget = selectedInlineCharacterTarget || target || (autoTargetEnabled
+        ? automaticTarget || getAutoRoomTarget(wheelButton.command, roomOccupants, characterName || '', groupMembers) : null);
     const requestWhoList = useWhoListRefresh(whoList, runButtonCommand);
     useEffect(() => {
         const needsWhoList = targetMenu.kind === 'who' || targetMenu.kind === 'who-or-blank';
@@ -664,7 +682,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
             setLoadingContainer(null);
         }
     }, [containerContents, loadingContainer]);
-    const displayedSelectedTarget = targetMenu.kind === 'door-direction' ? 'exit' : tacticalTargeting.pendingTarget;
+    const displayedSelectedTarget = targetMenu.kind === 'door-direction' ? 'exit' : tacticalTargeting.pendingTarget || selectedInlineCharacterTarget;
     isStagedTargetMenuRef.current = Boolean(targetMenu.stagedTargetKind && !wheelReplacementMode);
     const canCompleteStagedCommandOnTap = (columnIndex: number): boolean => {
         const args = stagedArguments;
@@ -709,7 +727,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
         const suggestions = targetSuggestions || [];
         const isAvailable = (value: string | null | undefined) => Boolean(value
             && suggestions.some(suggestion => isTargetSuggestionMatch(suggestion, value)));
-        const requestedDefault = targetMenu.defaultTarget || getDefaultCommandTarget(command);
+        const requestedDefault = selectedInlineCharacterTarget || targetMenu.defaultTarget || getDefaultCommandTarget(command);
         if (isAvailable(requestedDefault)) return requestedDefault;
         const firstPriorityTarget = suggestions.find(suggestion => suggestion.value !== BLANK_TARGET_VALUE);
         const blankTarget = suggestions.find(suggestion => suggestion.value === BLANK_TARGET_VALUE);
@@ -720,6 +738,9 @@ export const GameButton: React.FC<GameButtonProps> = ({
         const commandRoot = command.trim().toLowerCase().split(/\s+/, 1)[0];
         const menuRoot = targetCommand.trim().toLowerCase().split(/\s+/, 1)[0];
         if (commandRoot !== menuRoot) return null;
+        if (/^(?:look|examine)$/.test(commandRoot) && selectedInlineCharacterTarget) {
+            return applyTargetToCommand(command, selectedInlineCharacterTarget);
+        }
         if (!targetMenu.stagedTargetKind) {
             if (!canCommandAcceptTarget(command) || canUseLockedTargetForCommand(command)
                 || targetMenu.kind === 'movement-wheel' || targetMenu.showsShopPanel) return null;
@@ -764,7 +785,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
             && suggestions.some(suggestion => isTargetSuggestionMatch(suggestion, value)));
         if (tacticalTargeting.hasManuallySelectedTarget && isAvailable(tacticalTargeting.pendingTarget)) return;
 
-        const requestedDefault = targetMenu.defaultTarget;
+        const requestedDefault = selectedInlineCharacterTarget || targetMenu.defaultTarget;
         const firstPriorityTarget = suggestions.find(suggestion => suggestion.value !== BLANK_TARGET_VALUE);
         const blankTarget = suggestions.find(suggestion => suggestion.value === BLANK_TARGET_VALUE);
         const defaultTarget = isAvailable(requestedDefault)

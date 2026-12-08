@@ -1,0 +1,126 @@
+/** @file DesktopWorkspaceFill.css - Let desktop Practice and Shop use their available panel space. */
+
+/* --- Hide the desktop dock extras when Retro mode is off --- */
+:root .app-container:not(.is-mobile):not(.retro-mode) :is(
+    .desktop-command-right-now,
+    #command-dock-context,
+    .desktop-map-movement-pad,
+    #desktop-movement-pad-slot,
+    #command-dock-summary,
+    #command-dock-controls
+) {
+    display: none !important;
+}
+
+:root .app-container:not(.is-mobile):not(.retro-mode) .command-dock-shell:has(#command-dock-bar) .command-dock-input-main {
+    border-top: 1px solid var(--border-color, #3d3020) !important;
+}
+
+/* --- Expand the Practice chooser above the desktop command dock --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup:has(.command-tree-branch.is-retro-practice) {
+    position: fixed !important;
+    top: var(--desktop-right-content-top, 270px) !important;
+    left: var(--desktop-right-column-left, auto) !important;
+    right: 8px !important;
+    bottom: auto !important;
+    width: var(--desktop-right-column-width, min(76ch, 44vw)) !important;
+    height: min(55vh, calc(100dvh - var(--desktop-right-content-top, 270px) - 12px)) !important;
+    max-height: none !important;
+    background: var(--bg-app) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    z-index: 65005 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup:has(.command-tree-branch.is-retro-practice) .command-tree-branches {
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    align-items: stretch !important;
+    height: 100% !important;
+    max-height: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup:has(.command-tree-branch.is-retro-practice) .unified-command-workspace {
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup:has(.is-retro-practice) .command-tree-branches > .command-tree-branch:not(.is-retro-practice),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup:has(.is-retro-practice) > .command-tree-header {
+    display: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .is-retro-practice .retro-practice-header {
+    display: none !important;
+}
+
+:root .app-container:not(.is-mobile) .desktop-shop-heading > strong,
+:root .app-container:not(.is-mobile) .desktop-shop-heading > button[aria-label="Close shop"] {
+    display: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-dock-popup .command-tree-branch.is-retro-practice {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: none !important;
+    flex: 1 1 auto !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-shop-panel,
+:root .app-container:not(.is-mobile) .client-panel-stack-slot:has(> .desktop-shop-panel),
+:root .app-container:not(.is-mobile) .command-tree-branch.is-retro-practice {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+:root .app-container:not(.is-mobile):has(.pinned-gear-report, .mobile-people-popover) .command-tree-dock-popup:has(.is-retro-practice) {
+    display: none !important;
+}
+
+:root .app-container:not(.is-mobile):has(.desktop-shop-panel) .command-tree-dock-popup:has(.is-retro-practice) {
+    display: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-branch.is-retro-practice .command-tree-section-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* --- Remove the extra stack inset when Shop owns the desktop panel column --- */
+@media (min-width: 1025px) {
+    .app-container .client-panels-stack[data-active="true"]:has(.desktop-shop-panel) {
+        position: fixed !important;
+        top: var(--desktop-right-content-top, 270px) !important;
+        left: var(--desktop-right-column-left, auto) !important;
+        right: 8px !important;
+        bottom: auto !important;
+        width: var(--desktop-right-column-width, min(76ch, 44vw)) !important;
+        height: max(0px, calc(100dvh - var(--desktop-right-content-top, 270px) - 12px)) !important;
+        max-height: none !important;
+        padding-block: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        z-index: 65005 !important;
+    }
+
+    .app-container .client-panels-stack[data-active="true"] .client-panel-stack-slot--chat:has(> .desktop-shop-panel) {
+        box-sizing: border-box;
+        flex: 1 1 auto !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+    }
+
+    .app-container .client-panels-stack[data-active="true"] .desktop-shop-panel {
+        height: 100%;
+        min-height: 0;
+    }
+}

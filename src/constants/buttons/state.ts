@@ -10,7 +10,7 @@ const makeStateButtons = (group: string, color: string, options: StateOption[]):
     .map(option => ({
         ...createButton({
             id: `command-state-${group.toLowerCase().replace(/\s+/g, '-')}-${option.value}`,
-            label: option.label,
+            label: group === 'Position' ? option.command[0].toUpperCase() + option.command.slice(1) : option.label,
             command: option.command,
             setId: 'trait-state',
             color,
@@ -20,6 +20,20 @@ const makeStateButtons = (group: string, color: string, options: StateOption[]):
         }),
         inlineSubgroup: group
     }));
+
+export const WAKE_STATE_BUTTON: CustomButton = {
+    ...createButton({
+        id: 'command-state-position-wake',
+        label: 'Wake',
+        command: 'wake',
+        setId: 'trait-state',
+        color: '#3b82f6',
+        shape: 'rect',
+        width: 140,
+        height: 32,
+    }),
+    inlineSubgroup: 'Position',
+};
 
 export const SELF_STATE_BUTTONS: CustomButton[] = [
     ...makeStateButtons('Position', '#3b82f6', POSITION_OPTIONS),

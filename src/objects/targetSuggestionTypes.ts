@@ -25,6 +25,7 @@ export interface CommandTargetSuggestion {
     objectId?: string;
     objectLocation?: ObjectLocation;
     objectTraits?: string[];
+    count?: number;
 }
 
 // --- Suggestion Factory ---
