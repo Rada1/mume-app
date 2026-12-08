@@ -504,7 +504,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                         margin: viewport.isMobile ? 0 : '0 auto'
                     }}
                 >
-                    <UiProfiler id="Header">{!(viewport.isMobile && isAccountScreen) && <Header />}</UiProfiler>
+                    <UiProfiler id="Header"><Header menuOnly={viewport.isMobile && isAccountScreen} /></UiProfiler>
                     <ConnectionStatusNotice />
                     {!isAccountScreen && (
                         <RoomLootQueue

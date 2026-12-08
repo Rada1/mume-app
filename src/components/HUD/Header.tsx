@@ -21,7 +21,7 @@ import { getShopRoomLabel } from '../../utils/shopRoomUtils';
 import './ClientChrome.css';
 
 // --- Compact client controls ---
-const Header: React.FC<{ hideTime?: boolean }> = ({ hideTime = false }) => {
+const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime = false, menuOnly = false }) => {
     const { gameState, sessionMode, status, telnet, viewport, triggerHaptic, isSpectateMode, roomNpcs, entities, executeCommand } = useGame();
     const mapper = useMapper();
     const shopRoomId = String(mapper.currentRoomId || '').replace(/^m_/, '');
@@ -34,7 +34,7 @@ const Header: React.FC<{ hideTime?: boolean }> = ({ hideTime = false }) => {
     const desktopDeckMinimized = usePinnedGearReportStore(state => state.desktopDeckMinimized);
     const desktopRightPanelHidden = usePinnedGearReportStore(state => state.desktopRightPanelHidden);
     const activePeople = useCommandPanelStore(state => state.utilityToggleRequest?.panel);
-    const playing = gameState !== 'account' || sessionMode === 'replay';
+    const playing = !menuOnly && (gameState !== 'account' || sessionMode === 'replay');
     const isMobilePlaying = Boolean(viewport?.isMobile && playing);
     const isDesktopPlaying = Boolean(!viewport?.isMobile && playing);
     useHeldPanelSecondTouch(isMobilePlaying);
@@ -138,8 +138,8 @@ const Header: React.FC<{ hideTime?: boolean }> = ({ hideTime = false }) => {
         },
     });
     const close = () => menu.setOpen(false);
-    return <div className="client-chrome" aria-label="Client controls">
-        {viewport?.isMobile && <MobileFullscreenButton />}
+    return <div className={`client-chrome${menuOnly ? ' client-chrome-account-menu' : ''}`} aria-label="Client controls">
+        {viewport?.isMobile && !menuOnly && <MobileFullscreenButton />}
         {(isMobilePlaying || isDesktopPlaying) && (() => {
             const toggles = <>
                 <div className="client-mobile-people-toggles" role="group" aria-label="Group and Players">

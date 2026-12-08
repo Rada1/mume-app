@@ -23,6 +23,13 @@
     font: 12px var(--font-mono, monospace);
 }
 .client-chrome > * { pointer-events: auto; }
+.app-container.is-mobile .client-chrome.client-chrome-account-menu {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 4px);
+    right: calc(env(safe-area-inset-right, 0px) + 4px);
+    left: auto;
+    z-index: 70010;
+}
 .client-time-chip, .client-menu-trigger, .client-fullscreen-trigger {
     display: flex;
     align-items: center;
