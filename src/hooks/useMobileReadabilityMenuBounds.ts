@@ -36,7 +36,7 @@ export const useMobileReadabilityMenuBounds = (enabled: boolean, slots: DockSlot
             const isLandscape = app.classList.contains('is-landscape');
             if (isLandscape) {
                 setCss('--landscape-visible-height', `${Math.ceil(visualViewport?.height ?? appRect.height)}px`);
-                setCss('--landscape-app-bottom-gap', `${Math.round(window.innerHeight - viewportBottom)}px`);
+                setCss('--landscape-app-bottom-gap', `${Math.max(0, Math.round(document.documentElement.clientHeight - viewportBottom))}px`);
                 const cardRect = app.querySelector<HTMLElement>('.landscape-character-summary-overlay:has(#landscape-panel-toggles)')?.getBoundingClientRect();
                 if (cardRect?.height) setCss('--landscape-character-card-bottom', `${Math.ceil(cardRect.bottom)}px`);
                 const overlaySummary = app.querySelector<HTMLElement>('.landscape-character-summary-overlay .command-tree-you-summary');
