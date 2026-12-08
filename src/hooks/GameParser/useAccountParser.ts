@@ -549,6 +549,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                 trimmedLine.includes('Are you sure you want to be a') ||
                 trimmedLine.includes('You will be a') ||
                 trimmedLine.includes('Enter a name for your character')) {
+                const isStatsIntroduction = trimmedLine.includes('review the following statistics');
                 // If coming back from stat-editing, switch stage so options aren't suppressed
                 if (accountStageRef.current === 'stat-editing') {
                     accountStageRef.current = 'character-creation';
@@ -557,14 +558,14 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                         stage: 'character-creation',
                         pointsLeft: undefined,
                         creationPrompt: {
-                            title: trimmedLine,
-                            titleAnsi: line,
+                            title: isStatsIntroduction ? '' : trimmedLine,
+                            titleAnsi: isStatsIntroduction ? undefined : line,
                             sectionTitle: /^choose your\b/i.test(trimmedLine)
                                 ? trimmedLine : prev.creationPrompt?.sectionTitle,
                             sectionTitleAnsi: /^choose your\b/i.test(trimmedLine)
                                 ? line : prev.creationPrompt?.sectionTitleAnsi,
-                            description: '',
-                            descriptionAnsiLines: [],
+                            description: isStatsIntroduction ? trimmedLine : '',
+                            descriptionAnsiLines: isStatsIntroduction ? [line] : [],
                             options: []
                         }
                     }));
@@ -573,14 +574,14 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                     setAccountState(prev => ({
                         ...prev,
                         creationPrompt: {
-                            title: trimmedLine,
-                            titleAnsi: line,
+                            title: isStatsIntroduction ? '' : trimmedLine,
+                            titleAnsi: isStatsIntroduction ? undefined : line,
                             sectionTitle: /^choose your\b/i.test(trimmedLine)
                                 ? trimmedLine : prev.creationPrompt?.sectionTitle,
                             sectionTitleAnsi: /^choose your\b/i.test(trimmedLine)
                                 ? line : prev.creationPrompt?.sectionTitleAnsi,
-                            description: '',
-                            descriptionAnsiLines: [],
+                            description: isStatsIntroduction ? trimmedLine : '',
+                            descriptionAnsiLines: isStatsIntroduction ? [line] : [],
                             options: []
                         }
                     }));

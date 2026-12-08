@@ -72,12 +72,14 @@ export const MobileAccountCreationView: FC<MobileAccountCreationViewProps> = ({
                         {accountState.creationPrompt?.sectionTitle && (
                             <AccountAnsiLine
                                 line={accountState.creationPrompt.sectionTitleAnsi ?? accountState.creationPrompt.sectionTitle}
-                                className="mobile-account-context-line"
+                                className="mobile-account-context-line mobile-account-context-heading"
                             />
                         )}
-                        {parsedStatContext && !hasStatValuesInContext
-                            ? <>{visibleCreationContextLines.map(({ ansiLine }, index) => <AccountAnsiLine key={`${index}-${ansiLine}`} line={ansiLine} className="mobile-account-context-line" />)}<div className="mobile-account-context-line">{parsedStatContext}</div></>
-                            : visibleCreationContextLines.map(({ ansiLine }, index) => <AccountAnsiLine key={`${index}-${ansiLine}`} line={ansiLine} className="mobile-account-context-line" />)}
+                        {visibleCreationContextLines.map(({ line, ansiLine }, index) => {
+                            const isStatLine = /(?:^|\s)(?:str|int|wis|dex|con|wil|per)\s*[:=]\s*\d/i.test(line);
+                            return <React.Fragment key={`${index}-${ansiLine}`}><AccountAnsiLine inline={!isStatLine} line={ansiLine.trim()} className={isStatLine ? 'mobile-account-context-stats' : 'mobile-account-context-prose'} />{!isStatLine && ' '}</React.Fragment>;
+                        })}
+                        {parsedStatContext && !hasStatValuesInContext && <div className="mobile-account-context-line">{parsedStatContext}</div>}
                     </div>
                 )}
                 {accountState.stage !== 'stat-editing' && accountState.creationPrompt?.title && (

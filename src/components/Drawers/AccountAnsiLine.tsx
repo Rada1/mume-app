@@ -12,9 +12,10 @@ import { sanitizeMumeHtml } from '../../utils/securityUtils';
 interface AccountAnsiLineProps {
     line: string;
     className?: string;
+    inline?: boolean;
 }
 
-export const AccountAnsiLine: React.FC<AccountAnsiLineProps> = ({ line, className = 'char-data-line' }) => {
+export const AccountAnsiLine: React.FC<AccountAnsiLineProps> = ({ line, className = 'char-data-line', inline = false }) => {
     const html = React.useMemo(() => sanitizeMumeHtml(ansiConvert.toHtml(line)), [line]);
-    return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+    return React.createElement(inline ? 'span' : 'div', { className, dangerouslySetInnerHTML: { __html: html } });
 };

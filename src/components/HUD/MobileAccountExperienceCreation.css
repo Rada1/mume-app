@@ -36,7 +36,12 @@
     color: #a99a79;
     font-size: 0.86rem;
     line-height: 1.45;
-    white-space: pre-wrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.mobile-account-create-context .mobile-account-context-stats {
+    white-space: normal;
 }
 
 .mobile-account-create-context .mobile-account-context-line {
@@ -44,6 +49,16 @@
     font: inherit;
     line-height: inherit;
     white-space: pre-wrap;
+}
+
+.mobile-account-create-context .mobile-account-context-heading,
+.mobile-account-create-context .mobile-account-context-heading *,
+.mobile-account-create-context :is(b, strong) {
+    color: var(--text-primary, #f3f0e8);
+}
+
+.mobile-account-create-context .mobile-account-context-heading {
+    font-weight: 700;
 }
 
 .mobile-account-create .cmd-action-panel {
