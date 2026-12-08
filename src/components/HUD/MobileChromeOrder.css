@@ -24,3 +24,11 @@
     order: -1;
     margin: 0 !important;
 }
+
+/* --- Account screens keep the menu at the right edge. --- */
+:root .app-container.is-mobile .client-chrome.client-chrome-account-menu > .client-menu-trigger {
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top, 0px) + 4px) !important;
+    right: calc(env(safe-area-inset-right, 0px) + 4px) !important;
+    left: auto !important;
+}

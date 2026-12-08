@@ -22,7 +22,7 @@ import { LinkedColorTheme } from './themeLinkedColors';
 
 // --- Color Fallbacks ---
 
-export const COLOR_NPC = '#d8be18';
+export const COLOR_NPC = '#f1f2a6';
 export const COLOR_PLAYER = '#4173e6';
 export const COLOR_OBJ = '#ababab';
 export const COLOR_ALLY = '#6cb4de';

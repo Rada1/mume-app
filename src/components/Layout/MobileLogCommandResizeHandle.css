@@ -115,6 +115,10 @@
         flex-direction: column !important;
     }
 
+    .app-container.is-mobile:not(.state-account) .mobile-command-column:has(.command-dock-shell-mobile) {
+        flex-basis: var(--mobile-command-area-size, 40dvh);
+    }
+
     .app-container.is-mobile:not(.state-account) .mobile-log-command-resize-handle {
         flex: 0 0 12px;
         width: 100% !important;
