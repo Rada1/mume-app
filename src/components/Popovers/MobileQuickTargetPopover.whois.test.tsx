@@ -1,4 +1,4 @@
-/** @file MobileQuickTargetPopover.whois.test.tsx — Ally Whois capture stays in the quick popover. */
+/** @file MobileQuickTargetPopover.whois.test.tsx — Selection Whois replies stay in the game log. */
 // @vitest-environment jsdom
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -7,6 +7,8 @@ import type { useCommandTreeController } from '../../hooks/useCommandTreeControl
 import type { CommandActionTargetEntry } from '../../objects/commandActionTargetModel';
 import { useUIStore } from '../../stores/useUIStore';
 import { MobileQuickTargetPopover } from './MobileQuickTargetPopover';
+
+vi.mock('../../context/MapperContext', () => ({ useMapper: () => ({ currentRoomId: '', rooms: {}, preloadedCoordsRef: { current: {} } }) }));
 
 // --- Whois request and response ---
 afterEach(() => { cleanup(); document.getElementById('mud-input')?.remove(); useUIStore.getState().setPopoverState(null); });
@@ -33,7 +35,7 @@ it('shows the full Consider response in the popover without sending again', () =
     expect(executeCommand).toHaveBeenCalledTimes(1);
     expect(close).not.toHaveBeenCalled();
 });
-it('captures an ally Whois in place without closing the menu', () => {
+it('sends an ally Whois to the log without opening a response panel', () => {
     const entry = { id:'ally', label:'Elena', keyword:'Elena', context:'Elena', category:'cat-ally', group:'players', scope:'room' } as CommandActionTargetEntry;
     useUIStore.getState().setPopoverState({ x:0, y:0, type:'menu', entityId:'ally', category:'cat-ally', setId:'cat-ally', context:'Elena' });
     const executeCommand = vi.fn(), close = vi.fn();
@@ -41,12 +43,12 @@ it('captures an ally Whois in place without closing the menu', () => {
         initAudio:vi.fn(), isSoundEnabled:false, parser:{ setPendingFlags:vi.fn() } }, vitals:{ characterInfo:{} } } as unknown as ReturnType<typeof useCommandTreeController>;
     render(<MobileQuickTargetPopover entry={entry} controller={controller} close={close} />);
     fireEvent.click(screen.getByRole('button', { name:'Whois' }));
-    expect(executeCommand).toHaveBeenCalledWith('whois elena', true, true, false, false, { shouldFocus:false, fromUi:true });
+    expect(executeCommand).toHaveBeenCalledWith('whois elena', false, false, false, false, { shouldFocus:false, fromUi:true });
     expect(close).not.toHaveBeenCalled();
-    expect(useUIStore.getState().popoverState?.isCapturingWhois).toBe(true);
-    expect(screen.getByText('Looking up player…')).toBeTruthy();
+    expect(useUIStore.getState().popoverState?.isCapturingWhois).toBe(false);
+    expect(screen.queryByText(/Looking up player/)).toBeNull();
     act(() => { const current = useUIStore.getState().popoverState!; useUIStore.getState().setPopoverState({ ...current, isCapturingWhois:false, capturedWhoisLines:['Elena is an Elf.'] }); });
-    expect(screen.getByText('Elena is an Elf.')).toBeTruthy();
+    expect(screen.queryByText('Elena is an Elf.')).toBeNull();
     expect(screen.getByRole('button', { name:'Whois' })).toBeTruthy();
 });
 

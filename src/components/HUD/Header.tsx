@@ -26,7 +26,10 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
     const { gameState, sessionMode, status, telnet, viewport, triggerHaptic, isSpectateMode, roomNpcs, entities, executeCommand } = useGame();
     const mapper = useMapper();
     const shopRoomId = String(mapper.currentRoomId || '').replace(/^m_/, '');
-    const atShop = Boolean(findRoomShopkeeper(roomNpcs, entities || {}) || getShopRoomLabel(mapper.currentRoomId, mapper.rooms, mapper.preloadedCoordsRef.current?.[shopRoomId]));
+    const mapRoom = mapper.rooms[mapper.currentRoomId || ''] || mapper.rooms[`m_${shopRoomId}`] || mapper.rooms[shopRoomId];
+    const preloadedRoom = mapper.preloadedCoordsRef.current?.[shopRoomId]
+        ?? (mapRoom?.gmcpId ? mapper.preloadedCoordsRef.current?.[String(mapRoom.gmcpId)] : undefined);
+    const atShop = Boolean(findRoomShopkeeper(roomNpcs, entities || {}) || getShopRoomLabel(mapper.currentRoomId, mapper.rooms, preloadedRoom));
     const menu = useClientChromeMenu();
     const menuId = useId();
     const activeReport = usePinnedGearReportStore(state => state.report);
@@ -105,12 +108,14 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
             usePinnedGearReportStore.getState().toggle(panel);
         }
     };
-    type Panel = 'group' | 'players' | 'equipment' | 'inventory' | 'shop';
+    type Panel = 'group' | 'players' | 'equipment' | 'inventory' | 'shop' | 'practice';
     const openHeldPanel = (panel: Panel) => {
         if (panel === 'group' || panel === 'players') {
             triggerHaptic?.(12);
             usePinnedGearReportStore.getState().close();
             useCommandPanelStore.getState().requestUtilityToggle(panel, true);
+        } else if (panel === 'practice') {
+            togglePanel(panel);
         } else if (panel === 'shop') {
             if (!useCommandShopStore.getState().browsing) togglePanel(panel);
         } else if (usePinnedGearReportStore.getState().report !== panel) {
@@ -120,6 +125,8 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
     const closeHeldPanel = (panel: Panel) => {
         if (panel === 'group' || panel === 'players') {
             usePinnedGearReportStore.getState().setPeopleOpen(false);
+        } else if (panel === 'practice') {
+            useCommandPanelStore.getState().requestPracticeClose();
         } else if (panel === 'shop') {
             useCommandShopStore.getState().closeCatalog();
             useUIStore.getState().setIsShopOpen(false);
@@ -145,8 +152,13 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
     });
     const close = () => menu.setOpen(false);
     return <div className={`client-chrome${menuOnly ? ' client-chrome-account-menu' : ''}`} aria-label="Client controls">
-        {viewport?.isMobile && !menuOnly && <MobileFullscreenButton />}
+        {viewport?.isMobile && <MobileFullscreenButton />}
         {(isMobilePlaying || isDesktopPlaying) && (() => {
+            const landscapeShortcuts = isMobilePlaying && viewport?.isLandscape;
+            const shopButton = (isMobilePlaying || isDesktopPlaying) && atShop && <button type="button" className="client-gear-toggle client-shop-toggle" disabled={isSpectateMode} aria-pressed={shopOpen}
+                {...panelGesture('shop')}>Shop</button>;
+            const practiceButton = <button type="button" className="client-gear-toggle" disabled={isSpectateMode}
+                {...panelGesture('practice')}>Practice</button>;
             const toggles = <>
                 <div className="client-mobile-people-toggles" role="group" aria-label="Group and Players">
                     {(['group', 'players'] as const).map(panel => (
@@ -163,6 +175,8 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
                     ))}
                     {isMobilePlaying && <button type="button" className="client-gear-toggle" disabled={isSpectateMode}
                         onClick={() => { triggerHaptic?.(12); executeCommand('where'); }}>Where</button>}
+                    {landscapeShortcuts && shopButton}
+                    {landscapeShortcuts && practiceButton}
                 </div>
                 <div className="client-mobile-gear-toggles" role="group" aria-label="Equipment and Inventory">
                     {(['equipment', 'inventory'] as const).map(report => (
@@ -177,10 +191,8 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
                             {report === 'equipment' ? 'Equipment' : 'Inventory'}
                         </button>
                     ))}
-                    {(isMobilePlaying || isDesktopPlaying) && atShop && <button type="button" className="client-gear-toggle client-shop-toggle" disabled={isSpectateMode} aria-pressed={shopOpen}
-                        {...panelGesture('shop')}>Shop</button>}
-                    {isDesktopPlaying && <button type="button" className="client-gear-toggle" disabled={isSpectateMode}
-                        onClick={() => togglePanel('practice')}>Practice</button>}
+                    {!landscapeShortcuts && shopButton}
+                    {!landscapeShortcuts && practiceButton}
                     {isMobilePlaying && (['score', 'stat'] as const).map(command => (
                         <button
                             key={command}

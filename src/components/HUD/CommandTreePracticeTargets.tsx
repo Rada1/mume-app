@@ -6,7 +6,6 @@ import {CommandPracticeTargets} from './CommandPracticeTargets';
 import {CommandPracticeActions} from './CommandPracticeActions';
 import {CommandTreeCollapsibleSection} from './CommandTreeCollapsibleSection';
 import {CommandTreeTargetHeader} from './CommandTreeTargetHeader';
-import {CapturedDetailsCard} from '../Popovers/StandardMenu/CapturedDetailsCard';
 import {useSettingsStore} from '../../stores/useSettingsStore';
 // --- Render Section ---
 export const CommandTreePracticeTargets=({controller}:{controller:ReturnType<typeof useCommandTreeController>})=>{
@@ -20,10 +19,6 @@ export const CommandTreePracticeTargets=({controller}:{controller:ReturnType<typ
   </header>:<CommandTreeTargetHeader/>}
   <CommandTreeCollapsibleSection label="Practice Skills" ariaLabel="Practice skill targets">
   <CommandPracticeTargets practice={practice} embedded/>
-  {isRetro&&practice.outputVisible&&<div className="retro-practice-response">
-   <button type="button" className="retro-practice-response-close" aria-label="Dismiss training response" onClick={()=>practice.setOutputOpen(false)}>×</button>
-   <CapturedDetailsCard practiceLines={practice.report.lines} practiceSkillName={practice.report.skillName} isPracticePending={Boolean(practice.report.pendingCommand)}/>
-  </div>}
   <CommandPracticeActions practice={practice} isHelpMode={controller.isHelpMode} onRequestHelp={controller.executeHelp}/>
   </CommandTreeCollapsibleSection>
  </section>;

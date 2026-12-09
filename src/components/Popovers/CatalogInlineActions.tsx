@@ -15,7 +15,7 @@ export const CatalogInlineActions = ({ state, executeCommand, close }: { state: 
                 useInputStore.getState().setInput(`compare ${target} `);
                 requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.input-field')?.focus());
             } else executeCommand(`${action} ${target}`);
-            close();
+            if (shopItem) close();
         }}>{action[0].toUpperCase() + action.slice(1)}</button>)}
     </div>;
 };

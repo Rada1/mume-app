@@ -21,6 +21,9 @@ const SELL_MOUNT_BUTTON: CustomButton = createButton({ id: 'mobile-terminal-sell
 const PRACTICE_BUTTON: CustomButton = createButton({
     id: 'mobile-terminal-practice', label: 'Practice', command: 'practice', setId: 'Practice', color: '#eab308',
 });
+const RENT_BUTTON: CustomButton = createButton({
+    id: 'mobile-terminal-rent', label: 'Rent', command: 'rent', setId: 'Rent', color: '#f59e0b',
+});
 const RIDE_BUTTON: CustomButton = createButton({
     id: 'mobile-terminal-ride', label: 'Ride', command: 'ride %n', setId: 'Mounts', color: '#44ff70',
 });
@@ -280,6 +283,21 @@ export const buildSuggestedTerminalTiles = ({
     }
 
     if (inCombat) pushTile(byId.get('fight'), { key: 'sug-fight', target: activeEnemy });
+    if (!inCombat) {
+        if (atSeekRivendell) {
+            pushTile(byId.get('info') || byId.get('room'), { key: 'sug-seek-rivendell', label: 'Seek', accent: '#69b68f', cmd: SEEK_RIVENDELL_BUTTON });
+        }
+        if (atInn) {
+            const rentTile = byId.get('rent');
+            pushTile(rentTile || byId.get('info') || byId.get('room'), rentTile ? { key: 'sug-rent' } : { key: 'sug-rent', label: 'Rent', accent: '#f59e0b', cmd: RENT_BUTTON });
+        }
+        if (atShop) {
+            pushTile(byId.get('room'), { key: 'sug-sell-mount', label: 'Sell', accent: '#eab308', cmd: SELL_MOUNT_BUTTON });
+        }
+        if (atPractice) {
+            pushTile(byId.get('info'), { key: 'sug-practice', label: 'Practice', accent: '#f8fafc', cmd: PRACTICE_BUTTON });
+        }
+    }
     const doors = entries.filter(entry => entry.category === 'cat-exit' && entry.hasDoor === true && entry.scope === 'room');
     if (doors.length) {
         const tile = byId.get('doors');
@@ -307,16 +325,6 @@ export const buildSuggestedTerminalTiles = ({
     if (inCombat) return out;
 
     // --- Other room opportunities ---
-    if (atSeekRivendell) {
-        pushTile(byId.get('info') || byId.get('room'), { key: 'sug-seek-rivendell', label: 'Seek', accent: '#69b68f', cmd: SEEK_RIVENDELL_BUTTON });
-    }
-    if (atInn) pushTile(byId.get('rent'), { key: 'sug-rent' });
-    if (atShop) {
-        pushTile(byId.get('room'), { key: 'sug-sell-mount', label: 'Sell', accent: '#eab308', cmd: SELL_MOUNT_BUTTON });
-    }
-    if (atPractice) {
-        pushTile(byId.get('info'), { key: 'sug-practice', label: 'Practice', accent: '#f8fafc', cmd: PRACTICE_BUTTON });
-    }
     if (activeEnemy) {
         pushTile(byId.get('fight'), { key: 'sug-fight', target: activeEnemy });
     }

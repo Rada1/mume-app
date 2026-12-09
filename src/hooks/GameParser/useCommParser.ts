@@ -163,7 +163,7 @@ export function useCommParser(deps: CommParserDeps) {
             const innerPlain = stripMarkup(innerRaw);
             const leadingOffset = innerPlain.search(/\S/);
             const innerText = leadingOffset === -1 ? '' : innerPlain.substring(leadingOffset).trim();
-            const actionMatch = innerText.match(/^(.+?)\s+(tells?\s+the\s+group|tells? you|tells?|whispers?|says?|asks?(?:\s+you)?|exclaims?|narrates?|shouts?|yells?|sings?|prays?)(?:\s+.*?|:\s*|,\s*)(.*)$/i);
+            const actionMatch = innerText.match(/^(.+?)\s+(tells?\s+the\s+group|tells? you|tells?|whispers?|says?|asks?(?:\s+you)?|exclaims?|narrates?|shouts?|yells?(?:\s+from\s+(?:the\s+)?(?:north(?:east|west)?|south(?:east|west)?|east|west|above|below))?|sings?|prays?)(?:\s+.*?|:\s*|,\s*)(.*)$/i);
 
             if (tag === 'social' || tag === 'emote') {
                 commText = sanitizeExtractedText(innerRaw).trim() || innerText;

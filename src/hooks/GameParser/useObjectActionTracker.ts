@@ -13,7 +13,7 @@ import { trackSaddleAction } from './objectSaddleTracker';
 import { addEquipmentLine, createItemLine, inferWearSlot, isMoney } from './objectActionUtils';
 import { stripResultTail, trackRemoveAction } from './objectRemoveTracker';
 import { useUIStore } from '../../stores/useUIStore';
-import { moveSelectedObject, moveSelectedObjectToContainer, removeConsumedSelection } from './selectedObjectMovement';
+import { moveSelectedObject, moveSelectedObjectToContainer, removeConsumedSelection, selectPurchasedObject } from './selectedObjectMovement';
 
 export interface ObjectActionTrackerDeps {
     capture: import('../../types/capture').CaptureController;
@@ -58,8 +58,20 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
     }, [deps.roomItems, deps.inventoryLines, deps.eqLines]);
 
     const trackAction = useCallback((cleanLine: string, textOnly: string): boolean => {
-        if (deps.capture.hasSession() && deps.capture.getActiveType() !== 'command_report') return false;
+        if (deps.capture.hasSession() && !['command_report', 'shop_action'].includes(deps.capture.getActiveType())) return false;
         if (trackSaddleAction(textOnly, getArguments, clear, deps)) return true;
+
+        const purchase = textOnly.match(/^You now have\s+(.+?)\.$/i);
+        const buyArgs = purchase ? getArguments(['buy']) : [];
+        if (purchase && buyArgs.length) {
+            const itemText = purchase[1].replace(/<[^>]*>/g, '').trim();
+            const id = `purchased:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`;
+            const item: DrawerLine = { id, stableId:id, entityId:id, text:itemText, html:deps.ansiConvert.toHtml(itemText),
+                isItem:true, cmd:'inventorylist', context:deps.extractNoun(itemText) };
+            deps.setInventoryLines(previous => [...previous, item]);
+            selectPurchasedObject(itemText, buyArgs[buyArgs.length - 1], item, inventoryLinesRef.current, eqLinesRef.current);
+            clear(); deps.onGet?.(); return true;
+        }
 
         const moveToEquipment = (itemText: string, slotPrefix: string, verbs: string[]) => {
             const normalizedItem = stripResultTail(itemText);

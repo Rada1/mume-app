@@ -152,12 +152,17 @@ export const MobileQuickTargetPopover = ({ entry, controller, close, inline = fa
  const whois = () => {
   const current = useUIStore.getState().popoverState;
   if (!model.target || !current || game.isSpectateMode) return;
+  if (!inline) {
+   setWhoisTarget('');
+   useUIStore.getState().setPopoverState({ ...current, hasInspectionCard:false, isCapturingWhois:false,
+    capturedWhoisLines:undefined, whoisTarget:undefined });
+   executeCommandPanelInput(game, `whois ${model.target}`, false, false, false, false, {shouldFocus:false, fromUi:true});
+   return;
+  }
   actionTopRef.current = actionsRef.current?.getBoundingClientRect().top ?? null;
   setInspectionTarget(''); setConsiderTarget(''); setWhoisTarget(containerId);
   const command = `whois ${model.target}`;
-  if (inline) startInlineCapture(command, 'whois');
-  else useUIStore.getState().setPopoverState({ ...current, isCapturingWhois:true, capturedWhoisLines:undefined,
-   whoisTarget:model.target, isCapturingConsider:false, capturedConsiderLines:undefined });
+  startInlineCapture(command, 'whois');
   executeCommandPanelInput(game, command, true, true, false, false, {shouldFocus:false, fromUi:true});
  };
  const examineLines = lines ?? (inline && !embedded && popoverState?.capturedExamineLines ? [] : undefined);

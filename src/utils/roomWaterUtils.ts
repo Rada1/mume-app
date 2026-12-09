@@ -20,7 +20,8 @@ export const getMapperRoomFlags = (
     const rawId = String(roomId || '').replace(/^m_/, '');
     if (!rawId) return [];
     const room = rooms[roomId || ''] || rooms[`m_${rawId}`] || rooms[rawId];
-    const preloaded = preloadedCoords[rawId] as readonly unknown[] | undefined;
+    const preloaded = (preloadedCoords[rawId]
+        ?? (room?.gmcpId ? preloadedCoords[String(room.gmcpId)] : undefined)) as readonly unknown[] | undefined;
     return [
         ...(Array.isArray(preloaded?.[7]) ? preloaded[7] as string[] : []),
         ...(Array.isArray(preloaded?.[8]) ? preloaded[8] as string[] : []),

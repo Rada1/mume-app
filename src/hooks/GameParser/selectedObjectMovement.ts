@@ -1,8 +1,27 @@
 /** @file selectedObjectMovement.ts - Keep log selections aligned with confirmed object movement. */
 import { useUIStore } from '../../stores/useUIStore';
+import { getInventoryAndWornTargetSuggestions } from '../../objects/gearTargetSuggestions';
+import type { DrawerLine } from '../../types';
 
 // --- Confirmed movement ---
 const normalize = (value: string) => value.replace(/<[^>]*>/g, '').replace(/^(?:a|an|the)\s+/i, '').replace(/\s+\([^)]*\)\s*$/, '').replace(/[.!]+$/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+export const selectPurchasedObject = (name: string, stockNumber: string, item: DrawerLine, inventory: DrawerLine[], equipment: DrawerLine[]) => {
+ const ui = useUIStore.getState();
+ const matches = ui.selectedObjects.filter(selected => selected.category === 'cat-shop-stock'
+  && selected.context === stockNumber && normalize(selected.displayName || '') === normalize(name));
+ if (matches.length !== 1) return;
+ const matched = matches[0];
+ const target = getInventoryAndWornTargetSuggestions([...inventory, item], equipment).find(entry => entry.objectId === item.id);
+ if (!target) return;
+ const replacement = {...matched, id:item.id, category:'cat-inventory-object', setId:'cat-inventory-object',
+  context:target.value, keyword:target.keyword, displayName:name, parentNoun:undefined};
+ const selectedObjects = ui.selectedObjects.map(selected => selected.id === matched.id ? replacement : selected);
+ const current = ui.popoverState;
+ ui.setUI({selectedObjects, selectedObjectIds:new Set(selectedObjects.map(selected => selected.id)),
+  selectedTarget:ui.selectedTarget?.id === matched.id ? replacement : ui.selectedTarget,
+  ...(current?.entityId === matched.id ? {popoverState:{...current, entityId:item.id, category:replacement.category,
+   setId:replacement.setId, context:replacement.context, keyword:replacement.keyword, displayName:name, parentNoun:undefined}} : {})});
+};
 export const removeConsumedSelection = (name: string, selector?: string) => {
  const ui = useUIStore.getState();
  const candidates = ui.selectedObjects.filter(item => normalize(item.displayName || '') === normalize(name));

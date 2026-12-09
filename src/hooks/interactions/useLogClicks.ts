@@ -35,7 +35,7 @@ const getDuplicateCorpseOrdinal = (targetEl: HTMLElement, displayName: string): 
     return occurrence >= 0 ? occurrence + 1 : undefined;
 };
 
-const getLogContainerParent = (targetEl: HTMLElement): string | undefined => {
+export const getLogContainerParent = (targetEl: HTMLElement): string | undefined => {
     const message = targetEl.closest<HTMLElement>('.message');
     const log = message?.closest<HTMLElement>('.message-log');
     if (!message || !log) return undefined;
@@ -45,7 +45,8 @@ const getLogContainerParent = (targetEl: HTMLElement): string | undefined => {
     for (let index = targetIndex - 1; index >= Math.max(0, targetIndex - 50); index -= 1) {
         const previous = messages[index];
         const text = previous.innerText.replace(/[\u001b\x1b]\[[0-9;]*[a-zA-Z]/g, '').replace(/\s+/g, ' ').trim();
-        const match = text.match(/^In your (.+?) \((?:in inventory|worn on [^)]+)\):$/i);
+        const match = text.match(/^In (?:your |the |an? |some )(.+?)\s*\((?:here|in inventory|worn[^)]*|wielded[^)]*|held[^)]*)\):(?:\s*\(all\))?\s*$/i)
+            || text.match(/^When you look (?:in|inside) (?:your |the )?(.+?):(?:\s*\(all\))?\s*$/i);
         if (match) return extractMumeKeyword(match[1]);
         if (previous.classList.contains('is-room-name') || previous.classList.contains('user')) break;
     }

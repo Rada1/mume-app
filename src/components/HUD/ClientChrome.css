@@ -353,7 +353,7 @@
 }
 
 /* --- Mobile Retro unified top bar with evenly spaced | dividers --- */
-:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome {
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode) .client-chrome:not(.client-chrome-account-menu) {
     position: absolute !important;
     inset: 0 0 auto 0 !important;
     top: 0 !important;
@@ -364,7 +364,7 @@
     gap: 0 !important;
     align-items: center !important;
 }
-:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.is-landscape):not(.light-mode) .client-chrome {
+:root .app-container.is-mobile.retro-mode.obsidian-mode:not(.is-landscape):not(.light-mode) .client-chrome:not(.client-chrome-account-menu) {
     position: fixed !important;
     background: transparent !important;
     border: 0 !important;

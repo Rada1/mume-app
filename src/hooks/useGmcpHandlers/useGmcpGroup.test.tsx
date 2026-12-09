@@ -41,3 +41,23 @@ describe('self Group waiting', () => {
         expect(useActionTimerStore.getState().activeTimer?.isFinished).toBe(true);
     });
 });
+
+it('updates hunger and thirst only from the player, preserving unspecified updates', () => {
+    useVitalsStore.setState({ conditions: {}, gmcpAffects: [] });
+    const { result } = renderHook(() => useGmcpGroup({ characterName:'Ellessar', setGroupMembers:vi.fn(), setStats:useVitalsStore.getState().setStats }));
+    act(() => result.current.onGroupSet([
+        { id: 2, name:'Companion', hp:100, hungry:false, thirsty:true },
+        { id: 1, name:'Ellessar', hp:100, hungry:true, thirsty:false },
+    ]));
+    expect(useVitalsStore.getState().gmcpAffects).toContain('hungry');
+    expect(useVitalsStore.getState().gmcpAffects).not.toContain('thirsty');
+    expect(useVitalsStore.getState().conditions).toMatchObject({ hungry:true, thirsty:false });
+    act(() => result.current.onGroupUpdate({ id:2, hungry:false, thirsty:true }));
+    expect(useVitalsStore.getState().conditions).toMatchObject({ hungry:true, thirsty:false });
+    act(() => result.current.onGroupUpdate({ id:1, thirsty:true }));
+    expect(useVitalsStore.getState().conditions).toMatchObject({ hungry:true, thirsty:true });
+    expect(useVitalsStore.getState().gmcpAffects).toEqual(expect.arrayContaining(['hungry', 'thirsty']));
+    act(() => result.current.onGroupUpdate({ id:1, hungry:false }));
+    expect(useVitalsStore.getState().conditions).toMatchObject({ hungry:false, thirsty:true });
+    expect(useVitalsStore.getState().gmcpAffects).not.toContain('hungry');
+});

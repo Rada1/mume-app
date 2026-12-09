@@ -1606,11 +1606,6 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                 }));
             }
         }
-        if (!isSnoop && /^OB:\s*\d+%.*DB:\s*\d+%.*PB:\s*\d+%/i.test(trimmedLine)) {
-            setStats((previous: { conditions?: Record<string, boolean> }) => ({
-                conditions: { ...previous.conditions, hungry: false, thirsty: false },
-            }));
-        }
         if (!isSnoop && /^(?:you are full|you feel full|you feel satisfied|you feel less hungry|you don't feel hungry any ?more|you are not hungry|you are no longer hungry)\.$/i.test(trimmedLine)) {
             setStats((previous: { conditions?: Record<string, boolean> }) => ({
                 conditions: { ...previous.conditions, hungry: false },

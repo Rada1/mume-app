@@ -1,5 +1,5 @@
 /** @file GmcpDecoder.ts — Authoritative package routing for each received GMCP packet. */
-import type { GameStats, GmcpHandlers, GmcpVitalsState, GmcpUpdateExits } from '../../types';
+import type { GmcpHandlers, GmcpVitalsState, GmcpUpdateExits } from '../../types';
 import { updateGmcpVitals } from './gmcpVitals';
 import { handleCommChannel, handleCommChannelList } from './gmcpCommunication';
 export type { GmcpHandlers } from '../../types';
@@ -40,20 +40,15 @@ export class GmcpDecoder {
         } else if (pkgLower === 'group' || pkgLower === 'group.add') {
             // MUME sends 'Group' with either an array (full list) or single object (one member)
             this.handleGroupPacket(pkgLower, json);
-            this.handleGroup(json);
         } else if (pkgLower === 'group.update') {
             console.log('[GMCP Group.Update RAW]', json);
             this.handleSimpleJson(json, handlers.onGroupUpdate);
-            this.handleGroup(json);
         } else if (pkgLower === 'group.remove') {
             console.log('[GMCP Group.Remove RAW]', json);
             this.handleSimpleJson(json, handlers.onGroupRemove);
         } else if (pkgLower === 'group.set') {
             console.log('[GMCP Group.Set RAW]', json);
-            this.handleSimpleJson(json, handlers.onGroupSet);
-            this.handleGroup(json);
-        } else if (pkgLower.startsWith('group.')) {
-            this.handleGroup(json);
+            this.handleGroupPacket(pkgLower, json);
         } else if (pkgLower === 'comm.channel.list') {
             handleCommChannelList(json);
         } else if (pkgLower === 'comm.channel' || pkgLower === 'comm.channel.text') {
@@ -139,55 +134,6 @@ export class GmcpDecoder {
             }
         } catch (e) {
             console.error('[GMCP] Parse error in handleGroupPacket:', e, json);
-        }
-    }
-
-    private handleGroup(json: string) {
-        try {
-            const data = JSON.parse(json);
-            
-            // Extract members array if available
-            let members = [];
-            if (Array.isArray(data)) {
-                members = data;
-            } else if (data && typeof data === 'object') {
-                if (Array.isArray(data.members)) {
-                    members = data.members;
-                } else {
-                    members = [data]; // Maybe a single update object
-                }
-            }
-
-            // MUME 'name' for self is often the character name or "You".
-            const playerNames = ['you', 'yourself', 'self'];
-            // We don't have the player's name here directly but if "You" is used, or we just look for any matching conditions
-            const playerMember = members.find(m => {
-                if (!m || typeof m !== 'object') return false;
-                if (!m.name) return true; // If no name, might be self update
-                return playerNames.includes(m.name.toLowerCase());
-            }) || members[0]; // Fallback to first if only one
-
-            if (playerMember && typeof playerMember === 'object') {
-                const conditionsToTrack = ['bashed', 'poison', 'slept', 'wound', 'snared', 'hungry', 'thirsty', 'sanctuary'];
-                const conditions: Record<string, boolean> = {};
-                let foundAny = false;
-
-                for (const cond of conditionsToTrack) {
-                    if (cond in playerMember) {
-                        conditions[cond] = !!playerMember[cond];
-                        foundAny = true;
-                    }
-                }
-
-                if (foundAny) {
-                    this.handlers.setStats((prev: GameStats) => ({
-                        ...prev,
-                        conditions: { ...prev.conditions, ...conditions }
-                    }));
-                }
-            }
-        } catch (e) {
-            console.error('[GMCP] Parse error in Group:', e, json);
         }
     }
 

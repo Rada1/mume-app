@@ -117,6 +117,20 @@ it('routes a full group list once instead of replaying set/add callbacks', async
     expect(handlers.onGroupAdd).not.toHaveBeenCalled();
 });
 
+it('unwraps a Group.Set members snapshot', async () => {
+    const {handlers, receive} = await connect();
+    const members = [{id:1, name:'Ellessar', hungry:true}];
+    await receive('Group.Set', {members});
+    expect(handlers.onGroupSet).toHaveBeenCalledExactlyOnceWith(members);
+});
+
+it('does not apply another group member’s conditions to the player', async () => {
+    const {handlers, receive} = await connect();
+    await receive('Group.Update', {id: 2, name:'Companion', hungry:true});
+    expect(handlers.onGroupUpdate).toHaveBeenCalledExactlyOnceWith({id: 2, name:'Companion', hungry:true});
+    expect(handlers.setStats).not.toHaveBeenCalled();
+});
+
 it('keeps fragmented packets ordered and applies room metadata before parsing reply text', async () => {
     const {handlers, config, receiveBytes} = await connect();
     const sequence: string[] = [];

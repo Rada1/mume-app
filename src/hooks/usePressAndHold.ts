@@ -23,6 +23,8 @@ export const usePressAndHold = <T,>(
 ) => {
     const activeHoldRef = useRef<ActiveHold<T> | null>(null);
     const suppressedClickRef = useRef<T | null>(null);
+    const callbacksRef = useRef({ onHold, onRelease });
+    callbacksRef.current = { onHold, onRelease };
 
     const finishPointer = useCallback((pointerId: number, canceled: boolean) => {
         const activeHold = activeHoldRef.current;
@@ -33,8 +35,8 @@ export const usePressAndHold = <T,>(
         activeHoldRef.current = null;
         if (!activeHold.activated) return;
         if (!canceled) suppressedClickRef.current = activeHold.value;
-        onRelease(activeHold.value, canceled);
-    }, [onRelease]);
+        callbacksRef.current.onRelease(activeHold.value, canceled);
+    }, []);
 
     const cancelMovedHold = useCallback((pointerId: number, clientX: number, clientY: number) => {
         const activeHold = activeHoldRef.current;
@@ -75,9 +77,9 @@ export const usePressAndHold = <T,>(
             if (activeHoldRef.current !== activeHold) return;
             activeHold.activated = true;
             activeHold.element.dataset.activeMovementHold = 'true';
-            onHold(value);
+            callbacksRef.current.onHold(value);
         }, delayMs);
-    }, [cancelMovedHold, delayMs, enabled, finishPointer, onHold]);
+    }, [cancelMovedHold, delayMs, enabled, finishPointer]);
 
     const onPointerMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
         cancelMovedHold(event.pointerId, event.clientX, event.clientY);

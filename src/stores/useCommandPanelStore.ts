@@ -20,6 +20,7 @@ interface CommandPanelState {
     openRequest: number;
     shopOpenRequest: number;
     practiceOpenRequest: number;
+    practiceCloseRequest: number;
     gearToggleRequest: number;
     utilityToggleRequest: { id: number; panel: 'group' | 'players' | 'chat'; openOnly?: boolean } | null;
     targetSectionRequestId: number;
@@ -35,6 +36,7 @@ interface CommandPanelState {
     requestShopOpen: () => void;
     clearShopOpenRequest: () => void;
     requestPracticeOpen: () => void;
+    requestPracticeClose: () => void;
     requestGearToggle: () => void;
     requestUtilityToggle: (panel: 'group' | 'players' | 'chat', openOnly?: boolean) => void;
     clearPracticeOpenRequest: () => void;
@@ -54,6 +56,7 @@ export const useCommandPanelStore = create<CommandPanelState>()(
             openRequest: 0,
             shopOpenRequest: 0,
             practiceOpenRequest: 0,
+            practiceCloseRequest: 0,
             gearToggleRequest: 0,
             utilityToggleRequest: null,
             targetSectionRequestId: 0,
@@ -95,6 +98,7 @@ export const useCommandPanelStore = create<CommandPanelState>()(
             requestShopOpen: () => set(state => ({ shopOpenRequest: state.shopOpenRequest + 1 })),
             clearShopOpenRequest: () => set({ shopOpenRequest: 0 }),
             requestPracticeOpen: () => set(state => ({ practiceOpenRequest: state.practiceOpenRequest + 1 })),
+            requestPracticeClose: () => set(state => ({ practiceOpenRequest: 0, practiceCloseRequest: state.practiceCloseRequest + 1 })),
             requestGearToggle: () => set(state => ({ gearToggleRequest: state.gearToggleRequest + 1 })),
             requestUtilityToggle: (panel, openOnly) => set(state => ({ utilityToggleRequest: { id: (state.utilityToggleRequest?.id || 0) + 1, panel, openOnly } })),
             clearPracticeOpenRequest: () => set({ practiceOpenRequest: 0 }),

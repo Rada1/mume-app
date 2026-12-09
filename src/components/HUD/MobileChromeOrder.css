@@ -25,10 +25,28 @@
     margin: 0 !important;
 }
 
-/* --- Account screens keep the menu at the right edge. --- */
+/* --- Account screens keep only the expand and menu buttons floating at the top-right edge. --- */
+:root .app-container.is-mobile .client-chrome.client-chrome-account-menu {
+    width: auto !important;
+    padding: 0 !important;
+    gap: 2px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    justify-content: flex-end !important;
+}
+
+:root .app-container.is-mobile .client-chrome.client-chrome-account-menu > .client-fullscreen-trigger {
+    order: 0 !important;
+    position: static !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
 :root .app-container.is-mobile .client-chrome.client-chrome-account-menu > .client-menu-trigger {
-    position: fixed !important;
-    top: calc(env(safe-area-inset-top, 0px) + 4px) !important;
-    right: calc(env(safe-area-inset-right, 0px) + 4px) !important;
-    left: auto !important;
+    order: 1 !important;
+    position: static !important;
+    margin: 0 !important;
 }

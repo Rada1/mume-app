@@ -19,7 +19,7 @@ export const InlineObjectActions = ({controller, targets, close}: {controller: R
  const selectAll = useUIStore(state => state.selectedObjects.length > 0 && state.selectedObjects.every(item => item.selectAll));
  const first = targets[0];
  const deps = {buttons:controller.menuButtons, inlineCategories:game.inlineCategories, entities:game.entities, roomNpcs:game.roomNpcs, characterInfo:vitals.characterInfo, currentTerrain:game.currentTerrain};
- const containerContents = targets.every(entry => entry.category === 'cat-container-item' && Boolean(entry.parentNoun));
+ const containerContents = targets.length > 0 && targets.every(entry => entry.category !== 'cat-mount-object' && Boolean(entry.parentNoun));
  const canConsider = !containerContents && targets.every(entry => ['objects','inventory','worn'].includes(entry.group));
  const actionButtons = controller.actionGroups.flatMap(group => [...group.buttons, ...group.inspectionCommands.map(command => createButton({id:`inline-inspect-${command}`, label:command === 'look' ? 'Look' : 'Consider', command:`${command} %n`, setId:'trait-examine', actionType:'command'}))]);
  if (canConsider && !actionButtons.some(button => /^consider\s+%n\s*$/i.test(button.command.trim()))) {
@@ -63,7 +63,7 @@ export const InlineObjectActions = ({controller, targets, close}: {controller: R
  </div>;
  return <div className="mobile-quick-target-actions" aria-label="Object actions">
   {targets.every(entry => entry.category === 'cat-mount-object' && Boolean(entry.parentNoun)) && !buttons.some(button => /^unsaddle\b/i.test(button.command.trim())) && <button type="button" onClick={() => run('unsaddle %p %n')}>Unsaddle</button>}
-  {targets.every(entry => entry.category === 'cat-container-item' && Boolean(entry.parentNoun)) && !buttons.some(button => /^get\s+%n(?:\s|$)/i.test(button.command.trim())) && <button type="button" onClick={() => run('get %n %p')}>Get</button>}
+  {containerContents && !buttons.some(button => /^get\s+%n(?:\s|$)/i.test(button.command.trim())) && <button type="button" onClick={() => run('get %n %p')}>Get</button>}
   {!containerContents && inventorySelection && containers.length > 0 && <button type="button" onClick={() => setTransfer('put')}>Put</button>}
   {shopInventorySelection && (['sell', 'mend', 'value'] as const).map(verb => <button type="button" key={`shop-${verb}`}
    style={{color:getCommandTextColor(verb)}} onClick={() => run(`${verb} %n`)}>{verb[0].toUpperCase() + verb.slice(1)}</button>)}

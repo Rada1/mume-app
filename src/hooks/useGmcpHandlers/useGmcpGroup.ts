@@ -25,16 +25,32 @@ const publishActiveMapId = (member: GroupMember, source: string) => {
 
 const GROUP_AFFECTS = ['bashed', 'blind', 'poison', 'wound', 'snared', 'slept', 'sanctuary', 'hungry', 'thirsty'] as const;
 
+const groupFlag = (value: unknown): boolean | undefined => {
+    if (value === true || value === 1 || value === '1' || value === 'true') return true;
+    if (value === false || value === 0 || value === '0' || value === 'false') return false;
+    return undefined;
+};
+
 const mergeGroupAffects = (current: string[] = [], member: Partial<GroupMember>, replace = false): string[] => {
     const groupNames = new Set<string>(GROUP_AFFECTS);
     const next = new Set(replace ? current.filter(name => !groupNames.has(name)) : current);
     GROUP_AFFECTS.forEach(name => {
-        const active = member[name];
+        const active = groupFlag(member[name]);
         if (active === undefined && !replace) return;
         if (active === true) next.add(name);
         else next.delete(name);
     });
     return [...next];
+};
+
+const selfGroupUpdate = (previous: VitalsState, member: GroupMember, replace = false): Partial<VitalsState> => {
+    const conditions = { ...previous.conditions };
+    for (const name of ['hungry', 'thirsty', 'waiting'] as const) {
+        const active = groupFlag(member[name]);
+        if (active !== undefined) conditions[name] = active;
+        else if (replace && name !== 'waiting') conditions[name] = false;
+    }
+    return { gmcpAffects: mergeGroupAffects(previous.gmcpAffects, member, replace), conditions };
 };
 
 export const useGmcpGroup = ({
@@ -78,12 +94,7 @@ export const useGmcpGroup = ({
 
         if (isYou) {
             publishActiveMapId(member, source);
-            setStats(prev => ({ gmcpAffects: mergeGroupAffects(prev.gmcpAffects, member) }));
-            if (typeof member.waiting === 'boolean') {
-                setStats(prev => ({
-                    conditions: { ...(prev.conditions || {}), waiting: member.waiting }
-                }));
-            }
+            setStats(prev => selfGroupUpdate(prev, member));
             return;
         }
 
@@ -144,12 +155,7 @@ export const useGmcpGroup = ({
                 youIdRef.current = Number(you.id);
             }
             publishActiveMapId(you, 'Group.Set');
-            setStats(prev => ({ gmcpAffects: mergeGroupAffects(prev.gmcpAffects, you, true) }));
-            if (typeof you.waiting === 'boolean') {
-                setStats(prev => ({
-                    conditions: { ...(prev.conditions || {}), waiting: you.waiting }
-                }));
-            }
+            setStats(prev => selfGroupUpdate(prev, you, true));
         }
 
         const others = members.filter(m => !isSelfMember(m));

@@ -78,6 +78,22 @@ describe('useCommParser - XML comm requirement', () => {
         expect(parsed.commColor).toBeDefined();
     });
 
+    it.each(['west', 'northwest', 'above'])('keeps yell direction %s outside the speech body', direction => {
+        const { result } = renderHook(() => useCommParser(createDeps()));
+        const line = `<yell><character>A Zaugurz uruk</character> yells from the ${direction} \x1b[35m'There is one!'<\/yell>`;
+        const parsed = result.current.parseComm(line, '', '');
+        expect(parsed).toMatchObject({
+            replyCommand: 'yell', commAction: `yells from the ${direction}`,
+            commText: "\x1b[35m'There is one!'"
+        });
+    });
+
+    it('does not treat quoted yell text beginning with a direction as a direction label', () => {
+        const { result } = renderHook(() => useCommParser(createDeps()));
+        const line = "<yell>An orc yells 'from the west!'</yell>";
+        expect(result.current.parseComm(line, '', '')).toMatchObject({ commAction: 'yells', commText: "'from the west!'" });
+    });
+
     it.each(['<character>Sauron</character>', '&lt;character&gt;Sauron&lt;/character&gt;'])(
         'separates the recipient %s from an outgoing tell body', recipient => {
             const { result } = renderHook(() => useCommParser(createDeps()));

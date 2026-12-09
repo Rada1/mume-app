@@ -101,6 +101,8 @@ export const useCommandTree = (controller: ReturnType<typeof useCommandTreeContr
  useEffect(() => { if (controller.shopOpenRequest && atShop) {useCommandPanelStore.getState().clearShopOpenRequest(); if (controller.game.viewport?.isMobile) {setGroup(3); setSection('Shop'); setCommand(COMMAND_TREE_SHOP_LIST_BUTTON); useCommandMenuSectionsStore.getState().expand(getCommandMenuSectionKey('Objects','Shop'));}} }, [controller.shopOpenRequest, atShop, controller.game.viewport?.isMobile]);
  useEffect(() => { if (controller.game.viewport?.isMobile && controller.shop.browsing && atShop) {setGroup(3); setSection('Shop'); useCommandMenuSectionsStore.getState().expand(getCommandMenuSectionKey('Objects','Shop')); if (!isCommandTreeShopAction(command)) setCommand(COMMAND_TREE_SHOP_LIST_BUTTON);} }, [controller.shop.browsing, atShop, controller.game.viewport?.isMobile]);
  useEffect(() => { if (controller.practiceOpenRequest) {useCommandPanelStore.getState().clearPracticeOpenRequest(); setGroup(2); setSection('Character'); setCommand(COMMAND_TREE_PRACTICE_BUTTON);} }, [controller.practiceOpenRequest]);
+ const practiceCloseRequest = useCommandPanelStore(state => state.practiceCloseRequest);
+ useEffect(() => { if (practiceCloseRequest) setCommand(previous => previous && isCommandTreePracticeAction(previous) ? null : previous); }, [practiceCloseRequest]);
  useEffect(() => { controller.practice.setOpen(group === 2 && isCommandTreePracticeAction(command)); }, [group, command, controller.practice.setOpen]);
  useEffect(() => {
   const isAbilityMovementMode = group === 0 && isMobileReadabilityMode && command

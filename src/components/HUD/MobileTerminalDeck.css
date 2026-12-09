@@ -1260,6 +1260,11 @@
     touch-action: pan-y !important;
 }
 
+/* A held shortcut occupies the primary pointer; the second finger scrolls the stock list. */
+.app-container:has([data-active-movement-hold]) .mobile-terminal-shop-picker .mobile-terminal-col-body {
+    touch-action: none !important;
+}
+
 .mobile-terminal-shop-right-hdr {
     display: flex;
     align-items: center;

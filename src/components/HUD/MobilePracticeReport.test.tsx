@@ -1,23 +1,23 @@
 // @vitest-environment jsdom
-/** @file MobilePracticeReport.test.tsx - Captured practice rows and actions. */
+/** @file MobilePracticeReport.test.tsx - Mobile uses the shared desktop practice browser. */
 import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { useSettingsStore } from '../../stores/useSettingsStore';
 import { MobilePracticeReport } from './MobilePracticeReport';
-import { executeCommandPanelInput } from '../../hooks/executeCommandPanelInput';
-vi.mock('../../hooks/executeCommandPanelInput', () => ({ executeCommandPanelInput: vi.fn() }));
 
-// --- Captured report ---
 afterEach(cleanup);
-it('shows the server list and offers practice and help for a skill', () => {
-    const game = { practice:{practiceData:{skills:[{name:'bash'}]}}, triggerHaptic:vi.fn() };
-    const controller = {game, ui:{practiceLines:[{id:'header',text:'Skill   Knowledge'}, {id:'bash',text:'bash    superb'}]}, practice:{browse:vi.fn()}};
+it('shows the shared skill ledger and lets the user select a skill', () => {
+    useSettingsStore.setState({isRetroMode:true, theme:'dark', isClassicMode:false});
+    const skill = {name:'Bash', knowledge:'Good', sessions:'2/29'};
+    const practice = {browse:vi.fn(), selectSkill:vi.fn(), groups:[{label:'Warrior', skills:[skill]}],
+        skills:[skill], selected:null, guild:{hasGuildmaster:true, available:true, sessionsLeft:7}, report:{}, outputVisible:false};
+    const controller = {game:{}, practice, previewEntity:vi.fn(), executeHelp:vi.fn()};
     render(<MobilePracticeReport controller={controller as never} onClose={vi.fn()} />);
-    expect(screen.getByText(/Skill\s+Knowledge/)).toBeTruthy();
-    fireEvent.click(screen.getByText(/bash\s+superb/));
-    fireEvent.click(screen.getByRole('button', {name:'Practice'}));
-    expect(executeCommandPanelInput).toHaveBeenCalledWith(game, 'practice bash');
-    fireEvent.click(screen.getByText(/bash\s+superb/));
-    fireEvent.click(screen.getByRole('button', {name:'Help'}));
-    expect(executeCommandPanelInput).toHaveBeenCalledWith(game, 'help bash');
+    expect(practice.browse).toHaveBeenCalledOnce();
+    expect(screen.getByText('7 sessions left')).toBeTruthy();
+    expect(screen.getByText('KNOWLEDGE')).toBeTruthy();
+    expect(screen.getByText('2/29')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name:/Bash/}));
+    expect(practice.selectSkill).toHaveBeenCalledWith(skill);
 });

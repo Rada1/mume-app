@@ -70,9 +70,6 @@ export const useCommandPractice = (activeState: PopoverState, visible: boolean, 
     }, [outputVisible]);
     const browse = () => {
         activate(); setOpen(true);
-        if (open && panelData.enabled && !report.pendingCommand) {
-            panelData.request('skills', true);
-        }
     };
     const selectSkill = (skill: PracticeSkill) => {
         if (!skills.some(known => known.name === skill.name)) return;
@@ -85,8 +82,8 @@ export const useCommandPractice = (activeState: PopoverState, visible: boolean, 
         if (!guild.hasGuildmaster || !guild.available || !selected || !training?.enabled || report.pendingCommand || game.gameState !== 'playing') return;
         game.practice?.setLastPracticedSkill(selected.name);
         const command = `practice ${selected.name.toLowerCase()}`;
-        report.begin(command, selected.name); activate(); setOutputOpen(true);
-        game.executeCommand(command, true, true, false, true, { fromUi: true, shouldFocus: false });
+        report.begin(command, selected.name); activate(); setOutputOpen(false);
+        game.executeCommand(command, false, false, false, false, { fromUi: true, shouldFocus: false });
     };
     const handleButton = (button: CustomButton) => {
         if (button.id !== 'btn-guildmaster-practice') return false;
