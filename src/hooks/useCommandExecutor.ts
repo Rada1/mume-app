@@ -19,6 +19,7 @@ import { recordEffectTimerCommand } from '../services/timers/effectTimerParser';
 import { decodeCommandEntities } from '../utils/commandTextUtils';
 import { recordCombatRechargeCommand } from '../stores/useCombatRechargeStore';
 import { recordActionTimerCommand } from '../services/timers/actionTimerParser';
+import { useActionTimerStore } from '../stores/useActionTimerStore';
 import { isGameplayPagerControl, useGameplayPagerStore } from '../stores/useGameplayPagerStore';
 import { useTutorialHintStore } from '../stores/useTutorialHintStore';
 import { isInlinePracticeResponse } from '../utils/inlinePracticeResponse';
@@ -139,6 +140,9 @@ export const useCommandExecutor = (deps: ExecutorDeps) => {
                 useGameplayPagerStore.setState({ autoAdvance: d.gameState === 'playing' && autoAdvancePager });
             }
             if (d.gameState === 'playing') commandLatency.recordSend(!silent && !isSystem);
+            if (d.gameState === 'playing' && !silent && !isSystem) {
+                useActionTimerStore.getState().recordBusyCommand(finalCmd);
+            }
             if (typeof window !== 'undefined') {
                 if (!isSystem && /^scout(?:\s|$)/i.test(finalCmd.trim())) {
                     window.dispatchEvent(new CustomEvent('mume-mapper-scout-state', {

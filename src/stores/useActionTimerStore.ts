@@ -20,6 +20,9 @@ export interface ActionTimer {
 
 interface ActionTimerState {
     activeTimer: ActionTimer | null;
+    recentCommand: { text: string; sentAt: number } | null;
+    busyCommand: string | null;
+    recordBusyCommand: (command: string) => void;
     pendingAction: { name: string; type: 'spell' | 'skill' | 'general'; sentAt: number } | null;
     setPendingAction: (name: string, type: 'spell' | 'skill' | 'general') => void;
     startTimer: (name: string, type: 'spell' | 'skill' | 'general', referenceDuration?: number) => void;
@@ -32,7 +35,16 @@ interface ActionTimerState {
 
 export const useActionTimerStore = create<ActionTimerState>((set) => ({
     activeTimer: null,
+    recentCommand: null,
+    busyCommand: null,
     pendingAction: null,
+
+    recordBusyCommand: (command) => {
+        const text = command.trim();
+        if (text && !useVitalsStore.getState().conditions?.waiting) {
+            set({ recentCommand: { text, sentAt: Date.now() } });
+        }
+    },
 
     setPendingAction: (name, type) => set({ 
         pendingAction: { name, type, sentAt: Date.now() } 
@@ -84,6 +96,11 @@ useVitalsStore.subscribe((state) => {
         lastWaiting = waiting;
         if (waiting === true && prevWaiting !== true) {
             const actionStore = useActionTimerStore.getState();
+            const recent = actionStore.recentCommand;
+            useActionTimerStore.setState({
+                busyCommand: recent && Date.now() - recent.sentAt < PENDING_WAIT_MS ? recent.text : null,
+                recentCommand: null
+            });
             const pending = actionStore.pendingAction;
             if (pending && Date.now() - pending.sentAt < PENDING_WAIT_MS) {
                 actionStore.startTimer(pending.name, pending.type);
@@ -91,6 +108,7 @@ useVitalsStore.subscribe((state) => {
         }
         
         if (prevWaiting === true && waiting === false) {
+            useActionTimerStore.setState({ busyCommand: null, recentCommand: null });
             const active = useActionTimerStore.getState().activeTimer;
             if (active && !active.isFinished) {
                 console.log('[ActionTimer] Player exited waiting state. Completing timer.');

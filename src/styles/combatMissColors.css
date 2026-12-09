@@ -1,0 +1,33 @@
+/** @file combatMissColors.css — Muted combat text for attacks that do not connect. */
+
+/* --- Keep misses readable while preserving inline target colors --- */
+:root .app-container:not(.light-mode) .message-log .message.is-combat-player-miss:not(.is-comm):not(.combat-groupmate),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message.is-combat-player-miss:not(.is-comm):not(.combat-groupmate) {
+    --miss-color: #7ba8af;
+    --retro-combat-prose: #7ba8af !important;
+    --retro-combat-verb: #7ba8af !important;
+    --vanilla-combat-color: #7ba8af !important;
+}
+
+:root .app-container:not(.light-mode) .message-log .message.is-combat-avoid-damage:not(.is-comm):not(.combat-groupmate),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message.is-combat-avoid-damage:not(.is-comm):not(.combat-groupmate) {
+    --miss-color: #b58b8b;
+    --retro-combat-prose: #b58b8b !important;
+    --retro-combat-verb: #b58b8b !important;
+    --vanilla-combat-color: #b58b8b !important;
+}
+
+:root .app-container:not(.light-mode) .message-log .message.is-combat-miss:not(.is-comm):not(.combat-groupmate) .message-content,
+:root .app-container:not(.light-mode) .message-log .message.is-combat-miss:not(.is-comm):not(.combat-groupmate) .message-content :is(.combat-verb, .combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) {
+    color: var(--miss-color) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+:root .app-container.light-mode .message-log .message.is-combat-player-miss { --miss-color: #497d85; }
+:root .app-container.light-mode .message-log .message.is-combat-avoid-damage { --miss-color: #906262; }
+
+:root .app-container.light-mode .message-log .message.is-combat-miss:not(.is-comm):not(.combat-groupmate) .message-content,
+:root .app-container.light-mode .message-log .message.is-combat-miss:not(.is-comm):not(.combat-groupmate) .message-content :is(.combat-verb, .combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) {
+    color: var(--miss-color) !important;
+    -webkit-text-fill-color: currentColor !important;
+}

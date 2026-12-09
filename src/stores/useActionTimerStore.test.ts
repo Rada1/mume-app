@@ -16,6 +16,16 @@ afterEach(() => {
 });
 
 describe('GMCP waiting action', () => {
+    it('keeps the sent command visible throughout waiting and clears it afterward', () => {
+        useVitalsStore.setState(state => ({ conditions: { ...state.conditions, waiting: false } }));
+        useActionTimerStore.getState().recordBusyCommand('drain corpse');
+        useVitalsStore.setState(state => ({ conditions: { ...state.conditions, waiting: true } }));
+        expect(useActionTimerStore.getState().busyCommand).toBe('drain corpse');
+        useActionTimerStore.getState().recordBusyCommand('look');
+        expect(useActionTimerStore.getState().busyCommand).toBe('drain corpse');
+        useVitalsStore.setState(state => ({ conditions: { ...state.conditions, waiting: false } }));
+        expect(useActionTimerStore.getState().busyCommand).toBeNull();
+    });
     it.each([
         ['Tracking', 'skill'],
         ['Casting: Bless', 'spell']

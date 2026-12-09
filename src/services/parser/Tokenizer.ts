@@ -584,12 +584,13 @@ export class Tokenizer {
     private resolveXmlOccupant(xmlId: string | null, content: string, occupants: GmcpOccupant[]): GmcpOccupant | undefined {
         if (xmlId) return occupants.find(o => String(o.id) === xmlId);
 
-        const lowerContent = this.stripOccupantMarkers(content);
+        const lowerContent = this.stripOccupantMarkers(content).replace(/-/g, ' ');
         const matches = occupants.filter(occupant => {
             const names = [occupant.name, occupant.short, occupant.keyword]
                 .filter((value): value is string => !!value)
                 .map(value => this.stripOccupantMarkers(value).replace(/-/g, ' '));
-            return names.some(name => lowerContent.includes(name) || name.includes(lowerContent));
+            return names.some(name => name && (` ${lowerContent} `.includes(` ${name} `)
+                || ` ${name} `.includes(` ${lowerContent} `)));
         });
         if (matches.length === 0) return undefined;
 
@@ -723,7 +724,7 @@ export class Tokenizer {
         if (isCharacterKind && context.currentOccupants?.length) {
             // Resolve GMCP occupant using ID first (unambiguous), then GMCP name.
             // MUME XML tags may carry an id attribute that maps directly to Room.Chars id.
-            // If not, match by name: GMCP name is a substring of (or equal to) the XML content.
+            // If not, match whole words so "slave" cannot identify a "slavemaster".
             const xmlId = metadata.id != null ? String(metadata.id) : null;
             const matched = this.resolveXmlOccupant(xmlId, content, context.currentOccupants);
             if (matched) {
