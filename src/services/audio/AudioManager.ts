@@ -143,7 +143,12 @@ export class AudioManager {
     public init() {
         if (!this.audioCtx) {
             const audioWindow = window as Window & { webkitAudioContext?: typeof AudioContext };
-            this.audioCtx = new (window.AudioContext || audioWindow.webkitAudioContext)();
+            const AudioCtor = window.AudioContext || audioWindow.webkitAudioContext;
+            try {
+                this.audioCtx = new AudioCtor({ latencyHint: 'playback' });
+            } catch {
+                this.audioCtx = new AudioCtor();
+            }
         }
         if (this.audioCtx.state === 'suspended' && this._isSoundEnabled && this.isPageAudioActive()) {
             this.audioCtx.resume().catch(console.error);
