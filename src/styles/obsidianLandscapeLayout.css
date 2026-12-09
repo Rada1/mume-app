@@ -322,6 +322,14 @@
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches {
     grid-template-rows: auto minmax(0, 1fr) !important;
 }
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .mobile-terminal-top-rows {
+    position: relative !important;
+}
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .mobile-terminal-edit-corner {
+    top: 4px !important;
+    right: 6px !important;
+    transform: none !important;
+}
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
     grid-column: 3 !important;
     grid-row: 1 / -1 !important;

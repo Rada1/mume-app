@@ -212,6 +212,7 @@ export const useMobileTerminalGestures = ({
     const handlers = useCallback((tile: GestureTile, options?: { scrollable?: boolean }) => ({
         onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
             if (event.button !== 0) return;
+            const pickerFromPrediction = event.currentTarget.classList.contains('mobile-terminal-suggestion');
             clearTimers();
             detachWindowListeners();
             const defaultCmd = ('suggestedCommand' in tile && tile.suggestedCommand)
@@ -263,8 +264,8 @@ export const useMobileTerminalGestures = ({
                         const base = tilesRef.current.find(entry => entry.id === tile.id) || tile;
                         const all = sugKey === 'sug-control' ? [...base.commands, ...tile.commands] : [...tilesRef.current.filter(entry => entry.id === 'skills' || entry.id === 'spells').flatMap(entry => entry.commands), ...tile.commands];
                         const commands = all.filter((entry, index) => all.findIndex(cmd => cmd.command === entry.command) === index);
-                        setPickerTile({ ...tile, commands, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
-                    } else setPickerTile({ ...tile, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
+                        setPickerTile({ ...tile, pickerFromPrediction, commands, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
+                    } else setPickerTile({ ...tile, pickerFromPrediction, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
                     const command = suggestedAbility || sugKey?.startsWith('sug-') ? defaultCmd : saved?.command ? tile.commands.find(entry => entry.command === saved.command) || null : defaultCmd;
                     openTileIdRef.current = tile.id;
                     activeGroupIdRef.current = groupId;

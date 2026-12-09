@@ -125,7 +125,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     const selectedTarget = manuallySelectedTarget || automaticTarget || null;
     const [cargoOpen, setCargoOpen] = useState(false);
     useEffect(() => setCargoOpen(false), [tile.id, controller.game.roomNum]);
-    const showSwipeGrid = !desktop && (!('suggestedKey' in tile) || tile.suggestedKey === 'sug-mount') && (!oneHandedMode || tile.id === 'mount') && !forceList && !isSocial && !peopleFinder && Boolean(getSwipeCommand);
+    const showSwipeGrid = !desktop && (!tile.pickerFromPrediction || tile.id === 'mount') && (!oneHandedMode || tile.id === 'mount') && !forceList && !isSocial && !peopleFinder && Boolean(getSwipeCommand);
     const filterTouch = useSecondaryTerminalFilterTouch();
     const commandFirst = !desktop && (tile.id === 'skills' || tile.id === 'spells');
     const twoArgKind = getTwoArgKind(selectedCommand);
@@ -404,7 +404,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
 
     const hasFilterTabs = !showSwipeGrid && !hideAbilityFilters && (verbGroups.length > 1 || availableClassTags.length > 1);
     const pickerTitle = !showSwipeGrid && hideAbilityFilters ? (verbGroups.find(group => group.id === activeGroupId)?.label || tile.label) : tile.label;
-    const predictionPickerClass = 'suggestedKey' in tile ? ' is-prediction-picker' : '';
+    const predictionPickerClass = tile.pickerFromPrediction ? ' is-prediction-picker' : '';
 
     if (!desktop && tile.id === 'take') return <section className={`command-tree-branch mobile-terminal-picker${predictionPickerClass}`} aria-label="Take terminal picker"><MobileTakeCart controller={controller} onClose={onClose} /></section>;
     const showMountCargo = !desktop && tile.id === 'mount' && (cargoOpen || hoveredCommand === '__mount_cargo__');

@@ -64,6 +64,7 @@ export interface MobileTerminalTile extends TerminalTileSpec {
     commands: CustomButton[];
     button: CustomButton;
     centerTarget?: CommandActionTargetEntry;
+    pickerFromPrediction?: boolean;
 }
 
 const SELF_ENTRY: CommandActionTargetEntry = {
