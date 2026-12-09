@@ -18,9 +18,6 @@ export interface SuggestedTerminalTile extends MobileTerminalTile {
 }
 
 const SELL_MOUNT_BUTTON: CustomButton = createButton({ id: 'mobile-terminal-sell-mount', label: 'Sell mount loot', command: 'sell mount loot', setId: 'Shop', color: '#eab308' });
-const PRACTICE_BUTTON: CustomButton = createButton({
-    id: 'mobile-terminal-practice', label: 'Practice', command: 'practice', setId: 'Practice', color: '#eab308',
-});
 const RENT_BUTTON: CustomButton = createButton({
     id: 'mobile-terminal-rent', label: 'Rent', command: 'rent', setId: 'Rent', color: '#f59e0b',
 });
@@ -49,6 +46,8 @@ const CRUSH_BUTTON: CustomButton = createButton({
 });
 const BUTCHER_CORPSE_BUTTON = createButton({ id:'prediction-butcher-corpse', label:'Butcher', command:'butcher %n', setId:'trait-corpse' });
 const DRAIN_CORPSE_BUTTON = createButton({ id:'prediction-drain-corpse', label:'Drain', command:'drain %n', setId:'trait-corpse' });
+const EAT_BUTTON = createButton({ id:'prediction-consume-eat', label:'Eat', command:'eat %n', setId:'trait-food' });
+const DRINK_BUTTON = createButton({ id:'prediction-consume-drink', label:'Drink', command:'drink %n', setId:'trait-drink' });
 const FILL_WATER_BUTTON: CustomButton = createButton({
     id: 'mobile-terminal-fill-water', label: 'Fill', command: 'pour water %n', setId: 'Use', color: '#38bdf8',
 });
@@ -256,13 +255,12 @@ export const buildSuggestedTerminalTiles = ({
     }
 
     // Nearby food and water are opportunities; carried supplies follow needs.
-    if ((hasFood && isHungry) || (hasDrink && isThirsty) || hasGroundFood || hasRoomDrink) {
+    if (isHungry || isThirsty || hasGroundFood || hasRoomDrink) {
         const foodTile = byId.get('food');
-        const preferDrink = (hasRoomDrink || (isThirsty && hasDrink)) && !hasGroundFood && (!isHungry || !hasFood);
-        const foodCmd = findPrimary(foodTile, preferDrink ? 'drink' : 'eat');
-        if (foodCmd && (preferDrink ? /^drink(?:\s|$)/i : /^eat(?:\s|$)/i).test(foodCmd.command.trim())) {
-            pushTile(foodTile, { key: 'sug-food', label: preferDrink ? 'Drink' : 'Eat', cmd: foodCmd });
-        }
+        const preferDrink = (hasRoomDrink || isThirsty) && !hasGroundFood && (!isHungry || !hasFood);
+        const eat = foodTile?.commands.find(command => /^eat(?:\s|$)/i.test(command.command.trim())) || EAT_BUTTON;
+        const drink = foodTile?.commands.find(command => /^drink(?:\s|$)/i.test(command.command.trim())) || DRINK_BUTTON;
+        if (foodTile) pushTile({ ...foodTile, commands: [eat, drink] }, { key: 'sug-food', label: 'Consume', cmd: preferDrink ? drink : eat });
     }
     const cookable = entries.find(e => e.group === 'inventory'
         && /\braw\b.*\b(meat|dough)\b|\b(meat|dough)\b.*\braw\b/i.test(`${e.label} ${e.keyword}`));
@@ -294,9 +292,6 @@ export const buildSuggestedTerminalTiles = ({
         if (atShop) {
             pushTile(byId.get('room'), { key: 'sug-sell-mount', label: 'Sell', accent: '#eab308', cmd: SELL_MOUNT_BUTTON });
         }
-        if (atPractice) {
-            pushTile(byId.get('info'), { key: 'sug-practice', label: 'Practice', accent: '#f8fafc', cmd: PRACTICE_BUTTON });
-        }
     }
     const doors = entries.filter(entry => entry.category === 'cat-exit' && entry.hasDoor === true && entry.scope === 'room');
     if (doors.length) {
@@ -310,8 +305,8 @@ export const buildSuggestedTerminalTiles = ({
     const forage = scavenge?.commands.find(command => /^forage\b/i.test(command.command));
     if (corpse && scavenge) {
         const target = { ...corpse, context: 'corpse', keyword: 'corpse', parentNoun: undefined };
-        pushTile(scavenge, { key: 'sug-butcher', label: 'Butcher', cmd: BUTCHER_CORPSE_BUTTON, target });
-        if (isOrc) pushTile(scavenge, { key: 'sug-drain', label: 'Drain', cmd: DRAIN_CORPSE_BUTTON, target });
+        const commands = isOrc ? [BUTCHER_CORPSE_BUTTON, DRAIN_CORPSE_BUTTON] : [BUTCHER_CORPSE_BUTTON];
+        pushTile({ ...scavenge, commands }, { key: 'sug-corpse', label: 'Corpse', cmd: BUTCHER_CORPSE_BUTTON, target });
     } else if (!inCombat && forage && scavenge) pushTile(scavenge, { key: 'sug-loot', label: 'Forage', cmd: forage });
     const mountTile = byId.get('mount');
     const mountCmd = isRiding

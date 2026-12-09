@@ -1,0 +1,15 @@
+/* @file MobileBusyCancel.css - Cover the mobile command input while busy. */
+.app-container.is-mobile :is(.docked-input-form, .input-form):has(> .mobile-busy-cancel) { position: relative; }
+.app-container.is-mobile :is(.docked-input-form, .input-form) > .mobile-busy-cancel {
+ position: absolute; inset: 0; z-index: 20; width: 100%; height: 100%; min-height: 36px;
+ display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px;
+ background: var(--retro-bg, var(--bg-primary, #171717)); color: var(--text-primary, #eee);
+ border: 1px solid color-mix(in srgb, #f87171 40%, transparent); font: inherit; cursor: pointer;
+ overflow: hidden;
+}
+.mobile-busy-cancel-status, .mobile-busy-cancel-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.mobile-busy-action { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-busy-cancel-label { flex: none; color: #f87171; }
+.mobile-busy-spinner { flex: none; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid rgba(248,113,113,.22); border-top-color: #f87171; border-radius: 50%; animation: mobile-busy-spin .8s linear infinite; }
+@keyframes mobile-busy-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mobile-busy-spinner { animation: none; } }

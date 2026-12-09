@@ -382,7 +382,7 @@ export const useMobileTerminalDeck = (
         }
         if (button.id === 'mobile-terminal-sell-mount') { useScavengeLootSlotStore.getState().sell?.(); return; }
         if (button.id === 'prediction-butcher-corpse' || button.id === 'prediction-drain-corpse') {
-            executeCommandPanelInput(controller.game, button.command); return;
+            executeCommandPanelInput(controller.game, button.command.replace(/%n(?:\|[^\s]+)?/g, 'corpse')); return;
         }
         if (tileId === 'loot' && ['mobile-terminal-loot-all', 'mobile-terminal-get-from'].includes(button.id)) {
             const mode = button.id === 'mobile-terminal-loot-all' ? 'all' : 'valuables';
@@ -588,7 +588,7 @@ export const useMobileTerminalDeck = (
         hurt: /^(hurt|wounded|bad|awful|dying|stunned|incapacitated|unconscious)$/i.test(currentHpStatus || adaptiveHpStatus || '')
             || (!(currentHpStatus || adaptiveHpStatus) && adaptiveMaxHp > 0 && adaptiveHp / adaptiveMaxHp <= 0.66),
         tired: /^(tired|slow|weak|fainting|exhausted)$/i.test(currentMoveStatus || adaptiveMoveStatus || ''),
-        wounded: [...(adaptiveAffects || []), ...Object.entries(adaptiveConditions || {}).filter(([, active]) => active).map(([name]) => name)].some(value => /\b(bleeding|unbound|unbandaged)\b|\bnot\s+(bandaged|bound)\b/i.test(value)),
+        wounded: [...(adaptiveAffects || []), ...Object.entries(adaptiveConditions || {}).filter(([, active]) => active).map(([name]) => name)].some(value => /\b(wound|bleeding|unbound|unbandaged)\b|\bnot\s+(bandaged|bound)\b/i.test(value)),
         conditions: [...(adaptiveAffects || []), ...Object.entries(adaptiveConditions || {}).filter(([, active]) => active).map(([name]) => name)],
     }), [atInn, atSeekRivendell, canCamp, characterRace, hasRoomFire, hasRoomWater, fluidContainerFallback, cookableWord, hasPanInLines, atPractice, combatOpponent, controller.entries, controller.shop.atShop, controller.shop.available, controller.vitals.target, automaticTarget, groupCount, hasDrink, hasFood, hasGroundFood, hasRoomDrink, inCombat, isHungry, isRiding, isThirsty, tiles, adaptiveHp, adaptiveMaxHp, adaptiveHpStatus, adaptiveMoveStatus, currentHpStatus, currentMoveStatus, adaptiveAffects, adaptiveConditions, recentReply, followInvitation, armourExpired, hiddenPresence, groupHealing.needed, groupHealing.target, groupMoves.needed, groupMoves.target]);
     const defaults = useMemo(

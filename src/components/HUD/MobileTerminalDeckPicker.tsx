@@ -4,6 +4,7 @@ import { Crosshair } from 'lucide-react';
 import type { CustomButton, SwipeDirection } from '../../types';
 import type { CommandActionTargetEntry } from '../../objects/commandActionTargetModel';
 import type { MobileTerminalTile } from '../../hooks/useMobileTerminalDeck';
+import type { SuggestedTerminalTile } from '../../utils/mobileTerminalSuggested';
 import type { useCommandTreeController } from '../../hooks/useCommandTreeController';
 import {
     getTerminalCommandClassTag,
@@ -117,12 +118,14 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
 }) => {
     const oneHandedMode = useSettingsStore(state => state.oneHandedMode);
     const inlineSelection = useUIStore(state => state.selectedTarget);
-    const automaticTarget = selectedCommand ? getMobileTerminalPointedTarget(tile, selectedCommand,
-        getValidTargetsForCommand(tile.id, selectedCommand), inlineSelection) : undefined;
+    const corpseTarget = 'suggestedKey' in tile && tile.suggestedKey === 'sug-corpse' ? (tile as SuggestedTerminalTile).suggestedTarget : undefined;
+    const automaticTarget = (selectedCommand ? getMobileTerminalPointedTarget(tile, selectedCommand,
+        getValidTargetsForCommand(tile.id, selectedCommand), inlineSelection) : undefined)
+        || corpseTarget;
     const selectedTarget = manuallySelectedTarget || automaticTarget || null;
     const [cargoOpen, setCargoOpen] = useState(false);
     useEffect(() => setCargoOpen(false), [tile.id, controller.game.roomNum]);
-    const showSwipeGrid = !desktop && (!oneHandedMode || tile.id === 'mount') && !forceList && !isSocial && !peopleFinder && Boolean(getSwipeCommand);
+    const showSwipeGrid = !desktop && (!('suggestedKey' in tile) || tile.suggestedKey === 'sug-mount') && (!oneHandedMode || tile.id === 'mount') && !forceList && !isSocial && !peopleFinder && Boolean(getSwipeCommand);
     const filterTouch = useSecondaryTerminalFilterTouch();
     const commandFirst = !desktop && (tile.id === 'skills' || tile.id === 'spells');
     const twoArgKind = getTwoArgKind(selectedCommand);
@@ -198,6 +201,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
         if (!selectedTarget) return null;
         const set = new Set<string>();
         for (const cmd of tile.commands) {
+            if (corpseTarget && selectedTarget.id === corpseTarget.id) { set.add(cmd.command); continue; }
             if (isSocial) { if (canDirectSocialShortcut(cmd)) set.add(cmd.command); continue; }
             if (isMobileCommandTargetless(cmd)) continue;
             const valid = getValidTargetsForCommand(tile.id, cmd);
@@ -206,7 +210,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
             }
         }
         return set;
-    }, [getValidTargetsForCommand, isSocial, selectedTarget, tile.commands, tile.id]);
+    }, [corpseTarget, getValidTargetsForCommand, isSocial, selectedTarget, tile.commands, tile.id]);
     const swipeCommands = useMemo(() => {
         if (!showSwipeGrid || !getSwipeCommand) return new Set<string>();
         const directions: SwipeDirection[] = ['nw', 'up', 'ne', 'left', 'right', 'sw', 'down', 'se'];
@@ -489,6 +493,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
             <div className="mobile-terminal-picker-cols mobile-terminal-picker-cols-clean">
                 <div className="mobile-terminal-col mobile-terminal-col-actions">
                     <div ref={actionsBodyRef} className="mobile-terminal-col-body" data-terminal-scroll="true" {...actionsDragScroll}>
+                        {!showSwipeGrid && !desktop && tile.id === 'mount' && <button type="button" className="mobile-terminal-row" onClick={() => setCargoOpen(true)}>Cargo</button>}
                         {showSwipeGrid && getSwipeCommand && <MobileTerminalSwipeGrid tile={tile} getSwipeCommand={getSwipeCommand}
                             hasTarget={Boolean(controller.vitals.target)}
                             selectedCommand={selectedCommand} onSelect={handleCommandClick}

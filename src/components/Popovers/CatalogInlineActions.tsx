@@ -2,6 +2,7 @@
 import React from 'react';
 import type { PopoverState } from '../../types';
 import { useInputStore } from '../../stores/useInputStore';
+import { beginInlinePracticeResponse } from '../../utils/inlinePracticeResponse';
 
 // --- Catalog actions ---
 export const CatalogInlineActions = ({ state, executeCommand, close }: { state: PopoverState; executeCommand: (command: string) => void; close: () => void }) => {
@@ -14,7 +15,10 @@ export const CatalogInlineActions = ({ state, executeCommand, close }: { state: 
             if (action === 'compare') {
                 useInputStore.getState().setInput(`compare ${target} `);
                 requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.input-field')?.focus());
-            } else executeCommand(`${action} ${target}`);
+            } else {
+                if (!shopItem && action === 'practice') beginInlinePracticeResponse();
+                executeCommand(`${action} ${target}`);
+            }
             if (shopItem) close();
         }}>{action[0].toUpperCase() + action.slice(1)}</button>)}
     </div>;

@@ -21,6 +21,7 @@ import { recordCombatRechargeCommand } from '../stores/useCombatRechargeStore';
 import { recordActionTimerCommand } from '../services/timers/actionTimerParser';
 import { isGameplayPagerControl, useGameplayPagerStore } from '../stores/useGameplayPagerStore';
 import { useTutorialHintStore } from '../stores/useTutorialHintStore';
+import { isInlinePracticeResponse } from '../utils/inlinePracticeResponse';
 
 export interface ExecutorDeps {
     telnet: { sendCommand: (cmd: string) => void };
@@ -129,7 +130,7 @@ export const useCommandExecutor = (deps: ExecutorDeps) => {
 
         const finalCmd = decodeCommandEntities(result);
         const normalizedFinalCmd = finalCmd.trim().toLowerCase();
-        const shouldRefreshPractice = !silent && !isSystem && normalizedFinalCmd.startsWith('practice ');
+        const shouldRefreshPractice = !silent && !isSystem && normalizedFinalCmd.startsWith('practice ') && !isInlinePracticeResponse();
 
         // --- Send bytes ASAP; GMCP remains authoritative for mapper door state. ---
         if (status === 'connected') {

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { MobileBusyCancel } from './MobileBusyCancel';
 import ReactDOM from 'react-dom';
 import { MessageCircle, Reply, Repeat, XCircle, HelpCircle } from 'lucide-react';
 import { SpatButtons } from './SpatButtons';
@@ -915,6 +916,9 @@ const InputArea: React.FC<InputAreaProps> = ({
                     </div>
 
                     <button type="submit" style={{ display: 'none' }}>Send</button>
+                    {isMobile && gameState === 'playing' && stats.conditions?.waiting && <MobileBusyCancel onCancel={() => {
+                        triggerHaptic?.(20); executeCommand('', false, false, false);
+                    }} />}
                 </form>
 
                     {isLoginStage && (
@@ -953,7 +957,7 @@ const InputArea: React.FC<InputAreaProps> = ({
                                 />
                             )}
 
-                        {stats.conditions?.waiting && (
+                        {!isMobile && stats.conditions?.waiting && (
                             <button
                                 type="button"
                                 className="msg-cancel-btn"

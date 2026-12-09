@@ -5,6 +5,7 @@
 
 // --- Logic Section ---
 import React, { FC, useRef, useCallback, useEffect, useMemo, useState } from 'react';
+import { MobileBusyCancel } from '../Controls/MobileBusyCancel';
 import { Crosshair, Repeat, Send, X } from 'lucide-react';
 import { useGame, useUI, useVitals } from '../../context/GameContext';
 import { useMapper } from '../../context/useMapper';
@@ -705,6 +706,9 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                     )}
                 </div>
                 {!(viewport?.isMobile && viewport?.isLandscape) && targetBadge}
+                {viewport?.isMobile && gameState === 'playing' && stats.conditions?.waiting && <MobileBusyCancel onCancel={() => {
+                    triggerHaptic?.(20); executeCommand('', false, false, false);
+                }} />}
             </form>
             {viewport?.isMobile && viewport?.isLandscape && targetBadge}
             {gameState === 'playing' && (hasMobileDeck || hasTerminalDeck) && <button id="mobile-chat-trigger" type="button" className="docked-chat-shortcut" onClick={() => {
@@ -762,13 +766,13 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
             />
 
             {gameState !== 'account' && (
-                <div className="docked-timers-cluster">
+                <div className="docked-timers-cluster" style={viewport?.isMobile ? {display:'none'} : undefined}>
                     {!viewport?.isMobile && <OpponentRechargeTimer lane="player" compact />}
                     <ActionTimerDisplay compact busyOnly={Boolean(viewport?.isMobile)} />
                 </div>
             )}
 
-            {gameState === 'playing' && stats.conditions?.waiting && (
+            {!viewport?.isMobile && gameState === 'playing' && stats.conditions?.waiting && (
                 <button
                     type="button"
                     className="docked-cancel-btn"

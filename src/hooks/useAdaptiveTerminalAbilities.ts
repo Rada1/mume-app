@@ -31,7 +31,7 @@ export const useAdaptiveTerminalAbilities = (tiles: MobileTerminalTile[], contex
  if (lock.current.character !== context.character) lock.current = { character: context.character, combat: false };
  const activeConditions = [...(context.affects || []), ...Object.entries(context.conditions || {}).filter(([, active]) => active).map(([name]) => name)].map(value => value.toLowerCase());
  const has = (pattern: RegExp) => activeConditions.some(value => pattern.test(value));
- const wounded = has(/\b(?:bleeding|unbound|unbandaged)\b|\bnot\s+(?:bandaged|bound)\b/);
+ const wounded = has(/\b(?:wound|bleeding|unbound|unbandaged)\b|\bnot\s+(?:bandaged|bound)\b/);
  const hurt = context.maxHp > 0 && context.hp > 0 && context.hp < context.maxHp
   || /^(?:hurt|wounded|bad|awful|dying|stunned)$/i.test(context.hpStatus || '');
  const spell = tiles.find(tile => tile.id === 'spells');

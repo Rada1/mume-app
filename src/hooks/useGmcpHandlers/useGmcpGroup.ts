@@ -33,10 +33,11 @@ const groupFlag = (value: unknown): boolean | undefined => {
 
 const mergeGroupAffects = (current: string[] = [], member: Partial<GroupMember>, replace = false): string[] => {
     const groupNames = new Set<string>(GROUP_AFFECTS);
-    const next = new Set(replace ? current.filter(name => !groupNames.has(name)) : current);
+    const observed = new Set(['hungry', 'thirsty', 'wound']);
+    const next = new Set(replace ? current.filter(name => !groupNames.has(name) || observed.has(name)) : current);
     GROUP_AFFECTS.forEach(name => {
         const active = groupFlag(member[name]);
-        if (active === undefined && !replace) return;
+        if (active === undefined && (!replace || observed.has(name))) return;
         if (active === true) next.add(name);
         else next.delete(name);
     });
@@ -48,7 +49,6 @@ const selfGroupUpdate = (previous: VitalsState, member: GroupMember, replace = f
     for (const name of ['hungry', 'thirsty', 'waiting'] as const) {
         const active = groupFlag(member[name]);
         if (active !== undefined) conditions[name] = active;
-        else if (replace && name !== 'waiting') conditions[name] = false;
     }
     return { gmcpAffects: mergeGroupAffects(previous.gmcpAffects, member, replace), conditions };
 };

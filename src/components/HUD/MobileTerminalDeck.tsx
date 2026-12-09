@@ -8,6 +8,7 @@ import { getTerminalCommandShortLabel, type TerminalTileId } from '../../utils/m
 import { formatSuggestedCmdSubtitle, type SuggestedTerminalTile } from '../../utils/mobileTerminalSuggested';
 import { getTerminalAbilityGroup } from '../../utils/mobileTerminalVerbGroups';
 import { getCommandTextColor } from '../../utils/swipeCommandColors';
+import { getPredictionCommandColor } from '../../utils/predictionCommandColor';
 import { focusVisibleCommandInput } from '../../utils/focusVisibleCommandInput';
 import { isMobileCommandTargetless } from '../../utils/mobileCommandTiles';
 import { usePredictionTransitions } from '../../hooks/usePredictionTransitions';
@@ -144,7 +145,7 @@ export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, bindMode
                 onClick={tile.suggestedKey === 'sug-reply' ? () => focusVisibleCommandInput() : undefined}
                 {...(!bindMode && !leaving ? handlers(tile, { scrollable: tile.suggestedKey !== 'sug-mount' }) : {})}>
                 {tile.suggestedKey === 'sug-mount' && active && active.direction !== 'center' && <span aria-hidden="true" className={`mobile-terminal-dot dot-${active.direction}`} style={{'--swipe-dot-color':'var(--ansi-bright-green, #44ff70)'} as React.CSSProperties} />}
-                <strong className="mobile-terminal-suggestion-label" style={{ color: tile.suggestedKey === 'sug-mount' ? 'var(--ansi-bright-green, #44ff70)' : '#ffffff' }}>{tile.suggestedLabel}</strong>
+                <strong className="mobile-terminal-suggestion-label" style={{ color: getPredictionCommandColor(tile.suggestedKey, command?.command || '') }}>{tile.suggestedLabel}</strong>
                 <span className="mobile-terminal-suggestion-command" style={active && command && active.direction !== 'center' ? { color: getCommandTextColor(command.command, command.setId) } : undefined}>{subtitle}</span>
             </button>;
     };

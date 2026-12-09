@@ -107,6 +107,17 @@ describe('LogDockedInput', () => {
         expect(popup.getAttribute('data-placement')).toBe('top');
     });
 
+    it('places the mobile busy cancel control over the command form and sends a newline', () => {
+        const executeCommand = vi.fn();
+        mockUseGame.mockReturnValue({...mockUseGame(), viewport:{isMobile:true,isLandscape:false}, executeCommand});
+        mockUseVitals.mockReturnValue({stats:{conditions:{waiting:true}}});
+        render(<LogDockedInput handleSend={vi.fn()} />);
+        const cancel = screen.getByRole('button', {name:'Cancel current action'});
+        expect(cancel.closest('form')?.classList.contains('docked-input-form')).toBe(true);
+        fireEvent.click(cancel);
+        expect(executeCommand).toHaveBeenCalledWith('', false, false, false);
+    });
+
     it('shows social shortcuts beside the playing input and sends a selected social', () => {
         const execute = vi.fn();
         mockUseGame.mockReturnValue({ ...mockUseGame(), executeCommand: execute });

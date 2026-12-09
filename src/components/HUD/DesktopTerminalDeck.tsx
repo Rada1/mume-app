@@ -23,6 +23,7 @@ import { isCatalogInlineMenu, isInlineActionPopover } from '../../utils/popoverP
 import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
 import { usePanelData } from '../../hooks/usePanelData';
 import { usePredictionTransitions } from '../../hooks/usePredictionTransitions';
+import { getPredictionCommandColor } from '../../utils/predictionCommandColor';
 import { executeCommandPanelInput } from '../../hooks/executeCommandPanelInput';
 import { getMovementPadSwipeCommand } from '../../utils/movementPadSwipeCommands';
 import { isCommandTreeOffensiveTargetAction } from '../../utils/commandTreeCurrentTarget';
@@ -207,7 +208,7 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
                     className={`desktop-terminal-prediction${fired === tile.suggestedKey ? ' is-fired' : ''}`}
                     aria-label={`${tile.suggestedLabel}: ${subtitle}`} title={`Run ${subtitle}`}
                     onClick={event => run(tile.suggestedKey, tile, event)}>
-                    <strong style={{ color: '#ffffff' }}>{tile.suggestedLabel}</strong>
+                    <strong style={{ color: getPredictionCommandColor(tile.suggestedKey, tile.suggestedCommand.command) }}>{tile.suggestedLabel}</strong>
                     <small>{subtitle}</small>
                 </button><button type="button" className="desktop-terminal-browse" aria-label={`Browse ${tile.suggestedLabel} actions`} title="Browse actions and targets" onClick={() => select(tile.suggestedKey, tile)}>›</button></div>;
             })}

@@ -5,6 +5,8 @@
  */
 
 import React, { useCallback, useRef, useMemo, useEffect } from 'react';
+import { getTextConditionUpdate } from '../../utils/textConditionUpdates';
+import { filterInlinePracticeResponse } from '../../utils/inlinePracticeResponse';
 import { commandLatency } from '../../utils/commandLatency';
 import { getPersonalContainerHeaderLocation } from '../../objects/containerInspectionContext';
 import { getResolvedTraitSections } from '../../utils/inlineActionModel';
@@ -1597,28 +1599,19 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
 
         atmosphere.parseAtmosphere(lower, isSnoop);
         const trimmedLine = textOnly.trim();
+        const observedCondition = !isSnoop ? getTextConditionUpdate(trimmedLine) : null;
+        if (observedCondition) setStats(previous => ({
+            conditions: { ...previous.conditions, [observedCondition.name]: observedCondition.active },
+            gmcpAffects: observedCondition.active
+                ? [...new Set([...(previous.gmcpAffects || []), observedCondition.name])]
+                : (previous.gmcpAffects || []).filter(name => name.toLowerCase() !== observedCondition.name),
+        }));
         if ((!isSnoop || deps.isSpectateMode) && /^(?:you are hungry|you are thirsty)\.$/i.test(trimmedLine)) {
             playObservedSpellEffect?.('hungrythirsty');
-            if (!isSnoop) {
-                const key = /hungry/i.test(trimmedLine) ? 'hungry' : 'thirsty';
-                setStats((previous: { conditions?: Record<string, boolean> }) => ({
-                    conditions: { ...previous.conditions, [key]: true },
-                }));
-            }
-        }
-        if (!isSnoop && /^(?:you are full|you feel full|you feel satisfied|you feel less hungry|you don't feel hungry any ?more|you are not hungry|you are no longer hungry)\.$/i.test(trimmedLine)) {
-            setStats((previous: { conditions?: Record<string, boolean> }) => ({
-                conditions: { ...previous.conditions, hungry: false },
-            }));
         }
         if ((!isSnoop || deps.isSpectateMode) && /^(?:you feel less thirsty|you feel bloated|you don't feel thirsty any ?more|you are not thirsty|you are no longer thirsty|your thirst is quenched)\.$/i.test(trimmedLine)) {
             if (lower.trim() === 'you feel less thirsty.' || lower.trim() === 'you feel bloated.') {
                 playObservedSpellEffect?.('createwater');
-            }
-            if (!isSnoop) {
-                setStats((previous: { conditions?: Record<string, boolean> }) => ({
-                    conditions: { ...previous.conditions, thirsty: false },
-                }));
             }
         }
         if ((!isSnoop || deps.isSpectateMode) && (
@@ -1876,6 +1869,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             isVisible = false;
         }
 
+        if (!isSnoop && filterInlinePracticeResponse(textOnly, isEndPrompt)) isVisible = false;
         if (isVisible) {
             if (finalType === 'weather' && (!isSnoop || deps.isSpectateMode)) {
                 const isSauronDarkWeather = [

@@ -61,3 +61,11 @@ it('updates hunger and thirst only from the player, preserving unspecified updat
     expect(useVitalsStore.getState().conditions).toMatchObject({ hungry:false, thirsty:true });
     expect(useVitalsStore.getState().gmcpAffects).not.toContain('hungry');
 });
+
+it('preserves observed conditions when a group snapshot omits those fields', () => {
+    useVitalsStore.setState({ conditions:{hungry:true, thirsty:true}, gmcpAffects:['hungry','thirsty','wound'] });
+    const {result} = renderHook(() => useGmcpGroup({characterName:'Ellessar', setGroupMembers:vi.fn(), setStats:useVitalsStore.getState().setStats}));
+    act(() => result.current.onGroupSet([{id:1,name:'Ellessar',hp:100}]));
+    expect(useVitalsStore.getState().conditions).toMatchObject({hungry:true,thirsty:true});
+    expect(useVitalsStore.getState().gmcpAffects).toEqual(expect.arrayContaining(['hungry','thirsty','wound']));
+});
