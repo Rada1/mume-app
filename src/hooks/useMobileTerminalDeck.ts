@@ -449,7 +449,12 @@ export const useMobileTerminalDeck = (
             focusVisibleCommandInput();
             return;
         }
-        if (button.id === 'mobile-terminal-take-all') { executeCommandPanelInput(controller.game, 'get all'); return; }
+        if (button.id === 'mobile-terminal-take-all') {
+            const targetToken = getMobileTileTargetToken(target);
+            const command = isTerminalLootTarget(target, 'loot') ? `get all ${targetToken}` : `get ${targetToken}`;
+            executeCommandPanelInput(controller.game, command);
+            return;
+        }
         const cleanBase = button.command.replace(/%n(?:\|[^\s]+)?/g, '').replace(/\s+/g, ' ').trim();
         const targetToken = getMobileTileTargetToken(target);
         if (button.setId === 'social list') { executeCommandPanelInput(controller.game, target.id === 'command-panel-room' ? cleanBase : `${cleanBase} ${targetToken}`); return; }

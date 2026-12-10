@@ -140,22 +140,24 @@ export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, bindMode
             const command = active ? active.command : tile.suggestedCommand;
             const target = tile.id === 'food' && command ? getFoodQuickTarget(command) : tile.suggestedTarget;
             const subtitle = active && !command ? '' : formatSuggestedCmdSubtitle(command, target);
-            return <button key={tile.suggestedKey} type="button" className={`mobile-terminal-suggestion prediction-animated${tile.suggestedKey === 'sug-mount' ? ' is-permanent-mount' : ''}${leaving ? ' is-leaving' : ''}`}
+            return <button key={tile.suggestedKey} type="button" className={`mobile-terminal-suggestion prediction-animated${tile.suggestedKey === 'sug-mount' ? ' is-permanent-mount' : ''}${tile.suggestedKey === 'sug-take' ? ' is-hold-slide-loot' : ''}${leaving ? ' is-leaving' : ''}`}
                 disabled={bindMode || leaving} aria-hidden={leaving || undefined} aria-label={`${tile.suggestedLabel}: ${subtitle}`}
                 onClick={tile.suggestedKey === 'sug-reply' ? () => focusVisibleCommandInput() : undefined}
-                {...(!bindMode && !leaving ? handlers(tile, { scrollable: tile.suggestedKey !== 'sug-mount' }) : {})}>
+                {...(!bindMode && !leaving ? handlers(tile, { scrollable: !['sug-mount', 'sug-take'].includes(tile.suggestedKey) }) : {})}>
                 {tile.suggestedKey === 'sug-mount' && active && active.direction !== 'center' && <span aria-hidden="true" className={`mobile-terminal-dot dot-${active.direction}`} style={{'--swipe-dot-color':'var(--ansi-bright-green, #44ff70)'} as React.CSSProperties} />}
                 <strong className="mobile-terminal-suggestion-label" style={{ color: getPredictionCommandColor(tile.suggestedKey, command?.command || '') }}>{tile.suggestedLabel}</strong>
                 <span className="mobile-terminal-suggestion-command" style={active && command && active.direction !== 'center' ? { color: getCommandTextColor(command.command, command.setId) } : undefined}>{subtitle}</span>
             </button>;
     };
     const mount = predictions.find(entry => entry.tile.suggestedKey === 'sug-mount');
+    const loot = predictions.find(entry => entry.tile.suggestedKey === 'sug-take');
     const visiblePredictions = getInlineCategoryAxes(selectedTarget?.category || '').isObject
         ? predictions.filter(({ tile }) => !/^bless(?:\s|$)/i.test(tile.suggestedCommand.command.trim()))
         : predictions;
     return <div className="mobile-terminal-suggestions mobile-terminal-prediction-row" aria-label="Context suggestions">
         <div id="mobile-terminal-inline-actions-slot" style={{display: targetOpen ? 'flex' : 'none', flex: '1 1 auto', minWidth: 0, overflowX: 'auto'}}>{catalogOpen && catalogState && <div className="mobile-inline-prediction-actions"><CatalogInlineActions state={catalogState} executeCommand={executeCommand} close={() => useUIStore.getState().setPopoverState(null)} /><button type="button" aria-label="Clear inline actions" onClick={() => useUIStore.getState().setPopoverState(null)}>x</button></div>}</div>
         {!targetOpen && mount && visiblePredictions.some(entry => entry.tile.suggestedKey === 'sug-mount') && <div className="mobile-terminal-pinned-mount">{renderPrediction(mount)}</div>}
-        {!targetOpen && <div className="mobile-terminal-prediction-scroll">{visiblePredictions.filter(entry => entry.tile.suggestedKey !== 'sug-mount').map(renderPrediction)}</div>}
+        {!targetOpen && loot && <div className="mobile-terminal-pinned-loot">{renderPrediction(loot)}</div>}
+        {!targetOpen && <div className="mobile-terminal-prediction-scroll">{visiblePredictions.filter(entry => !['sug-mount', 'sug-take'].includes(entry.tile.suggestedKey)).map(renderPrediction)}</div>}
     </div>;
 };

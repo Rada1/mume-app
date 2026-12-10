@@ -338,7 +338,10 @@ export const useMobileTerminalGestures = ({
 
                 const syntheticMouse = endEvent as unknown as React.MouseEvent;
                 if (current.inPicker) {
-                    if (current.tile.id === 'take') return;
+                    const isPredictedLoot = current.tile.id === 'take'
+                        && 'suggestedKey' in current.tile
+                        && current.tile.suggestedKey === 'sug-take';
+                    if (current.tile.id === 'take' && !isPredictedLoot) return;
                     const releasedEl = document.elementFromPoint(endEvent.clientX, endEvent.clientY);
                     const cargo = current.tile.id === 'mount' ? releasedEl?.closest<HTMLElement>('[data-terminal-cargo]') : null;
                     if (cargo) { cargo.click(); return; }
@@ -358,7 +361,10 @@ export const useMobileTerminalGestures = ({
                         || (cmd ? getMobileTerminalPointedTarget(current.tile, cmd, targets, useUIStore.getState().selectedTarget) : undefined);
                     if (cmd?.id.startsWith('mobile-empty-')) { closePicker(); return; }
                     if (current.tile.id === 'rent' && !current.slidToItem) return;
-                    if (current.tile.id === 'take' && !target && (!cmd || !isMobileCommandTargetless(cmd))) return;
+                    if (isPredictedLoot && !target && (!cmd || !isMobileCommandTargetless(cmd, current.tile.id))) {
+                        closePicker();
+                        return;
+                    }
                     try {
                         const tileKey = 'suggestedKey' in current.tile ? current.tile.suggestedKey : current.tile.id;
                         if (cmd && target && !isMobileCommandTargetless(cmd, current.tile.id)) { haptic(16); onRememberAction?.(tileKey, cmd); onExecutePair(cmd, target, syntheticMouse); }

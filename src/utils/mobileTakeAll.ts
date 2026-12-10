@@ -13,7 +13,7 @@ export const getMobileTakeAllCommands = (entries: CommandActionTargetEntry[]): s
  const chests = objects.filter(isChest);
  const commands: string[] = [];
  if (ground || !corpses) commands.push('get all');
- if (corpses) commands.push('get all all.corpse');
+ if (corpses) commands.push('get all.coins all.corpse');
  if (chests.length) {
   chests.forEach(chest => commands.push(`open ${chest.context}`));
   commands.push('get all all.chest');

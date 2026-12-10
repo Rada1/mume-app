@@ -529,10 +529,13 @@
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-pinned-mount {
     display: contents !important;
 }
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-pinned-loot {
+    display: contents !important;
+}
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll {
     display: contents !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row :is(.mobile-terminal-pinned-mount, .mobile-terminal-prediction-scroll) > .mobile-terminal-suggestion {
+:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row :is(.mobile-terminal-pinned-mount, .mobile-terminal-pinned-loot, .mobile-terminal-prediction-scroll) > .mobile-terminal-suggestion {
     width: 100% !important;
     height: 100% !important;
     min-width: 0 !important;

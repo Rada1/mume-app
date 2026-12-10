@@ -406,7 +406,13 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     const pickerTitle = !showSwipeGrid && hideAbilityFilters ? (verbGroups.find(group => group.id === activeGroupId)?.label || tile.label) : tile.label;
     const predictionPickerClass = tile.pickerFromPrediction ? ' is-prediction-picker' : '';
 
-    if (!desktop && tile.id === 'take') return <section className={`command-tree-branch mobile-terminal-picker${predictionPickerClass}`} aria-label="Take terminal picker"><MobileTakeCart controller={controller} onClose={onClose} /></section>;
+    if (!desktop && tile.id === 'take') return <section className={`command-tree-branch mobile-terminal-picker${predictionPickerClass}`} aria-label="Take terminal picker"><MobileTakeCart
+        controller={controller}
+        onClose={onClose}
+        immediateLoot={'suggestedKey' in tile && tile.suggestedKey === 'sug-take'}
+        onItemExecuted={onStagedExecuted}
+        haptic={haptic}
+    /></section>;
     const showMountCargo = !desktop && tile.id === 'mount' && (cargoOpen || hoveredCommand === '__mount_cargo__');
     const mountCargoTarget = showMountCargo
         ? (selectedTarget || targets.find(entry => entry.category === 'cat-mount') || { id: 'own-mount', label: 'Mount', context: 'mount', keyword: 'mount', category: 'cat-mount', group: 'npcs' as const, scope: 'room' as const })

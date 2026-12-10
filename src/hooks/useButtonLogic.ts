@@ -178,6 +178,11 @@ export const useButtonLogic = (deps: {
             return true;
         }).map(b => {
             let modified = { ...b };
+            if (getClassKeyForSet(b.setId) === 'thief'
+                && /^shoot(?:\s|$)/i.test(b.command.trim())
+                && /^missile$/i.test(b.label.trim())) {
+                modified.label = 'Shoot';
+            }
             if (!isSmartPopulateEnabled && b.hideIfUnknown && !isEditMode) {
                 const cmdLower = (b.command || '').toLowerCase();
                 const labelLower = (b.label || '').toLowerCase();
@@ -275,7 +280,7 @@ export const useButtonLogic = (deps: {
                 const h = 40;
                 allGenerated.push({
                     id: `dynamic-${setNameLower}-${name}`,
-                    label: name.charAt(0).toUpperCase() + name.slice(1),
+                    label: mapKey === 'thief' && abilityKey === 'missile' ? 'Shoot' : name.charAt(0).toUpperCase() + name.slice(1),
                     command: cmd,
                     setId: setName,
                     actionType: 'command',

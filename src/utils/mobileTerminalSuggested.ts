@@ -196,7 +196,6 @@ export const buildSuggestedTerminalTiles = ({
         || mountInRoom;
 
     const corpse = entries.find(e => isTerminalLootTarget(e, 'loot'));
-    const groundItem = entries.find(e => isTerminalLootTarget(e, 'take') && !isTerminalLootTarget(e, 'loot')) || corpse;
 
     if (recentReply) {
         const command = `${recentReply.command}${recentReply.target ? ` ${recentReply.target}` : ''}`;
@@ -323,15 +322,13 @@ export const buildSuggestedTerminalTiles = ({
     if (activeEnemy) {
         pushTile(byId.get('fight'), { key: 'sug-fight', target: activeEnemy });
     }
-    if (groundItem) {
-        const takeCommands = getMobileTakeAllCommands(entries).join('; ');
-        const takeSweep = {
-            ...MOBILE_TERMINAL_TAKE_ALL,
-            label: takeCommands,
-            command: takeCommands,
-        };
-        pushTile(byId.get('take'), { key: 'sug-take', label: 'Loot', cmd: takeSweep });
-    }
+    const takeCommands = getMobileTakeAllCommands(entries).join('; ') || MOBILE_TERMINAL_TAKE_ALL.command;
+    const takeSweep = {
+        ...MOBILE_TERMINAL_TAKE_ALL,
+        label: takeCommands,
+        command: takeCommands,
+    };
+    pushTile(byId.get('take'), { key: 'sug-take', label: 'Loot', cmd: takeSweep });
     if (canCamp) {
         pushTile(byId.get('use') || byId.get('room'), { key: 'sug-camp', label: 'Camp', accent: '#f59e0b', cmd: CAMP_BUTTON });
     }

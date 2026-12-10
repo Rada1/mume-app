@@ -1,12 +1,21 @@
-/** @file MobileTakeCart.css - Two quiet lists and a fixed action. */
+/** @file MobileTakeCart.css - Loot source and item lists with compact destination controls. */
 .mobile-take-cart { display:flex; flex-direction:column; flex:1; min-height:0; }
 .mobile-take-cart-columns { display:grid; grid-template-columns:1fr 1fr; flex:1; min-height:0; }
 .mobile-take-cart-list { display:flex; flex-direction:column; min-width:0; overflow-y:auto; overscroll-behavior:contain; }
 .mobile-take-cart-list + .mobile-take-cart-list { border-left:1px solid var(--retro-border,#38332d); }
 .mobile-take-cart-list button, .mobile-take-cart-footer button { min-height:44px; padding:8px 10px; text-align:left; border:0; background:transparent; color:inherit; font:inherit; }
 .mobile-take-cart-list button[aria-pressed="true"] { background:var(--retro-surface-active,#292620); color:var(--retro-accent,#e4c774); }
+.mobile-take-cart-list button:disabled { opacity:.45; }
+.mobile-take-cart-list button:active,
+.mobile-take-cart-list button.is-fired { background:rgba(228,199,116,.28); color:#fff0bd; box-shadow:inset 0 0 0 1px rgba(255,227,154,.8), 0 0 10px rgba(228,195,108,.35); }
+.mobile-take-cart-list button:active { transform:scale(.97); }
 .mobile-take-cart-list .mobile-take-all { color:var(--retro-accent,#e4c774); }
 .mobile-take-empty { padding:12px; color:var(--text-muted,#aaa); }
+.mobile-take-destination { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:4px; flex:none; padding:4px 8px; border-bottom:1px solid var(--retro-border,#38332d); background:var(--retro-bg,#0b0a09); }
+.mobile-take-destination-label { margin-right:4px; color:var(--text-muted,#aaa); font-size:.85em; }
+.mobile-take-destination button { min-height:32px; padding:4px 12px; border:1px solid var(--retro-border,#38332d); border-radius:999px; background:transparent; color:inherit; font:inherit; }
+.mobile-take-destination button[aria-pressed="true"] { border-color:var(--retro-accent,#e4c774); background:var(--retro-surface-active,#292620); color:var(--retro-accent,#e4c774); }
+.mobile-take-destination button:disabled { opacity:.45; }
 .mobile-take-cart-footer { display:flex; justify-content:space-between; border-top:1px solid var(--retro-border,#38332d); }
 .mobile-take-cart-footer button:last-child { color:var(--retro-accent,#e4c774); }
 .mobile-take-cart-footer button:disabled { opacity:.4; }
