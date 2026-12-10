@@ -43,7 +43,7 @@ import { MobileStateControls } from '../HUD/MobileStateControls';
 import { DrawerResizeHandle } from '../Drawers/DrawerResizeHandle';
 import { StickyRoomHeader } from './StickyRoomHeader';
 import { MapperRoomInfo } from '../Mapper/MapperRoomInfo';
-import { useActiveVitals } from '../../stores/useActiveGameState';
+import { useActiveAtmosphere } from '../../stores/useActiveGameState';
 import { CharacterSessionProgressTracker } from '../HUD/CharacterSessionProgressTracker';
 import { getRoomTerrainVisualKey, getZoneVisualKey, getRoomTerrainGlowColor } from '../../utils/roomTerrainVisuals';
 import { useMobileGearSwipe } from '../../hooks/useMobileGearSwipe';
@@ -110,8 +110,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
     useClientDetailsViewport(viewport.isMobile);
     const isAccountScreen = gameState === 'account' && !isReplaying;
     const layoutGameState = gameState === 'account' && isReplaying ? 'playing' : gameState;
-    const activeVitals = useActiveVitals();
-    const { lighting, weather } = activeVitals;
+    const { lighting, weather } = useActiveAtmosphere();
 
     const isSpectateMode = useModeStore(s => s.isSpectating);
     const activeView = useModeStore(s => s.activeView);

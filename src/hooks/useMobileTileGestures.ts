@@ -31,6 +31,7 @@ export const useMobileTileGestures = (
  const needsGear=['gear','consume','interact','observe','mounts'].includes(activeTileId || '');
  useGearPanelData(needsGear,needsGear);
  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+ const laneBoundsCache = useRef<{ branch: Element | null; width: number; right: number }>({ branch: null, width: 0, right: 0 });
  const session = useRef<{id:number;x:number;y:number;lastX:number;lastY:number;revealX:number;revealY:number;scrollArmed:boolean;time:number;tile:typeof tiles[number];button:CustomButton;direction?:SwipeDirection;emptySwipe?:boolean;revealed:boolean;laneRight:number} | null>(null);
  const clearFeedback = () => {if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current);feedbackTimer.current=null;setSwipeFeedback(null);};
  const clearTimer = () => {if (timer.current !== null) clearTimeout(timer.current); timer.current = null;};
@@ -68,9 +69,18 @@ export const useMobileTileGestures = (
    if (heldSocialRelease) heldSocialRelease.current = null;
    event.currentTarget.setPointerCapture(event.pointerId);
    const button = tile.commands.find(entry => entry.command === tile.button.command) || {...tile.button,label:tile.label};
+   const branch = event.currentTarget.closest('.mobile-command-tiles-branch');
+   const width = window.innerWidth;
+   let laneRight = width / 2;
+   if (branch) {
+    if (laneBoundsCache.current.branch !== branch || laneBoundsCache.current.width !== width) {
+     laneBoundsCache.current = { branch, width, right: branch.getBoundingClientRect().right };
+    }
+    laneRight = laneBoundsCache.current.right;
+   }
    session.current = {id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,
     revealX:event.clientX,revealY:event.clientY,scrollArmed:false,time:Date.now(),tile,button,revealed:false,
-    laneRight:event.currentTarget.closest('.mobile-command-tiles-branch')?.getBoundingClientRect().right ?? window.innerWidth / 2};
+    laneRight};
    timer.current = setTimeout(() => {
     const current = session.current;
     if (!current) return;
@@ -84,9 +94,11 @@ export const useMobileTileGestures = (
    edgeScroll.update(event.clientX,event.clientY);
    if (!current || current.id !== event.pointerId) return;
    current.lastX=event.clientX;current.lastY=event.clientY;
+   let hit: Element | null = null;
    if (current.revealed) {
-    targetHover.update(document.elementFromPoint(event.clientX,event.clientY));
-    const control=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-mobile-tile-cancel],[data-mobile-tile-arrange]');
+    hit = document.elementFromPoint(event.clientX,event.clientY);
+    targetHover.update(hit);
+    const control=hit?.closest('[data-mobile-tile-cancel],[data-mobile-tile-arrange]');
     const isCancel=control?.hasAttribute('data-mobile-tile-cancel');
     const isArrange=control?.hasAttribute('data-mobile-tile-arrange');
     setHoveredControl(isCancel ? 'cancel' : isArrange ? 'arrange' : null);
@@ -98,7 +110,7 @@ export const useMobileTileGestures = (
    const dx = event.clientX - current.x, dy = event.clientY - current.y;
    if (Math.hypot(dx,dy) < 15) return;
    const direction = OCTANTS[(Math.round(Math.atan2(dy,dx) / (Math.PI / 4)) + 8) % 8];
-   const hoveredCommand = current.revealed ? document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-mobile-tile-command]')?.dataset.mobileTileCommand : undefined;
+   const hoveredCommand = current.revealed ? hit?.closest<HTMLElement>('[data-mobile-tile-command]')?.dataset.mobileTileCommand : undefined;
    const command = current.revealed ? hoveredCommand : current.tile.button.swipeCommands?.[direction];
    const currentTile = tiles.find(entry => entry.id === current.tile.id) || current.tile;
    const button = currentTile.commands.find(entry => entry.command === command);

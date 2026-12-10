@@ -62,6 +62,24 @@ export const useActiveCharacter = () => {
 /**
  * Returns the active character name (imperative getter).
  */
+export const useActiveAtmosphere = () => {
+    const mode = useModeStore(state => state.mode);
+    const viewingSpectateTarget = useModeStore(state => state.isSpectating && state.activeView === 'target');
+    const playerLighting = useVitalsStore(state => state.lighting);
+    const playerWeather = useVitalsStore(state => state.weather);
+    const spectateLighting = useSpectateVitalsStore(state => state.lighting);
+    const spectateWeather = useSpectateVitalsStore(state => state.weather);
+    const replayLighting = useReplayVitalsStore(state => state.lighting);
+    const replayWeather = useReplayVitalsStore(state => state.weather);
+
+    if (mode === 'replay' || mode === 'scrubbing') {
+        return { lighting: replayLighting, weather: replayWeather };
+    }
+    return viewingSpectateTarget
+        ? { lighting: spectateLighting, weather: spectateWeather }
+        : { lighting: playerLighting, weather: playerWeather };
+};
+
 export const getActiveCharacter = () => {
     const modeState = useModeStore.getState();
     if (modeState.mode === 'replay' || modeState.mode === 'scrubbing') {
