@@ -34,8 +34,8 @@
 :root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split::before,
 :root .app-container.obsidian-mode.is-mobile.is-landscape:not(.light-mode):not(.state-account) .mobile-log-command-split::after {
     grid-row: 1 !important;
-    background: #070709 !important;
-    border-color: rgba(255, 255, 255, 0.06) !important;
+    background: var(--retro-landscape-background, #070709) !important;
+    border-color: var(--retro-landscape-border, rgba(255, 255, 255, 0.06)) !important;
 }
 
 /* --- Full-height Row 1 popup for Left Orbs & Right Minimap/Targets --- */
@@ -60,8 +60,8 @@
     margin: 0 !important;
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
     box-sizing: border-box !important;
-    background: #0b0b0f !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    background: var(--retro-landscape-panel, #0b0b0f) !important;
+    border-top: 1px solid var(--retro-landscape-border, rgba(255, 255, 255, 0.07)) !important;
     display: flex !important;
     align-items: center !important;
 }
@@ -144,10 +144,10 @@
     padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
     border-radius: 0 !important;
     border: 0 !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.06) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
-    background: #111116 !important;
+    border-top: 1px solid var(--retro-landscape-border, rgba(255, 255, 255, 0.07)) !important;
+    border-left: 1px solid var(--retro-landscape-border, rgba(255, 255, 255, 0.06)) !important;
+    border-right: 1px solid var(--retro-landscape-border, rgba(255, 255, 255, 0.06)) !important;
+    background: var(--retro-landscape-control-surface, #111116) !important;
     box-shadow: none !important;
 }
 
@@ -160,8 +160,8 @@
     width: var(--landscape-side-w) !important;
     height: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
     padding: 0 5px env(safe-area-inset-bottom, 0px) !important;
-    background: #0b0b0f !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    background: var(--retro-landscape-panel, #0b0b0f) !important;
+    border-top: 1px solid var(--retro-landscape-border, rgba(255, 255, 255, 0.07)) !important;
     justify-content: center !important;
     pointer-events: auto !important;
 }
@@ -313,8 +313,8 @@
     padding: 3px 6px calc(3px + env(safe-area-inset-bottom, 0px)) !important;
     margin: 0 !important;
     z-index: 2147483004 !important;
-    background: #111114 !important;
-    border: 1px solid rgba(201, 168, 76, 0.26) !important;
+    background: var(--retro-landscape-panel, #111114) !important;
+    border: 1px solid var(--retro-landscape-border, rgba(201, 168, 76, 0.26)) !important;
     box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
     box-sizing: border-box !important;
     font-size: 10px !important;
@@ -379,8 +379,8 @@
     max-height: var(--landscape-status-card-height) !important;
     overflow-y: auto !important;
     padding: 6px 10px !important;
-    background: #111114 !important;
-    border: 1px solid rgba(201, 168, 76, 0.26) !important;
+    background: var(--retro-landscape-panel, #111114) !important;
+    border: 1px solid var(--retro-landscape-border, rgba(201, 168, 76, 0.26)) !important;
     box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
 }
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer .retro-character-dock-inner.retro-character-status {
@@ -618,8 +618,8 @@
     overflow: hidden !important;
     box-sizing: border-box !important;
     padding: 6px 10px !important;
-    background: #111114 !important;
-    border: 1px solid rgba(201, 168, 76, 0.26) !important;
+    background: var(--retro-landscape-panel, #111114) !important;
+    border: 1px solid var(--retro-landscape-border, rgba(201, 168, 76, 0.26)) !important;
     box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 2px 8px rgba(0, 0, 0, 0.45) !important;
     z-index: 2147483010 !important;
 }
@@ -681,9 +681,9 @@
     max-height: 100% !important;
 }
 
-/* Use the same opaque slate-gray log surface as desktop Obsidian mode. */
+/* Keep the opaque landscape log backdrop on the selected retro palette. */
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .message-log-container > .log-opaque-backdrop {
-    background-color: #161618 !important;
+    background-color: var(--retro-landscape-background, #161618) !important;
 }
 
 /* --- Landscape character controls above the left deck --- */

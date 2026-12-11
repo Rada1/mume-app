@@ -82,7 +82,7 @@
     padding: 0 6px !important;
     box-sizing: border-box !important;
     gap: 2px !important;
-    background: #111114 !important;
+    background: var(--retro-landscape-panel, #111114) !important;
     pointer-events: auto !important;
 }
 
@@ -158,7 +158,7 @@
     border: 0 !important;
 }
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.immersion-mode):not(.state-account) .landscape-command-column .command-dock-input-main {
-    background: #161618 !important;
+    background: var(--retro-landscape-control-surface, #161618) !important;
     border-top: 0 !important;
 }
 :root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.immersion-mode):not(.state-account) .command-dock-input-main > :is(.docked-chat-shortcut, .social-quick, .social-quick-tile) {

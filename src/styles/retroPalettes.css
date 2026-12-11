@@ -51,6 +51,10 @@
     --command-panel-surface-rgb: var(--bg-app-rgb) !important;
     --command-panel-value-surface: var(--retro-surface) !important;
     --desktop-control-muted: var(--retro-dim) !important;
+    --retro-landscape-background: var(--retro-bg);
+    --retro-landscape-panel: var(--retro-surface);
+    --retro-landscape-control-surface: var(--retro-surface);
+    --retro-landscape-border: var(--retro-border);
     --mobile-command-chip-background: var(--retro-surface) !important;
     --mobile-command-chip-selected: var(--retro-surface-active) !important;
     --mobile-target-cell-background: var(--retro-surface) !important;
@@ -66,6 +70,24 @@
     --retro-deck-accent: var(--retro-accent);
     --retro-deck-text: var(--retro-text);
     --retro-deck-dim: var(--retro-dim);
+}
+
+/* --- Direction controls use the active palette in landscape and map overlays --- */
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)) .movement-pad-menu .movement-pad-cell,
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode) .movement-pad-menu .movement-pad-cell {
+    background: var(--retro-surface) !important;
+    border-color: var(--retro-border) !important;
+    text-shadow: none !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)) .movement-pad-menu .movement-pad-cell:is(:hover, :active, :focus-visible, .is-key-pressed),
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode) .movement-pad-menu .movement-pad-cell:is(:hover, :active, :focus-visible, .is-key-pressed) {
+    background: var(--retro-surface-active) !important;
+}
+
+:root:has(.app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode)) .movement-pad-menu .movement-pad-cell.is-closed-door,
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode) .movement-pad-menu .movement-pad-cell.is-closed-door {
+    border-color: #d97706 !important;
 }
 
 :root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode) .message-log-container {
