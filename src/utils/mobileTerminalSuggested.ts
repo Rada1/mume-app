@@ -8,6 +8,7 @@ import { getTerminalAbilityGroup } from './mobileTerminalVerbGroups';
 import { getTerminalCommandShortLabel, MOBILE_TERMINAL_TAKE_ALL } from './mobileTerminalDeck';
 import { getMobileTileTargetToken } from './mobileTileTargetToken';
 import { getMobileTakeAllCommands } from './mobileTakeAll';
+import { COMMAND_TREE_SHOP_BUTTONS } from './commandTreeShop';
 
 export interface SuggestedTerminalTile extends MobileTerminalTile {
     suggestedKey: string;
@@ -18,6 +19,13 @@ export interface SuggestedTerminalTile extends MobileTerminalTile {
 }
 
 const SELL_MOUNT_BUTTON: CustomButton = createButton({ id: 'mobile-terminal-sell-mount', label: 'Sell mount loot', command: 'sell mount loot', setId: 'Shop', color: '#eab308' });
+const RESIZE_SHOP_BUTTON: CustomButton = createButton({ id: 'v2-shop-resize', label: 'Resize', command: 'resize %n', setId: 'trait-shopkeeper' });
+const SELL_PREDICTION_COMMANDS: CustomButton[] = [
+    COMMAND_TREE_SHOP_BUTTONS.find(button => /^sell\b/i.test(button.command))!,
+    COMMAND_TREE_SHOP_BUTTONS.find(button => /^mend\b/i.test(button.command))!,
+    RESIZE_SHOP_BUTTON,
+    COMMAND_TREE_SHOP_BUTTONS.find(button => /^value\b/i.test(button.command))!,
+];
 const RENT_BUTTON: CustomButton = createButton({
     id: 'mobile-terminal-rent', label: 'Rent', command: 'rent', setId: 'Rent', color: '#f59e0b',
 });
@@ -289,7 +297,9 @@ export const buildSuggestedTerminalTiles = ({
             pushTile(rentTile || byId.get('info') || byId.get('room'), rentTile ? { key: 'sug-rent' } : { key: 'sug-rent', label: 'Rent', accent: '#f59e0b', cmd: RENT_BUTTON });
         }
         if (atShop) {
-            pushTile(byId.get('room'), { key: 'sug-sell-mount', label: 'Sell', accent: '#eab308', cmd: SELL_MOUNT_BUTTON });
+            const inventoryTile = byId.get('inventory');
+            pushTile(inventoryTile ? { ...inventoryTile, label: 'Sell', commands: SELL_PREDICTION_COMMANDS } : byId.get('room'),
+                { key: 'sug-sell-mount', label: 'Sell', accent: '#eab308', cmd: SELL_MOUNT_BUTTON });
         }
     }
     const doors = entries.filter(entry => entry.category === 'cat-exit' && entry.hasDoor === true && entry.scope === 'room');
