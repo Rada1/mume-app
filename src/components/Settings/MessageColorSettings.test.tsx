@@ -7,9 +7,17 @@ import { useSettingsStore } from '../../stores/useSettingsStore';
 import { MessageColorSettings } from './MessageColorSettings';
 
 // --- Logic Section ---
-afterEach(() => { cleanup(); useSettingsStore.setState({ messageColorOverrides: {}, neutralCommText: false, combatWordEmphasis: true }); });
+afterEach(() => { cleanup(); useSettingsStore.setState({ messageColorOverrides: {}, neutralCommText: false, combatWordEmphasis: true, normalLogOpacity: 50 }); });
 
 describe('message colors', () => {
+    it('sets the normal log text opacity', () => {
+        useSettingsStore.setState({ normalLogOpacity: 50 });
+        render(<MessageColorSettings />);
+        const slider = screen.getByRole('slider', { name: /Normal log text opacity/ });
+        fireEvent.change(slider, { target: { value: '75' } });
+        expect(useSettingsStore.getState().normalLogOpacity).toBe(75);
+        expect(screen.getByText('75%')).toBeTruthy();
+    });
     it('toggles combat hit and body word emphasis', () => {
         render(<MessageColorSettings />);
         const toggle = screen.getByRole('switch', { name: 'Emphasize Combat Hit & Body Words' });

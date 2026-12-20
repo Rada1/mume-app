@@ -14,11 +14,19 @@ import {
     getInventoryAndWornTargetSuggestions,
     getDrawTargetSuggestions,
     getDrinkTargetSuggestions,
+    getFoodTargetSuggestions,
     getRoomCorpseTargetSuggestions
 } from './commandSuggestionUtils';
 import { getMumeCommandMatch } from './mumeCommandCatalog';
+import { getPlainRoomObjectDescription } from '../hooks/GameParser/roomItemDetection';
 
 describe('commandSuggestionUtils', () => {
+    it('offers plural elf-stews as food with the stew command keyword', () => {
+        const description = getPlainRoomObjectDescription('There are three disgusting elf-stews here.');
+        expect(description).toBe('three disgusting elf-stews');
+        expect(getFoodTargetSuggestions([], [description!]))
+            .toEqual(expect.arrayContaining([expect.objectContaining({ label: 'three disgusting elf-stews', value: 'stew' })]));
+    });
     it('offers the default Mount target and only room NPCs with the mount trait', () => {
         const suggestions = getMountTargetSuggestions([
             { id: 'horse', name: 'a pack horse', short: 'a pack horse', type: 'npc' },

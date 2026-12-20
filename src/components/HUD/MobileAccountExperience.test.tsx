@@ -279,7 +279,13 @@ describe('MobileAccountExperience', () => {
         expect(screen.getByRole('option', { name: rawLine })).toBeTruthy();
         fireEvent.click(screen.getByRole('button', { name: 'Play' }));
         expect(mockExecuteCommand).toHaveBeenCalledWith('play Ellessar');
-        expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+        expect(screen.getByText('More').closest('details')?.open).toBe(false);
+        fireEvent.click(screen.getByText('More'));
+        expect(screen.getByRole('button', { name: 'Classic terminal' })).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Close character details' }));
+        const setAccountState = mockUseGame.mock.results.at(-1)?.value.setAccountState;
+        const closeUpdate = setAccountState.mock.calls.at(-1)?.[0];
+        expect(closeUpdate(makeAccountState({ selectedCharacter: character, charSelectTab: 'info' }))).toMatchObject({ selectedCharacter: null, charSelectTab: null });
         expect(screen.getByRole('button', { name: 'Info' })).toBeTruthy();
         fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
         expect(mockExecuteCommand).toHaveBeenCalledWith('practice Ellessar', true);

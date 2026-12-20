@@ -1,0 +1,51 @@
+/** @file MobileAccountDetails.css — Compact mobile character inspector. */
+
+/* --- Shared account accent --- */
+.app-container.is-mobile .mobile-account-experience {
+    --account-gold: var(--ansi-bright-yellow, #ffff00);
+    --account-gold-bright: var(--ansi-bright-yellow, #ffff00);
+    --account-gold-wash: color-mix(in srgb, var(--ansi-bright-yellow, #ffff00) 13%, transparent);
+    --account-border-strong: color-mix(in srgb, var(--ansi-bright-yellow, #ffff00) 62%, transparent);
+}
+
+/* --- Character identity and inspector tabs --- */
+.app-container.is-mobile .mobile-account-character-detail {
+    border-top-color: #fff;
+}
+.app-container.is-mobile .mobile-account-inspector-title {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    color: var(--account-text);
+    font-size: 14px;
+}
+.app-container.is-mobile .mobile-account-inspector-title strong {
+    color: var(--ansi-bright-yellow, #ffff00);
+}
+.app-container.is-mobile .mobile-account-inspector-meta {
+    display: block !important;
+    color: var(--account-text-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.mobile-account-detail-heading { align-items: flex-start; }
+.mobile-account-detail-heading button { flex: 0 0 40px; font-size: 20px; line-height: 1; }
+.app-container.is-mobile .mobile-account-character-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 1px solid var(--account-border);
+}
+.app-container.is-mobile .mobile-account-character-actions .mobile-account-desktop-action {
+    min-height: 40px;
+    padding: 4px 0 8px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--account-text-muted) !important;
+    box-shadow: none;
+}
+.app-container.is-mobile .mobile-account-character-actions .mobile-account-desktop-action.is-active {
+    color: var(--ansi-bright-yellow, #ffff00) !important;
+    box-shadow: inset 0 -1.5px 0 var(--ansi-bright-yellow, #ffff00) !important;
+}

@@ -1,5 +1,15 @@
 /** @file MobileTerminalPickerCompact.css - Balanced mobile command and target lists. */
 
+/* --- Food and log-off actions share the available prediction picker height. --- */
+.app-container.is-mobile .mobile-terminal-picker.is-prediction-picker:is([data-terminal-tile="rent"], [data-terminal-tile="food"]) .mobile-terminal-col-actions .mobile-terminal-col-body {
+ display: flex;
+ flex-direction: column;
+}
+.app-container.is-mobile .mobile-terminal-picker.is-prediction-picker:is([data-terminal-tile="rent"], [data-terminal-tile="food"]) .mobile-terminal-col-actions .mobile-terminal-row {
+ flex: 1 1 28px;
+ min-height: 28px;
+}
+
 /* --- Stable columns --- */
 .app-container.is-mobile .mobile-terminal-picker-cols-clean {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

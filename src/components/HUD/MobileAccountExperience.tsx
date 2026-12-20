@@ -23,6 +23,7 @@ import './MobileAccountExperienceLandscape.css';
 import './MobileAccountCreationLandscape.css';
 import './MobileAccountLoginLandscape.css';
 import './MobileAccountDesktopLayout.css';
+import './MobileAccountDetails.css';
 
 type AccountTab = 'account' | 'characters' | 'create';
 type AccountAction = 'time' | 'link' | 'lag' | 'password' | null;
@@ -209,13 +210,12 @@ export const MobileAccountExperience: FC = () => {
                         ))}
                     </nav>
                 )}
-                <button
-                    type="button"
-                    className="mobile-account-terminal-toggle"
-                    onClick={() => setUseMobileAccountPanels(false)}
-                >
-                    [Classic terminal]
-                </button>
+                <details className="mobile-account-more">
+                    <summary>More</summary>
+                    <button type="button" className="mobile-account-terminal-toggle" onClick={() => setUseMobileAccountPanels(false)}>
+                        Classic terminal
+                    </button>
+                </details>
             </header>
 
             {!showCreation && <AccountCharacterNotice />}
@@ -244,11 +244,14 @@ export const MobileAccountExperience: FC = () => {
                         />
                         {selected ? (
                             <div className="mobile-account-character-detail">
-                                <div className="mobile-account-inspector-title">
-                                    <strong>{selected.name}</strong>
-                                    <span className="mobile-account-inspector-meta">
-                                        {[selected.race, selected.level ? `Lvl ${selected.level}` : '', selected.area, selected.rent, selected.logon].filter(Boolean).join(' · ')}
-                                    </span>
+                                <div className="mobile-account-detail-heading">
+                                    <div className="mobile-account-inspector-title">
+                                        <strong>{selected.name}</strong>
+                                        <span className="mobile-account-inspector-meta">
+                                            {[selected.race, selected.level ? `Lvl ${selected.level}` : '', selected.area, selected.rent, selected.logon].filter(Boolean).join(' · ')}
+                                        </span>
+                                    </div>
+                                    <button type="button" aria-label="Close character details" onClick={() => setAccountState(prev => ({ ...prev, selectedCharacter: null, charSelectTab: null }))}>×</button>
                                 </div>
                                 <div className="mobile-account-character-actions">
                                     <MobileAccountCharacterActionButton

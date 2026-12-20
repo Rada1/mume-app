@@ -1,5 +1,17 @@
 /** @file retroAccountInterface.css — DOS/Roguelike ASCII styling for post-login account tabs, character list, actions, and creation (desktop & mobile). */
 
+/* --- Mobile character inspector tabs match the desktop treatment. --- */
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-character-actions .mobile-account-desktop-action {
+    color: #71717a !important;
+    text-decoration: none !important;
+}
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-character-actions .mobile-account-desktop-action.is-active {
+    color: var(--ansi-bright-yellow, #e5a93c) !important;
+    box-shadow: inset 0 -1.5px 0 var(--ansi-bright-yellow, #e5a93c) !important;
+}
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-character-actions .mobile-account-desktop-action::before,
+:root .app-container.retro-mode.obsidian-mode.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-character-actions .mobile-account-desktop-action::after { content: none !important; }
+
 /* --- Pure black account canvas & header --- */
 :root .app-container.retro-mode.obsidian-mode.state-account:not(.light-mode):not(.classic-mode) .mobile-account-experience {
     background: var(--retro-bg, #000000) !important;

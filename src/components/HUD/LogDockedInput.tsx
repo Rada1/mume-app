@@ -717,7 +717,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                 setParley(current => ({ ...current, active: true, mode: 'parley', command: savedChatCommand || 'say', target: savedChatTarget || null }));
                 focusCommandInput();
                 useCommandPanelStore.getState().requestUtilityToggle('chat');
-            }} style={isParleyActive ? { color: getChatChannelColor(parley.command) } : undefined}>{savedChatCommand || 'say'}</button>}
+            }} style={{ '--chat-shortcut-color': messageColors[normalizeChatChannel(savedChatCommand || 'say')] || getChatChannelColor(savedChatCommand || 'say') } as React.CSSProperties}>{savedChatCommand || 'say'}</button>}
             {gameState === 'playing' && <SocialQuickTile
                 character={characterName}
                 execute={command => executeCommand(command, false, false, false, false, { shouldFocus: false })}

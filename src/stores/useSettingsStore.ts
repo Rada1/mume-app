@@ -93,6 +93,7 @@ interface SettingsState {
     retroEquipmentColors: boolean;
     retroVanillaEntityColors: boolean;
     messageColorOverrides: Record<string, string>;
+    normalLogOpacity: number;
     combatActionColorOnly: boolean;
     combatWordEmphasis: boolean;
     neutralCommText: boolean;
@@ -228,6 +229,7 @@ interface SettingsState {
     setRetroEquipmentColors: (val: boolean) => void;
     setRetroVanillaEntityColors: (val: boolean) => void;
     setMessageColorOverride: (key: string, color: string | null) => void;
+    setNormalLogOpacity: (value: number) => void;
     setCombatActionColorOnly: (val: boolean) => void;
     setCombatWordEmphasis: (val: boolean) => void;
     setNeutralCommText: (val: boolean) => void;
@@ -443,6 +445,7 @@ export const useSettingsStore = create<SettingsState>()(
             retroEquipmentColors: true,
             retroVanillaEntityColors: false,
             messageColorOverrides: {},
+            normalLogOpacity: 50,
             combatActionColorOnly: false,
             combatWordEmphasis: true,
             neutralCommText: false,
@@ -602,6 +605,7 @@ export const useSettingsStore = create<SettingsState>()(
             setRetroShowResourceGains: (retroShowResourceGains) => set({ retroShowResourceGains }),
             setRetroEquipmentColors: (retroEquipmentColors) => set({ retroEquipmentColors }),
             setRetroVanillaEntityColors: (retroVanillaEntityColors) => set({ retroVanillaEntityColors }),
+            setNormalLogOpacity: value => set({ normalLogOpacity: Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50 }),
             setMessageColorOverride: (key, color) => set(state => {
                 const messageColorOverrides = { ...state.messageColorOverrides };
                 if (color === null) delete messageColorOverrides[key];

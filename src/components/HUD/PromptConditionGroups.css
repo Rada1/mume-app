@@ -109,7 +109,7 @@
         & .retro-character-identity { gap: .4ch !important; }
     }
     .app-container.is-mobile:not(.is-landscape) #portrait-character-footer .retro-character-overview:has(.affect-slot) {
-        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-columns: minmax(0, auto) minmax(9ch, 1fr) !important;
     }
 }
 

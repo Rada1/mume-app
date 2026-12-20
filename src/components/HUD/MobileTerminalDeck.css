@@ -2107,6 +2107,9 @@
 
 /* --- Mount and contextual prediction pills --- */
 :root .app-container.is-mobile .mobile-terminal-prediction-row button.mobile-terminal-suggestion {
+    height: 36px;
+    min-height: 36px;
+    align-self: end;
     border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
     border-radius: 0 !important;
     box-sizing: border-box;

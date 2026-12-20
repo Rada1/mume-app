@@ -84,6 +84,7 @@ export const getDrawerObjectKeyword = (line: DrawerLine): string => {
 
 export const getRoomObjectKeyword = (source: GmcpOccupant, fallbackLabel = ''): string => {
     const label = source.short || source.shortdesc || source.name || source.keyword || fallbackLabel;
+    if (!source.keyword && /\bstews\b/i.test(label)) return 'stew';
     const explicitCorpseKeyword = source.keyword?.trim() || '';
     if (hasObjectTrait(source, 'trait-corpse') && /^(?:\d+\.)?[\w'-]+-corpse$/i.test(explicitCorpseKeyword)) {
         return explicitCorpseKeyword.toLowerCase();

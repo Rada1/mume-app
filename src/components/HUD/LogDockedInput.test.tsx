@@ -9,6 +9,8 @@ import { useInputStore } from '../../stores/useInputStore';
 import { useMessageStore } from '../../stores/useMessageStore';
 import { useSocialQuickStore } from '../../stores/useSocialQuickStore';
 import { useUIStore } from '../../stores/useUIStore';
+import { useChatQuickStore } from '../../stores/useChatQuickStore';
+import { getChatChannelColor } from '../../utils/chatWindowUtils';
 
 const mockUseGame = vi.fn();
 const mockUseUI = vi.fn();
@@ -105,6 +107,19 @@ describe('LogDockedInput', () => {
         expect(screen.getByRole('button', { name: /send/i })).toBeTruthy();
         const popup = screen.getByTestId('mock-suggestion-popup');
         expect(popup.getAttribute('data-placement')).toBe('top');
+    });
+
+    it('keeps the remembered chat label and color in sync when chat is inactive', () => {
+        useSettingsStore.setState({ retroMobileTerminalDeck: true });
+        mockUseGame.mockReturnValue({ ...mockUseGame(), viewport: { isMobile: true, isLandscape: false }, characterName: 'ColorTest' });
+        useChatQuickStore.getState().remember('colortest', { command: 'narrate', target: null });
+        render(<LogDockedInput handleSend={vi.fn()} />);
+        const chat = screen.getByRole('button', { name: 'chat' });
+        expect(chat.textContent).toBe('narrate');
+        expect(chat.style.getPropertyValue('--chat-shortcut-color')).toBe(getChatChannelColor('narrate'));
+        act(() => useChatQuickStore.getState().remember('colortest', { command: 'say', target: null }));
+        expect(chat.textContent).toBe('say');
+        expect(chat.style.getPropertyValue('--chat-shortcut-color')).toBe(getChatChannelColor('say'));
     });
 
     it('places the mobile busy cancel control over the command form and sends a newline', () => {

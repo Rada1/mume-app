@@ -55,7 +55,13 @@ export const MobileAccountCharacterList: FC<MobileAccountCharacterListProps> = (
     }, [accountState.characters, filterText, sortMode]);
 
     useEffect(() => {
-        listRef.current?.querySelector<HTMLElement>('.mobile-account-character-row.is-selected')?.scrollIntoView?.({ block: 'center' });
+        const list = listRef.current;
+        const selected = list?.querySelector<HTMLElement>('.mobile-account-character-row.is-selected');
+        if (!list || !selected) return;
+        const listBounds = list.getBoundingClientRect();
+        const rowBounds = selected.getBoundingClientRect();
+        if (rowBounds.top < listBounds.top) list.scrollTop -= listBounds.top - rowBounds.top;
+        else if (rowBounds.bottom > listBounds.bottom) list.scrollTop += rowBounds.bottom - listBounds.bottom;
     }, [accountState.selectedCharacter?.name, accountState.characters.length]);
 
     return (

@@ -76,10 +76,19 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-/* --- Active desktop communication uses the channel color for both rules. --- */
+:root body .app-container.state-playing.terminal-controls .command-dock-input-main .docked-chat-shortcut,
+:root body .app-container.state-playing.terminal-controls .command-dock-input-main .docked-chat-shortcut:is(:hover, :focus-visible, :active) {
+    color: var(--retro-dim, var(--text-dim, #71717a)) !important;
+}
+:root:has(.mobile-chat-popover) body .app-container.state-playing.terminal-controls.is-mobile .command-dock-input-main .docked-chat-shortcut,
+:root:has(.mobile-chat-popover) body .app-container.state-playing.terminal-controls.is-mobile .command-dock-input-main .docked-chat-shortcut:is(:hover, :focus-visible, :active),
+:root body .app-container.state-playing.terminal-controls:not(.is-mobile) .command-dock-input-main.has-parley .docked-chat-shortcut {
+    color: var(--chat-shortcut-color) !important;
+}
+/* --- Active communication uses the channel color for both rules. --- */
 @layer quietCommandBar {
-:root body .app-container.state-playing.terminal-controls:not(.is-mobile) .command-dock-input-main.has-parley:not(.is-inline),
-:root body .app-container.state-playing.terminal-controls:not(.is-mobile) .message-log-docked-input:has(> .command-dock-input-main.is-inline.has-parley) {
+:root body .app-container.state-playing.terminal-controls .command-dock-input-main.has-parley:not(.is-inline),
+:root body .app-container.state-playing.terminal-controls .message-log-docked-input:has(> .command-dock-input-main.is-inline.has-parley) {
     box-shadow: inset 0 1px var(--parley-rule-color, var(--parley-channel-color)), inset 0 -1px var(--parley-rule-color, var(--parley-channel-color)) !important;
 }
 

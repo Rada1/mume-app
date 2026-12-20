@@ -778,6 +778,26 @@
     height: auto !important;
 }
 
+/* --- Landscape settings rows scroll independently instead of clipping buttons. --- */
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    touch-action: pan-x !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings-row > button {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    overflow: visible;
+    touch-action: pan-x !important;
+}
+
 /* --- Compact landscape stat card: keep the narrow lane to two settings rows. --- */
 :root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) #portrait-character-footer .obsidian-quick-settings-row > button {
     min-height: 24px !important;

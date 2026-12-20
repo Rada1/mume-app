@@ -31,6 +31,7 @@
 }
 
 .mobile-account-header {
+    position: relative;
     flex: 0 0 auto;
     border-bottom: 1px solid var(--account-border);
 }
@@ -248,6 +249,19 @@
     .mobile-account-character-row { font-size: 0.74rem; }
 }
 
+/* --- Secondary account actions --- */
+.mobile-account-more {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 2;
+    color: var(--account-text-muted);
+    font-size: 0.74rem;
+}
+.mobile-account-more summary { padding: 8px; cursor: pointer; }
+.mobile-account-more[open] { background: var(--account-surface-deep); border: 1px solid var(--account-border-strong); }
+.mobile-account-more .mobile-account-terminal-toggle { display: flex; width: 100%; min-height: 40px; }
+.is-mobile.is-landscape .mobile-account-more, .app-container:not(.is-mobile) .mobile-account-more { position: static; }
 .mobile-account-terminal-toggle {
     display: inline-flex;
     align-items: center;
@@ -291,7 +305,12 @@
     flex-direction: column;
     gap: 10px;
     min-width: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--account-border-strong);
 }
+.mobile-account-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mobile-account-detail-heading strong { color: var(--account-gold-bright); font-size: 0.8rem; }
+.mobile-account-detail-heading button { min-height: 40px; padding: 4px 10px; border: 1px solid var(--account-border); background: transparent; color: var(--account-text); font: inherit; cursor: pointer; }
 
 @media (min-width: 768px) {
     .mobile-account-header {

@@ -401,7 +401,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
         : null;
 
     return (
-        <section className={`command-tree-branch mobile-terminal-picker${predictionPickerClass}${isDragging ? ' is-dragging' : ''}${isDragging && hoveringCancel ? ' is-cancel-zone' : ''}${showSwipeGrid ? ` has-swipe-grid is-deck-${deckMode}` : ''}`} aria-label={`${tile.label} terminal picker`}>
+        <section className={`command-tree-branch mobile-terminal-picker${predictionPickerClass}${isDragging ? ' is-dragging' : ''}${isDragging && hoveringCancel ? ' is-cancel-zone' : ''}${showSwipeGrid ? ` has-swipe-grid is-deck-${deckMode}` : ''}`} data-terminal-tile={tile.id} aria-label={`${tile.label} terminal picker`}>
             {(!showSwipeGrid || panelTabs || tile.id === 'loot' || tile.id === 'mount') && <header className="mobile-terminal-focal-bar" {...filterTouch}>
                 {panelTabs && <div className="mobile-terminal-focal-tabs" style={tile.id === 'inventory' || tile.id === 'equipped' ? { order: 1, justifyContent: 'flex-end' } : undefined} role="tablist" aria-label="Panel view">{panelTabs.options.map(option => <button key={option.id} type="button" role="tab" aria-selected={panelTabs.value === option.id} className={`mobile-terminal-focal-tab${panelTabs.value === option.id ? ' is-active' : ''}`} onClick={() => panelTabs.onChange(option.id)}>{option.label}</button>)}</div>}
                 {hasFilterTabs ? (

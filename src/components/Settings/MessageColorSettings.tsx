@@ -38,9 +38,16 @@ export const MessageColorSettings: React.FC = () => {
     const setWordEmphasis = useSettingsStore(state => state.setCombatWordEmphasis);
     const neutralCommText = useSettingsStore(state => state.neutralCommText);
     const setNeutralCommText = useSettingsStore(state => state.setNeutralCommText);
+    const normalLogOpacity = useSettingsStore(state => state.normalLogOpacity);
+    const setNormalLogOpacity = useSettingsStore(state => state.setNormalLogOpacity);
     return <section className="setting-group" aria-label="Message colors" style={{ border: '1px solid var(--border-modal)', background: 'var(--bg-panel)', padding: 15, borderRadius: 8, marginBottom: 20 }}>
         <label className="setting-label" style={{ color: 'var(--accent)', fontWeight: 'bold' }}>Message Colors</label>
         <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', margin: '4px 0 10px' }}>Choose colors for combat, event lines, and communication. Default restores the current theme color.</div>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '10px 0', flexWrap: 'wrap' }}>
+            <span>Normal log text opacity</span>
+            <input type="range" min="0" max="100" step="5" value={normalLogOpacity} onChange={event => setNormalLogOpacity(Number(event.target.value))} />
+            <output>{normalLogOpacity}%</output>
+        </label>
         <ToggleRow label="Color Combat Actions Only" description="Keep surrounding combat text neutral." value={actionOnly} onToggle={() => setActionOnly(!actionOnly)} />
         <ToggleRow label="Emphasize Combat Hit Words" description="Bold hit words and italicize adverbs in combat messages." value={wordEmphasis} onToggle={() => setWordEmphasis(!wordEmphasis)} />
         <ToggleRow label="Neutral Communication Phrases" description="Show phrases like ‘tells you’ in the normal log text color while keeping message bubbles colored." value={neutralCommText} onToggle={() => setNeutralCommText(!neutralCommText)} />
