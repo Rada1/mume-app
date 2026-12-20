@@ -1,0 +1,28 @@
+<!-- @file Development-only phone haptics test. -->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haptic check</title>
+<style>
+body{margin:24px auto;padding:0 18px;max-width:440px;background:#11191f;color:#eff6fa;font:16px/1.45 system-ui}
+h1{font-size:26px;margin:0}p{color:#c2d2db}button,select{font:inherit;border:0;border-radius:12px;background:#263946;color:inherit;padding:12px;touch-action:none;user-select:none}
+button:disabled{opacity:.55}button:active{background:#537486}
+section,nav{display:flex;gap:8px;margin:14px 0}section button,nav button,select{flex:1}
+#tap{width:100%;height:120px;background:#8de1c7;color:#102721;font-size:22px;font-weight:bold}
+#tap:active{background:white}output{display:block;font-variant-numeric:tabular-nums;color:#8de1c7}
+pre{font-size:13px;line-height:1.7;overflow:auto}
+</style>
+<h1>Haptic check</h1>
+<p>Tap rapidly, or run six pulses and count how many you feel. Repeat at the same speed with Direct to bypass the app’s timing logic.</p>
+<nav>
+<select id="mode" aria-label="Feedback method"><option>App</option><option>Direct</option></select>
+<select id="gap" aria-label="Pulse interval"><option>200 ms</option><option selected>125 ms</option><option>100 ms</option><option>80 ms</option><option>50 ms</option><option>25 ms</option></select>
+</nav>
+<div id="pad"></div>
+<section><button id="run">Run 6 pulses</button><button id="reset">Clear</button></section>
+<output id="counts">Loading…</output>
+<pre id="log"></pre>
+<p>Accepted means the browser returned true. It can’t tell whether the motor fired. Each row shows elapsed time and the gap since the previous event of that kind.</p>
+<script type="module" src="/tools/hapticCheck.js"></script>
+</html>
