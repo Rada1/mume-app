@@ -1,0 +1,110 @@
+/** @file MobileMapExpand.css — Corner expander button and expanded states for the mobile minimap. */
+
+/* --- Corner Expander Button --- */
+.mobile-map-expand-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 99999 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.22));
+    border-radius: 3px;
+    background: rgba(12, 14, 18, 0.82);
+    color: var(--text-primary, #e4e4e7);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-map-expand-btn:active {
+    background: rgba(28, 34, 42, 0.96);
+}
+
+.app-container.light-mode .mobile-map-expand-btn {
+    border-color: rgba(0, 0, 0, 0.24);
+    background: rgba(250, 248, 243, 0.9);
+    color: #1f2328;
+}
+
+/* --- Escape ancestor stacking contexts when expanded --- */
+/* Ensures the expanded map and its minimize button sit above the Practice/People row and d-pad/prediction area. */
+:root .app-container.is-mobile:not(.is-landscape) .content-layer:has(.mobile-log-map-widget.is-expanded),
+:root .app-container.is-mobile:not(.is-landscape) .message-log-container:has(.mobile-log-map-widget.is-expanded),
+:root .app-container.is-mobile:not(.is-landscape) .message-log-layout:has(.mobile-log-map-widget.is-expanded) {
+    z-index: 2147483640 !important;
+    overflow: visible !important;
+}
+
+/* --- Portrait Expanded: Full client width anchored to the top --- */
+:root .app-container.is-mobile:not(.is-landscape) .message-log-layout > .mobile-log-map-widget.is-expanded {
+    position: fixed !important;
+    top: env(safe-area-inset-top, 0px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100vw !important;
+    max-width: none !important;
+    height: min(48dvh, 420px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    z-index: 2147483645 !important;
+    background: var(--retro-bg, #080807) !important;
+    border-bottom: 1px solid var(--border-color, #2a2d34) !important;
+}
+
+.mobile-log-map-widget.is-expanded .mobile-map-expand-btn {
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+}
+
+:root .app-container.is-mobile:not(.is-landscape) .message-log-layout > .mobile-log-map-widget.is-expanded > .mobile-log-map-info,
+:root .app-container.is-mobile:not(.is-landscape) .message-log-layout > .mobile-log-map-widget.is-expanded > .mobile-map-info-controls {
+    display: none !important;
+}
+
+:root .app-container.is-mobile:not(.is-landscape) .message-log-layout > .mobile-log-map-widget.is-expanded > .mobile-log-map-slot {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+}
+
+/* --- Landscape Expanded: Entire right panel --- */
+:root .app-container.is-mobile.is-landscape .message-log-layout > .mobile-log-map-widget.is-expanded,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .message-log-layout > .mobile-log-map-widget.is-expanded {
+    position: fixed !important;
+    top: var(--landscape-safe-top, env(safe-area-inset-top, 0px)) !important;
+    right: var(--landscape-safe-right, env(safe-area-inset-right, 0px)) !important;
+    bottom: var(--landscape-bottom-inset, env(safe-area-inset-bottom, 0px)) !important;
+    left: auto !important;
+    width: var(--landscape-side-w, 30vw) !important;
+    max-width: none !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    z-index: 2147483645 !important;
+    background: var(--retro-bg, #080807) !important;
+}
+
+:root .app-container.is-mobile.is-landscape .message-log-layout > .mobile-log-map-widget.is-expanded > .mobile-log-map-slot,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .message-log-layout > .mobile-log-map-widget.is-expanded > .mobile-log-map-slot {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+}
+
+/* Hide right-panel button row and movement d-pad while landscape map is expanded */
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):has(.mobile-log-map-widget.is-expanded) #landscape-panel-toggles .client-mobile-people-toggles,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):has(.mobile-log-map-widget.is-expanded) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
+    display: none !important;
+}

@@ -15,6 +15,7 @@ import { getInlineGlowColor } from '../utils/inlineActionModel';
 import { useShallow } from 'zustand/react/shallow';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { applyTacticalCommandPrefix, useTacticalCommandPrefixStore } from '../stores/useTacticalCommandPrefixStore';
+import { usePendingMoodStore } from '../stores/usePendingMoodStore';
 import type { CustomButton } from '../types';
 // --- Logic Section ---
 export const useCommandTreeController = (initialScope: UnifiedCommandActionScope = "room", onClose?: () => void, includeActionGroups = true, options: {retainPreview?: boolean; followPanelRequests?: boolean} = {}) => {
@@ -148,7 +149,12 @@ export const useCommandTreeController = (initialScope: UnifiedCommandActionScope
                 }
             }
             clearBerserkConfirmation();
-            game.setMood(value);
+            if (game.inCombat && value !== (game.mood || '').toLowerCase()) {
+                usePendingMoodStore.getState().setPendingMood(value);
+            } else {
+                usePendingMoodStore.getState().clearPendingMood();
+                game.setMood(value);
+            }
             game.executeCommand(button.command);
         } else if (stateGroup === 'Cast Speed') {
             game.setSpellSpeed(value);

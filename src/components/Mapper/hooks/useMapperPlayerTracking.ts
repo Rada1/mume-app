@@ -1,5 +1,6 @@
 import { useLayoutEffect, useCallback, MutableRefObject } from 'react';
 import { GRID_SIZE } from '../mapperUtils';
+import { centerPixelCameraOnRoom, mapWheelTarget, snapPixelCamera, type TransitionPixelCamera } from '../performance/cameraAdapter';
 
 export const useMapperPlayerTracking = (
     currentRoomId: string | null,
@@ -112,10 +113,29 @@ export const useMapperPlayerTracking = (
     }, [currentRoomId, rooms, autoCenter, cameraRef, triggerRender]);
 
     const handleCenterOnPlayer = useCallback(() => {
+        let pos = playerPosRef.current;
+        if (!pos && currentRoomId) {
+            const room = rooms[currentRoomId];
+            if (room) {
+                pos = { x: room.x, y: room.y, z: room.z || 0 };
+            } else {
+                const rawId = currentRoomId.startsWith('m_') ? currentRoomId.substring(2) : currentRoomId;
+                const pData = preloadedCoordsRef.current[rawId];
+                if (pData) pos = { x: Number(pData[0]) || 0, y: Number(pData[1]) || 0, z: Number(pData[2]) || 0 };
+            }
+        }
+        if (pos) {
+            const camera = cameraRef.current as TransitionPixelCamera;
+            const cvs = canvasRef.current;
+            const width = cvs ? Math.max(1, cvs.clientWidth || cvs.parentElement?.clientWidth || 400) : 400;
+            const height = cvs ? Math.max(1, cvs.clientHeight || cvs.parentElement?.clientHeight || 400) : 400;
+            snapPixelCamera(camera);
+            centerPixelCameraOnRoom(camera, pos, width, height, cvs ? mapWheelTarget(cvs, width, height) : undefined);
+        }
         setAutoCenter(true);
         setViewZ(null);
         triggerRender();
-    }, [triggerRender, setViewZ, setAutoCenter]);
+    }, [currentRoomId, rooms, cameraRef, canvasRef, playerPosRef, preloadedCoordsRef, triggerRender, setViewZ, setAutoCenter]);
 
     return { handleCenterOnPlayer };
 };

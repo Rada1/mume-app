@@ -115,9 +115,12 @@ function areNeighbours(dir: number, dx: number, dy: number, dz: number): boolean
 export function buildExitConnectionGeometry(map: FastMapData, roomStates?: Uint8Array): ExitConnectionGeometry {
   const lineFloors = new Map<number, number[]>();
   const arrowFloors = new Map<number, number[]>();
-  const seenTwoWay = new Set<string>();
+  // Only the lower-index source emits a two-way connection. Reuse its short
+  // target list rather than allocating pair keys for both sides of every exit.
+  const seenTwoWay: number[] = [];
   for (let room = 0; room < map.roomCount; room++) {
     if (roomStates && roomStates[room] !== ROOM_VISITED) continue;
+    seenTwoWay.length = 0;
     for (let slot = room * DIR_COUNT; slot < room * DIR_COUNT + DIR_COUNT; slot++) {
       const dir = slot % DIR_COUNT;
       for (let edge = map.exitTargetStarts[slot]!; edge < map.exitTargetStarts[slot + 1]!; edge++) {
@@ -130,11 +133,9 @@ export function buildExitConnectionGeometry(map: FastMapData, roomStates?: Uint8
         for (let reverse = map.exitTargetStarts[reverseSlot]!; reverse < map.exitTargetStarts[reverseSlot + 1]!; reverse++) {
           if (map.exitTargets[reverse] === room) { twoWay = true; break; }
         }
-        const pairKey = `${Math.min(room, target)}:${Math.max(room, target)}`;
         if (twoWay) {
-          if (seenTwoWay.has(pairKey)) continue;
-          seenTwoWay.add(pairKey);
-          if (room > target) continue;
+          if (room > target || seenTwoWay.includes(target)) continue;
+          seenTwoWay.push(target);
         }
 
         const dx = map.x[target]! - map.x[room]!;

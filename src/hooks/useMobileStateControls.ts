@@ -1,5 +1,6 @@
 /** @file useMobileStateControls.ts — State commands for the standalone mobile input row. */
 import { useGame } from '../context/GameContext';
+import { usePendingMoodStore } from '../stores/usePendingMoodStore';
 import { ALERTNESS_OPTIONS, MOOD_OPTIONS, POSITION_OPTIONS, SPELL_SPEED_OPTIONS, type StateOption } from '../utils/playerStateOptions';
 
 // --- State Command Section ---
@@ -18,7 +19,16 @@ export function useMobileStateControls() {
     ];
     const select = (control: typeof controls[number], option: StateOption) => {
         if (game.isSpectateMode || !option.command) return;
-        control.update(option.value);
+        if (control.label === 'Mood') {
+            if (game.inCombat && option.value.toLowerCase() !== (game.mood || '').toLowerCase()) {
+                usePendingMoodStore.getState().setPendingMood(option.value);
+            } else {
+                usePendingMoodStore.getState().clearPendingMood();
+                control.update(option.value);
+            }
+        } else {
+            control.update(option.value);
+        }
         game.executeCommand(option.command);
     };
     return { controls, select, disabled: game.isSpectateMode, interact: () => game.triggerHaptic(15) };

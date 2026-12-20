@@ -53,6 +53,7 @@ import { useRoomStore } from '../../stores/useRoomStore';
 import { StickyRoomDescription } from './StickyRoomDescription';
 import { RoomTitleBadge } from './RoomTitleBadge';
 import { MobileMapInfoControls } from './MobileMapInfoControls';
+import { MobileMapExpandButton } from './MobileMapExpandButton';
 import { PinnedGearReport } from './PinnedGearReport';
 import { ContainerSelectAllInline, GearSelectAllInline } from './GearSelectAllInline';
 import { useCurrentMapRoomNote } from '../../hooks/useCurrentMapRoomNote';
@@ -1582,6 +1583,10 @@ const MessageLog: React.FC<MessageLogProps> = ({
     const anchorLiveTail = !isReadingHistory && isLockedToBottomRef.current
         && (virtualItems[0]?.index ?? 0) > 0
         && virtualItems[virtualItems.length - 1]?.index === virtualizer.options.count - 1;
+    const [isMobileMapExpanded, setIsMobileMapExpanded] = React.useState(false);
+    useEffect(() => {
+        if (!viewport.isMobile && isMobileMapExpanded) setIsMobileMapExpanded(false);
+    }, [viewport.isMobile, isMobileMapExpanded]);
     const pinnedRoom = useStickyRoomName(stickyRoomEnabled, stickyRoomCandidate, scrollContainerRef, layoutRef,
         virtualItems[0]?.index, virtualItems[virtualItems.length - 1]?.index, totalSize);
     const pinnedRoomName = pinnedRoom?.message;
@@ -1596,7 +1601,7 @@ const MessageLog: React.FC<MessageLogProps> = ({
         <div ref={layoutRef} className={`message-log-layout${isReadingHistory ? ' reading-history' : ''}`} style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', overflow: 'hidden', position: 'relative' }}>
             <PinnedGearReport onLogClick={onLogClick} />
             <div id="mobile-people-log-view-slot" />
-            {viewport.isMobile && <div className="mobile-log-map-widget">
+            {viewport.isMobile && <div className={`mobile-log-map-widget${isMobileMapExpanded ? ' is-expanded' : ''}`}>
                 <div className="mobile-log-map-info">
                 <details className="client-time-control mobile-map-time-control">
                     <summary className="client-time-chip" aria-label="Time and environment details">
@@ -1611,7 +1616,13 @@ const MessageLog: React.FC<MessageLogProps> = ({
                 </details>
                 {viewport.isLandscape && <MobileMapInfoControls execute={command => executeCommand(command)} haptic={triggerHaptic} />}
                 </div>
-                <div className="mobile-log-map-slot" data-map-visible="true" aria-label="Minimap" />
+                <div className="mobile-log-map-slot" data-map-visible="true" aria-label="Minimap">
+                    <MobileMapExpandButton
+                        expanded={isMobileMapExpanded}
+                        onToggle={() => setIsMobileMapExpanded(prev => !prev)}
+                        haptic={triggerHaptic}
+                    />
+                </div>
                 {!viewport.isLandscape && <MobileMapInfoControls execute={command => executeCommand(command)} haptic={triggerHaptic} />}
             </div>}
             {pinnedRoomName && (

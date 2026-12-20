@@ -111,6 +111,7 @@ import './styles/obsidianLandscapeControls.css';
 import './components/HUD/PortraitMapWidget.css';
 import './components/HUD/MobileChromeOrder.css';
 import './styles/obsidianLandscapeViewport.css';
+import './components/HUD/MobileMapExpand.css';
 import './styles/quietCommandBar.css';
 import './components/Messages/MobileTextWrapping.css';
 import './components/Messages/MobilePromptSurface.css';

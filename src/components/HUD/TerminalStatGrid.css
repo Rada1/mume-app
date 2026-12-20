@@ -246,3 +246,24 @@
         color: var(--ansi-bright-green, #44ff70) !important;
     }
 }
+
+/* --- Pending combat mood switch indicator --- */
+@keyframes mood-switch-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+.obsidian-state-pending {
+    color: #f59e0b !important;
+    margin-left: 2px;
+    animation: mood-switch-pulse 1s ease-in-out infinite;
+}
+
+.obsidian-quick-settings [data-state-key="Mood"][data-pending-mood] {
+    color: #f59e0b;
+}
+
+.retro-tui-option.is-pending {
+    color: #f59e0b !important;
+    animation: mood-switch-pulse 1s ease-in-out infinite;
+}

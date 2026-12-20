@@ -7,6 +7,7 @@
 import type { FastMapFrame, FastMapPrediction, FastMapSearchOverlay, MapSeason, MapTileset } from './protocol';
 import type { FastMapData, FastMapGroupMember, FastMapTextLabel, FastRoomOverlay } from './model';
 import type { FastMapBackground } from './mapBackground';
+import { sameLiveRoom, samePrediction, writeProjection } from './frameInputs';
 import { NAMED_COLORS, WHITE } from './vendor/palette';
 import { FAST_MAP_TILE_TINT } from './fastMapStyle';
 import { FastMapOverlays } from './FastMapOverlays';
@@ -54,10 +55,11 @@ export class FastMapRenderer {
   private roomLayerByRoom = new Map<number, GpuLayer>();
   private readonly exploration = new FastMapExploration();
   private readonly roomFlagFlash = new RoomFlagFlash();
-  private predictionKey: string | null = null;
+  private prediction?: FastMapPrediction | null;
+  private readonly projection = new Float32Array(4);
   private liveRoom: FastRoomOverlay | null = null;
   private liveRoomMesh: GpuRoomMesh | null = null;
-  private liveRoomKey = '';
+  private liveBackground?: FastMapBackground;
   private deathRoom: FastMapFrame['deathRoom'] = null;
   private activeTilesetKey = 'classic';
   private pendingTilesetKey: string | null = null;
@@ -102,9 +104,9 @@ export class FastMapRenderer {
     this.doorLocations.clear();
     this.verticalExitLocations.clear();
     this.roomIndexById = createFastMapRoomIndex(map);
-    this.predictionKey = null;
+    this.prediction = undefined;
     this.overlays.setMap(map, this.exploration.getRoomStates());
-    this.overlays.setLiveRoom(null);
+    this.overlays.setLiveRoom(this.liveRoom);
     for (const mesh of buildRoomMeshes(map)) {
       const vao = createVao(this.gl);
       const buffer = createInstancedBuffer(this.gl, vao);
@@ -175,13 +177,13 @@ export class FastMapRenderer {
     if (this.gl.isContextLost()) throw new Error('The worker WebGL2 context was lost.');
     this.syncTileset(frame.tileset, frame.season);
     this.overlays.setGrayNoRide(frame.tileset === 'retro');
-    this.roomFlagFlash.update(this.gl, this.roomLayerByRoom, room => this.exploration.getRoomState(room));
+    if (this.roomFlagFlash.isActive) this.roomFlagFlash.update(this.gl, this.roomLayerByRoom, room => this.exploration.getRoomState(room));
     this.deathRoom = frame.deathRoom ?? null;
     const background = frame.background;
     this.updateLiveRoom(frame.liveRoom, background);
     this.updatePrediction(frame.prediction);
     const gl = this.gl, cssWidth = this.width / this.dpr, cssHeight = this.height / this.dpr;
-    const projection = this.projection(frame, cssWidth, cssHeight);
+    const projection = writeProjection(this.projection, frame.view, cssWidth, cssHeight);
     gl.viewport(0, 0, this.width, this.height);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
@@ -243,15 +245,9 @@ export class FastMapRenderer {
     this.overlays.dispose();
   }
 
-  private projection(frame: FastMapFrame, cssWidth: number, cssHeight: number): Float32Array {
-    const { view } = frame;
-    return new Float32Array([view.x, view.y, (5280 * view.zoom) / Math.max(1, cssWidth), (5280 * view.zoom) / Math.max(1, cssHeight)]);
-  }
-
   private updatePrediction(prediction: FastMapPrediction | null): void {
-    const key = prediction ? `${prediction.roomId}\u0000${prediction.firstTargetId ?? ''}\u0000${prediction.directions.join('\u0000')}` : '';
-    if (key === this.predictionKey) return;
-    this.predictionKey = key;
+    if (samePrediction(this.prediction, prediction)) return;
+    this.prediction = prediction;
     this.overlays.setPredictionPoints(this.map ? resolveFastMapPredictionPoints(this.map, this.roomIndexById, prediction) : []);
   }
 
@@ -266,9 +262,10 @@ export class FastMapRenderer {
   }
 
   private updateLiveRoom(room: FastRoomOverlay | null, background: FastMapBackground): void {
-    const signature = room ? `${room.x},${room.y},${room.z},${room.terrain},${room.light ?? 0},${room.sundeath ?? 0},${room.align ?? 0},${room.portable ?? 0},${room.mobFlags ?? 0},${room.loadFlags ?? 0},${room.ridable ?? 0},${Array.from(room.exitFlags).join(',')},${Array.from(room.doorFlags ?? []).join(',')},${Array.from(room.doorOpen ?? []).join(',')},${Array.from(room.doorNames ?? []).flat().join('|')},${background.join(',')}` : '';
-    if (signature === this.liveRoomKey) return;
-    this.liveRoomKey = signature;
+    const old = this.liveBackground;
+    if (sameLiveRoom(this.liveRoom, room) && old && old[0] === background[0] &&
+      old[1] === background[1] && old[2] === background[2]) return;
+    this.liveBackground = background;
     this.liveRoom = room;
     this.overlays.setLiveRoom(room);
     if (this.liveRoomMesh) disposeRoomMesh(this.gl, this.liveRoomMesh);

@@ -3,6 +3,7 @@ import { GmcpCharVitals, GmcpCharInfo, CombatHealthStatus } from '../../types';
 import { normalizeCombatantName } from '../../utils/combatUtils';
 import { normalizeGmcpWeather } from '../../utils/weatherUtils';
 import { getDispositionSliderPitch } from '../../utils/dispositionSoundUtils';
+import { usePendingMoodStore } from '../../stores/usePendingMoodStore';
 
 interface UseGmcpVitalsProps {
     setCurrentTerrain: (terrain: string) => void;
@@ -75,6 +76,9 @@ export const useGmcpVitals = ({
             const previousMood = lastMoodRef.current;
             lastMoodRef.current = nextMood;
             setMood?.(nextMood);
+            if (nextMood === usePendingMoodStore.getState().pendingMood || (previousMood !== null && previousMood !== nextMood)) {
+                usePendingMoodStore.getState().clearPendingMood();
+            }
 
             if (previousMood !== null && previousMood !== nextMood) {
                 playEffect?.('slider', { pitch: getDispositionSliderPitch('mood', nextMood), volume: 0.5, skipJitter: true });

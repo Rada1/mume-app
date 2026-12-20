@@ -9,6 +9,7 @@ import { executeCommandPanelInput } from '../../hooks/executeCommandPanelInput';
 import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useVitalsStore } from '../../stores/useVitalsStore';
+import { usePendingMoodStore } from '../../stores/usePendingMoodStore';
 import { AsciiFrame } from '../AsciiFrame';
 import { PromptMovementToggles } from './PromptMovementToggles';
 import { PromptConditionGroups } from './PromptConditionGroups';
@@ -41,6 +42,15 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
     const retro = useSettingsStore(state => state.isRetroMode);
     const wimpy = useVitalsStore(state => state.wimpy);
     const maxHp = useVitalsStore(state => state.gmcpVitals.maxHp);
+    const pendingMood = usePendingMoodStore(state => state.pendingMood);
+    const activePendingMood = !game.isSpectateMode && pendingMood && pendingMood !== (game.mood || '').toLowerCase()
+        ? pendingMood
+        : null;
+    useEffect(() => {
+        if (!game.inCombat && pendingMood) {
+            usePendingMoodStore.getState().clearPendingMood();
+        }
+    }, [game.inCombat, pendingMood]);
     const [wimpyDraft, setWimpyDraft] = useState('');
     const [hoveredOptionEl, setHoveredOptionEl] = useState<HTMLButtonElement | null>(null);
     const stripRef = useRef<HTMLDivElement | null>(null);
@@ -188,12 +198,19 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
                 const compactValue = isMobileLandscape
                     ? LANDSCAPE_STATE_VALUES[key]?.[String(value || '').toLowerCase()] || fullValue
                     : fullValue;
+                const isMood = key === 'Mood';
+                const moodPending = isMood ? activePendingMood : null;
+                const compactPending = moodPending
+                    ? (isMobileLandscape ? LANDSCAPE_STATE_VALUES.Mood?.[moodPending] || moodPending : moodPending)
+                    : null;
                 return <button key={key} type="button" disabled={game.isSpectateMode && !embedded}
                     data-state-key={key}
+                    data-pending-mood={moodPending || undefined}
                     data-tutorial-highlight={!game.isSpectateMode && key === 'Position' && tree.quick !== key && (tutorialCommand === 'rest' || tutorialCommand === 'stand') || undefined}
                     data-tone={tone || undefined}
+                    aria-busy={Boolean(moodPending) || undefined}
                     aria-expanded={tree.quick === key} aria-controls={tree.quick === key ? menuId : undefined}
-                    title={`${label}: ${fullValue}${game.isSpectateMode ? ' (spectating)' : ''}`}
+                    title={`${label}: ${fullValue}${moodPending ? ` → switching to ${moodPending}` : ''}${game.isSpectateMode ? ' (spectating)' : ''}`}
                     onPointerDown={event => startStateHold(key, event)}
                     onClick={event => {
                         if (Date.now() < holdRef.current.suppressClickUntil) { event.preventDefault(); return; }
@@ -201,18 +218,28 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
                         if (tree.quick === key) { close(); return; }
                         const toggleSpec = STATE_TOGGLES[key];
                         if (toggleSpec && !game.isSpectateMode) {
-                            const isPrimary = (value || '').trim().toLowerCase() === toggleSpec.primary;
+                            const basis = isMood ? (moodPending || value) : value;
+                            const isPrimary = (basis || '').trim().toLowerCase() === toggleSpec.primary;
+                            const nextCmd = isPrimary ? toggleSpec.secondaryCmd : toggleSpec.primaryCmd;
                             if (terminalGrid && key === 'Position') return executeCommandPanelInput(game, terminalPostureCommand(stance));
                             if (key === 'Position' && !isPrimary && (stance || '').toLowerCase() === 'sleeping') {
                                 executeCommandPanelInput(game, 'wake');
                             }
-                            executeCommandPanelInput(game, isPrimary ? toggleSpec.secondaryCmd : toggleSpec.primaryCmd);
+                            if (isMood) {
+                                const targetMood = nextCmd.trim().toLowerCase().split(/\s+/).at(-1) || '';
+                                if (game.inCombat && targetMood !== (game.mood || '').toLowerCase()) {
+                                    usePendingMoodStore.getState().setPendingMood(targetMood);
+                                } else {
+                                    usePendingMoodStore.getState().clearPendingMood();
+                                }
+                            }
+                            executeCommandPanelInput(game, nextCmd);
                             return;
                         }
                         open(key, event.currentTarget);
                     }}>
                     <span>{label}</span>
-                    <strong>{tone && <i className="obsidian-state-dot" aria-hidden="true" />}<span className="obsidian-state-value">{compactValue}</span></strong>
+                    <strong>{tone && <i className="obsidian-state-dot" aria-hidden="true" />}<span className="obsidian-state-value">{compactValue}</span>{compactPending && <span className="obsidian-state-pending" aria-hidden="true">→{compactPending}</span>}</strong>
                 </button>;
             })}
         </div>
@@ -299,11 +326,13 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
                     {(tree.quick === 'Mood' ? [...tree.quickButtons].reverse() : tree.quickButtons).map(button => {
                         const selected = button.id === tree.selectedQuickButtonId;
                         const cmdLower = button.command.trim().toLowerCase();
+                        const optionValue = cmdLower.split(/\s+/).at(-1) || '';
+                        const isQueuedMood = tree.quick === 'Mood' && Boolean(activePendingMood) && optionValue === activePendingMood;
                         const isSleeping = tree.quick === 'Position' && (stance || '').toLowerCase() === 'sleeping';
                         const isBlocked = isSleeping && ['stand', 'sit', 'rest'].includes(cmdLower);
                         const label = controller.isBerserkConfirmationPending && button.id === 'command-state-mood-berserk'
                             ? 'Confirm Berserk'
-                            : button.label;
+                            : isQueuedMood ? `${button.label} …` : button.label;
                         return game.isSpectateMode ? (
                             <div key={button.id} className="retro-tui-option is-readonly">{label}</div>
                         ) : (
@@ -311,7 +340,7 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
                                 key={button.id}
                                 type="button"
                                 disabled={isBlocked}
-                                className={`retro-tui-option${selected ? ' is-selected' : ''}${isBlocked ? ' is-disabled' : ''}`}
+                                className={`retro-tui-option${selected ? ' is-selected' : ''}${isQueuedMood ? ' is-pending' : ''}${isBlocked ? ' is-disabled' : ''}`}
                                 style={isBlocked ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
                                 title={isBlocked ? 'Wake up first' : undefined}
                                 onClick={() => {

@@ -4,11 +4,9 @@
  */
 // --- Logic Section ---
 
-import type { FastMapData, FastMapGroupMember, FastMapTextLabel } from './model';
+import type { FastMapData, FastMapGroupMember, FastMapTextLabel, FastRoomOverlay } from './model';
 import type { FastMapSearchOverlay } from './protocol';
-import type { FastRoomOverlay } from './model';
-import type { GpuColorMesh, GpuSpriteMesh } from './rendererBuffers';
-import { createColorMesh } from './rendererBuffers';
+import { createColorMesh, type GpuColorMesh, type GpuSpriteMesh } from './rendererBuffers';
 import { TextOverlayRenderer } from './textOverlay';
 import { buildLiveDoorLabels, buildMapOverlayGeometry, buildMapTextLabels } from './mapOverlays';
 import { compileProgram, type WebGLProgramWithUniforms } from './webglProgram';
@@ -16,7 +14,8 @@ import { COLOR_FS, COLOR_VS, SPRITE_FS, SPRITE_VS } from './vendor/shaders';
 import { WHITE } from './vendor/palette';
 import { FAST_MAP_TILE_TINT } from './fastMapStyle';
 import type { FastMapPoint } from './predictionPath';
-import { buildGroupMemberGeometry, buildGroupMemberLabels } from './groupMarkerGeometry';
+import { buildGroupMemberLabels } from './groupMarkerGeometry';
+import { GroupMarkerBuffer } from './groupMarkerBuffer';
 import { drawColorGeometry } from './roomGpuDrawing';
 import { buildSearchGeometry } from './searchGeometry';
 import { drawRoomSpriteFlags } from './roomSpriteDrawing';
@@ -27,9 +26,7 @@ import { DeathMarkerOverlay } from './deathMarkerOverlay';
 
 const SPRITE_UNIFORMS = ['uView', 'uTex', 'uColor', 'uGrayNoRide'] as const;
 const COLOR_UNIFORMS = ['uView', 'uColor'] as const;
-const ROOM_OVERLAY_COLOR = new Float32Array([
-  FAST_MAP_TILE_TINT[0], FAST_MAP_TILE_TINT[1], FAST_MAP_TILE_TINT[2], 1,
-]);
+const ROOM_OVERLAY_COLOR = new Float32Array([FAST_MAP_TILE_TINT[0], FAST_MAP_TILE_TINT[1], FAST_MAP_TILE_TINT[2], 1]);
 
 export class FastMapOverlays {
   private readonly spriteProgram: WebGLProgramWithUniforms;
@@ -49,12 +46,14 @@ export class FastMapOverlays {
   private predictionSignature = '';
   private baseLabels: ReturnType<typeof buildMapTextLabels> = [];
   private groupMembers: FastMapGroupMember[] = [];
-  private groupSignature = '';
+  private readonly groupBuffer = new GroupMarkerBuffer();
   private map: FastMapData | null = null;
   private extraLabels: FastMapTextLabel[] = [];
   private roomStates: Uint8Array = new Uint8Array();
   private roomIndexByPosition = new Map<string, number>();
   private revealAll = false;
+  private labelsDirty = true;
+  private geometryDirty = false;
   private doorLabelZoom = 0.4;
   private liveDoorLabels: FastMapTextLabel[] = [];
 
@@ -77,15 +76,17 @@ export class FastMapOverlays {
       this.roomIndexByPosition.set(`${map.x[room]}:${map.y[room]}:${map.z[room]}`, room);
     }
     this.baseLabels = buildMapTextLabels(map);
-    this.refreshLabels();
+    this.revealAll = this.roomStates.length > 0 && this.roomStates.every(state => state === ROOM_VISITED);
+    this.labelsDirty = true;
+    this.geometryDirty = false;
     this.updateMapGeometry(roomStates);
   }
 
   setExploration(roomStates: Uint8Array): void {
     this.roomStates = roomStates;
     this.revealAll = roomStates.length > 0 && roomStates.every(state => state === ROOM_VISITED);
-    this.refreshLabels();
-    if (this.map) this.updateMapGeometry(roomStates);
+    // Several visits can arrive before a single worker render.
+    this.labelsDirty = this.geometryDirty = true;
   }
 
   private updateMapGeometry(roomStates?: Uint8Array): void {
@@ -104,7 +105,7 @@ export class FastMapOverlays {
     }
     this.gl.bindVertexArray(this.lineMesh.vao);
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.lineMesh.buffer);
-    this.gl.bufferData(this.gl.ARRAY_BUFFER, Float32Array.from(vertices), this.gl.STATIC_DRAW);
+    this.gl.bufferData(this.gl.ARRAY_BUFFER, vertices, this.gl.STATIC_DRAW);
     this.gl.bindVertexArray(null);
 
     const arrowVertexCount = geometry.arrows.reduce((total, batch) => total + batch.vertices.length, 0);
@@ -119,13 +120,13 @@ export class FastMapOverlays {
     }
     this.gl.bindVertexArray(this.arrowMesh.vao);
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.arrowMesh.buffer);
-    this.gl.bufferData(this.gl.ARRAY_BUFFER, Float32Array.from(arrowVertices), this.gl.STATIC_DRAW);
+    this.gl.bufferData(this.gl.ARRAY_BUFFER, arrowVertices, this.gl.STATIC_DRAW);
     this.gl.bindVertexArray(null);
   }
 
   setLabels(labels: FastMapData['labels']): void {
     this.extraLabels = [...(labels ?? [])];
-    this.refreshLabels();
+    this.labelsDirty = true;
   }
 
   private refreshLabels(): void {
@@ -158,10 +159,7 @@ export class FastMapOverlays {
   }
 
   setGroupMembers(members: FastMapGroupMember[]): void {
-    const signature = members.map(member => `${member.id}:${member.name}:${member.x},${member.y},${member.z}:${member.color}`).join('|');
-    if (signature === this.groupSignature) return;
-    this.groupSignature = signature;
-    this.groupMembers = [...members];
+    this.groupMembers = members;
     this.text.setGroupLabels(buildGroupMemberLabels(members));
   }
 
@@ -214,6 +212,7 @@ export class FastMapOverlays {
   roomIndexAt(x: number, y: number, z: number): number | undefined { return this.roomIndexByPosition.get(`${x}:${y}:${z}`); }
 
   drawLines(floor: number, view: Float32Array): void {
+    if (this.geometryDirty) { this.updateMapGeometry(this.roomStates); this.geometryDirty = false; }
     const range = this.lineRanges.get(floor);
     if (!range?.count) return;
     const gl = this.gl;
@@ -259,17 +258,13 @@ export class FastMapOverlays {
   drawGroupMembers(view: import('./protocol').FastMapView,
     player: { x: number; y: number; z: number } | null, width: number, height: number, projection: Float32Array,
   ): void {
-    const vertices = buildGroupMemberGeometry(this.groupMembers, view, player, width, height);
-    if (vertices.length === 0) return;
     const gl = this.gl;
+    const count = this.groupBuffer.update(gl, this.groupMesh.buffer, this.groupMembers, view, player, width, height);
+    if (!count) return;
     // Other overlay passes can skip empty geometry, leaving their previous camera transform behind.
     gl.useProgram(this.lineProgram.program);
     gl.uniform4fv(this.lineProgram.uniforms.get('uView') ?? null, projection);
-    gl.bindVertexArray(this.groupMesh.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.groupMesh.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
-    gl.bindVertexArray(null);
-    drawColorGeometry(gl, this.lineProgram, this.groupMesh, vertices.length / 7);
+    drawColorGeometry(gl, this.lineProgram, this.groupMesh, count);
   }
   drawDeathMarker(room: { x: number; y: number; z: number } | null | undefined, view: import('./protocol').FastMapView, width: number, height: number, now: number): void { this.deathMarker.draw(room, view, width, height, now); }
   drawLabels(floor: number, zoom: number, view: Float32Array, width: number, height: number, pixelRatio = 1): void {
@@ -277,9 +272,10 @@ export class FastMapOverlays {
     const bucket = Math.floor(zoom * 10) / 10 * pixelRatio;
     if (bucket !== this.doorLabelZoom) {
       this.doorLabelZoom = bucket;
-      this.refreshLabels();
+      this.labelsDirty = true;
       this.text.setLiveLabels(declutterDoorLabels(this.liveDoorLabels, bucket));
     }
+    if (this.labelsDirty) { this.refreshLabels(); this.labelsDirty = false; }
     this.text.render(floor, view, width, height);
   }
 

@@ -16,6 +16,7 @@ export type { StateOption } from '../../utils/playerStateOptions';
 export interface ThisIsYouStatePillProps {
     category: string;
     value: string;
+    pendingValue?: string | null;
     options: StateOption[];
     onSelect: (option: StateOption) => void;
     onInteract?: () => void;
@@ -32,6 +33,7 @@ export interface ThisIsYouStatePillProps {
 export const ThisIsYouStatePill: FC<ThisIsYouStatePillProps> = ({
     category,
     value,
+    pendingValue = null,
     options,
     onSelect,
     onInteract,
@@ -183,11 +185,12 @@ export const ThisIsYouStatePill: FC<ThisIsYouStatePillProps> = ({
                     setIsOpen(open => !open);
                 }}
                 aria-expanded={isOpen}
+                aria-busy={Boolean(pendingValue) || undefined}
                 aria-haspopup="listbox"
-                title={`Change ${category} (current: ${value})`}
+                title={`Change ${category} (current: ${value}${pendingValue ? ` → switching to ${pendingValue}` : ''})`}
             >
                 <span className="this-is-you-pill-category">{category}:</span>
-                <strong className="this-is-you-pill-value">{value}</strong>
+                <strong className="this-is-you-pill-value">{value}{pendingValue && <span className="obsidian-state-pending" aria-hidden="true">→{pendingValue}</span>}</strong>
                 <span className="this-is-you-pill-arrow" aria-hidden="true">▼</span>
             </button>
 
