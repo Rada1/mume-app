@@ -3,6 +3,19 @@ import { expect, it } from 'vitest';
 import type { EntityToken, Message } from '../types';
 import { numberLogObjects } from './logObjectOrdinals';
 
+// --- Listing changes ---
+it('renumbers growing, edited, split and rolled-over listings', () => {
+ const [a,b,c] = ['a','b','c'].map(id => row(id, 'cat-inventory-object'));
+ const prompt: Message = { ...b, type: 'prompt' };
+ const contexts = (input: Message[]) => numberLogObjects(input).map(
+  message => (message.tokens![0] as EntityToken).metadata?.context);
+ expect(contexts([a,b])).toEqual(['1.meat','2.meat']);
+ expect(contexts([a,b,c])).toEqual(['1.meat','2.meat','3.meat']);
+ expect(contexts([a,row('b','cat-worn-object'),c])).toEqual(['meat','meat','meat']);
+ expect(contexts([a,prompt,c])).toEqual(['meat','meat','meat']);
+ expect(contexts([b,c,prompt])).toEqual(['1.meat','2.meat','meat']);
+});
+
 const row = (id:string, category:string, parent?:string): Message => ({
  id, type:'system', timestamp:0, html:'', textRaw:'a piece of meat', tokens:[{
   type:'entity', entityId:'item:meat', content:'piece of meat', metadata:{kind:'object', category, context:'meat', parent, action:'menu'}

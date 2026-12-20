@@ -1,4 +1,5 @@
 import { CaptureStage, CustomButton, MessageType, AccountState } from '../types';
+import type { LegacySettingsTabId } from '../types/settingsNav';
 
 export interface InteractionDeps {
     executeCommand: (cmd: string, silent?: boolean, isSystem?: boolean, isHistorical?: boolean, fromDrawer?: boolean, options?: { shouldFocus?: boolean, fromUi?: boolean }) => void;
@@ -32,7 +33,7 @@ export interface InteractionDeps {
     handleTabClick: (drawer: any) => void;
     setGearTab: (tab: 'worn' | 'inv' | 'vicinity') => void;
     setCharTab: (tab: 'info' | 'quests' | 'skills') => void;
-    setSettingsTab: (val: any) => void;
+    setSettingsTab: (val: LegacySettingsTabId) => void;
     setInventoryLines: (val: any) => void;
     setEqLines: (val: any) => void;
     setStatsLines: (val: any) => void;

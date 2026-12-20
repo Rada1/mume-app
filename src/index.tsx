@@ -1,5 +1,6 @@
-import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
+import { useShallow } from 'zustand/react/shallow';
 import { UiProfiler } from './components/Utility/UiProfiler';
 import { createPortal } from 'react-dom';
 
@@ -33,7 +34,7 @@ import { DrawerManager } from './components/Drawers/DrawerManager';
 import { ModalsLayer } from './components/Layout/ModalsLayer';
 import { AtmosphericLayer } from './components/Layout/AtmosphericLayer';
 import ErrorBoundary from './components/Utility/ErrorBoundary';
-import { GameProvider, useGame, useUI, useVitals, useLog } from './context/GameContext';
+import { GameProvider, useGame, useUI, useHeldButton } from './context/GameContext';
 import { MapperProvider } from './context/MapperContext';
 import { SpatButtons } from './components/Controls/SpatButtons';
 import { useSpatButtons } from './hooks/useSpatButtons';
@@ -113,6 +114,7 @@ import './styles/obsidianLandscapeViewport.css';
 import './styles/quietCommandBar.css';
 import './components/Messages/MobileTextWrapping.css';
 import './components/Messages/MobilePromptSurface.css';
+import './styles/mobilePerformance.css';
 
 
 // Note: numToWord, pluralize*, ARRIVE_REGEX etc. have been moved to src/hooks/useMessageLog.ts
@@ -129,6 +131,8 @@ if (typeof window !== 'undefined') {
     (window as any).useVitalsStore = useVitalsStore;
 }
 
+
+const NOOP_MOUSE_UP = () => {};
 
 const MudClient = () => {
     const {
@@ -167,9 +171,8 @@ const MudClient = () => {
         status
     } = useGame();
 
-    const { setTarget, heldButton, heldButtonRef, setHeldButton } = useVitals();
+    const { heldButton, heldButtonRef, setHeldButton } = useHeldButton();
     const { setIsSetManagerOpen, popoverState, setUI, ui, setManagerSelectedSet, setIsSettingsOpen, setSettingsTab, setPopoverState } = useUI();
-    const { addMessage } = useLog();
 
     const { isMobile, isKeyboardOpen, isLandscape, isRotatedLandscape, scrollContainerRef } = viewport;
     const isReplayAccountScreen = gameState === 'account' && sessionMode === 'replay';
@@ -278,7 +281,16 @@ const MudClient = () => {
         };
     }, [isMobile]);
 
-    const { objectColor, playerColor, npcColor, targetColor, theme: settingsTheme, fontFamily } = useSettingsStore();
+    const { objectColor, playerColor, npcColor, targetColor, settingsTheme, fontFamily } = useSettingsStore(
+        useShallow(s => ({
+            objectColor: s.objectColor,
+            playerColor: s.playerColor,
+            npcColor: s.npcColor,
+            targetColor: s.targetColor,
+            settingsTheme: s.theme,
+            fontFamily: s.fontFamily,
+        }))
+    );
 
     useEffect(() => {
         if (fontFamily) {
@@ -360,6 +372,19 @@ const MudClient = () => {
         handleSend(e);
     }, [handleSend]);
 
+    const handleConnect = useCallback(() => {
+        telnet.connect();
+    }, [telnet]);
+
+    const appContainerStyle = useMemo<React.CSSProperties>(() => ({
+        '--normal-log-opacity': normalLogOpacity / 100,
+        ...Object.fromEntries(Object.entries(messageColorOverrides).map(([key, color]) => [`--message-color-${key}`, color])),
+        ...(isImmersionMode ? {
+            '--terrain-glow-color': getZoneAmbientGlow(displayGameState === 'account' ? null : roomZone),
+            '--zone-frame-color': getZoneFrameColor(displayGameState === 'account' ? null : roomZone)
+        } : {})
+    } as React.CSSProperties), [normalLogOpacity, messageColorOverrides, isImmersionMode, displayGameState, roomZone]);
+
     // Tactical-targeting is now scoped to the message-log container (see MainContentLayer)
     // rather than the root .app-container, to bound style recalc to the log subtree.
     const isDrawerTargetingActive = !!heldButton
@@ -370,14 +395,7 @@ const MudClient = () => {
     return (
         <div
                     className={`app-container state-${displayGameState} ${displayGameState === 'playing' ? 'terminal-controls' : ''} stage-${isReplayAccountScreen ? 'none' : accountState?.stage || 'none'} ${theme}-mode ${isRetroMode ? `retro-mode retro-palette-${retroColorPalette}` : ''} ${categoryOverrides.flatMap(config => [config.bold === undefined ? '' : `inline-bold-${config.id}-${config.bold ? 'on' : 'off'}`, config.italic === undefined ? '' : `inline-italic-${config.id}-${config.italic ? 'on' : 'off'}`]).join(' ')} ${isRetroMode && retroLargeRoomNames ? 'retro-large-room-names' : ''} ${isRetroMode && retroPanelContainers ? 'retro-panel-containers' : ''} ${isRetroMode && retroInlineButtonDottedUnderlines ? 'retro-inline-button-dots' : ''} ${isRetroMode && !retroShowResourceGains ? 'retro-hide-resource-gains' : ''} ${isRetroMode && retroEquipmentColors ? 'retro-equipment-colors' : ''} ${isRetroMode && retroVanillaEntityColors ? 'retro-vanilla-entity-colors' : ''} ${Object.keys(messageColorOverrides).map(key => `message-color-${key}`).join(' ')} ${combatActionColorOnly ? 'combat-action-only' : ''} ${!combatWordEmphasis ? 'no-combat-word-emphasis' : ''} ${neutralCommText ? 'neutral-comm-text' : ''} ${isRetroMode && retroMatchCombatEntityColor ? 'retro-combat-entity-match' : ''} ${displayGameState === 'playing' && isMobile && retroMobileTerminalDeck ? 'retro-mobile-terminal-deck' : ''} ${isObsidianMode && theme !== 'light' ? 'obsidian-mode' : ''} ${isImmersionMode ? 'immersion-mode' : ''} ${isImmersionMode && isEdgeLightingEnabled ? 'edge-lighting-enabled' : ''} ${isImmersionMode && isImmersionTextAnimationsEnabled ? 'immersion-text-animations-enabled' : ''} ${isPerformanceMode || isClassicMode ? 'performance-mode' : ''} ${isClassicMode ? 'classic-mode' : ''} ${isReadabilityMode && isMobile && displayGameState === 'playing' ? 'readability-mode' : ''} ${isMobile ? 'is-mobile' : 'is-desktop'} ${displayMode.isBrowser ? 'display-browser' : 'display-standalone'} ${isLandscape ? 'is-landscape' : ''} ${isRotatedLandscape ? 'is-rotated-landscape' : ''} ${btn.isEditMode ? 'edit-mode-active' : ''} ${isKeyboardOpen ? 'kb-open' : ''} ${hasVisiblePopover ? 'has-popover' : ''} ${ui.mapExpanded ? 'is-map-expanded' : ''} ${ui.drawer !== 'none' ? `has-drawer-open drawer-${ui.drawer}` : ''} ${isMobile && !isLandscape && ui.drawer !== 'none' ? 'drawer-open-portrait' : ''} ${inCombat ? 'in-combat' : ''} ${isNewbieMode ? 'newbie-mode' : ''} ${isDrawerTargetingActive ? 'drawer-targeting-active' : ''} terrain-${normalizeTerrain(currentTerrain || 'building')} ${currentTerrain?.trim() === '%' || /shallow/i.test(currentTerrain || '') ? 'terrain-glow-shallows' : ''} lighting-${env?.lighting || 'none'}`}
-            style={{
-                '--normal-log-opacity': normalLogOpacity / 100,
-                ...Object.fromEntries(Object.entries(messageColorOverrides).map(([key, color]) => [`--message-color-${key}`, color])),
-                ...(isImmersionMode ? {
-                    '--terrain-glow-color': getZoneAmbientGlow(displayGameState === 'account' ? null : roomZone),
-                    '--zone-frame-color': getZoneFrameColor(displayGameState === 'account' ? null : roomZone)
-                } : {})
-            } as React.CSSProperties}
+            style={appContainerStyle}
             ref={containerRef}
             onDragOver={(e: React.DragEvent) => {
                 e.preventDefault();
@@ -454,7 +472,7 @@ const MudClient = () => {
 
                 <ErrorBoundary name="Main Content">
                     <UiProfiler id="Main content"><MainContentLayer
-                        handleMouseUp={() => { }}
+                        handleMouseUp={NOOP_MOUSE_UP}
                         handleLogPointerDown={handleLogPointerDown}
                         handleLogPointerUp={handleLogPointerUp}
                         handleSend={handleSendCallback}
@@ -500,7 +518,7 @@ const MudClient = () => {
                             setReturnToManager={setReturnToManager}
                             managerSelectedSet={ui.managerSelectedSet}
                             setManagerSelectedSet={setManagerSelectedSet}
-                            connect={() => telnet.connect()}
+                            connect={handleConnect}
                         /></UiProfiler>
                         <SwipeFeedbackOverlay />
                         <ObjectDragOverlay />

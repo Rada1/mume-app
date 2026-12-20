@@ -19,7 +19,7 @@ describe('resolveFastMapGroupMembers', () => {
       {},
       { '900': '30' },
     );
-    expect(result).toEqual([{ id: '7', name: 'Elrond', x: 4, y: -6, z: 2, color: 0xbbf7d0 }]);
+    expect(result).toEqual([{ id: '7', name: 'Elrond', x: 4, y: -6, z: 2, color: 0xbbf7d0, isAlly: true }]);
   });
 
   it('falls back to a live room resolved by its GMCP ID', () => {

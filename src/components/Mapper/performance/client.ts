@@ -6,7 +6,6 @@
 import type { AdaptedFastMap } from './mapAdapter';
 import type { FastMapFrame, FastMapSearchOverlay, FastMapWorkerEvent, MainToFastMapWorker } from './protocol';
 import type { FastMapGroupMember, FastMapTextLabel } from './model';
-import { UpdateCoalescer } from './updateCoalescer';
 
 export interface WorkerMapSupport {
   worker: boolean;
@@ -38,7 +37,8 @@ export class FastMapWorkerClient {
   private pendingDoorStates = new Uint32Array();
   private pendingExploration: { roomIds: string[]; revealAll: boolean } | null = null;
   private hasSentMap = false;
-  private readonly updates: UpdateCoalescer<FastMapFrame>;
+  private lastMembers: FastMapGroupMember[] = [];
+  private lastSize: { width: number; height: number; dpr: number } | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -55,7 +55,6 @@ export class FastMapWorkerClient {
       this.fail(event.message || 'Performance map worker failed.');
     };
     this.worker.onmessageerror = () => this.fail('Performance map worker sent an unreadable message.');
-    this.updates = new UpdateCoalescer(frame => this.post({ type: 'frame', frame }));
     const width = Math.max(1, canvas.width);
     const height = Math.max(1, canvas.height);
     const dpr = Math.max(1, canvas.width / Math.max(1, canvas.clientWidth));
@@ -83,6 +82,13 @@ export class FastMapWorkerClient {
   }
 
   setGroupMembers(members: FastMapGroupMember[]): void {
+    // Room revisions can resolve the same positions. Each worker message requests a draw.
+    if (members.length === this.lastMembers.length && members.every((member, index) => {
+      const old = this.lastMembers[index];
+      return member.id === old.id && member.name === old.name && member.color === old.color &&
+        member.isAlly === old.isAlly && member.x === old.x && member.y === old.y && member.z === old.z;
+    })) return;
+    this.lastMembers = members.map(member => ({ ...member }));
     this.post({ type: 'group-members', members });
   }
 
@@ -113,11 +119,15 @@ export class FastMapWorkerClient {
   }
 
   resize(width: number, height: number, dpr: number): void {
+    const old = this.lastSize;
+    if (old && old.width === width && old.height === height && old.dpr === dpr) return;
+    this.lastSize = { width, height, dpr };
     this.post({ type: 'resize', width, height, dpr });
   }
 
   update(frame: FastMapFrame): void {
-    this.updates.push(frame);
+    // FastMapCanvas already coalesces before reading geometry and building the frame.
+    this.post({ type: 'frame', frame });
   }
 
   setMetricsEnabled(enabled: boolean): void {
@@ -125,7 +135,6 @@ export class FastMapWorkerClient {
   }
 
   dispose(): void {
-    this.updates.dispose();
     this.worker.terminate();
   }
 

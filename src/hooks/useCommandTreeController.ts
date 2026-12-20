@@ -172,7 +172,8 @@ export const useCommandTreeController = (initialScope: UnifiedCommandActionScope
         else closePanel();
     };
     const openTraitSettings = () => {
-        ui.setSettingsTab('buttons');
+        ui.setSettingsTab('controls');
+        ui.setControlsSubTab('traits');
         ui.setIsSettingsOpen(true);
     };
     const closeTargetColumn = () => {

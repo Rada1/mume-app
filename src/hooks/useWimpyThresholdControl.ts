@@ -5,8 +5,9 @@
 
 // --- Logic Section ---
 import { useCallback, useEffect, useState } from 'react';
-import { useGame } from '../context/GameContext';
-import { useActiveVitals } from '../stores/useActiveGameState';
+import { useCommandDispatch } from '../context/GameContext';
+import { useActiveVital } from '../stores/useActiveGameState';
+import { useModeStore } from '../stores/useModeStore';
 import { getNextWimpyPreset } from '../components/HUD/thisIsYouHelpers';
 
 // --- Hook Section ---
@@ -15,25 +16,27 @@ export const useWimpyThresholdControl = (): {
     canChange: boolean;
     changeThreshold: () => void;
 } => {
-    const { executeCommand, triggerHaptic, isSpectateMode } = useGame();
-    const vitals = useActiveVitals();
-    const [displayValue, setDisplayValue] = useState<number | null>(vitals.wimpy ?? null);
+    const { executeCommand, triggerHaptic } = useCommandDispatch();
+    const isSpectateMode = useModeStore(state => state.isSpectating);
+    const wimpy = useActiveVital(state => state.wimpy ?? null);
+    const maxHp = useActiveVital(state => state.maxHp ?? 0);
+    const [displayValue, setDisplayValue] = useState<number | null>(wimpy);
 
     useEffect(() => {
-        setDisplayValue(vitals.wimpy ?? null);
-    }, [vitals.wimpy]);
+        setDisplayValue(wimpy);
+    }, [wimpy]);
 
-    const canChange = !isSpectateMode && (vitals.maxHp ?? 0) > 0;
+    const canChange = !isSpectateMode && maxHp > 0;
     const changeThreshold = useCallback(() => {
         if (!canChange) return;
-        const nextPreset = getNextWimpyPreset(displayValue ?? 0, vitals.maxHp ?? 0);
+        const nextPreset = getNextWimpyPreset(displayValue ?? 0, maxHp);
         if (!nextPreset) return;
         setDisplayValue(nextPreset.value);
         triggerHaptic(15);
         executeCommand(nextPreset.value === 0
             ? 'cha wimpy 0'
             : `change wimpy ${nextPreset.value}`);
-    }, [canChange, displayValue, executeCommand, triggerHaptic, vitals.maxHp]);
+    }, [canChange, displayValue, executeCommand, triggerHaptic, maxHp]);
 
     return { value: displayValue, canChange, changeThreshold };
 };

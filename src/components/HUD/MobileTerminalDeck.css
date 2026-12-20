@@ -786,6 +786,7 @@
 .mobile-terminal-suggestion.is-hold-slide-loot {
     touch-action: none;
 }
+.mobile-terminal-suggestion.is-hold-slide-food { touch-action: none; }
 
 .mobile-terminal-tile {
     position: relative;

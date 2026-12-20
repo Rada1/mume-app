@@ -7,7 +7,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Flag } from 'lucide-react';
-import { useGame, useLog, useUI, useVitals, useBaseGame } from '../../context/GameContext';
+import { useGame, useLogActions, useUI, useVitals, useBaseGame } from '../../context/GameContext';
 import { useMapper } from '../../context/useMapper';
 import { TokenRenderer } from '../Messages/TokenRenderer';
 import { isButtonValidForEntity } from '../../utils/actionUtils';
@@ -90,7 +90,7 @@ export const MapperRoomInfo: React.FC<MapperRoomInfoProps> = () => {
     const mapper = useMapper();
     const [isExpanded, setIsExpanded] = useState(false);
     const [isFlagsOpen, setIsFlagsOpen] = useState(false);
-    const log = useLog();
+    const log = useLogActions();
     const processMessageTokens = log?.processMessageTokens;
 
     // --- Logic Section: Tokenization & map lookups (hooks must run before any early return) ---

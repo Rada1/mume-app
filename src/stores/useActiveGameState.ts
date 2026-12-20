@@ -1,4 +1,5 @@
 import { useModeStore } from './useModeStore';
+import { useStore } from 'zustand';
 import { useVitalsStore, VitalsStore } from './useVitalsStore';
 import { useSpectateVitalsStore } from './spectate/useSpectateVitalsStore';
 import { useRoomStore, RoomStore } from './useRoomStore';
@@ -15,6 +16,17 @@ import { useReplayCombatStore } from './replay/useReplayCombatStore';
  * Switchboard hooks that automatically return the correct store slice 
  * (Player or Spectated Target) based on useModeStore.isSpectating.
  */
+
+// --- Narrow subscriptions for frequently rendered controls ---
+function activeVitalsStore(state: ReturnType<typeof useModeStore.getState>) {
+    if (state.mode === 'replay' || state.mode === 'scrubbing') return useReplayVitalsStore;
+    return state.isSpectating && state.activeView === 'target' ? useSpectateVitalsStore : useVitalsStore;
+}
+
+export function useActiveVital<T>(select: (state: VitalsStore) => T): T {
+    const store = useModeStore(activeVitalsStore);
+    return useStore(store, select);
+}
 
 /**
  * Returns the currently active Vitals store state.
@@ -38,10 +50,7 @@ export const useActiveVitals = (): VitalsStore => {
  * Returns the currently active Vitals state (imperative getter).
  */
 export const getActiveVitals = (): VitalsStore => {
-    const modeState = useModeStore.getState();
-    if (modeState.mode === 'replay' || modeState.mode === 'scrubbing') return useReplayVitalsStore.getState();
-    const isSpectating = modeState.isSpectating && modeState.activeView === 'target';
-    return (isSpectating ? useSpectateVitalsStore.getState() : useVitalsStore.getState());
+    return activeVitalsStore(useModeStore.getState()).getState();
 };
 
 /**

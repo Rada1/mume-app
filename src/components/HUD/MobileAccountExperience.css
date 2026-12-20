@@ -310,7 +310,7 @@
 }
 .mobile-account-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mobile-account-detail-heading strong { color: var(--account-gold-bright); font-size: 0.8rem; }
-.mobile-account-detail-heading button { min-height: 40px; padding: 4px 10px; border: 1px solid var(--account-border); background: transparent; color: var(--account-text); font: inherit; cursor: pointer; }
+.mobile-account-detail-heading button { min-height: 40px; padding: 4px 10px; border: 0; background: transparent; color: var(--account-text); font: inherit; cursor: pointer; }
 
 @media (min-width: 768px) {
     .mobile-account-header {

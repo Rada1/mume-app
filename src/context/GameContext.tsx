@@ -59,6 +59,51 @@ export const VitalsContext = createContext<VitalsContextType | undefined>(undefi
 export const LogContext = createContext<LogContextType | undefined>(undefined);
 export const UIContext = createContext<UIContextType | undefined>(undefined);
 
+export interface LogActionsValue {
+    addMessage: LogContextType['addMessage'];
+    processMessageHtml: LogContextType['processMessageHtml'];
+    processMessageTokens?: LogContextType['processMessageTokens'];
+    refreshLogHighlights: LogContextType['refreshLogHighlights'];
+    handleLogPointerDown: LogContextType['handleLogPointerDown'];
+    handleLogPointerUp: LogContextType['handleLogPointerUp'];
+}
+export const LogActionsContext = createContext<LogActionsValue | undefined>(undefined);
+export const useLogActions = (): LogActionsValue => {
+    const resolved = useContext(LogActionsContext) ?? React.use(LogContext);
+    if (!resolved) throw new Error('useLogActions must be used within a GameProvider');
+    return resolved;
+};
+
+export type HeldButtonValue = Pick<VitalsContextType, 'heldButton' | 'heldButtonRef' | 'setHeldButton'>;
+export const HeldButtonContext = createContext<HeldButtonValue | undefined>(undefined);
+export const useHeldButton = (): HeldButtonValue => {
+    const resolved = useContext(HeldButtonContext) ?? React.use(VitalsContext);
+    if (!resolved) throw new Error('useHeldButton must be used within a GameProvider');
+    return resolved;
+};
+
+export type GroupMembersValue = VitalsContextType['groupMembers'];
+export const GroupMembersContext = createContext<GroupMembersValue | undefined>(undefined);
+export const useGroupMembers = (): GroupMembersValue => {
+    const context = useContext(GroupMembersContext);
+    if (context !== undefined) return context;
+    const fallback = React.use(VitalsContext);
+    if (fallback) return fallback.groupMembers;
+    throw new Error('useGroupMembers must be used within a GameProvider');
+};
+
+export interface CommandDispatchValue {
+    executeCommand: GameContextType['executeCommand'];
+    triggerHaptic: GameContextType['triggerHaptic'];
+}
+export const CommandDispatchContext = createContext<CommandDispatchValue | undefined>(undefined);
+export const useCommandDispatch = (): CommandDispatchValue => {
+    // React.use allows the fallback subscription only when the narrow provider is absent.
+    const resolved = useContext(CommandDispatchContext) ?? React.use(GameContext);
+    if (!resolved) throw new Error('useCommandDispatch must be used within a GameProvider');
+    return resolved;
+};
+
 // Narrow render contexts keep visible log rows and tokens out of unrelated GameContext
 // updates. In particular, TokenRenderer is mounted many times across the virtual log.
 export type MessageLogShellValue = Pick<GameContextType,
@@ -958,6 +1003,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIsLibraryOpen: ui.setIsLibraryOpen,
         settingsTab: ui.settingsTab,
         setSettingsTab: ui.setSettingsTab,
+        controlsSubTab: ui.controlsSubTab,
+        setControlsSubTab: ui.setControlsSubTab,
         setIsMapExpanded: ui.setMapExpanded,
         setIsSetManagerOpen: (open: boolean) => ui.setUI({ setManagerOpen: open }),
         setManagerSelectedSet: ui.setManagerSelectedSet,
@@ -1082,36 +1129,98 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     useLoginWimpySetup(controller.executeCommand);
 
+    const tokenContextRef = useRef({
+        target: v.target,
+        roomChars: s.roomChars,
+        roomPlayers: s.roomPlayers,
+        roomNpcs: s.roomNpcs,
+        groupMembers: v.groupMembers,
+        roomItems: s.roomItems,
+        inventoryLines: s.inventoryLines,
+        eqLines: s.eqLines,
+        discoveredItems: s.discoveredItems,
+        inlineCategories: s.inlineCategories,
+        npcColor: settingsStore.npcColor,
+        playerColor: settingsStore.playerColor,
+        objectColor: settingsStore.objectColor,
+        roomColor: settingsStore.roomColor,
+        buttons: btn.buttons,
+        selectedObjectIds: s.selectedObjectIds,
+        whoList: s.userSession.game.whoList,
+    });
+    tokenContextRef.current = {
+        target: v.target,
+        roomChars: s.roomChars,
+        roomPlayers: s.roomPlayers,
+        roomNpcs: s.roomNpcs,
+        groupMembers: v.groupMembers,
+        roomItems: s.roomItems,
+        inventoryLines: s.inventoryLines,
+        eqLines: s.eqLines,
+        discoveredItems: s.discoveredItems,
+        inlineCategories: s.inlineCategories,
+        npcColor: settingsStore.npcColor,
+        playerColor: settingsStore.playerColor,
+        objectColor: settingsStore.objectColor,
+        roomColor: settingsStore.roomColor,
+        buttons: btn.buttons,
+        selectedObjectIds: s.selectedObjectIds,
+        whoList: s.userSession.game.whoList,
+    };
+
+    const processMessageTokens = useCallback((rawText: string, location?: string) => {
+        const latest = tokenContextRef.current;
+        const ctx = {
+            target: latest.target,
+            currentOccupants: Object.values(latest.roomChars || {}),
+            roomChars: latest.roomChars,
+            roomPlayers: latest.roomPlayers,
+            roomNpcs: latest.roomNpcs,
+            activeGroupMembers: latest.groupMembers,
+            roomItems: latest.roomItems,
+            inventoryItems: latest.inventoryLines,
+            equipmentItems: latest.eqLines,
+            discoveredItems: latest.discoveredItems,
+            inlineCategories: latest.inlineCategories,
+            npcColor: latest.npcColor,
+            playerColor: latest.playerColor,
+            objectColor: latest.objectColor,
+            roomColor: latest.roomColor,
+            buttons: latest.buttons,
+            selectedObjectIds: latest.selectedObjectIds,
+            onlinePlayers: latest.whoList.map(w => w.name)
+        };
+        return Tokenizer.getInstance().tokenize(rawText, ctx as any, location);
+    }, []);
+
+    const logActionsValue = useMemo<LogActionsValue>(() => ({
+        addMessage: activeLog.addMessage,
+        processMessageHtml: activeLog.processMessageHtml,
+        processMessageTokens,
+        refreshLogHighlights,
+        handleLogPointerDown: controller.handleLogPointerDown,
+        handleLogPointerUp: controller.handleLogPointerUp,
+    }), [activeLog.addMessage, activeLog.processMessageHtml, processMessageTokens, refreshLogHighlights, controller.handleLogPointerDown, controller.handleLogPointerUp]);
+
+    const heldButtonValue = useMemo<HeldButtonValue>(() => ({
+        heldButton: v.heldButton,
+        heldButtonRef: v.heldButtonRef,
+        setHeldButton: v.setHeldButton,
+    }), [v.heldButton, v.heldButtonRef, v.setHeldButton]);
+
+    const commandDispatchValue = useMemo<CommandDispatchValue>(() => ({
+        executeCommand: controller.executeCommand,
+        triggerHaptic,
+    }), [controller.executeCommand, triggerHaptic]);
+
     const logValue: LogContextType = useMemo(() => ({
         ...activeLog,
         replayMessages: replayMsg.messages,
         refreshLogHighlights,
         handleLogPointerDown: controller.handleLogPointerDown,
         handleLogPointerUp: controller.handleLogPointerUp,
-        processMessageTokens: (rawText: string, location?: string) => {
-            const ctx = {
-                target: v.target,
-                currentOccupants: Object.values(s.roomChars || {}),
-                roomChars: s.roomChars,
-                roomPlayers: s.roomPlayers,
-                roomNpcs: s.roomNpcs,
-                activeGroupMembers: v.groupMembers,
-                roomItems: s.roomItems,
-                inventoryItems: s.inventoryLines,
-                equipmentItems: s.eqLines,
-                discoveredItems: s.discoveredItems,
-                inlineCategories: s.inlineCategories,
-                npcColor: settingsStore.npcColor,
-                playerColor: settingsStore.playerColor,
-                objectColor: settingsStore.objectColor,
-                roomColor: settingsStore.roomColor,
-                buttons: btn.buttons,
-                selectedObjectIds: s.selectedObjectIds,
-                onlinePlayers: s.userSession.game.whoList.map(w => w.name)
-            };
-            return Tokenizer.getInstance().tokenize(rawText, ctx as any, location);
-        }
-    }), [activeLog, replayMsg.messages, refreshLogHighlights, controller.handleLogPointerDown, controller.handleLogPointerUp, v.target, s.roomPlayers, s.roomNpcs, v.groupMembers, s.roomItems, s.inventoryLines, s.eqLines, s.discoveredItems, s.inlineCategories, settingsStore.npcColor, settingsStore.playerColor, settingsStore.objectColor, settingsStore.roomColor, btn.buttons, s.selectedObjectIds, s.userSession.game.whoList]);
+        processMessageTokens,
+    }), [activeLog, replayMsg.messages, refreshLogHighlights, controller.handleLogPointerDown, controller.handleLogPointerUp, processMessageTokens]);
 
     // Stable vitals snapshot — excludes hot-path fields so combat HP/prompt updates
     // don't rebuild the GameContext value and re-render all 50 consumers.
@@ -1258,21 +1367,29 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     return (
         <GameContext.Provider value={value}>
-            <MessageLogShellContext.Provider value={messageLogShellValue}>
+            <CommandDispatchContext.Provider value={commandDispatchValue}>
+                <MessageLogShellContext.Provider value={messageLogShellValue}>
                 <MessageLogRenderContext.Provider value={messageLogRenderValue}>
                     <MessageLogPlaybackContext.Provider value={messageLogPlaybackValue}>
                         <VitalsContext.Provider value={v as any}>
-                            <TokenHighlightContext.Provider value={tokenHighlightValue}>
-                                <UIContext.Provider value={uiValue}>
-                                    <LogContext.Provider value={logValue}>
-                                        {children}
-                                    </LogContext.Provider>
-                                </UIContext.Provider>
-                            </TokenHighlightContext.Provider>
+                            <GroupMembersContext.Provider value={v.groupMembers}>
+                                <HeldButtonContext.Provider value={heldButtonValue}>
+                                    <TokenHighlightContext.Provider value={tokenHighlightValue}>
+                                        <UIContext.Provider value={uiValue}>
+                                            <LogContext.Provider value={logValue}>
+                                                <LogActionsContext.Provider value={logActionsValue}>
+                                                    {children}
+                                                </LogActionsContext.Provider>
+                                            </LogContext.Provider>
+                                        </UIContext.Provider>
+                                    </TokenHighlightContext.Provider>
+                                </HeldButtonContext.Provider>
+                            </GroupMembersContext.Provider>
                         </VitalsContext.Provider>
                     </MessageLogPlaybackContext.Provider>
                 </MessageLogRenderContext.Provider>
             </MessageLogShellContext.Provider>
+            </CommandDispatchContext.Provider>
         </GameContext.Provider>
     );
 };

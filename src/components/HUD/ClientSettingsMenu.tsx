@@ -1,5 +1,5 @@
 /** @file ClientSettingsMenu.tsx — Settings, replay and session actions in the compact menu. */
-import { Activity, Cog, DraftingCompass, Film, HelpCircle, Layers, LogOut, Map, Music, Palette, Settings } from 'lucide-react';
+import { Cog, DraftingCompass, Film, HelpCircle, Layers, LogOut, Map, Music, Palette, ScrollText, SlidersHorizontal } from 'lucide-react';
 import { useGame, useUI } from '../../context/GameContext';
 import { useModeStore } from '../../stores/useModeStore';
 import { useClientSessionMenu } from '../../hooks/useClientSessionMenu';
@@ -13,12 +13,12 @@ export const ClientSettingsMenu = ({ close }: { close: () => void }) => {
     const settings = [
         { tab: 'general', label: 'General', icon: Cog },
         { tab: 'appearance', label: 'Appearance', icon: Palette },
+        { tab: 'log', label: 'Game Log & Colors', icon: ScrollText },
         { tab: 'sound', label: 'Sound', icon: Music },
-        { tab: 'actions', label: 'Actions / macros', icon: Activity },
-        { tab: 'buttons', label: 'Buttons', icon: Settings },
+        { tab: 'controls', label: 'Controls', icon: SlidersHorizontal },
         { tab: 'map', label: 'Map', icon: Map },
         { tab: 'replays', label: 'Replays', icon: Film },
-        { tab: 'help', label: 'Client help', icon: HelpCircle }
+        { tab: 'help', label: 'Client help', icon: HelpCircle },
     ] as const;
     return <>
         {mode.isSpectating && <section className="client-menu-section" aria-label="Spectating">

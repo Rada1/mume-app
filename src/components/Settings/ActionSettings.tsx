@@ -14,7 +14,7 @@ const ActionSettings: React.FC<ActionSettingsProps> = ({
     return (
         <>
             <div className="setting-group">
-                <label className="setting-label">Add New Pattern Action</label>
+                <label className="setting-label">Add New Text Trigger</label>
                 <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
                     <input
                         id="new-action-pattern"
@@ -57,14 +57,14 @@ const ActionSettings: React.FC<ActionSettingsProps> = ({
                             }
                         }}
                     >
-                        Add Action
+                        Add Trigger
                     </button>
                 </div>
             </div>
 
             <div style={{ marginTop: '20px' }}>
-                <label className="setting-label">Active Actions</label>
-                {!actions?.length && <div style={{ color: 'var(--text-dim, #64748b)', fontStyle: 'italic', padding: '10px' }}>No actions defined yet.</div>}
+                <label className="setting-label">Active Text Triggers</label>
+                {!actions?.length && <div style={{ color: 'var(--text-dim, #64748b)', fontStyle: 'italic', padding: '10px' }}>No text triggers defined yet.</div>}
                 {actions?.map(a => (
                     <div key={a.id} className="sound-item" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <input

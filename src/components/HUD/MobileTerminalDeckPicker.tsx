@@ -354,7 +354,8 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     const renderCommandRow = (cmd: CustomButton) => {
         const isSelected = selectedCommand?.command === cmd.command;
         const isFired = firedCommand === cmd.command;
-        const isDisabled = !commandFirst && validCommandsForTarget !== null && !validCommandsForTarget.has(cmd.command);
+        const isDisabled = !(tile.id === 'food' && tile.pickerFromPrediction)
+            && !commandFirst && validCommandsForTarget !== null && !validCommandsForTarget.has(cmd.command);
         const classTag = (tile.id === 'skills' || tile.id === 'spells') ? getTerminalCommandClassTag(cmd) : null;
         return (
             <button

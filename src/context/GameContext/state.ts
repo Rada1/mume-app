@@ -143,15 +143,32 @@ export const useGameProviderState = (audioTriggers?: {
         }
     } as any;
 
-    const game = {
+    const latestStatsRef = useRef(vitals.stats);
+    latestStatsRef.current = vitals.stats;
+
+    const uiMemo = useMemo(() => ui, [
+        uiStore,
+        active.game.statsLines.length,
+        active.game.scoreLines.length,
+        active.game.infoLines.length,
+        active.game.practiceLines.length,
+        active.game.questLines.length,
+        active.game.achievementLines.length,
+        active.game.inventoryLines.length,
+        active.game.eqLines.length,
+        active.game.whoLines.length,
+        active.game.whereLines.length
+    ]);
+
+    const game = useMemo(() => ({
         ...active.game,
         gameTime: sharedGameTime,
         setGameTime: setSharedGameTime,
         ...settings,
         ...active.game.registry,
-        ...ui,
-        ui, // Keep nested ui for compatibility
-        stats: (vitals as any).stats, // Keep stats in game object too
+        ...uiMemo,
+        ui: uiMemo, // Keep nested ui for compatibility
+        get stats() { return latestStatsRef.current; }, // Read live stats without rebuilding GameContext on every vitals tick
         status, setStatus,
         gameState, setGameState,
         activeSession, setActiveSession,
@@ -218,7 +235,19 @@ export const useGameProviderState = (audioTriggers?: {
         setLastSnoopStartTime: mode.setLastSnoopStartTime,
         messageActivity: 0,
         bumpActivity
-    } as any;
+    } as any), [
+        active.game, active.log, active.vitals.setStats,
+        sharedGameTime, setSharedGameTime, settings, uiMemo,
+        status, gameState, activeSession, userSession, spectateSession,
+        spectateSession.vitals.groupMembers,
+        spectateLiveVitals, spectateLiveRoom, spectateLiveCombat,
+        mode.isSpectating, mode.spectateQueue, mode.setSpectateQueue,
+        mode.lastSnoopStartTime, mode.setLastSnoopStartTime,
+        isPasswordMode, popoverState, setPopoverState, parley,
+        mumeEditState, setMumeEditState, setInput, commandPreview,
+        uiStore.diagnosticLogs, uiStore.addDiagnosticLog,
+        accountState, bumpActivity
+    ]);
 
     return { vitals, game };
 };

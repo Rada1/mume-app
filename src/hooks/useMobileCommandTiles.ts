@@ -21,6 +21,8 @@ import { useTacticalCommandPrefixStore } from '../stores/useTacticalCommandPrefi
 import { isCommandTreeSocial, MOBILE_SOCIAL_SHORTCUTS } from '../utils/commandTreeSocial';
 import { useUIStore } from '../stores/useUIStore';
 
+const MOBILE_COMMAND_TILE_BY_ID = new Map(MOBILE_COMMAND_TILES.map(tile => [tile.id, tile]));
+
 // --- Catalog and character bindings ---
 export const useMobileCommandTiles = (controller: ReturnType<typeof useCommandTreeController>, tree: ReturnType<typeof useCommandTree>) => {
  useEffect(() => () => controller.game.setCommandPreview?.(null), [controller.game.setCommandPreview]);
@@ -56,7 +58,7 @@ export const useMobileCommandTiles = (controller: ReturnType<typeof useCommandTr
       membership.current.set(button,ids);
      }
      for (const id of ids) {
-      const tile = MOBILE_COMMAND_TILES.find(entry => entry.id === id)!;
+      const tile = MOBILE_COMMAND_TILE_BY_ID.get(id)!;
       if (!tile.groups.includes(index)) continue;
       const seen = seenByTile.get(id)!;
       if (seen.has(button.command)) continue;

@@ -61,7 +61,7 @@ function getNumberedMessage(message: Message, updates: Array<{ tokenIndex: numbe
 }
 
 // --- Listing projection ---
-export function numberLogObjects(messages: Message[]): Message[] {
+function numberListing(messages: Message[]): Message[] {
     const result = messages.slice();
     const updatesByMessage = new Map<number, Array<{ tokenIndex: number; token: EntityToken; keyword: string; ordinal: number }>>();
     let groups = new Map<string, Occurrence[]>();
@@ -82,11 +82,7 @@ export function numberLogObjects(messages: Message[]): Message[] {
     let currentScope = '';
     for (let messageIndex = 0; messageIndex < messages.length; messageIndex++) {
         const message = messages[messageIndex];
-        if (message.isRoomName || message.type === 'user' || message.type === 'prompt' || message.isComm || message.isCombat) {
-            flush(); currentScope = ''; continue;
-        }
         const objects = getMessageObjects(message);
-        if (!objects.length) { flush(); currentScope = ''; continue; }
         const scope = objects[0].scope;
         if (currentScope && currentScope !== scope) flush();
         currentScope = scope;
@@ -106,4 +102,34 @@ export function numberLogObjects(messages: Message[]): Message[] {
         result[messageIndex] = getNumberedMessage(messages[messageIndex], updates);
     }
     return result;
+}
+
+// --- Reuse complete listings across appends and mobile history rollover ---
+const listings = new WeakMap<Message, { rows: Message[]; numbered: Message[] }>();
+
+function isListingRow(message: Message) {
+    return !message.isRoomName && message.type !== 'user' && message.type !== 'prompt'
+        && !message.isComm && !message.isCombat && getMessageObjects(message).length > 0;
+}
+
+export function numberLogObjects(messages: Message[]): Message[] {
+    let result: Message[] | undefined;
+    for (let i = 0; i < messages.length; i++) {
+        const first = messages[i];
+        if (!isListingRow(first)) continue;
+        const start = i;
+        while (i + 1 < messages.length && isListingRow(messages[i + 1])) i++;
+        // Even a single row can contain several copies of the same object.
+        if (start === i && getMessageObjects(first).length === 1) continue;
+        let listing = listings.get(first);
+        if (!listing || listing.rows.length !== i - start + 1 ||
+            !listing.rows.every((row, offset) => messages[start + offset] === row)) {
+            const rows = messages.slice(start, i + 1);
+            listing = { rows, numbered: numberListing(rows) };
+            listings.set(first, listing);
+        }
+        result ??= messages.slice();
+        for (let j = start; j <= i; j++) result[j] = listing.numbered[j - start];
+    }
+    return result ?? messages;
 }

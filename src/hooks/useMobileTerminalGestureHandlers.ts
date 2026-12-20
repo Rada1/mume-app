@@ -80,6 +80,10 @@ export function useMobileTerminalGestureHandlers(options: MobileTerminalGestureH
             const touchPress = event.pointerType === 'touch' && !handlerOptions?.scrollable;
             if (touchPress) haptic(14);
             const pickerFromPrediction = event.currentTarget.classList.contains('mobile-terminal-suggestion');
+            const foodScroll = 'suggestedKey' in tile && tile.suggestedKey === 'sug-food'
+                ? event.currentTarget.closest<HTMLElement>('.mobile-terminal-prediction-scroll') : null;
+            const foodScrollStart = foodScroll?.scrollLeft || 0;
+            let manuallyScrollingFood = false;
             clearTimers();
             detachWindowListeners();
             const defaultCmd = ('suggestedCommand' in tile && tile.suggestedCommand)
@@ -189,6 +193,11 @@ export function useMobileTerminalGestureHandlers(options: MobileTerminalGestureH
                 if (!current || current.pointerId !== moveEvent.pointerId) return;
                 if (current.hoveredClose) return;
 
+                if (manuallyScrollingFood && foodScroll) {
+                    foodScroll.scrollLeft = foodScrollStart - (moveEvent.clientX - current.startX);
+                    return;
+                }
+
                 if (current.inPicker) {
                     if (current.tile.id === 'take') return;
                     const movedFromPicker = Math.hypot(moveEvent.clientX - current.pickerStartX, moveEvent.clientY - current.pickerStartY);
@@ -211,6 +220,13 @@ export function useMobileTerminalGestureHandlers(options: MobileTerminalGestureH
                 const dist = Math.hypot(dx, dy);
                 current.lastX = moveEvent.clientX; current.lastY = moveEvent.clientY;
                 if (handlerOptions?.scrollable && dist >= DRAG_THRESHOLD_PX) {
+                    if (foodScroll) {
+                        clearTimers(); edgeScroll.stop();
+                        setPressingTileId(null); setActiveSwipe(null);
+                        manuallyScrollingFood = true;
+                        foodScroll.scrollLeft = foodScrollStart - dx;
+                        return;
+                    }
                     clearTimers(); detachWindowListeners(); edgeScroll.stop(); sessionRef.current = null;
                     setPressingTileId(null); setActiveSwipe(null);
                     return;
@@ -239,6 +255,10 @@ export function useMobileTerminalGestureHandlers(options: MobileTerminalGestureH
             const onWindowEnd = (endEvent: PointerEvent) => {
                 const current = sessionRef.current;
                 if (!current) return;
+                if (manuallyScrollingFood) {
+                    clearTimers(); detachWindowListeners(); edgeScroll.stop(); sessionRef.current = null;
+                    return;
+                }
                 const showSwipeFeedback = endEvent.type === 'pointerup' && !current.inPicker && !current.firedByRightHand;
                 finishMobileTerminalGesture({
                     event: endEvent, current, deckGrid, scrollable: handlerOptions?.scrollable,

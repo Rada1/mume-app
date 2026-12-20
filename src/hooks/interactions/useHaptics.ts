@@ -3,11 +3,12 @@ import { useLayoutEffect, useRef } from 'react';
 import type { MouseEvent, RefObject } from 'react';
 
 // --- Browser feedback ---
+const MOVEMENT_TICK_MS = 9;
+const MIN_PULSE_INTERVAL_MS = 30;
+let pendingTick: ReturnType<typeof setTimeout> | undefined;
 let lastInput = -Infinity;
 let lastCombat = -Infinity;
-const triggerHaptic = (ms: number) => {
-    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
-    const duration = ms <= 15 ? 12 : ms <= 25 ? ms : Math.min(70, Math.max(35, ms));
+const playTick = (duration: number) => {
     try {
         const accepted = navigator.vibrate(duration);
         if (accepted) lastInput = performance.now();
@@ -17,15 +18,31 @@ const triggerHaptic = (ms: number) => {
     }
 };
 
+// Leave a short quiet gap between pulses. Keep only the newest pending tap.
+const triggerHaptic = (ms: number) => {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
+    const duration = ms <= 25 ? MOVEMENT_TICK_MS : 12;
+    const now = performance.now();
+    const wait = MIN_PULSE_INTERVAL_MS - (now - Math.max(lastInput, lastCombat));
+    clearTimeout(pendingTick);
+    pendingTick = undefined;
+    if (wait <= 0) return playTick(duration);
+    pendingTick = setTimeout(() => {
+        pendingTick = undefined;
+        if (performance.now() - now <= 50) playTick(duration);
+    }, wait);
+    return true;
+};
+
 const feedback = { triggerHaptic };
 export const useHaptics = () => feedback;
 
 // --- Keep incoming combat messages from interrupting rapid presses ---
 export function pulseCombat() {
     const now = performance.now();
-    if (now - lastInput < 100 || now - lastCombat < 150) return;
+    if (pendingTick !== undefined || now - lastInput < 250 || now - lastCombat < 150) return;
     try {
-        if (navigator.vibrate?.(15)) lastCombat = now;
+        if (navigator.vibrate?.(MOVEMENT_TICK_MS)) lastCombat = now;
     } catch {
         // Vibration may be blocked by browser policy.
     }
@@ -47,7 +64,7 @@ export function useMovementFeedback(padRef: RefObject<HTMLDivElement | null>, pu
             if (!button || button.disabled || button.dataset.mapGesture === 'true') return;
             released.current.delete(button);
             // A rejected vibration (e.g. before first activation) can retry at click.
-            if (pulse(15) !== false) touches.set(event.pointerId, button);
+            if (pulse(MOVEMENT_TICK_MS) !== false) touches.set(event.pointerId, button);
         };
         const end = (event: PointerEvent) => {
             const button = touches.get(event.pointerId);
@@ -66,13 +83,13 @@ export function useMovementFeedback(padRef: RefObject<HTMLDivElement | null>, pu
     }, [padRef, pulse]);
 
     const onActivate = (event?: MouseEvent<HTMLButtonElement>) => {
-        if (!event) { pulse?.(15); return; }
+        if (!event) { pulse?.(MOVEMENT_TICK_MS); return; }
         const id = released.current.get(event.currentTarget);
         released.current.delete(event.currentTarget);
         const native = event.nativeEvent;
         const matched = id !== undefined && event.detail > 0 &&
             (!('pointerId' in native) || native.pointerId === id);
-        if (!matched) pulse?.(15);
+        if (!matched) pulse?.(MOVEMENT_TICK_MS);
         acknowledgedClicks.add(native);
     };
     return { onActivate };

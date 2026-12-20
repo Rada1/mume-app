@@ -25,6 +25,11 @@
         box-sizing: border-box;
     }
 
+    .app-container:not(.is-mobile) .mobile-account-command-bar {
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--account-border);
+    }
+
     .app-container:not(.is-mobile) .mobile-account-header {
         padding-right: 48px !important;
     }

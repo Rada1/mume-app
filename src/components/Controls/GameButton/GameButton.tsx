@@ -4,7 +4,7 @@ import React, { useRef, useEffect, useMemo, useCallback, useState, useId } from 
 import { CustomButton, DrawerLine, PopoverState, ExecuteCommand, SwipeDirection, TacticalArgumentChip } from '../../../types';
 
 import { getButtonCommand } from '../../../utils/buttonUtils';
-import { useGame, useVitals } from '../../../context/GameContext';
+import { useGame, useGroupMembers } from '../../../context/GameContext';
 import { useInputStore } from '../../../stores/useInputStore';
 import { useButtonGestures } from './useButtonGestures';
 import { ButtonLabel } from './ButtonLabel';
@@ -169,7 +169,7 @@ export interface GameButtonProps {
     requestContainerContents?: (source: CommandTargetSuggestion) => void;
 }
 
-export const GameButton: React.FC<GameButtonProps> = ({
+export const GameButton: React.FC<GameButtonProps> = React.memo(({
     button,
     isEditMode,
     isGridEnabled,
@@ -242,7 +242,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
     const [rayParams, setRayParams] = React.useState<{ angle: number, length: number, opacity: number, color?: string }>({ angle: 0, length: 0, opacity: 0, color: 'var(--accent)' });
     const buttonRef = useRef<HTMLDivElement>(null);
     const { playClickSound, isSoundEnabled, initAudio, characterName, btn, practice, abilities = {}, setTarget, setParley } = useGame();
-    const { groupMembers } = useVitals();
+    const groupMembers = useGroupMembers();
     const hasRoomDoor = useCurrentRoomHasDoor();
     const tacticalArgumentOwnerId = useId();
     const setTacticalArguments = useTacticalArgumentChipStore(state => state.setArguments);
@@ -1472,4 +1472,5 @@ export const GameButton: React.FC<GameButtonProps> = ({
             )}
         </div>
     );
-};
+});
+GameButton.displayName = 'GameButton';

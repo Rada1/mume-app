@@ -365,9 +365,8 @@ export const useSessionState = (
         xpHistory, xpEvent, tpHistory, tpEvent, gameTime, roomName, currentName, vStore.characterInfo, setCharacterInfo
     ]);
 
-    return useMemo(() => ({
-        vitals,
-        game: {
+    const sessionGame = useMemo(() => ({
+
             roomName, setRoomName,
             roomDesc, setRoomDesc,
             roomExits, setRoomExits,
@@ -422,8 +421,23 @@ export const useSessionState = (
             setExpandedContainers,
             containerContents,
             setContainerContents
-        },
-        log: {
+
+    }), [
+        roomName, setRoomName, roomDesc, setRoomDesc, roomExits, setRoomExits,
+        roomZone, setRoomZone, currentTerrain, setCurrentTerrain, lighting, setLighting,
+        weather, setWeather, isFoggy, setIsFoggy, inCombat, setInCombat,
+        playerPosition, setPlayerPosition, playerPositionRef, isRiding, setIsRiding, isRidingRef, roomPlayers,
+        roomNpcs, roomItems, setRoomItems, inventoryLines, statsLines,
+        infoLines, scoreLines, questLines, achievementLines, practiceLines, whoLines, whereLines,
+        eqLines, abilities, characterClass, actions, mood, spellSpeed, alertness,
+        level, currentName, setCurrentName, registry, quests,
+        lightningEnabled, rStore.whoList, setWhoList, whereList, setWhereList, discoveredItems,
+        gameTime, setGameTime, rStore.roomNum, roomChars, captureSession,
+        expandedContainers, containerContents
+    ]);
+
+    const sessionLog = useMemo(() => ({
+
             addMessage: log.addMessage,
             addSystemMessage: log.addSystemMessage,
             flushMessages: log.flushMessages,
@@ -437,20 +451,16 @@ export const useSessionState = (
             lastCommIdBySenderRef,
             messageActivity: 0,
             bumpActivity: () => {}
-        },
-        recorder
+
     }), [
-        vitals, roomName, setRoomName, roomDesc, setRoomDesc, roomExits, setRoomExits,
-        roomZone, setRoomZone, currentTerrain, setCurrentTerrain, lighting, setLighting,
-        isFoggy, setIsFoggy, inCombat, setInCombat,
-        playerPosition, setPlayerPosition, playerPositionRef, isRiding, setIsRiding, isRidingRef, roomPlayers,
-        roomNpcs, roomItems, setRoomItems, inventoryLines, statsLines,
-        infoLines, scoreLines, questLines, achievementLines, practiceLines, whoLines, whereLines,
-        eqLines, abilities, characterClass, actions, mood, spellSpeed, alertness,
-        level, currentName, setCurrentName, registry, quests,
-        lightningEnabled, rStore.whoList, setWhoList, whereList, setWhereList, ui.selectedObjectIds,
-        ui.toggleObjectSelection, ui.clearObjectSelection, recorder, discoveredItems,
-        gameTime, setGameTime, rStore.roomNum, roomChars, captureSession,
-        expandedContainers, containerContents
+        log.addMessage, log.addSystemMessage, log.flushMessages, log.isCombatLine, log.clearLog,
+        ui.selectedObjectIds, ui.toggleObjectSelection, ui.clearObjectSelection
     ]);
+
+    return useMemo(() => ({
+        vitals,
+        game: sessionGame,
+        log: sessionLog,
+        recorder
+    }), [vitals, sessionGame, sessionLog, recorder]);
 };

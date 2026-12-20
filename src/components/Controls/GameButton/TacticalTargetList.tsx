@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { CommandTargetSuggestion } from '../../../utils/commandSuggestionUtils';
-import { useGame } from '../../../context/GameContext';
+import { useHaptics } from '../../../hooks/interactions/useHaptics';
 import type { EntityColorMap } from '../../../utils/inlineActionModel';
 import { getTargetClassificationColor } from '../../../utils/targetClassificationColor';
 import { getTargetItemTierClassName } from '../../../utils/itemTier';
@@ -56,7 +56,7 @@ export const TacticalTargetList: React.FC<Props> = ({
     showWornLocation = false, isSwipeTargeting, keepOpenAfterFire, showSendIndicator = false, touchesRef, lastPointerUpSelectionRef,
     onSelectTarget, onSelectColumnTarget, onHoverTarget, onToggleTargetLock
 }) => {
-    const { triggerHaptic } = useGame();
+    const { triggerHaptic } = useHaptics();
     const [now, setNow] = React.useState(Date.now());
     const hasExpiringTargets = items.some(item => item.expiresAt !== undefined);
     const visibleItems = items.filter(item => item.expiresAt === undefined || item.expiresAt > now);

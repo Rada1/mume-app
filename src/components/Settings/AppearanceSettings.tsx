@@ -1,16 +1,18 @@
 /**
  * @file AppearanceSettings.tsx
- * @description Component managing MUD visual appearance settings (Theme, Fonts, Immersion, Performance).
+ * @description Visual style, theme/palette, typography, layout, effects, and collapsible fine-tuning sections.
  */
 
 import React from 'react';
 import FontSizeSetting from './FontSizeSetting';
-import { SettingSlider, ToggleRow } from './SettingHelpers';
-import { useSettingsStore } from '../../stores/useSettingsStore';
-import { AliasSyncControl } from '../Controls/AliasSyncControl';
-import { FullscreenSetting } from './FullscreenSetting';
-import ImmersionBackgroundSettings from './ImmersionBackgroundSettings';
-import { MessageColorSettings } from './MessageColorSettings';
+import { SegmentedControl, SettingsAccordion, SettingsCard, ToggleRow } from './SettingHelpers';
+import { ImmersionFineTuning } from './ImmersionFineTuning';
+import { useSettingsStore, type RetroColorPalette } from '../../stores/useSettingsStore';
+import type { UiMode } from '../../types';
+
+// --- Types ---
+
+type ClientStyle = 'regular' | 'obsidian' | 'retro';
 
 interface AppearanceSettingsProps {
     fontFamily: string;
@@ -22,7 +24,10 @@ interface AppearanceSettingsProps {
     setIsImmersionMode: (val: boolean) => void;
     isPerformanceMode: boolean;
     setIsPerformanceMode: (val: boolean) => void;
+    expandedSection?: string | null;
 }
+
+// --- Component ---
 
 export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     fontFamily,
@@ -34,244 +39,102 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     setIsImmersionMode,
     isPerformanceMode,
     setIsPerformanceMode,
+    expandedSection,
 }) => {
-    const uiMode = useSettingsStore(s => s.uiMode);
-    const setUiMode = useSettingsStore(s => s.setUiMode);
-    const showCharacterStatus = useSettingsStore(state => state.retroShowCharacterStatus);
-    const setShowCharacterStatus = useSettingsStore(state => state.setRetroShowCharacterStatus);
-    const mobileDeck = useSettingsStore(s => s.retroMobileTerminalDeck);
-    const setMobileDeck = useSettingsStore(s => s.setRetroMobileTerminalDeck);
+    const theme = useSettingsStore(s => s.theme);
+    const setTheme = useSettingsStore(s => s.setTheme);
     const isObsidianMode = useSettingsStore(s => s.isObsidianMode);
     const setIsObsidianMode = useSettingsStore(s => s.setIsObsidianMode);
-    const keepScreenAwake = useSettingsStore(s => s.keepScreenAwake);
-    const setKeepScreenAwake = useSettingsStore(s => s.setKeepScreenAwake);
-    const isEdgeLightingEnabled = useSettingsStore(s => s.isEdgeLightingEnabled);
-    const setIsEdgeLightingEnabled = useSettingsStore(s => s.setIsEdgeLightingEnabled);
-    const screenWakeLockStatus = useSettingsStore(s => s.screenWakeLockStatus);
-    const isImmersionTextAnimationsEnabled = useSettingsStore(s => s.isImmersionTextAnimationsEnabled);
-    const setIsImmersionTextAnimationsEnabled = useSettingsStore(s => s.setIsImmersionTextAnimationsEnabled);
-    const isImmersionWeatherEffectsEnabled = useSettingsStore(s => s.isImmersionWeatherEffectsEnabled);
-    const setIsImmersionWeatherEffectsEnabled = useSettingsStore(s => s.setIsImmersionWeatherEffectsEnabled);
-    const isTerrainGlowEnabled = useSettingsStore(s => s.isImmersionTerrainGlowEnabled);
-    const setIsTerrainGlowEnabled = useSettingsStore(s => s.setIsImmersionTerrainGlowEnabled);
-    const isZoneAuraEnabled = useSettingsStore(s => s.isImmersionZoneAuraEnabled);
-    const setIsZoneAuraEnabled = useSettingsStore(s => s.setIsImmersionZoneAuraEnabled);
-    const isEmbersEnabled = useSettingsStore(s => s.isImmersionEmbersEnabled);
-    const setIsEmbersEnabled = useSettingsStore(s => s.setIsImmersionEmbersEnabled);
-    const immersionEmberCount = useSettingsStore(s => s.immersionEmberCount);
-    const setImmersionEmberCount = useSettingsStore(s => s.setImmersionEmberCount);
-    const zoneAuraColorStrength = useSettingsStore(s => s.immersionZoneAuraColorStrength);
-    const setZoneAuraColorStrength = useSettingsStore(s => s.setImmersionZoneAuraColorStrength);
-    const zoneAuraDarkness = useSettingsStore(s => s.immersionZoneAuraDarkness);
-    const setZoneAuraDarkness = useSettingsStore(s => s.setImmersionZoneAuraDarkness);
-    const showCommandSuggestions = useSettingsStore(s => s.showCommandSuggestions);
-    const setShowCommandSuggestions = useSettingsStore(s => s.setShowCommandSuggestions);
-    const isTimestampEnabled = useSettingsStore(s => s.isTimestampEnabled);
-    const setIsTimestampEnabled = useSettingsStore(s => s.setIsTimestampEnabled);
-    const keepOnlyLatestPrompt = useSettingsStore(s => s.keepOnlyLatestPrompt);
-    const setKeepOnlyLatestPrompt = useSettingsStore(s => s.setKeepOnlyLatestPrompt);
-    const useEnhancedPrompt = useSettingsStore(s => s.useEnhancedPrompt);
-    const setUseEnhancedPrompt = useSettingsStore(s => s.setUseEnhancedPrompt);
-    const collapseRoomDescriptions = useSettingsStore(s => s.collapseRoomDescriptions);
-    const setCollapseRoomDescriptions = useSettingsStore(s => s.setCollapseRoomDescriptions);
-    const exitsBeforeRoomContents = useSettingsStore(s => s.exitsBeforeRoomContents);
-    const setExitsBeforeRoomContents = useSettingsStore(s => s.setExitsBeforeRoomContents);
-    const collapseCombatDetails = useSettingsStore(s => s.collapseCombatDetails);
-    const setCollapseCombatDetails = useSettingsStore(s => s.setCollapseCombatDetails);
     const isRetroMode = useSettingsStore(s => s.isRetroMode);
+    const setIsRetroMode = useSettingsStore(s => s.setIsRetroMode);
+    const retroColorPalette = useSettingsStore(s => s.retroColorPalette);
+    const setRetroColorPalette = useSettingsStore(s => s.setRetroColorPalette);
+    const uiMode = useSettingsStore(s => s.uiMode);
+    const setUiMode = useSettingsStore(s => s.setUiMode);
+    const showCharacterStatus = useSettingsStore(s => s.retroShowCharacterStatus);
+    const setShowCharacterStatus = useSettingsStore(s => s.setRetroShowCharacterStatus);
+    const mobileDeck = useSettingsStore(s => s.retroMobileTerminalDeck);
+    const setMobileDeck = useSettingsStore(s => s.setRetroMobileTerminalDeck);
+    const isReadabilityMode = useSettingsStore(s => s.isReadabilityMode);
+    const setIsReadabilityMode = useSettingsStore(s => s.setIsReadabilityMode);
+    const oneHandedMode = useSettingsStore(s => s.oneHandedMode);
+    const setOneHandedMode = useSettingsStore(s => s.setOneHandedMode);
+    const retroPanelContainers = useSettingsStore(s => s.retroPanelContainers);
+    const setRetroPanelContainers = useSettingsStore(s => s.setRetroPanelContainers);
+    const retroDottedUnderlines = useSettingsStore(s => s.retroInlineButtonDottedUnderlines);
+    const setRetroDottedUnderlines = useSettingsStore(s => s.setRetroInlineButtonDottedUnderlines);
+    const retroLargeRoomNames = useSettingsStore(s => s.retroLargeRoomNames);
+    const setRetroLargeRoomNames = useSettingsStore(s => s.setRetroLargeRoomNames);
+    const retroStickyRoomName = useSettingsStore(s => s.retroStickyRoomName);
+    const setRetroStickyRoomName = useSettingsStore(s => s.setRetroStickyRoomName);
 
-    const screenWakeLockDescription = screenWakeLockStatus === 'insecure-context'
-        ? 'Chrome supports this, but the app must be opened over HTTPS (localhost is also secure).'
-        : screenWakeLockStatus === 'unsupported'
-            ? 'Screen wake lock is unavailable in this browser or platform.'
-        : screenWakeLockStatus === 'unavailable'
-            ? 'The device could not keep the screen awake. Check battery saver settings.'
-            : screenWakeLockStatus === 'paused'
-                ? 'Paused while the app is hidden; it will resume when you return.'
-                : keepScreenAwake
-                    ? 'The screen stays awake while the app is visible. Uses more battery.'
-                    : 'Prevent the screen from dimming while MUME is open.';
+    const activeStyle: ClientStyle = isRetroMode ? 'retro' : isObsidianMode ? 'obsidian' : 'regular';
+    const handleStyleChange = (next: ClientStyle) => {
+        if (next === 'regular') setIsObsidianMode(false);
+        else if (next === 'obsidian') setIsObsidianMode(true);
+        else setIsRetroMode(true);
+    };
 
     return (
         <>
-            <MessageColorSettings />
-            <div className="setting-group" style={{ border: '1px solid var(--border-modal)', background: 'var(--bg-panel)', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                    <div>
-                        <label className="setting-label" style={{ color: 'var(--accent)', fontWeight: 'bold', margin: 0 }}>Adjust View</label>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>Choose automatic, desktop, portrait, or landscape layout.</div>
-                    </div>
-                    <div role="group" aria-label="Adjust view" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
-                        {(['auto', 'desktop', 'portrait', 'landscape'] as const).map(mode => (
-                            <button
-                                key={mode}
-                                type="button"
-                                aria-pressed={uiMode === mode}
-                                onClick={() => setUiMode(mode)}
-                                style={{
-                                    padding: '4px 10px', borderRadius: '18px', border: 'none', cursor: 'pointer',
-                                    backgroundColor: uiMode === mode ? 'var(--accent)' : 'transparent',
-                                    color: uiMode === mode ? '#000' : 'var(--text-primary)',
-                                    fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'capitalize', margin: '2px'
-                                }}
-                            >{mode}</button>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* Appearance */}
-            <div className="setting-group" style={{ border: '1px solid var(--border-modal)', background: 'var(--bg-panel)', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
-                <label className="setting-label" style={{ color: 'var(--accent)', fontWeight: 'bold', margin: 0 }}>Appearance</label>
-                <FullscreenSetting />
-
-                <ToggleRow label="Character Status Bar" description="Show OB/PB/DB/Armor and Stance/Mood/Cast/Alert controls above the command bar." value={showCharacterStatus} onToggle={() => setShowCharacterStatus(!showCharacterStatus)} />
-                <ToggleRow label="Mobile Terminal Deck"
-                    description="Use command tiles and swipe gestures on mobile with any visual style."
-                    value={mobileDeck} onToggle={() => setMobileDeck(!mobileDeck)} />
-
-                {/* Obsidian Focus Mode */}
-                <ToggleRow
-                    label="Obsidian Focus Mode"
-                    description="Neutral obsidian surfaces, rounded reading stage, floating command composer, and quiet monochrome controls."
-                    value={isObsidianMode}
-                    onToggle={() => setIsObsidianMode(!isObsidianMode)}
+            <SettingsCard
+                title="Client Style & Theme"
+                subtitle="Pick your visual style and color palette in one place."
+            >
+                <SegmentedControl<ClientStyle>
+                    first
+                    label="Client Style"
+                    ariaLabel="Client style"
+                    description="Switch between standard panels, Obsidian focus surfaces, or Retro Terminal layout."
+                    value={activeStyle}
+                    options={[
+                        { value: 'regular', label: 'Regular' },
+                        { value: 'obsidian', label: 'Obsidian' },
+                        { value: 'retro', label: 'Retro' },
+                    ]}
+                    onChange={handleStyleChange}
                 />
 
-                {/* Immersion Mode */}
-                <ToggleRow
-                    label="Immersion Mode"
-                    description="Enable lighting, fog, embers, and scene backgrounds."
-                    value={isImmersionMode}
-                    onToggle={() => setIsImmersionMode(!isImmersionMode)}
-                />
-
-                {isImmersionMode && (
-                    <>
-                        <ToggleRow
-                            label="Edge Lighting"
-                            description="Show the zone-colored glow around the client, including in Performance Mode."
-                            value={isEdgeLightingEnabled}
-                            onToggle={() => setIsEdgeLightingEnabled(!isEdgeLightingEnabled)}
-                        />
-                        <ToggleRow
-                            label="Weather, Vignettes & Sky"
-                            description="Show weather, corner lighting, sun and moon, stars, and twilight in immersion mode."
-                            value={isImmersionWeatherEffectsEnabled}
-                            onToggle={() => setIsImmersionWeatherEffectsEnabled(!isImmersionWeatherEffectsEnabled)}
-                        />
-                        <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-modal)' }}>
-                            <label className="setting-label" style={{ color: 'var(--text-primary)', fontWeight: 'bold', margin: 0 }}>Ambient Lighting Effects</label>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>Turn each background effect on or off independently.</div>
-                            <ToggleRow
-                                label="Terrain Glow"
-                                description="Show the terrain and lighting color wave; Performance Mode uses a static gradient."
-                                value={isTerrainGlowEnabled}
-                                onToggle={() => setIsTerrainGlowEnabled(!isTerrainGlowEnabled)}
-                            />
-                            <ToggleRow
-                                label="Zone Aura"
-                                description="Show the zone-colored wash and darkening across the background."
-                                value={isZoneAuraEnabled}
-                                onToggle={() => setIsZoneAuraEnabled(!isZoneAuraEnabled)}
-                            />
-                            {isZoneAuraEnabled && (
-                                <div style={{ margin: '4px 0 0 12px', padding: '4px 12px', borderLeft: '2px solid var(--border-modal)' }}>
-                                    <SettingSlider
-                                        label="Zone aura color strength"
-                                        description="Raise it for deeper, more visible zone colors."
-                                        value={zoneAuraColorStrength}
-                                        max={0.5}
-                                        onChange={setZoneAuraColorStrength}
-                                    />
-                                    <SettingSlider
-                                        label="Background darkening"
-                                        description="Raise it to make the aura’s dark wash stronger."
-                                        value={zoneAuraDarkness}
-                                        max={0.85}
-                                        onChange={setZoneAuraDarkness}
-                                    />
-                                </div>
-                            )}
-                            <ToggleRow
-                                label="Embers"
-                                description="Show floating embers on desktop and mobile outside Performance Mode."
-                                value={isEmbersEnabled}
-                                onToggle={() => setIsEmbersEnabled(!isEmbersEnabled)}
-                            />
-                            {isEmbersEnabled && (
-                                <SettingSlider
-                                    label="Ember count"
-                                    description="Set the number of floating embers."
-                                    value={immersionEmberCount}
-                                    max={60}
-                                    step={1}
-                                    displayValue={`${immersionEmberCount}`}
-                                    onChange={setImmersionEmberCount}
-                                />
-                            )}
+                {isRetroMode ? (
+                    <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-modal)' }}>
+                        <div className="retro-palette-setting">
+                            <label htmlFor="retro-color-palette">Retro Color Palette</label>
+                            <select
+                                id="retro-color-palette"
+                                className="setting-input"
+                                value={retroColorPalette}
+                                onChange={event => setRetroColorPalette(event.target.value as RetroColorPalette)}
+                            >
+                                <option value="black">Classic Black</option>
+                                <option value="parchment">MUME Parchment</option>
+                                <option value="slate">Deep Slate</option>
+                            </select>
+                            <div className="retro-palette-preview" aria-hidden="true">
+                                <span className="retro-palette-swatch" />
+                                <span>Ellessar</span>
+                                <span style={{ color: '#ff5555' }}>HP: Healthy</span>
+                                <span style={{ color: '#aa55ff' }}>MN: Full</span>
+                                <span style={{ color: 'var(--ansi-bright-green)' }}>MV: Fresh</span>
+                            </div>
                         </div>
-                        <ToggleRow
-                            label="Immersion Text Animations"
-                            description="Animate text effects in the game log, including word waves, spell blooms, and room-arrival motion."
-                            value={isImmersionTextAnimationsEnabled}
-                            onToggle={() => setIsImmersionTextAnimationsEnabled(!isImmersionTextAnimationsEnabled)}
-                        />
-                    </>
+                    </div>
+                ) : (
+                    <SegmentedControl<'dark' | 'light'>
+                        label="Theme"
+                        ariaLabel="Theme"
+                        description="Switch between dark mode and the warm parchment light theme."
+                        value={theme}
+                        options={[
+                            { value: 'dark', label: 'Dark' },
+                            { value: 'light', label: 'Light' },
+                        ]}
+                        onChange={setTheme}
+                    />
                 )}
+            </SettingsCard>
 
-                {/* Performance Mode */}
-                <ToggleRow
-                    label="Performance Mode"
-                    description="Disable heavy animations, shadows, transitions, and weather for smoother performance."
-                    value={isPerformanceMode}
-                    onToggle={() => setIsPerformanceMode(!isPerformanceMode)}
-                />
-
-                <ToggleRow
-                    label="Command Suggestions"
-                    description="Show command, spell, and target suggestions while typing in the command bar. On by default."
-                    value={showCommandSuggestions}
-                    onToggle={() => setShowCommandSuggestions(!showCommandSuggestions)}
-                />
-                <AliasSyncControl />
-
-                <ToggleRow
-                    label="Show Timestamps"
-                    description="Show the time beside messages in the game log."
-                    value={isTimestampEnabled}
-                    onToggle={() => setIsTimestampEnabled(!isTimestampEnabled)}
-                />
-
-                <ToggleRow label="Show Exits Before Room Contents" description="Place exits after the room description, ahead of creatures and objects." value={exitsBeforeRoomContents} onToggle={() => setExitsBeforeRoomContents(!exitsBeforeRoomContents)} />
-
-                {!isRetroMode && <>
-                    <ToggleRow
-                        label="Enhanced Game Prompt"
-                        description="Show the client’s vitals and combat layout. Turn this off to see the game’s original prompt."
-                        value={useEnhancedPrompt}
-                        onToggle={() => setUseEnhancedPrompt(!useEnhancedPrompt)}
-                    />
-
-                    <ToggleRow
-                        label="Keep Only Latest Prompt"
-                        description="Hide older game prompts from scrollback so only the single most recent prompt appears at the bottom."
-                        value={keepOnlyLatestPrompt}
-                        onToggle={() => setKeepOnlyLatestPrompt(!keepOnlyLatestPrompt)}
-                    />
-
-                    <ToggleRow
-                        label="Collapse Room Details"
-                        description="Show a one-line room description and shorten occupant and object listings. Use the room title chevron to toggle full details."
-                        value={collapseRoomDescriptions}
-                        onToggle={() => setCollapseRoomDescriptions(!collapseRoomDescriptions)}
-                    />
-
-                    <ToggleRow label="Collapse Combat Details" description="Hide body-part and damage-flavor tails on combat hits. Toggle directly with the chevron on any combat line." value={collapseCombatDetails} onToggle={() => setCollapseCombatDetails(!collapseCombatDetails)} />
-                </>}
-
-                {/* Main Font Family */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-modal)' }}>
+            <SettingsCard title="Typography & Layout" subtitle="Adjust font readability and viewport layout.">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                     <div style={{ flex: '1 1 200px' }}>
                         <label className="setting-label" style={{ color: 'var(--text-primary)', fontWeight: 'bold', margin: 0 }}>Main Font Family</label>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>Choose your preferred monospaced typeface.</div>
@@ -280,7 +143,7 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                         className="setting-input"
                         value={fontFamily}
                         onChange={(e) => setFontFamily(e.target.value)}
-                        style={{ width: 'auto', minWidth: '150px', fontFamily: fontFamily, fontSize: '0.9rem' }}
+                        style={{ width: 'auto', minWidth: '150px', fontFamily, fontSize: '0.9rem' }}
                     >
                         <option value={'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace'}>Terminal (Default)</option>
                         <option value="'Iosevka', monospace">Iosevka</option>
@@ -306,7 +169,6 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                     </select>
                 </div>
 
-                {/* Font Size */}
                 <FontSizeSetting
                     logFontSize={logFontSize}
                     logFontSizePx={logFontSizePx}
@@ -314,15 +176,120 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                     inline
                 />
 
-                {/* Keep Screen Awake */}
-                <ToggleRow
-                    label="Keep Screen Awake"
-                    description={screenWakeLockDescription}
-                    value={keepScreenAwake}
-                    onToggle={() => setKeepScreenAwake(!keepScreenAwake)}
+                <SegmentedControl<UiMode>
+                    label="Adjust View"
+                    ariaLabel="Adjust view"
+                    description="Choose automatic, desktop, portrait, or landscape layout."
+                    value={uiMode}
+                    options={[
+                        { value: 'auto', label: 'Auto' },
+                        { value: 'desktop', label: 'Desktop' },
+                        { value: 'portrait', label: 'Portrait' },
+                        { value: 'landscape', label: 'Landscape' },
+                    ]}
+                    onChange={setUiMode}
                 />
-            </div>
-            <ImmersionBackgroundSettings isImmersionMode={isImmersionMode} />
+
+                <ToggleRow
+                    label="Character Status Bar"
+                    description="Show OB/PB/DB/Armor and Stance/Mood/Cast/Alert controls above the command bar."
+                    value={showCharacterStatus}
+                    onToggle={() => setShowCharacterStatus(!showCharacterStatus)}
+                />
+            </SettingsCard>
+
+            <SettingsCard title="Visual Effects" subtitle="Master toggles for atmosphere and smooth performance.">
+                <ToggleRow
+                    first
+                    label="Immersion Mode"
+                    description="Enable lighting, fog, embers, and scene backgrounds."
+                    value={isImmersionMode}
+                    onToggle={() => setIsImmersionMode(!isImmersionMode)}
+                />
+                <ToggleRow
+                    label="Performance Mode"
+                    description="Disable heavy animations, shadows, transitions, and weather for smoother performance."
+                    value={isPerformanceMode}
+                    onToggle={() => setIsPerformanceMode(!isPerformanceMode)}
+                />
+            </SettingsCard>
+
+            {isImmersionMode && (
+                <SettingsAccordion
+                    id="immersion-fine-tuning"
+                    title="Immersion & Atmosphere"
+                    subtitle="Lighting, weather, embers, and zone background art."
+                    forceOpen={expandedSection === 'immersion-fine-tuning'}
+                >
+                    <ImmersionFineTuning />
+                </SettingsAccordion>
+            )}
+
+            <SettingsAccordion
+                id="mobile-layout"
+                title="Mobile & Touch Layout"
+                subtitle="Command deck, readability mode, and one-handed controls."
+                forceOpen={expandedSection === 'mobile-layout'}
+            >
+                <div style={{ paddingTop: '12px' }}>
+                    <ToggleRow
+                        first
+                        label="Mobile Terminal Deck"
+                        description="Use command tiles and swipe gestures on mobile with any visual style."
+                        value={mobileDeck}
+                        onToggle={() => setMobileDeck(!mobileDeck)}
+                    />
+                    <ToggleRow
+                        label="Mobile Pro Mode"
+                        description="Use the full command and target panels on mobile. Turn this off to return to the simpler readability layout."
+                        value={!isReadabilityMode}
+                        onToggle={() => setIsReadabilityMode(!isReadabilityMode)}
+                    />
+                    <ToggleRow
+                        label="One-Handed Mode"
+                        description="Show portrait mobile command choices in one vertical list, with swipe direction hints."
+                        value={oneHandedMode}
+                        onToggle={() => setOneHandedMode(!oneHandedMode)}
+                    />
+                </div>
+            </SettingsAccordion>
+
+            {isRetroMode && (
+                <SettingsAccordion
+                    id="retro-chrome"
+                    title="Retro Chrome & Layout"
+                    subtitle="Terminal borders, underlines, and room header styling."
+                    forceOpen={expandedSection === 'retro-chrome'}
+                >
+                    <div style={{ paddingTop: '12px' }}>
+                        <ToggleRow
+                            first
+                            label="Bubble Containers"
+                            description="Show bordered panels around character info, equipment, inventory, and related views."
+                            value={retroPanelContainers}
+                            onToggle={() => setRetroPanelContainers(!retroPanelContainers)}
+                        />
+                        <ToggleRow
+                            label="Dotted Button Underlines"
+                            description="Show dotted underlines beneath inline entity buttons in the game log."
+                            value={retroDottedUnderlines}
+                            onToggle={() => setRetroDottedUnderlines(!retroDottedUnderlines)}
+                        />
+                        <ToggleRow
+                            label="Large Room Names"
+                            description="Increase room title size in the game log."
+                            value={retroLargeRoomNames}
+                            onToggle={() => setRetroLargeRoomNames(!retroLargeRoomNames)}
+                        />
+                        <ToggleRow
+                            label="Sticky Room Name & Description"
+                            description="Keep the current room heading and description at the top once they scroll out of view."
+                            value={retroStickyRoomName}
+                            onToggle={() => setRetroStickyRoomName(!retroStickyRoomName)}
+                        />
+                    </div>
+                </SettingsAccordion>
+            )}
         </>
     );
 };

@@ -84,9 +84,20 @@ const GROUP_ACTIONS = [
     createButton({ id: 'mobile-group-transfer', label: 'Transfer', command: 'group %n transfer', setId: 'Group' }),
 ];
 
-const sameBindings = (a: CustomButton, b: CustomButton): boolean =>
-    a.command === b.command
-    && JSON.stringify(a.swipeCommands || {}) === JSON.stringify(b.swipeCommands || {});
+const sameBindings = (a: CustomButton, b: CustomButton): boolean => {
+    if (a.command !== b.command) return false;
+    const as = a.swipeCommands || {};
+    const bs = b.swipeCommands || {};
+    const aKeys = Object.keys(as);
+    const bKeys = Object.keys(bs);
+    if (aKeys.length !== bKeys.length) return false;
+    for (const key of aKeys) {
+        if ((as as Record<string, string | undefined>)[key] !== (bs as Record<string, string | undefined>)[key]) {
+            return false;
+        }
+    }
+    return true;
+};
 
 // --- Hook Section ---
 export const useMobileTerminalDeck = (

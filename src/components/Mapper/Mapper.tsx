@@ -7,7 +7,7 @@
 import React, { useRef, useMemo, useState, useEffect, useCallback, forwardRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Eye, X } from 'lucide-react';
-import { useGame, useLog, useVitals, useUI } from '../../context/GameContext';
+import { useGame, useLogActions, useVitals, useUI } from '../../context/GameContext';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useModeStore } from '../../stores/useModeStore';
 import { useCharacterPanelStore } from '../../stores/useCharacterPanelStore';
@@ -86,7 +86,7 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
     } = useGame();
     const { isLandscape } = viewport;
     const { target, groupMembers, opponentName, opponentId, deathRoomId, characterInfo } = useVitals();
-    const { addMessage } = useLog();
+    const { addMessage } = useLogActions();
     const { setPopoverState, popoverState, ui } = useUI();
     const { playerColor, npcColor, enemyColor, objectColor, targetColor, showBackgroundImage, mapBrightness, mapTileset, seasonalMapTiles } = useSettingsStore();
     const mapSeason = getMapSeason(gameTime?.month, gameTime?.season, seasonalMapTiles);

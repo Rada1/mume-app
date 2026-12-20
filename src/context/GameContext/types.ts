@@ -15,6 +15,7 @@ import { useViewport } from '../../hooks/useViewport';
 import { useEnvironment } from '../../hooks/useEnvironment';
 import { MapperRef } from '../../components/Mapper/mapperTypes';
 import type { MumeEditState } from '../../stores/useUIStore';
+import type { ControlsSubTabId, LegacySettingsTabId, SettingsTabId } from '../../types/settingsNav';
 
 export interface VitalsContextType {
     stats: GameStats;
@@ -146,8 +147,10 @@ export interface UIContextType {
     setIsSettingsOpen: (val: boolean) => void;
     isLibraryOpen: boolean;
     setIsLibraryOpen: (val: boolean) => void;
-    settingsTab: 'general' | 'appearance' | 'sound' | 'actions' | 'buttons' | 'map' | 'help' | 'replays';
-    setSettingsTab: (val: 'general' | 'appearance' | 'sound' | 'actions' | 'buttons' | 'map' | 'help' | 'replays') => void;
+    settingsTab: SettingsTabId;
+    setSettingsTab: (val: LegacySettingsTabId) => void;
+    controlsSubTab: ControlsSubTabId;
+    setControlsSubTab: (val: ControlsSubTabId) => void;
     setIsMapExpanded: (open: boolean) => void;
     setIsSetManagerOpen: (open: boolean) => void;
     setManagerSelectedSet: (setId: string | null) => void;

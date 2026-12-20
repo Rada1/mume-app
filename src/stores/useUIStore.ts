@@ -7,6 +7,7 @@ import { safeJsonStorage } from './safeStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { PopoverState, DrawerType, ObjectDragState, QuickButton } from '../types';
+import type { ControlsSubTabId, LegacySettingsTabId, SettingsTabId } from '../types/settingsNav';
 import type { ArchiveEditorContext } from './useArchiveStore';
 import { useActiveDockedPanelStore } from './useActiveDockedPanelStore';
 import { useGearPanelStore } from './useGearPanelStore';
@@ -47,7 +48,8 @@ export interface UIState {
     isButtonsOpen: boolean;
     isShaperOpen: boolean;
     isShaperAccessOpen: boolean;
-    settingsTab: 'general' | 'appearance' | 'sound' | 'actions' | 'buttons' | 'map' | 'help' | 'replays';
+    settingsTab: SettingsTabId;
+    controlsSubTab: ControlsSubTabId;
     diagnosticLogs: string[];
     showReplayHud: boolean;
     characterTab: 'info' | 'practice' | 'quests';
@@ -113,7 +115,8 @@ export interface UIState {
     setIsButtonsOpen: (open: boolean) => void;
     setIsShaperOpen: (open: boolean) => void;
     setIsShaperAccessOpen: (open: boolean) => void;
-    setSettingsTab: (tab: 'general' | 'appearance' | 'sound' | 'actions' | 'buttons' | 'map' | 'help' | 'replays') => void;
+    setSettingsTab: (tab: LegacySettingsTabId) => void;
+    setControlsSubTab: (tab: ControlsSubTabId) => void;
     addDiagnosticLog: (msg: string) => void;
     setShowReplayHud: (show: boolean) => void;
     setKeywordEditState: (state: { context: string; displayText: string } | null) => void;
@@ -159,6 +162,7 @@ export const useUIStore = create<UIState>()(persist((set, get) => ({
     isShaperOpen: false,
     isShaperAccessOpen: false,
     settingsTab: 'general',
+    controlsSubTab: 'macros',
     diagnosticLogs: [],
     showReplayHud: false,
     characterTab: 'info',
@@ -243,7 +247,12 @@ export const useUIStore = create<UIState>()(persist((set, get) => ({
     setIsButtonsOpen: (open) => set({ isButtonsOpen: open }),
     setIsShaperOpen: (open) => set({ isShaperOpen: open }),
     setIsShaperAccessOpen: (open) => set({ isShaperAccessOpen: open }),
-    setSettingsTab: (tab) => set({ settingsTab: tab }),
+    setSettingsTab: (tab) => {
+        if (tab === 'actions') set({ settingsTab: 'controls', controlsSubTab: 'macros' });
+        else if (tab === 'buttons') set({ settingsTab: 'controls', controlsSubTab: 'buttons' });
+        else set({ settingsTab: tab });
+    },
+    setControlsSubTab: (controlsSubTab) => set({ controlsSubTab }),
     addDiagnosticLog: (msg) => set((state) => ({ 
         diagnosticLogs: [msg, ...state.diagnosticLogs].slice(0, 50) 
     })),

@@ -1,9 +1,12 @@
 /**
  * @file SettingHelpers.tsx
- * @description Shared UI helper components for settings panels.
+ * @description Shared UI helper components for settings panels (toggles, sliders, cards, accordions, segmented controls).
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+
+// --- Toggle & Slider ---
 
 export const ToggleRow: React.FC<{
     label: string;
@@ -63,3 +66,105 @@ export const SettingSlider: React.FC<{
         <output style={{ color: 'var(--text-dim)', fontSize: '0.72rem', textAlign: 'right' }}>{displayValue ?? `${Math.round(value * 100)}%`}</output>
     </label>
 );
+
+// --- Cards & Accordions ---
+
+export const SettingsCard: React.FC<{
+    title: string;
+    subtitle?: string;
+    headerRight?: React.ReactNode;
+    children: React.ReactNode;
+}> = ({ title, subtitle, headerRight, children }) => (
+    <section className="setting-group settings-card">
+        <div className="settings-card-header">
+            <div style={{ minWidth: 0 }}>
+                <label className="setting-label settings-card-title">{title}</label>
+                {subtitle && <div className="settings-card-subtitle">{subtitle}</div>}
+            </div>
+            {headerRight}
+        </div>
+        <div className="settings-card-body">{children}</div>
+    </section>
+);
+
+export const SettingsAccordion: React.FC<{
+    id?: string;
+    title: string;
+    subtitle?: string;
+    badge?: string;
+    defaultOpen?: boolean;
+    forceOpen?: boolean;
+    children: React.ReactNode;
+}> = ({ id, title, subtitle, badge, defaultOpen = false, forceOpen = false, children }) => {
+    const [isOpen, setIsOpen] = useState(defaultOpen || forceOpen);
+
+    useEffect(() => {
+        if (forceOpen) setIsOpen(true);
+    }, [forceOpen]);
+
+    return (
+        <section id={id} className={`setting-group settings-accordion${isOpen ? ' is-open' : ''}`}>
+            <button
+                type="button"
+                className="settings-accordion-trigger"
+                aria-expanded={isOpen}
+                onClick={() => setIsOpen(prev => !prev)}
+            >
+                <div className="settings-accordion-heading">
+                    <div className="settings-accordion-title-row">
+                        <span className="settings-accordion-title">{title}</span>
+                        {badge && <span className="settings-badge">{badge}</span>}
+                    </div>
+                    {subtitle && <div className="settings-accordion-subtitle">{subtitle}</div>}
+                </div>
+                <ChevronDown size={16} className={`settings-accordion-chevron${isOpen ? ' is-open' : ''}`} aria-hidden="true" />
+            </button>
+            {isOpen && <div className="settings-accordion-body">{children}</div>}
+        </section>
+    );
+};
+
+// --- Segmented Control ---
+
+export function SegmentedControl<T extends string>({
+    label,
+    description,
+    ariaLabel,
+    value,
+    options,
+    onChange,
+    first = false,
+}: {
+    label: string;
+    description?: string;
+    ariaLabel: string;
+    value: T;
+    options: ReadonlyArray<{ value: T; label: string }>;
+    onChange: (value: T) => void;
+    first?: boolean;
+}) {
+    return (
+        <div
+            className={`settings-segmented-row${first ? ' is-first' : ''}`}
+            style={first ? undefined : { marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-modal)' }}
+        >
+            <div style={{ flex: '1 1 180px', minWidth: 0 }}>
+                <label className="setting-label" style={{ color: 'var(--text-primary)', margin: 0 }}>{label}</label>
+                {description && <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>{description}</div>}
+            </div>
+            <div role="group" aria-label={ariaLabel} className="settings-segmented">
+                {options.map(option => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={value === option.value}
+                        className={`settings-segmented-btn${value === option.value ? ' is-active' : ''}`}
+                        onClick={() => onChange(option.value)}
+                    >
+                        {option.label}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}

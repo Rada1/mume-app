@@ -20,7 +20,7 @@ import { useUIStore } from '../../stores/useUIStore';
 import { getInlineCategoryAxes } from '../../utils/inlineCategoryAxes';
 import { isCatalogInlineMenu } from '../../utils/popoverPanelUtils';
 import { CatalogInlineActions } from '../Popovers/CatalogInlineActions';
-import { useGame } from '../../context/GameContext';
+import { useCommandDispatch } from '../../context/GameContext';
 import { findSelectedTerminalTarget } from '../../utils/mobileTerminalPointedTarget';
 import { MobileTerminalSwipeGrid, supportsDeckPreview } from './MobileTerminalSwipeGrid';
 import { useSettingsStore } from '../../stores/useSettingsStore';
@@ -49,7 +49,7 @@ interface MobileTerminalDeckGridProps {
 }
 
 // --- Pure-Text Terminal Grid (Suggested 2x2/2x3 or All 3x4) ---
-export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = ({
+export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = React.memo(({
     tiles,
     deckMode,
     groupCount,
@@ -166,7 +166,8 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = ({
             </div>
         </section>
     );
-};
+});
+MobileTerminalDeckGrid.displayName = 'MobileTerminalDeckGrid';
 
 // --- Prediction row ---
 export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, swipeFeedback, bindMode, handlers, getFoodQuickTarget }: Pick<MobileTerminalDeckGridProps, 'suggestions' | 'activeSwipe' | 'swipeFeedback' | 'bindMode' | 'handlers' | 'getFoodQuickTarget'>) => {
@@ -176,7 +177,7 @@ export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, swipeFee
     const workspaceOpen = useDesktopTargetWorkspaceStore(state => Boolean(state.request));
     const catalogState = useUIStore(state => state.popoverState);
     const catalogOpen = isCatalogInlineMenu(catalogState);
-    const { executeCommand } = useGame();
+    const { executeCommand } = useCommandDispatch();
     const targetOpen = workspaceOpen || catalogOpen;
     const renderPrediction = ({ tile, leaving }: typeof predictions[number]) => {
             const active = activeSwipe && 'suggestedKey' in activeSwipe.tile && activeSwipe.tile.suggestedKey === tile.suggestedKey ? activeSwipe : null;
@@ -190,7 +191,7 @@ export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, swipeFee
             const feedbackDirection = swipeFeedback?.tileKey === tile.suggestedKey ? swipeFeedback.direction : null;
             const indicatorDirection = liveDirection || feedbackDirection;
             const indicatorColor = command ? getCommandTextColor(command.command, command.setId) : getPredictionCommandColor(tile.suggestedKey, '');
-            return <button key={tile.suggestedKey} type="button" className={`mobile-terminal-suggestion prediction-animated${tile.suggestedKey === 'sug-mount' ? ' is-permanent-mount' : ''}${tile.suggestedKey === 'sug-take' ? ' is-hold-slide-loot' : ''}${leaving ? ' is-leaving' : ''}`}
+            return <button key={tile.suggestedKey} type="button" className={`mobile-terminal-suggestion prediction-animated${tile.suggestedKey === 'sug-mount' ? ' is-permanent-mount' : ''}${tile.suggestedKey === 'sug-take' ? ' is-hold-slide-loot' : ''}${tile.suggestedKey === 'sug-food' ? ' is-hold-slide-food' : ''}${leaving ? ' is-leaving' : ''}`}
                 disabled={bindMode || leaving} aria-hidden={leaving || undefined} aria-label={`${tile.suggestedLabel}: ${subtitle}`} title={subtitle}
                 onClick={tile.suggestedKey === 'sug-reply' ? () => focusVisibleCommandInput() : undefined}
                 {...(!bindMode && !leaving ? handlers(tile, { scrollable: !['sug-mount', 'sug-take'].includes(tile.suggestedKey) }) : {})}>

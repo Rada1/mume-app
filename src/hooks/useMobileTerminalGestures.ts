@@ -197,7 +197,14 @@ export const useMobileTerminalGestures = ({
                         .flatMap(t => t.commands).find(c => c.command === cmdStr);
                 if (match) {
                     current.slidToItem = true;
-                    if (selectedCommandRef.current?.command !== cmdStr) { updateSelectedCommand(match); haptic(10); }
+                    if (selectedCommandRef.current?.command !== cmdStr) {
+                        const target = selectedTargetRef.current;
+                        if (liveTile.id === 'food' && target && !getValidTargetsForCommand(liveTile.id, match)
+                            .some(entry => entry.id === target.id || entry.context.toLowerCase() === target.context.toLowerCase())) {
+                            updateSelectedTarget(null);
+                        }
+                        updateSelectedCommand(match); haptic(10);
+                    }
                 }
             }
             return;

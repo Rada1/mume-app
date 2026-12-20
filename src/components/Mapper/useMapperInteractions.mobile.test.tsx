@@ -17,7 +17,10 @@ const hit = vi.hoisted(() => ({
 vi.mock('./hooks/useMapHitTest', () => ({ useMapHitTest: () => hit }));
 vi.mock('../../services/audio/AudioManager', () => ({ audioManager: { playEffect: vi.fn() } }));
 vi.mock('./occupantAnimStore', () => ({ registerOccupantTap: vi.fn() }));
-vi.mock('../../context/GameContext', () => ({ useGame: () => ({ executeCommand: vi.fn(), triggerHaptic: vi.fn() }) }));
+vi.mock('../../context/GameContext', () => {
+    const commands = { executeCommand: vi.fn(), triggerHaptic: vi.fn() };
+    return { useGame: () => commands, useCommandDispatch: () => commands };
+});
 
 const pointer = (target: EventTarget, type: 'pointerdown' | 'pointerup', pointerType: string) => {
     const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: 25, clientY: 25, button: 0 });

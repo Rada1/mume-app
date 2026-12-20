@@ -1,24 +1,28 @@
 /**
  * @file SettingsModal.tsx
- * @description Tabbed settings modal for configuring the MUME client.
+ * @description Tabbed settings modal with global search, progressive disclosure, and reorganized categories.
  */
 
-import React from 'react';
-import { X, Music, Cog, Activity, HelpCircle, Map, Film, Palette } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Music, Cog, SlidersHorizontal, HelpCircle, Map, Film, Palette, ScrollText } from 'lucide-react';
 import { useGame, useUI } from '../../context/GameContext';
+import type { SettingsTabId } from '../../types/settingsNav';
 import GeneralSettings from '../Settings/GeneralSettings';
 import { AppearanceSettings } from '../Settings/AppearanceSettings';
+import { GameLogSettings } from '../Settings/GameLogSettings';
+import { ControlsSettings } from '../Settings/ControlsSettings';
 import DataManagement from '../Settings/DataManagement';
 import SoundSettings from '../Settings/SoundSettings';
-import { ClientMacroSettings } from '../Settings/ClientMacroSettings';
-import ActionSettings from '../Settings/ActionSettings';
-import ButtonSettings from '../Settings/ButtonSettings';
 import MapSettings from '../Settings/MapSettings';
 import HelpGuides from '../Settings/HelpGuides';
 import ReplaySettings from '../Settings/ReplaySettings';
 import { SpectateSettings } from '../Settings/SpectateSettings';
+import { SettingsAccordion, SettingsCard, ToggleRow } from '../Settings/SettingHelpers';
+import { SettingsSearchBar } from '../Settings/SettingsSearchBar';
+import type { SettingsSearchEntry } from '../Settings/settingsSearchIndex';
 import { SoundTrigger } from '../../types';
 import './RetroSettings.css';
+import '../Settings/SettingsModal.css';
 
 // --- Interface ---
 
@@ -51,8 +55,6 @@ interface SettingsModalProps {
     setAutoSaveSessions?: (val: boolean) => void;
     isPerformanceMode: boolean;
     setIsPerformanceMode: (val: boolean) => void;
-
-    // Button specific props
     isEditMode: boolean;
     setIsEditMode: (val: boolean) => void;
     isGridEnabled: boolean;
@@ -60,6 +62,17 @@ interface SettingsModalProps {
     createButton: () => void;
     setIsSetManagerOpen: (val: boolean) => void;
 }
+
+const MODAL_TABS: ReadonlyArray<{ id: SettingsTabId; label: string; icon: React.ComponentType<{ size?: number }> }> = [
+    { id: 'general', label: 'General', icon: Cog },
+    { id: 'appearance', label: 'Appearance', icon: Palette },
+    { id: 'log', label: 'Game Log & Colors', icon: ScrollText },
+    { id: 'sound', label: 'Sound', icon: Music },
+    { id: 'controls', label: 'Controls', icon: SlidersHorizontal },
+    { id: 'map', label: 'Map', icon: Map },
+    { id: 'replays', label: 'Replays', icon: Film },
+    { id: 'help', label: 'Help', icon: HelpCircle },
+];
 
 // --- Component ---
 
@@ -81,56 +94,64 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         actions, setActions,
         status,
         viewport,
-        btn
+        btn,
     } = useGame();
 
-    const { setIsSettingsOpen, settingsTab, setSettingsTab } = useUI();
+    const { setIsSettingsOpen, settingsTab, setSettingsTab, controlsSubTab, setControlsSubTab } = useUI();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [expandedSection, setExpandedSection] = useState<string | null>(null);
+
+    const handleTabClick = (tab: SettingsTabId) => {
+        setSettingsTab(tab);
+        setExpandedSection(null);
+    };
+
+    const handleSearchSelect = (entry: SettingsSearchEntry) => {
+        setSearchQuery('');
+        setSettingsTab(entry.tab);
+        if (entry.controlsSubTab) setControlsSubTab(entry.controlsSubTab);
+        setExpandedSection(entry.sectionId ?? null);
+    };
 
     return (
         <div
             className="modal-overlay no-darken"
             onClick={(e) => {
-                if (e.target === e.currentTarget) {
-                    setIsSettingsOpen(false);
-                }
+                if (e.target === e.currentTarget) setIsSettingsOpen(false);
             }}
         >
             <div className={`modal settings ${settingsTab === 'help' ? 'large' : ''}`} onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <div className="modal-title">Settings</div>
-                    <button onClick={() => setIsSettingsOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer' }}>
+                    <button
+                        type="button"
+                        aria-label="Close settings"
+                        onClick={() => setIsSettingsOpen(false)}
+                        style={{ background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer' }}
+                    >
                         <X size={24} />
                     </button>
                 </div>
 
+                <SettingsSearchBar
+                    query={searchQuery}
+                    onQueryChange={setSearchQuery}
+                    onSelectResult={handleSearchSelect}
+                />
+
                 <div className="modal-tabs">
-                    <div className={`modal-tab ${settingsTab === 'general' ? 'active' : ''}`} onClick={() => setSettingsTab('general')}>
-                        <Cog size={16} /> <span>General</span>
-                    </div>
-                    <div className={`modal-tab ${settingsTab === 'appearance' ? 'active' : ''}`} onClick={() => setSettingsTab('appearance')}>
-                        <Palette size={16} /> <span>Appearance</span>
-                    </div>
-                    <div className={`modal-tab ${settingsTab === 'sound' ? 'active' : ''}`} onClick={() => setSettingsTab('sound')}>
-                        <Music size={16} /> <span>Sound</span>
-                    </div>
-                    <div className={`modal-tab ${settingsTab === 'actions' ? 'active' : ''}`} onClick={() => setSettingsTab('actions')}>
-                        <Activity size={16} /> <span>Actions/Macros</span>
-                    </div>
-                    <div className={`modal-tab ${settingsTab === 'buttons' ? 'active' : ''}`} onClick={() => setSettingsTab('buttons')}>
-                        <Activity size={16} /> <span>Buttons</span>
-                    </div>
-                    <div className={`modal-tab ${settingsTab === 'map' ? 'active' : ''}`} onClick={() => setSettingsTab('map')}>
-                        <Map size={16} /> <span>Map</span>
-                    </div>
-                    <div className={`modal-tab ${settingsTab === 'replays' ? 'active' : ''}`} onClick={() => setSettingsTab('replays')}>
-                        <Film size={16} /> <span>Replays</span>
-                    </div>
-                    <div className={`modal-tab ${settingsTab === 'help' ? 'active' : ''}`} onClick={() => setSettingsTab('help')}>
-                        <HelpCircle size={16} /> <span>Help</span>
-                    </div>
+                    {MODAL_TABS.map(({ id, label, icon: Icon }) => (
+                        <div
+                            key={id}
+                            className={`modal-tab ${settingsTab === id ? 'active' : ''}`}
+                            onClick={() => handleTabClick(id)}
+                        >
+                            <Icon size={16} /> <span>{label}</span>
+                        </div>
+                    ))}
                 </div>
 
-                <div className={`modal-body settings-modal`}>
+                <div className="modal-body settings-modal">
                     {settingsTab === 'general' && (
                         <>
                             <GeneralSettings
@@ -144,8 +165,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                                 setLoginName={setLoginName}
                                 loginPassword={loginPassword}
                                 setLoginPassword={setLoginPassword}
-                                autoSaveSessions={autoSaveSessions ?? false}
-                                setAutoSaveSessions={setAutoSaveSessions ?? (() => {})}
+                                expandedSection={expandedSection}
                             />
                             <DataManagement
                                 exportSettings={exportSettings}
@@ -167,7 +187,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                             setIsImmersionMode={setIsImmersionMode}
                             isPerformanceMode={isPerformanceMode}
                             setIsPerformanceMode={setIsPerformanceMode}
+                            expandedSection={expandedSection}
                         />
+                    )}
+
+                    {settingsTab === 'log' && (
+                        <GameLogSettings expandedSection={expandedSection} />
                     )}
 
                     {settingsTab === 'sound' && (
@@ -184,18 +209,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         />
                     )}
 
-                    {settingsTab === 'actions' && (
-                        <div style={{ display: 'grid', gap: '24px' }}>
-                        <ActionSettings
+                    {settingsTab === 'controls' && (
+                        <ControlsSettings
+                            activeSubTab={controlsSubTab}
+                            onSubTabChange={setControlsSubTab}
                             actions={actions}
                             setActions={setActions}
-                        />
-                        <ClientMacroSettings />
-                        </div>
-                    )}
-
-                    {settingsTab === 'buttons' && (
-                        <ButtonSettings
                             isEditMode={isEditMode}
                             setIsEditMode={setIsEditMode}
                             isGridEnabled={isGridEnabled}
@@ -209,13 +228,33 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     )}
 
                     {settingsTab === 'map' && (
-                        <MapSettings />
+                        <MapSettings expandedSection={expandedSection} />
                     )}
 
                     {settingsTab === 'replays' && (
                         <>
-                            <SpectateSettings />
+                            <SettingsCard title="Recording" subtitle="Save sessions locally so you can watch or export them later.">
+                                <ToggleRow
+                                    first
+                                    label="Auto-Save Sessions"
+                                    description="Automatically start recording on login and save to archive on logoff."
+                                    value={autoSaveSessions ?? false}
+                                    onToggle={() => (setAutoSaveSessions ?? (() => {}))(!(autoSaveSessions ?? false))}
+                                />
+                            </SettingsCard>
                             <ReplaySettings />
+                            <div style={{ marginTop: '16px' }}>
+                                <SettingsAccordion
+                                    id="spectate-controls"
+                                    title="Spectate Tell Controls"
+                                    subtitle="Let tells or whispers manage your spectate queue."
+                                    forceOpen={expandedSection === 'spectate-controls'}
+                                >
+                                    <div style={{ paddingTop: '12px' }}>
+                                        <SpectateSettings />
+                                    </div>
+                                </SettingsAccordion>
+                            </div>
                         </>
                     )}
 

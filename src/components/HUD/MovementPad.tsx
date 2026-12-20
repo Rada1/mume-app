@@ -13,7 +13,7 @@ import {
     ArrowUp, ArrowDown, ArrowLeft, ArrowRight,
     ChevronsUp, ChevronsDown, Eye, DoorOpen, Map, CircleAlert, UserRound
 } from 'lucide-react';
-import { useGame } from '../../context/GameContext';
+import { useCommandDispatch } from '../../context/GameContext';
 import { useActiveRoomExits } from '../../stores/useActiveGameState';
 import { useWimpyThresholdControl } from '../../hooks/useWimpyThresholdControl';
 import { usePressAndHold } from '../../hooks/usePressAndHold';
@@ -88,7 +88,7 @@ export const MovementPad: FC<{
     onGridSwipeHold?: (cell: string, command: string) => boolean;
     onGridSwipeHoldRelease?: (canceled: boolean) => void;
     fleeTargetsOpen?: boolean;
-}> = ({ layout = 'panel', onCommand, onPreviewDirection, onDirectionHover, onFollowHover, doorNamesByDirection, disabled = false, hideFlee = false, doorSelectionOnly = false, ariaLabel = 'Movement controls', onDirectionHold, onDirectionRelease, heldDirection, onFollowClick, onFollowHold, onFollowRelease, followTargetsOpen = false, onLookClick, onLookBrowse, onDirectionBrowse, onLookHold, onLookRelease, lookTargetsOpen = false, onFleeHold, onFleeRelease, fleeTargetsOpen = false, onGridSwipe, resolveGridSwipe, onGridSwipeHold, onGridSwipeHoldRelease }) => {
+}> = React.memo(({ layout = 'panel', onCommand, onPreviewDirection, onDirectionHover, onFollowHover, doorNamesByDirection, disabled = false, hideFlee = false, doorSelectionOnly = false, ariaLabel = 'Movement controls', onDirectionHold, onDirectionRelease, heldDirection, onFollowClick, onFollowHold, onFollowRelease, followTargetsOpen = false, onLookClick, onLookBrowse, onDirectionBrowse, onLookHold, onLookRelease, lookTargetsOpen = false, onFleeHold, onFleeRelease, fleeTargetsOpen = false, onGridSwipe, resolveGridSwipe, onGridSwipeHold, onGridSwipeHoldRelease }) => {
     const retro = useSettingsStore(state => state.isRetroMode);
     const selectedTarget = useUIStore(state => state.selectedTarget);
     const { selectedToken, selectedColor } = useTerminalTargetColor();
@@ -101,13 +101,12 @@ export const MovementPad: FC<{
     };
     const lookTarget = selectedTarget?.context || selectedTarget?.keyword;
     const lookCommand = lookTarget ? `look ${lookTarget}` : 'look';
-    const { executeCommand, triggerHaptic } = useGame() as { executeCommand: (cmd: string) => void; triggerHaptic?: (ms: number) => void; };
+    const { executeCommand, triggerHaptic } = useCommandDispatch();
     const { exits, rawExits } = useActiveRoomExits();
     const tutorialCommand = useTutorialHintCommand();
     const { value: wimpyValue, canChange: canChangeWimpy, changeThreshold } = useWimpyThresholdControl();
-    const [pressedCmd, setPressedCmd] = React.useState<string | null>(null);
     const padRef = React.useRef<HTMLDivElement>(null);
-    const pressTimerRef = React.useRef<number | undefined>(undefined);
+    const pressTimersRef = React.useRef(new globalThis.Map<string, number>());
     const beginDirectionHold = React.useCallback((direction: string) => onDirectionHold?.(direction), [onDirectionHold]);
     const endDirectionHold = React.useCallback((direction: string) => onDirectionRelease?.(direction), [onDirectionRelease]);
     const directionHold = usePressAndHold(beginDirectionHold, endDirectionHold, layout === 'menu' && Boolean(onDirectionHold && onDirectionRelease));
@@ -141,20 +140,35 @@ export const MovementPad: FC<{
     };
 
     const flashPressed = React.useCallback((cmd: string) => {
-        window.clearTimeout(pressTimerRef.current);
-        setPressedCmd(cmd);
-        pressTimerRef.current = window.setTimeout(() => setPressedCmd(null), 140);
+        const pad = padRef.current;
+        if (!pad) return;
+        const selector = cmd === 'flee' ? 'button.movement-pad-flee, button.pad-flee' : `button.pad-${cmd}`;
+        const el = pad.querySelector<HTMLElement>(selector);
+        if (!el) return;
+        const prevTimer = pressTimersRef.current.get(cmd);
+        if (prevTimer !== undefined) window.clearTimeout(prevTimer);
+        el.classList.add('is-key-pressed');
+        const nextTimer = window.setTimeout(() => {
+            el.classList.remove('is-key-pressed');
+            pressTimersRef.current.delete(cmd);
+        }, 140);
+        pressTimersRef.current.set(cmd, nextTimer);
     }, []);
 
     React.useEffect(() => {
-        if (layout === 'map') return;
+        const timers = pressTimersRef.current;
+        if (layout === 'map') return () => {
+            timers.forEach(timer => window.clearTimeout(timer));
+            timers.clear();
+        };
         const onCommandPress = (event: Event) => { const cmd = (event as CustomEvent<{ cmd?: string }>).detail?.cmd; if (cmd) flashPressed(cmd); };
         window.addEventListener('mume:numpad-command-press', onCommandPress);
         window.addEventListener('mume:movement-command-press', onCommandPress);
         return () => {
             window.removeEventListener('mume:numpad-command-press', onCommandPress);
             window.removeEventListener('mume:movement-command-press', onCommandPress);
-            window.clearTimeout(pressTimerRef.current);
+            timers.forEach(timer => window.clearTimeout(timer));
+            timers.clear();
         };
     }, [flashPressed, layout]);
 
@@ -216,13 +230,12 @@ export const MovementPad: FC<{
                 const hotkeyLabel = cell.hotkey ? ` [${cell.hotkey}]` : '';
                 const titleLabel = doorSelectionOnly && hasDoor ? `${doorName || 'Door'} (${cell.label})` : cell.label;
                 const title = `${titleLabel}${statusLabel}${hotkeyLabel}`;
-                const isPressed = pressedCmd === cell.cmd;
 
                 const directionButton = <button
                     ref={heldTargetPreviewRef(() => { if (!doorSelectionOnly || hasDoor) onPreviewDirection?.(cell.cmd); })}
                     type="button"
                     data-tutorial-highlight={!disabled && !doorSelectionOnly && ((!isClosed && matchesTutorialCommand(cell.cmd, tutorialCommand)) || (tutorialDoorDirection === cell.cmd && heldDirection !== cell.cmd)) || undefined}
-                    className={`movement-pad-cell ${cell.className}${stateClass}${isPressed ? ' is-key-pressed' : ''}${heldDirection === cell.cmd ? ' is-gesture-held' : ''}${layout === 'menu' && onDirectionHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === cell.cmd ? ' is-grid-swiping' : ''}`}
+                    className={`movement-pad-cell ${cell.className}${stateClass}${heldDirection === cell.cmd ? ' is-gesture-held' : ''}${layout === 'menu' && onDirectionHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === cell.cmd ? ' is-grid-swiping' : ''}`}
                     onPointerDown={event => { event.stopPropagation(); if (event.currentTarget.dataset.mapGesture !== 'true') { if (isMovement) directionHold.onPointerDown(cell.cmd,event); else if (cell.cmd === 'flee') fleeHold.onPointerDown(cell.cmd,event); } }}
                     onPointerMove={cell.cmd === 'flee' ? fleeHold.onPointerMove : directionHold.onPointerMove}
                     onPointerUp={cell.cmd === 'flee' ? fleeHold.onPointerUp : directionHold.onPointerUp}
@@ -269,7 +282,7 @@ export const MovementPad: FC<{
             {layout === 'menu' && onFollowClick && <button
                 type="button"
                 data-tutorial-highlight={!disabled && !followTargetsOpen && tutorialCommand?.startsWith('follow ') || undefined}
-                className={`movement-pad-cell pad-follow${pressedCmd === 'follow' ? ' is-key-pressed' : ''}${followTargetsOpen ? ' is-follow-targets-open is-gesture-held' : ''}${onFollowHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === 'follow' ? ' is-grid-swiping' : ''}`}
+                className={`movement-pad-cell pad-follow${followTargetsOpen ? ' is-follow-targets-open is-gesture-held' : ''}${onFollowHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === 'follow' ? ' is-grid-swiping' : ''}`}
                 onPointerDown={event => { event.stopPropagation(); if (event.currentTarget.dataset.mapGesture !== 'true') followHold.onPointerDown('follow', event); }}
                 onPointerMove={followHold.onPointerMove}
                 onPointerUp={followHold.onPointerUp}
@@ -295,7 +308,7 @@ export const MovementPad: FC<{
             {layout === 'menu' && onFollowClick && onDirectionBrowse && <button type="button" className="desktop-terminal-direction-browse pad-follow"
                 aria-label="Browse Follow targets" title="Browse Follow targets" disabled={disabled} onClick={event => onDirectionBrowse('follow', event.currentTarget)}>›</button>}
             {layout === 'menu' && onLookClick && <button type="button"
-                className={`movement-pad-cell pad-look${pressedCmd === 'look' ? ' is-key-pressed' : ''}${lookTargetsOpen ? ' is-gesture-held' : ''}${onLookHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === 'look' ? ' is-grid-swiping' : ''}`}
+                className={`movement-pad-cell pad-look${lookTargetsOpen ? ' is-gesture-held' : ''}${onLookHold ? ' is-holdable-direction' : ''}${activeSwipe?.cell === 'look' ? ' is-grid-swiping' : ''}`}
                 onPointerDown={e => { e.stopPropagation(); if (e.currentTarget.dataset.mapGesture !== 'true') lookHold.onPointerDown('look', e); }}
                 onPointerMove={lookHold.onPointerMove} onPointerUp={lookHold.onPointerUp} onPointerCancel={lookHold.onPointerCancel}
                 onClick={e => {
@@ -311,7 +324,7 @@ export const MovementPad: FC<{
                 <button
                     type="button"
                     data-tutorial-highlight={tutorialCommand === 'flee' || undefined}
-                    className={`movement-pad-cell movement-pad-flee${pressedCmd === 'flee' ? ' is-key-pressed' : ''}`}
+                    className={`movement-pad-cell movement-pad-flee`}
                     onPointerDown={event => event.stopPropagation()}
                     onClick={event => fire('flee', event)}
                     title="Flee"
@@ -334,6 +347,7 @@ export const MovementPad: FC<{
             </div>}
         </div>
     );
-};
+});
+MovementPad.displayName = 'MovementPad';
 
 export default MovementPad;

@@ -15,6 +15,10 @@ vi.mock('../../context/GameContext', () => ({
     useGame: () => ({
         executeCommand: vi.fn(),
         triggerHaptic: vi.fn()
+    }),
+    useCommandDispatch: () => ({
+        executeCommand: vi.fn(),
+        triggerHaptic: vi.fn()
     })
 }));
 

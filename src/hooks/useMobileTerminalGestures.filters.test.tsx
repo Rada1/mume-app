@@ -15,6 +15,74 @@ const press = (coordinate: number) => ({
     clientX: coordinate, clientY: coordinate,
 } as React.PointerEvent<HTMLButtonElement>);
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+it('selects the food command under a held prediction gesture and executes it on release', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const eat = createButton({ id: 'eat', label: 'Eat', command: 'eat %n', setId: 'items' });
+    const drink = createButton({ id: 'drink', label: 'Drink', command: 'drink %n', setId: 'items' });
+    const spec = MOBILE_TERMINAL_TILES.find(tile => tile.id === 'food')!;
+    const base = { ...spec, commands: [eat, drink], button: createMobileTerminalTileButton(spec, [eat, drink]) };
+    const tile: SuggestedTerminalTile = { ...base, suggestedKey: 'sug-food', suggestedLabel: 'Food', suggestedAccent: '', suggestedCommand: eat };
+    const picker = document.createElement('div'); picker.className = 'mobile-terminal-picker';
+    const verb = document.createElement('button'); verb.dataset.terminalVerb = drink.command; picker.append(verb);
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => verb });
+    const execute = vi.fn();
+    const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [base], getSwipeCommand: () => null,
+        getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: execute, onExecutePair: vi.fn(), haptic: vi.fn() }));
+    act(() => result.current.handlers(tile, { scrollable: true }).onPointerDown(press(0)));
+    act(() => vi.advanceTimersByTime(260));
+    const pointer = (type: string) => Object.assign(new Event(type), { pointerId: 1, clientX: 20, clientY: 20 });
+    act(() => window.dispatchEvent(pointer('pointermove')));
+    expect(result.current.selectedCommand?.command).toBe(drink.command);
+    act(() => window.dispatchEvent(pointer('pointerup')));
+    expect(execute).toHaveBeenCalledWith(drink, expect.anything(), 'food');
+});
+it('switches food commands after the held finger crosses an incompatible target', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const eat = createButton({ id: 'eat', label: 'Eat', command: 'eat %n', setId: 'items' });
+    const drink = createButton({ id: 'drink', label: 'Drink', command: 'drink %n', setId: 'items' });
+    const apple = { id: 'apple', label: 'apple', keyword: 'apple', context: 'apple', category: 'cat-inventory-object', group: 'inventory' as const, scope: 'self' as const };
+    const spec = MOBILE_TERMINAL_TILES.find(tile => tile.id === 'food')!;
+    const base = { ...spec, commands: [eat, drink], button: createMobileTerminalTileButton(spec, [eat, drink]) };
+    const tile: SuggestedTerminalTile = { ...base, suggestedKey: 'sug-food', suggestedLabel: 'Food', suggestedAccent: '', suggestedCommand: eat };
+    const picker = document.createElement('div'); picker.className = 'mobile-terminal-picker';
+    const target = document.createElement('button'); target.dataset.terminalTarget = apple.id; picker.append(target);
+    const verb = document.createElement('button'); verb.dataset.terminalVerb = drink.command; picker.append(verb);
+    let hit: Element = target;
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => hit });
+    const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [base], getSwipeCommand: () => null,
+        getTileTargets: () => [apple], getValidTargetsForCommand: (_, cmd) => cmd.command === eat.command ? [apple] : [],
+        onExecuteQuick: vi.fn(), onExecutePair: vi.fn(), haptic: vi.fn() }));
+    act(() => result.current.handlers(tile, { scrollable: true }).onPointerDown(press(0)));
+    act(() => vi.advanceTimersByTime(260));
+    const move = () => window.dispatchEvent(Object.assign(new Event('pointermove'), { pointerId: 1, clientX: 20, clientY: 20 }));
+    act(move);
+    expect(result.current.selectedTarget?.id).toBe('apple');
+    hit = verb;
+    act(move);
+    expect(result.current.selectedCommand?.command).toBe(drink.command);
+    expect(result.current.selectedTarget).toBeNull();
+});
+it('scrolls predictions when dragging food before the hold opens', () => {
+    vi.useFakeTimers();
+    const eat = createButton({ id: 'eat', label: 'Eat', command: 'eat %n', setId: 'items' });
+    const spec = MOBILE_TERMINAL_TILES.find(tile => tile.id === 'food')!;
+    const base = { ...spec, commands: [eat], button: createMobileTerminalTileButton(spec, [eat]) };
+    const tile: SuggestedTerminalTile = { ...base, suggestedKey: 'sug-food', suggestedLabel: 'Food', suggestedAccent: '', suggestedCommand: eat };
+    const strip = document.createElement('div'); strip.className = 'mobile-terminal-prediction-scroll'; strip.scrollLeft = 100;
+    const button = document.createElement('button'); strip.append(button);
+    const execute = vi.fn();
+    const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [base], getSwipeCommand: () => null,
+        getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: execute, onExecutePair: vi.fn(), haptic: vi.fn() }));
+    act(() => result.current.handlers(tile, { scrollable: true }).onPointerDown({ ...press(0), currentTarget: button }));
+    act(() => window.dispatchEvent(Object.assign(new Event('pointermove'), { pointerId: 1, clientX: 30, clientY: 0 })));
+    expect(strip.scrollLeft).toBe(70);
+    act(() => window.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1, clientX: 30, clientY: 0 })));
+    expect(execute).not.toHaveBeenCalled();
+});
 it('keeps the selected entity targeted when releasing a held ability', () => {
     vi.useFakeTimers();
     const cmd = createButton({ id: 'missile', label: 'Magic missile', command: "cast 'magic missile' %n", setId: 'Mage' });

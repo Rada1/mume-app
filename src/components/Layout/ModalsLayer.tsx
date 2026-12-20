@@ -24,7 +24,7 @@ interface ModalsLayerProps {
     connect: () => void;
 }
 
-export const ModalsLayer: React.FC<ModalsLayerProps> = ({
+export const ModalsLayer: React.FC<ModalsLayerProps> = React.memo(({
     isLoading,
     returnToManager,
     setReturnToManager,
@@ -373,4 +373,5 @@ export const ModalsLayer: React.FC<ModalsLayerProps> = ({
 
         </>
     );
-};
+});
+ModalsLayer.displayName = 'ModalsLayer';

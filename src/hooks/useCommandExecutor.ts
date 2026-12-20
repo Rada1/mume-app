@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useEffect } from 'react';
 import { Direction, TeleportTarget, MessageType, DrawerLine, GameAction, CaptureStage } from '../types';
+import type { LegacySettingsTabId } from '../types/settingsNav';
 import { extractNoun } from '../utils/gameUtils';
 import { MapperRef } from '../components/Mapper/mapperTypes';
 import { getExitTargetId, getGateState } from '../components/Mapper/mapperUtils';
@@ -59,7 +60,7 @@ export interface ExecutorDeps {
     setGearTab: (tab: 'worn' | 'inv' | 'vicinity') => void;
     setCharTab: (tab: 'info' | 'quests' | 'skills') => void;
     setIsSettingsOpen: (open: boolean) => void;
-    setSettingsTab: (tab: 'general' | 'sound' | 'actions' | 'help') => void;
+    setSettingsTab: (tab: LegacySettingsTabId) => void;
     actions: GameAction[];
     setActions: (val: GameAction[] | ((prev: GameAction[]) => GameAction[])) => void;
     activePrompt: string;

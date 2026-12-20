@@ -1,6 +1,6 @@
 /**
  * @file logFlushScheduler.ts
- * @description Commits buffered log output once per visible frame, with a hidden-tab fallback.
+ * @description Release isolated replies promptly, then batch continuous output by frame.
  */
 
 // --- Logic Section ---
@@ -21,7 +21,12 @@ const browserClock: LogFlushClock = {
     isHidden: () => document.visibilityState === 'hidden',
 };
 
+// A quiet interval separates a new reply from chunks of a sustained burst.
+const QUIET_MS = 50;
+
 export class LogFlushScheduler {
+    private leading: (() => void) | null = null;
+    private lastFlush = -Infinity;
     private frame: number | null = null;
     private timer: number | null = null;
 
@@ -31,21 +36,30 @@ export class LogFlushScheduler {
     ) { }
 
     schedule(): void {
-        if (this.frame !== null || this.timer !== null) return;
+        if (this.leading || this.frame !== null || this.timer !== null) return;
         if (this.clock.isHidden()) {
             this.timer = this.clock.setTimer(this.run, 250);
+        } else if (performance.now() - this.lastFlush >= QUIET_MS) {
+            // Keep synchronous lines together. An explicit room flush or unmount
+            // can invalidate this callback before the microtask checkpoint.
+            const release = () => {
+                if (this.leading === release) this.run();
+            };
+            this.leading = release;
+            queueMicrotask(release);
         } else {
             this.frame = this.clock.requestFrame(this.run);
         }
     }
 
     onVisibilityChange(): void {
-        if (this.frame === null && this.timer === null) return;
+        if (!this.leading && this.frame === null && this.timer === null) return;
         this.cancel();
         this.schedule();
     }
 
     cancel(): void {
+        this.leading = null;
         if (this.frame !== null) this.clock.cancelFrame(this.frame);
         if (this.timer !== null) this.clock.clearTimer(this.timer);
         this.frame = null;
@@ -53,6 +67,8 @@ export class LogFlushScheduler {
     }
 
     private readonly run = (): void => {
+        this.leading = null;
+        this.lastFlush = performance.now();
         this.frame = null;
         this.timer = null;
         this.flush();

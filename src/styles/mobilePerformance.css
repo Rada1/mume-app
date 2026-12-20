@@ -1,0 +1,63 @@
+/**
+ * @file mobilePerformance.css
+ * @description Mobile GPU compositing, layout containment, and instant touch-response overrides.
+ */
+
+/* --- Disable Expensive Backdrop Blurs on Mobile --- */
+/* Hundreds of backdrop-filter blur() layers stall mobile GPUs during log scroll and button taps. */
+.app-container.is-mobile .command-dock,
+.app-container.is-mobile .command-dock-panel,
+.app-container.is-mobile .command-menu-surface,
+.app-container.is-mobile .command-tree-v2,
+.app-container.is-mobile .mobile-terminal-deck,
+.app-container.is-mobile .mobile-terminal-deck-picker,
+.app-container.is-mobile .mobile-command-tiles,
+.app-container.is-mobile .mobile-state-controls,
+.app-container.is-mobile .mobile-group-popover,
+.app-container.is-mobile .mobile-chat-popover,
+.app-container.is-mobile .popover-panel,
+.app-container.is-mobile .popover-inspection-panel,
+.app-container.is-mobile .command-suggestion-popup,
+.app-container.is-mobile .drawer-shell,
+.app-container.is-mobile .app-header-glass-strip,
+.app-container.is-mobile .room-loot-panel,
+.app-container.is-mobile .hud-cluster,
+.app-container.is-mobile .custom-btn,
+.app-container.is-mobile .mapper-room-info-panel,
+.app-container.is-mobile .map-popup-surface {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Portaled popovers / menus when mobile client is active */
+body:has(.app-container.is-mobile) .popover-panel,
+body:has(.app-container.is-mobile) .popover-inspection-panel,
+body:has(.app-container.is-mobile) .command-suggestion-popup,
+body:has(.app-container.is-mobile) .mobile-group-popover,
+body:has(.app-container.is-mobile) .mobile-chat-popover,
+body:has(.app-container.is-mobile) .mapper-context-menu,
+body:has(.app-container.is-mobile) .map-popup-surface,
+body:has(.app-container.is-mobile) .room-loot-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* --- Instant Tap Highlight Removal for Mobile Controls --- */
+/* Do not override touch-action here: gesture buttons rely on touch-action: none / pan-y. */
+.app-container.is-mobile .custom-btn,
+.app-container.is-mobile .mobile-terminal-tile,
+.app-container.is-mobile .mobile-command-tile,
+.app-container.is-mobile .movement-pad button,
+.app-container.is-mobile .dpad-btn,
+.app-container.is-mobile .inline-btn,
+.app-container.is-mobile .command-tree-v2 button,
+.app-container.is-mobile .mobile-state-controls button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* --- Style Containment for Virtualized Log --- */
+/* Do not use contain: layout here: it creates a containing block for position: fixed
+   descendants (such as the landscape map widget). */
+.app-container.is-mobile .message-log-container {
+    contain: style;
+}

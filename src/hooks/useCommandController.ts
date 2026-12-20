@@ -8,6 +8,7 @@ import { useClientMacroHotkeys } from './useClientMacroHotkeys';
 import { useFKeyControls } from './useFKeyControls';
 import { getGateState } from '../components/Mapper/mapperUtils';
 import { CaptureStage } from '../types';
+import type { LegacySettingsTabId } from '../types/settingsNav';
 import { perfMonitor } from '../utils/perfMonitor';
 import { logJitterDetector } from '../utils/logJitterDetector';
 import { useInputStore } from '../stores/useInputStore';
@@ -171,7 +172,7 @@ export interface CommandControllerDeps {
     setGearTab: (tab: 'worn' | 'inv' | 'vicinity') => void;
     setCharTab: (tab: 'info' | 'quests' | 'skills') => void;
     setIsSettingsOpen: (open: boolean) => void;
-    setSettingsTab: (tab: 'general' | 'sound' | 'actions' | 'help' | 'buttons' | 'map') => void;
+    setSettingsTab: (tab: LegacySettingsTabId) => void;
     setIsMapExpanded: (open: boolean) => void;
     setUI: React.Dispatch<React.SetStateAction<any>>;
     viewport: any;

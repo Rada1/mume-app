@@ -21,7 +21,7 @@ interface DrawerManagerProps {
     setCommandPreview: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export const DrawerManager: React.FC<DrawerManagerProps> = ({
+export const DrawerManager: React.FC<DrawerManagerProps> = React.memo(({
     heldButton,
     heldButtonRef,
     setHeldButton,
@@ -152,4 +152,5 @@ export const DrawerManager: React.FC<DrawerManagerProps> = ({
 
         </>
     );
-};
+});
+DrawerManager.displayName = 'DrawerManager';

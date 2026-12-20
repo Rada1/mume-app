@@ -4,24 +4,20 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import type { CustomButton } from '../../types';
+import { createButton } from '../../utils/buttonFactory';
 import type { CommandActionTargetEntry } from '../../objects/commandActionTargetModel';
 import type { SuggestedTerminalTile } from '../../utils/mobileTerminalSuggested';
 import { useUIStore } from '../../stores/useUIStore';
 import { MobileTerminalDeckGrid, MobileTerminalPredictionRow } from './MobileTerminalDeck';
 
 vi.mock('../../context/GameContext', () => ({
-    useGame: () => ({ executeCommand: vi.fn() }),
+    useCommandDispatch: () => ({ executeCommand: vi.fn() }),
 }));
 
 // --- Logic Section ---
 const makeCmd = (id: string, command: string, label: string): CustomButton => ({
-    id,
-    label,
-    command,
-    setId: 'inline-cat-npc',
-    actionType: 'command',
+    ...createButton({ id, label, command, setId: 'inline-cat-npc' }),
     display: 'inline',
-    style: { x: 0, y: 0, w: 0, h: 0, backgroundColor: '', borderColor: '', shape: 'rounded', opacity: 1, fontSize: 12 },
 });
 
 const orcTarget: CommandActionTargetEntry = {
@@ -61,6 +57,9 @@ describe('MobileTerminalDeck target preview colors', () => {
             suggestedCommand: attackCmd,
             suggestedTarget: orcTarget,
             label: 'Skills',
+            itemsHeader: 'Skills',
+            groups: [],
+            preferred: 'kill',
             accent: '#ef4444',
             button: attackCmd,
             commands: [attackCmd],

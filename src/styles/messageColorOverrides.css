@@ -1,5 +1,13 @@
 /** @file messageColorOverrides.css — User-selected log and chat colors. */
 
+/* --- Logic Section: inline resource gains --- */
+:root .app-container:not(#gain-specificity):not(#gain-specificity-2):not(#gain-specificity-3):not(#gain-specificity-4):not(#gain-specificity-5) .message-log .message .message-content .resource-gain-badge {
+    color: #39ff14 !important;
+    -webkit-text-fill-color: #39ff14 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
 /* --- Logic Section: combat overrides --- */
 :root .app-container.message-color-hit:not(#message-color-specificity):not(#message-color-specificity-2):not(#message-color-specificity-3):not(#message-color-specificity-4) .message-log .message:is(.combat-player:not(.is-combat-player-miss):not(.is-combat-avoid-damage), .is-combat-hit-tag:not(.is-combat-player-miss):not(.combat-opponent)):not(.is-comm):not(.combat-groupmate) { --retro-combat-prose: var(--message-color-hit) !important; --retro-combat-verb: var(--message-color-hit) !important; --vanilla-combat-color: var(--message-color-hit) !important; --miss-color: var(--message-color-hit) !important; }
 :root .app-container.message-color-hit:not(#message-color-specificity):not(#message-color-specificity-2):not(#message-color-specificity-3):not(#message-color-specificity-4):not(.combat-action-only) .message-log .message:is(.combat-player:not(.is-combat-player-miss):not(.is-combat-avoid-damage), .is-combat-hit-tag:not(.is-combat-player-miss):not(.combat-opponent)):not(.is-comm):not(.combat-groupmate) .message-content,

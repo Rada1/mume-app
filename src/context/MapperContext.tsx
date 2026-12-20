@@ -5,7 +5,7 @@
  */
 
 import React, { createContext, useState, useRef, useEffect, useCallback, useMemo, useContext } from 'react';
-import { useGame, useLog, useUI, useVitals } from './GameContext';
+import { useGame, useLogActions, useUI, useVitals } from './GameContext';
 import { useMapData } from '../components/Mapper/hooks/useMapData';
 import { getDeletedMapMarkerIds } from '../utils/deletedMapMarkers';
 import { useMapPersistence } from '../components/Mapper/hooks/useMapPersistence';
@@ -115,7 +115,7 @@ export const MapperContext = createContext<MapperContextType | undefined>(undefi
 export const MapperProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const { characterName, executeCommand, showDebugEchoes, isSpectateMode, isRiding } = useGame();
     const isScoutObservationRef = useScoutObservationTracking();
-    const { addMessage } = useLog();
+    const { addMessage } = useLogActions();
     const { deathRoomId, setDeathRoomId, characterInfo } = useVitals();
 
     // Stability: capture unstable context values in refs to prevent infinite re-renders 

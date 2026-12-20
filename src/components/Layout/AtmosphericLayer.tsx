@@ -17,7 +17,7 @@ import { useRoomNoLight } from '../../hooks/useRoomNoLight';
 
 const MAP_BACKGROUND_IMAGE = '/assets/Pictures/UIPics/darkmap.png';
 
-export const AtmosphericLayer: React.FC = () => {
+export const AtmosphericLayer: React.FC = React.memo(() => {
     const {
         lighting,
         weather,
@@ -89,4 +89,5 @@ export const AtmosphericLayer: React.FC = () => {
             isSleeping={!isAccountMode && !isViewingSpectateTarget && playerPosition === 'sleeping'}
         />
     );
-};
+});
+AtmosphericLayer.displayName = 'AtmosphericLayer';

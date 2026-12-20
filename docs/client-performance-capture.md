@@ -1,5 +1,34 @@
 # Client performance capture
 
+## Repeatable log benchmark
+
+Run `node tools/logBenchmark.mjs` from the repository root with Chrome installed.
+Pass `msedge` as the last argument to use Edge. The script bundles the current
+helpers in memory. It needs neither a game login nor a dev server.
+
+The frame and adaptive rows compare the same 80 isolated arrivals in each
+condition. Idle has no background animation. Active keeps requesting frames.
+The frame row measures waiting for the next animation callback. Adaptive measures
+waiting for the actual log scheduler to release the buffer. A zero means the
+delay was below the clock's resolution. The first visible batch after 50 ms of
+quiet can flush at a microtask checkpoint. Sustained output uses frame batching.
+The burst check counts synthetic lines delivered from 100 ten-line chunks.
+Numbering reports the average cost per 500-row rolling window in each sample.
+
+These timings exclude parsing, React, layout and display. Compare runs on the
+same device and power profile. Follow up on a phone with isolated commands,
+rapid movement, combat and history scrolling. Check room grouping, duplicate
+object targets, prompt placement and return-to-live behavior alongside timings.
+
+## Live client
+
+For map movement, compare **Map frame preparation** with worker frame timings
+while panning, pinching and walking through the same rooms. Wheel, camera,
+resize and wake events share one main-thread animation callback. It reads the
+latest view and posts it immediately. The worker schedules its own render.
+The preparation timer excludes the worker and the wait for either callback.
+Check marker movement, ally colors, group removal and rotation while testing.
+
 Enter `/perf` in the command input on desktop or mobile. Reload after diagnostics
 changes, open the overlay, press **reset**, then reproduce the slow interaction.
 Capture the overlay immediately afterward. It scrolls if it exceeds the screen.

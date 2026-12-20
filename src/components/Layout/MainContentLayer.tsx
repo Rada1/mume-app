@@ -9,7 +9,7 @@ import { LogDockedInput } from '../HUD/LogDockedInput';
 import InputArea from '../Controls/InputArea';
 import { RightActionPanel } from '../HUD/RightActionPanel';
 import { CommandGuidePanel } from '../HUD/CommandGuidePanel';
-import { useGame, useUI, useLog } from '../../context/GameContext';
+import { useGame, useUI, useLogActions } from '../../context/GameContext';
 import { useModeStore } from '../../stores/useModeStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -67,7 +67,7 @@ interface MainContentLayerProps {
     setMumeEditState: React.Dispatch<React.SetStateAction<MumeEditState>>;
 }
 
-export const MainContentLayer: FC<MainContentLayerProps> = ({
+export const MainContentLayer: FC<MainContentLayerProps> = React.memo(({
     handleMouseUp,
     handleLogPointerDown,
     handleLogPointerUp,
@@ -114,7 +114,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
 
     const isSpectateMode = useModeStore(s => s.isSpectating);
     const activeView = useModeStore(s => s.activeView);
-    const { processMessageHtml, processMessageTokens } = useLog();
+    const { processMessageHtml, processMessageTokens } = useLogActions();
     const isCharacterCardOpen = useCharacterCardStore(s => s.isOpen);
 
     const isImmersionMode = useSettingsStore(s => s.isImmersionMode);
@@ -662,4 +662,5 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
             ) : null}
         </div>
     );
-};
+});
+MainContentLayer.displayName = 'MainContentLayer';
