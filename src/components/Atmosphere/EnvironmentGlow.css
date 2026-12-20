@@ -22,7 +22,7 @@
     object-fit: cover;
     pointer-events: none;
     border-radius: inherit;
-    /* Blur runs on GPU compositor — much cheaper than ctx.filter on the main thread */
+    /* Fallback for browsers without CanvasRenderingContext2D.filter. */
     filter: blur(16px);
     transform: scale(1.05); /* compensate for edge clipping from the blur */
 }

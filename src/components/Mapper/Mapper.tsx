@@ -22,9 +22,11 @@ import { useMapperController } from './useMapperController';
 import { useSmartWalk } from './hooks/useSmartWalk';
 import { useMapperFindPanel } from './hooks/useMapperFindPanel';
 import { useMapperPlayerTracking } from './hooks/useMapperPlayerTracking';
+import { useLookMapRecenter } from './hooks/useLookMapRecenter';
 import { DpadCluster } from './DpadCluster';
 import { DesktopMapMovementPad } from './DesktopMapMovementPad';
 import { DEFAULT_MOBILE_MAP_ZOOM, GRID_SIZE } from './mapperUtils';
+import { getMapSeason } from '../../utils/mapTerrainTitleColor';
 import { useMapperTracing } from './hooks/useMapperTracing';
 import { TracingHUD } from './TracingHUD';
 import { MapSwipeWheelOverlay } from './MapSwipeWheelOverlay';
@@ -80,13 +82,14 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
         triggerHaptic, executeCommand, btn, joystick, playClickSound,
         setIsTrackpadModifierActive, roomChars, roomPlayers, roomNpcs, roomItems, inlineCategories, isFoggy, isImmersionMode,
         selectedObjectIds, inCombat, viewport, roomZone,
-        roomName, roomExits, currentTerrain, weather, characterName: gameCharacterName, isRiding
+        roomName, roomExits, currentTerrain, weather, gameTime, characterName: gameCharacterName, isRiding
     } = useGame();
     const { isLandscape } = viewport;
     const { target, groupMembers, opponentName, opponentId, deathRoomId, characterInfo } = useVitals();
     const { addMessage } = useLog();
     const { setPopoverState, popoverState, ui } = useUI();
-    const { playerColor, npcColor, enemyColor, objectColor, targetColor, showBackgroundImage, mapBrightness } = useSettingsStore();
+    const { playerColor, npcColor, enemyColor, objectColor, targetColor, showBackgroundImage, mapBrightness, mapTileset, seasonalMapTiles } = useSettingsStore();
+    const mapSeason = getMapSeason(gameTime?.month, gameTime?.season, seasonalMapTiles);
     // The map is always rendered in dark mode regardless of the global app theme.
     const isDarkMode = true;
     const displayPlayerColor = playerColor;
@@ -186,6 +189,7 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
     } = context;
     const [selectedRegionLabelId, setSelectedRegionLabelId] = useState<string | null>(null);
     const [hoveredSearchRoomId, setHoveredSearchRoomId] = useState<string | null>(null);
+    const [hoveredRoomId, setHoveredRoomId] = useState<string | null>(null);
 
     const currentRoomKey = currentRoomId || '';
     const roomIdVnum = currentRoomKey.replace(/^m_/, '');
@@ -227,6 +231,7 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
     }, [isTracingMode]);
 
     const { handleCenterOnPlayer } = useMapperPlayerTracking(currentRoomId, rooms, autoCenter, setAutoCenter, cameraRef, canvasRef, playerPosRef, playerTrailRef, lastRoomIdRef, triggerRender, setViewZ, preloadedCoordsRef);
+    useLookMapRecenter(handleCenterOnPlayer);
     const revealAll = !!(unveilMap || treatMapAsExplored);
     const { isWalking, walkTargetId, walkPath, startWalking, stopWalking } = useSmartWalk(
         currentRoomId,
@@ -318,6 +323,7 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
         matchedRoomIds,
         closestRoomId,
         setHoveredSearchResult: setHoveredSearchRoomId,
+        setHoveredRoom: setHoveredRoomId,
         selectMapSearchResult: setSelectedSearchRoomId,
         isTracingMode,
         backgroundAlignMode,
@@ -402,6 +408,8 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
                 objectColor={displayObjectColor}
                 targetColor={displayTargetColor}
                 mapBrightness={mapBrightness}
+                mapTileset={mapTileset}
+                mapSeason={mapSeason}
                 activeInlineEntityId={popoverState?.entityId || null}
                 selectedObjectIds={selectedObjectIds}
                 deathRoomId={deathRoomId}
@@ -413,6 +421,7 @@ export const Mapper = forwardRef<MapperHandle, MapperProps>((props, ref) => {
                 filterPathDistance={filterPathDistance}
                 matchedRoomIds={matchedRoomIds}
                 hoveredSearchRoomId={hoveredSearchRoomId}
+                hoveredRoomId={hoveredRoomId}
                 calibration={calibration}
                 vectors={vectors}
                 isTracingMode={isTracingMode}

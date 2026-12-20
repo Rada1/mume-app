@@ -371,12 +371,12 @@
 }
 
 /* --- Split the terminal picker around the landscape transcript --- */
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker) {
     grid-template-columns: var(--landscape-command-grid-columns) !important;
     grid-template-rows: 76px minmax(0, 1fr) !important;
     padding: 0 !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-picker {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-picker {
     grid-column: 1 / -1 !important;
     grid-row: 2 !important;
     display: grid !important;
@@ -389,7 +389,7 @@
     background: transparent !important;
     pointer-events: none !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker > .mobile-terminal-focal-bar {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker > .mobile-terminal-focal-bar {
     grid-column: 1;
     grid-row: 1;
     min-width: 0;
@@ -397,27 +397,27 @@
     overflow-y: auto;
     pointer-events: auto;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker > .mobile-terminal-picker-cols {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker > .mobile-terminal-picker-cols {
     display: contents !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-actions,
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-targets {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-actions,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-targets {
     grid-row: 2;
     min-width: 0;
     min-height: 0;
     background: var(--retro-bg, #0b0a09) !important;
     pointer-events: auto;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-actions { grid-column: 1; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-targets { grid-column: 3; grid-row: 1 / -1; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker:has(> .mobile-take-cart) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-actions { grid-column: 1; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-terminal-col-targets { grid-column: 3; grid-row: 1 / -1; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker:has(> .mobile-take-cart) {
     grid-template-rows: minmax(0, 1fr) auto !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker > .mobile-take-cart,
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-columns {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker > .mobile-take-cart,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-columns {
     display: contents !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-list:first-child {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-list:first-child {
     grid-column: 1;
     grid-row: 1 / -1;
     min-width: 0;
@@ -425,7 +425,7 @@
     background: var(--retro-bg, #0b0a09) !important;
     pointer-events: auto;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-list:last-child {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-list:last-child {
     grid-column: 3;
     grid-row: 1;
     min-width: 0;
@@ -433,7 +433,7 @@
     background: var(--retro-bg, #0b0a09) !important;
     pointer-events: auto;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-footer {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-picker .mobile-take-cart-footer {
     grid-column: 3;
     grid-row: 2;
     min-width: 0;
@@ -444,28 +444,28 @@
 :root .app-container.is-mobile.is-landscape .command-dock-input-main #mobile-chat-trigger { order: -1 !important; }
 
 /* Keep the terminal deck and its navigation inside the landscape side lanes. */
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-top-rows) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-top-rows) {
     grid-template-columns: var(--landscape-command-grid-columns) !important;
     grid-template-rows: 76px minmax(0, 1fr) !important;
     bottom: calc(var(--landscape-command-input-clearance, 52px) + 14px) !important;
     gap: 0 !important;
     padding: 0 !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-top-rows,
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-footer-bar {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-top-rows,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-footer-bar {
     grid-column: 1 !important;
     min-width: 0;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
     grid-column: 1 !important;
     grid-row: 2 !important;
     height: 100% !important;
     min-height: 0 !important;
     transform: none !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-movement-map-slot,
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-targets-branch,
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-observe-pad {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-movement-map-slot,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-targets-branch,
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-observe-pad {
     grid-column: 3 !important;
     grid-row: 2 !important;
 }
@@ -485,7 +485,7 @@
 }
 
 /* The spanning picker has no surface over the log between its side lanes. */
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches[data-has-main-branch] > .command-tree-branch.mobile-terminal-picker:nth-child(n) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches[data-has-main-branch] > .command-tree-branch.mobile-terminal-picker:nth-child(n) {
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -493,14 +493,14 @@
 }
 
 /* --- Retro landscape rows continue on the far side of the transcript. --- */
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-top-rows {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-top-rows {
     grid-column: 1 / -1 !important;
     display: grid !important;
     grid-template-columns: var(--landscape-command-grid-columns) !important;
     grid-template-rows: 40px 36px !important;
     pointer-events: none;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-top-rows .mobile-terminal-prediction-row {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-top-rows .mobile-terminal-prediction-row {
     grid-column: 1 / -1;
     grid-row: 1;
     display: grid !important;
@@ -510,20 +510,20 @@
     padding: 0;
     pointer-events: none;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(3n + 1) { grid-column: 1; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(3n + 2) { grid-column: 2; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(3n + 3) { grid-column: 3; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(n + 4) { grid-row: 1; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(4) { grid-column: 5; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(5) { grid-column: 6; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(n + 6) { grid-column: 7; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > * { min-width: 0; pointer-events: auto; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-top-rows > .mobile-terminal-edit-corner {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(3n + 1) { grid-column: 1; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(3n + 2) { grid-column: 2; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(3n + 3) { grid-column: 3; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(n + 4) { grid-row: 1; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(4) { grid-column: 5; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(5) { grid-column: 6; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(n + 6) { grid-column: 7; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > * { min-width: 0; pointer-events: auto; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-top-rows > .mobile-terminal-edit-corner {
     grid-column: 3; grid-row: 1; position: relative; top: auto; right: auto; transform: none;
     justify-self: end; align-self: center; margin-right: 6px; pointer-events: auto;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(n + 6) { width: calc(100% - 44px) !important; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-top-rows .mobile-terminal-strip {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :nth-child(n + 6) { width: calc(100% - 44px) !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-top-rows .mobile-terminal-strip {
     grid-column: 1 / -1 !important;
     grid-row: 2 !important;
     display: grid !important;
@@ -534,21 +534,21 @@
     overflow: visible;
     pointer-events: none !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-strip > :is(.mobile-terminal-strip-scroll, .mobile-terminal-strip-prefix, .mobile-terminal-strip-input) { grid-column: 1; grid-row: 1; min-width: 0; pointer-events: auto; background: var(--retro-bg, #000); }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-strip > .mobile-terminal-strip-tools { grid-column: 3; grid-row: 1; justify-content: flex-end; pointer-events: auto; background: var(--retro-bg, #000); }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-footer-bar {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-strip > :is(.mobile-terminal-strip-scroll, .mobile-terminal-strip-prefix, .mobile-terminal-strip-input) { grid-column: 1; grid-row: 1; min-width: 0; pointer-events: auto; background: var(--retro-bg, #000); }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-strip > .mobile-terminal-strip-tools { grid-column: 3; grid-row: 1; justify-content: flex-end; pointer-events: auto; background: var(--retro-bg, #000); }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-footer-bar {
     grid-column: 1 / -1 !important;
     grid-row: 3 !important;
     display: grid !important;
     grid-template-columns: var(--landscape-command-grid-columns) !important;
     pointer-events: none !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 0.225fr)) minmax(0, 1.9fr) repeat(3, minmax(0, 0.3fr)); }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions > button { min-width: 0; white-space: nowrap; overflow: hidden; pointer-events: auto; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions > button:nth-child(5) { grid-column: 6; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-top-rows) { grid-template-rows: 76px minmax(0, 1fr) 24px !important; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-strip > .mobile-terminal-strip-prefix { display: none; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.state-account) .command-dock-input-main {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 0.225fr)) minmax(0, 1.9fr) repeat(3, minmax(0, 0.3fr)); }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions > button { min-width: 0; white-space: nowrap; overflow: hidden; pointer-events: auto; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions > button:nth-child(5) { grid-column: 6; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-top-rows) { grid-template-rows: 76px minmax(0, 1fr) 24px !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-strip > .mobile-terminal-strip-prefix { display: none; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-dock-input-main {
     grid-column: 1 / -1 !important;
     display: grid !important;
     grid-template-columns: var(--landscape-command-grid-columns) !important;
@@ -557,25 +557,25 @@
     background: transparent !important;
     pointer-events: none;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-dock-input-main > .docked-input-form { grid-column: 1; grid-row: 1; min-width: 0; padding: 4px; background: var(--retro-bg, #000); pointer-events: auto; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-dock-input-main > :is(.docked-chat-shortcut, .social-quick-tile, .docked-repeat-btn, .docked-send-btn, .docked-cancel-btn, .docked-timers-cluster) { grid-column: 3; grid-row: 1; justify-self: end; pointer-events: auto; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-dock-input-main > .docked-send-btn { margin-right: 4px; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-dock-input-main > .docked-repeat-btn { margin-right: 40px; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-dock-input-main > .social-quick-tile { margin-right: 80px; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-dock-input-main > .docked-chat-shortcut { margin-right: 135px; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .command-dock-input-main > .docked-prompt-symbol { display: none; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-dock-input-main > .docked-input-form { grid-column: 1; grid-row: 1; min-width: 0; padding: 4px; background: var(--retro-bg, #000); pointer-events: auto; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-dock-input-main > :is(.docked-chat-shortcut, .social-quick-tile, .docked-repeat-btn, .docked-send-btn, .docked-cancel-btn, .docked-timers-cluster) { grid-column: 3; grid-row: 1; justify-self: end; pointer-events: auto; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-dock-input-main > .docked-send-btn { margin-right: 4px; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-dock-input-main > .docked-repeat-btn { margin-right: 40px; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-dock-input-main > .social-quick-tile { margin-right: 80px; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-dock-input-main > .docked-chat-shortcut { margin-right: 135px; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .command-dock-input-main > .docked-prompt-symbol { display: none; }
 /* Keep both command halves aligned to the same three panel columns. */
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.state-account) .landscape-command-column .command-dock-input-main {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .landscape-command-column .command-dock-input-main {
     grid-area: 1 / 1 / 2 / 4 !important;
     width: 100% !important;
     max-width: none !important;
     grid-template-columns: subgrid !important;
     overflow: visible !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > * { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions { gap: 0 !important; min-width: 0; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > * { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-footer-bar .prompt-character-actions { gap: 0 !important; min-width: 0; }
 /* The fixed landscape composer must use viewport columns, not inherited grid tracks. */
-:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-command-column .command-dock-input-main {
+:root .app-container.terminal-controls.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.state-account) .landscape-command-column .command-dock-input-main {
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
@@ -586,7 +586,7 @@
     box-shadow: none !important;
 }
 /* Center-docked command bar directly beneath the center log in mobile landscape. */
-:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) :is(.command-dock-input-main, .landscape-command-column .command-dock-input-main) {
+:root .app-container.terminal-controls.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.state-account) :is(.command-dock-input-main, .landscape-command-column .command-dock-input-main) {
     position: fixed !important;
     left: var(--message-log-left, calc(var(--landscape-safe-left) + var(--landscape-side-w))) !important;
     right: auto !important;
@@ -603,7 +603,7 @@
     pointer-events: auto !important;
     z-index: 2147483003 !important;
 }
-:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-dock-input-main > .docked-input-form {
+:root .app-container.terminal-controls.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.state-account) .command-dock-input-main > .docked-input-form {
     grid-column: auto !important;
     grid-row: auto !important;
     flex: 1 1 0 !important;
@@ -613,10 +613,10 @@
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 3px !important;
 }
-:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-dock-input-main.has-parley > .docked-input-form {
+:root .app-container.terminal-controls.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.state-account) .command-dock-input-main.has-parley > .docked-input-form {
     border-color: var(--parley-channel-color) !important;
 }
-:root .app-container.retro-mode.obsidian-mode.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-dock-input-main > :is(.docked-chat-shortcut, .social-quick-tile, .social-quick, .docked-repeat-btn, .docked-send-btn, .docked-cancel-btn, .docked-timers-cluster) {
+:root .app-container.terminal-controls.is-mobile.is-landscape.retro-mobile-terminal-deck:not(.state-account) .command-dock-input-main > :is(.docked-chat-shortcut, .social-quick-tile, .social-quick, .docked-repeat-btn, .docked-send-btn, .docked-cancel-btn, .docked-timers-cluster) {
     grid-column: auto !important;
     grid-row: auto !important;
     justify-self: auto !important;

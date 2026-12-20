@@ -86,7 +86,7 @@ describe('FastMapCore lifecycle', () => {
     const renderer = fakeRenderer({ initialize: async () => { throw new Error('no WebGL2'); } });
     const core = new FastMapCore({ post: event => events.push(event), requestFrame: () => {} }, () => renderer);
     await core.initialize(initMessage());
-    expect(events).toContainEqual({ type: 'error', stage: 'init', message: 'no WebGL2' });
+    expect(events).toContainEqual(expect.objectContaining({ type: 'error', stage: 'init', message: 'no WebGL2' }));
     expect(events.some(event => event.type === 'ready')).toBe(false);
   });
 

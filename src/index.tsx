@@ -90,6 +90,10 @@ import './styles/retroAccountInterface.css';
 import './styles/retroMobile.css';
 import './styles/retroPreferences.css';
 import './styles/combatMissColors.css';
+import './styles/inlineButtonTypography.css';
+import './styles/combatActionOnly.css';
+import './styles/neutralCommText.css';
+import './styles/messageColorOverrides.css';
 import './styles/retroDesktopCommands.css';
 import './styles/retroTargetPopovers.css';
 import './styles/retroCharacterPanels.css';
@@ -100,11 +104,15 @@ import './styles/retroPractice.css';
 import './components/HUD/DesktopWorkspaceFill.css';
 import './styles/retroMobileChat.css';
 import './styles/retroPalettes.css';
+import './styles/terminalControls.css';
 import './styles/tutorialHintControls.css';
 import './styles/obsidianLandscapeControls.css';
 import './components/HUD/PortraitMapWidget.css';
 import './components/HUD/MobileChromeOrder.css';
 import './styles/obsidianLandscapeViewport.css';
+import './styles/quietCommandBar.css';
+import './components/Messages/MobileTextWrapping.css';
+import './components/Messages/MobilePromptSurface.css';
 
 
 // Note: numToWord, pluralize*, ARRIVE_REGEX etc. have been moved to src/hooks/useMessageLog.ts
@@ -174,6 +182,7 @@ const MudClient = () => {
         activeSession !== 'spectate' && activeView === 'self';
     const isObsidianMode = useSettingsStore(s => s.isObsidianMode);
     const isRetroMode = useSettingsStore(s => s.isRetroMode);
+    const categoryOverrides = useSettingsStore(s => s.categoryOverrides);
     const retroColorPalette = useSettingsStore(s => s.retroColorPalette);
     const retroLargeRoomNames = useSettingsStore(s => s.retroLargeRoomNames);
     const retroPanelContainers = useSettingsStore(s => s.retroPanelContainers);
@@ -181,6 +190,10 @@ const MudClient = () => {
     const retroShowResourceGains = useSettingsStore(s => s.retroShowResourceGains);
     const retroEquipmentColors = useSettingsStore(s => s.retroEquipmentColors);
     const retroVanillaEntityColors = useSettingsStore(s => s.retroVanillaEntityColors);
+    const messageColorOverrides = useSettingsStore(s => s.messageColorOverrides);
+    const combatActionColorOnly = useSettingsStore(s => s.combatActionColorOnly);
+    const combatWordEmphasis = useSettingsStore(s => s.combatWordEmphasis);
+    const neutralCommText = useSettingsStore(s => s.neutralCommText);
     const retroMatchCombatEntityColor = useSettingsStore(s => s.retroMatchCombatEntityColor);
     const retroMobileTerminalDeck = useSettingsStore(s => s.retroMobileTerminalDeck);
     const isEdgeLightingEnabled = useSettingsStore(s => s.isEdgeLightingEnabled);
@@ -355,8 +368,9 @@ const MudClient = () => {
 
     return (
         <div
-                    className={`app-container state-${displayGameState} stage-${isReplayAccountScreen ? 'none' : accountState?.stage || 'none'} ${theme}-mode ${isRetroMode ? `retro-mode retro-palette-${retroColorPalette}` : ''} ${isRetroMode && retroLargeRoomNames ? 'retro-large-room-names' : ''} ${isRetroMode && retroPanelContainers ? 'retro-panel-containers' : ''} ${isRetroMode && retroInlineButtonDottedUnderlines ? 'retro-inline-button-dots' : ''} ${isRetroMode && !retroShowResourceGains ? 'retro-hide-resource-gains' : ''} ${isRetroMode && retroEquipmentColors ? 'retro-equipment-colors' : ''} ${isRetroMode && retroVanillaEntityColors ? 'retro-vanilla-entity-colors' : ''} ${isRetroMode && retroMatchCombatEntityColor ? 'retro-combat-entity-match' : ''} ${isRetroMode && retroMobileTerminalDeck ? 'retro-mobile-terminal-deck' : ''} ${isObsidianMode && theme !== 'light' ? 'obsidian-mode' : ''} ${isImmersionMode ? 'immersion-mode' : ''} ${isImmersionMode && isEdgeLightingEnabled ? 'edge-lighting-enabled' : ''} ${isImmersionMode && isImmersionTextAnimationsEnabled ? 'immersion-text-animations-enabled' : ''} ${isPerformanceMode || isClassicMode ? 'performance-mode' : ''} ${isClassicMode ? 'classic-mode' : ''} ${isReadabilityMode && isMobile && displayGameState === 'playing' ? 'readability-mode' : ''} ${isMobile ? 'is-mobile' : 'is-desktop'} ${displayMode.isBrowser ? 'display-browser' : 'display-standalone'} ${isLandscape ? 'is-landscape' : ''} ${isRotatedLandscape ? 'is-rotated-landscape' : ''} ${btn.isEditMode ? 'edit-mode-active' : ''} ${isKeyboardOpen ? 'kb-open' : ''} ${hasVisiblePopover ? 'has-popover' : ''} ${ui.mapExpanded ? 'is-map-expanded' : ''} ${ui.drawer !== 'none' ? `has-drawer-open drawer-${ui.drawer}` : ''} ${isMobile && !isLandscape && ui.drawer !== 'none' ? 'drawer-open-portrait' : ''} ${inCombat ? 'in-combat' : ''} ${isNewbieMode ? 'newbie-mode' : ''} ${isDrawerTargetingActive ? 'drawer-targeting-active' : ''} terrain-${normalizeTerrain(currentTerrain || 'building')} ${currentTerrain?.trim() === '%' || /shallow/i.test(currentTerrain || '') ? 'terrain-glow-shallows' : ''} lighting-${env?.lighting || 'none'}`}
+                    className={`app-container state-${displayGameState} ${displayGameState === 'playing' ? 'terminal-controls' : ''} stage-${isReplayAccountScreen ? 'none' : accountState?.stage || 'none'} ${theme}-mode ${isRetroMode ? `retro-mode retro-palette-${retroColorPalette}` : ''} ${categoryOverrides.flatMap(config => [config.bold === undefined ? '' : `inline-bold-${config.id}-${config.bold ? 'on' : 'off'}`, config.italic === undefined ? '' : `inline-italic-${config.id}-${config.italic ? 'on' : 'off'}`]).join(' ')} ${isRetroMode && retroLargeRoomNames ? 'retro-large-room-names' : ''} ${isRetroMode && retroPanelContainers ? 'retro-panel-containers' : ''} ${isRetroMode && retroInlineButtonDottedUnderlines ? 'retro-inline-button-dots' : ''} ${isRetroMode && !retroShowResourceGains ? 'retro-hide-resource-gains' : ''} ${isRetroMode && retroEquipmentColors ? 'retro-equipment-colors' : ''} ${isRetroMode && retroVanillaEntityColors ? 'retro-vanilla-entity-colors' : ''} ${Object.keys(messageColorOverrides).map(key => `message-color-${key}`).join(' ')} ${combatActionColorOnly ? 'combat-action-only' : ''} ${!combatWordEmphasis ? 'no-combat-word-emphasis' : ''} ${neutralCommText ? 'neutral-comm-text' : ''} ${isRetroMode && retroMatchCombatEntityColor ? 'retro-combat-entity-match' : ''} ${displayGameState === 'playing' && isMobile && retroMobileTerminalDeck ? 'retro-mobile-terminal-deck' : ''} ${isObsidianMode && theme !== 'light' ? 'obsidian-mode' : ''} ${isImmersionMode ? 'immersion-mode' : ''} ${isImmersionMode && isEdgeLightingEnabled ? 'edge-lighting-enabled' : ''} ${isImmersionMode && isImmersionTextAnimationsEnabled ? 'immersion-text-animations-enabled' : ''} ${isPerformanceMode || isClassicMode ? 'performance-mode' : ''} ${isClassicMode ? 'classic-mode' : ''} ${isReadabilityMode && isMobile && displayGameState === 'playing' ? 'readability-mode' : ''} ${isMobile ? 'is-mobile' : 'is-desktop'} ${displayMode.isBrowser ? 'display-browser' : 'display-standalone'} ${isLandscape ? 'is-landscape' : ''} ${isRotatedLandscape ? 'is-rotated-landscape' : ''} ${btn.isEditMode ? 'edit-mode-active' : ''} ${isKeyboardOpen ? 'kb-open' : ''} ${hasVisiblePopover ? 'has-popover' : ''} ${ui.mapExpanded ? 'is-map-expanded' : ''} ${ui.drawer !== 'none' ? `has-drawer-open drawer-${ui.drawer}` : ''} ${isMobile && !isLandscape && ui.drawer !== 'none' ? 'drawer-open-portrait' : ''} ${inCombat ? 'in-combat' : ''} ${isNewbieMode ? 'newbie-mode' : ''} ${isDrawerTargetingActive ? 'drawer-targeting-active' : ''} terrain-${normalizeTerrain(currentTerrain || 'building')} ${currentTerrain?.trim() === '%' || /shallow/i.test(currentTerrain || '') ? 'terrain-glow-shallows' : ''} lighting-${env?.lighting || 'none'}`}
             style={{
+                ...Object.fromEntries(Object.entries(messageColorOverrides).map(([key, color]) => [`--message-color-${key}`, color])),
                 ...(isImmersionMode ? {
                     '--terrain-glow-color': getZoneAmbientGlow(displayGameState === 'account' ? null : roomZone),
                     '--zone-frame-color': getZoneFrameColor(displayGameState === 'account' ? null : roomZone)

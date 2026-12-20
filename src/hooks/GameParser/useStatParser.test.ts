@@ -7,6 +7,47 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useStatParser } from './useStatParser';
+import { useUIStore } from '../../stores/useUIStore';
+
+// --- Gold in stat output ---
+it('updates the player and shop balance from stat, ignoring spectated gold', () => {
+    const setCharacterInfo = vi.fn();
+    const { result } = renderHook(() => useStatParser({
+        setCharacterInfo, setStats: vi.fn(), setMood: vi.fn(), inCombatRef: { current: false },
+        executeCommandRef: { current: vi.fn() }, capture: {} as import('../../types/capture').CaptureController,
+    }));
+    const line = 'Needed: 936,465 xp, 0 tp. Lauren: 1,772. Alert: normal.';
+    result.current.parseGlobalStatus(line, line.toLowerCase());
+    expect(setCharacterInfo).toHaveBeenCalledWith({ gold: 1772 });
+    result.current.parseGlobalStatus('Gold: 14.', 'gold: 14.', false, true);
+    expect(useUIStore.getState().shopBalance).toBe('1772 gold');
+    expect(setCharacterInfo).toHaveBeenCalledTimes(1);
+    result.current.parseGlobalStatus('Gold: 0.', 'gold: 0.');
+    expect(setCharacterInfo).toHaveBeenLastCalledWith({ gold: 0 });
+});
+
+// --- Affect snapshot isolation ---
+it('replaces stat spells without mixing self and snooped output', () => {
+    const setCharacterInfo = vi.fn();
+    const setSpectateStats = vi.fn();
+    const { result } = renderHook(() => useStatParser({
+        setCharacterInfo, setSpectateStats, setStats: vi.fn(), setMood: vi.fn(),
+        inCombatRef: { current: false }, executeCommandRef: { current: vi.fn() },
+        capture: {} as import('../../types/capture').CaptureController,
+    }));
+        const line = (text: string, snoop = false) => result.current.parseGlobalStatus(text, text.toLowerCase(), !snoop, snoop);
+    line('Affected by:');
+    line(' - shield (12)');
+    line('Affected by:', true);
+    line(' - poison', true);
+    line(' - armour');
+    expect(setCharacterInfo).toHaveBeenLastCalledWith({ affectedBy: ['shield', 'armour'] });
+    expect(setSpectateStats.mock.calls.at(-1)?.[0]({ characterInfo: {} }).characterInfo.affectedBy).toEqual(['poison']);
+    line('Affected by:');
+    line('>');
+    line('- unrelated');
+    expect(setCharacterInfo).toHaveBeenLastCalledWith({ affectedBy: [] });
+});
 
 describe('useStatParser compact combat info', () => {
     it('routes snooped stat and compact info ratings to the spectatee only', () => {

@@ -1,5 +1,6 @@
 
 import { create } from 'zustand';
+import { safeStateStorage } from './safeStorage';
 import { CustomButton } from '../types';
 import { DEFAULT_BUTTONS } from '../constants/buttons';
 import MASTER_SETTINGS from '../constants/mastersettings.json';
@@ -49,7 +50,7 @@ const normalizeTacticalAssignActions = (button: CustomButton, applyLegacyPlaceme
         shape: 'circle',
         iconScale: 1
     };
-    const normalizedRangerStyle: CustomButton['style'] = button.id === 'tactical-ranger'
+    const normalizedRangerStyle: CustomButton['style'] = button.id === 'tactical-ranger' && (applyLegacyPlacements || !button.style?.color)
         ? { ...(button.style || {}), color: '#22c55e' }
         : button.style;
     let swipeCommands = button.swipeCommands ? { ...button.swipeCommands } : button.swipeCommands;
@@ -113,8 +114,8 @@ const normalizeTacticalAssignActions = (button: CustomButton, applyLegacyPlaceme
                 ? ''
                 : button.command,
         actionType: button.id === 'tactical-charmie' ? 'modifier' : button.id === 'tactical-doors' ? 'command' : button.actionType,
-        style: button.id === 'tactical-charmie' ? normalizedCharmieStyle : normalizedRangerStyle,
-        position: button.id === 'tactical-charmie' ? { ...button.position, w: 34, h: 34 } : button.position,
+        style: button.id === 'tactical-charmie' && applyLegacyPlacements ? normalizedCharmieStyle : normalizedRangerStyle,
+        position: button.id === 'tactical-charmie' && applyLegacyPlacements ? { ...button.position, w: 34, h: 34 } : button.position,
         swipeCommands,
         swipeActionTypes,
         longCommand: button.id === 'tactical-doors' ? undefined : button.longCommand,
@@ -218,7 +219,7 @@ export const useButtonStore = create<ButtonState>((set) => ({
     })(),
     setRawButtons: (updater) => set((state) => {
         const next = typeof updater === 'function' ? updater(state.rawButtons) : updater;
-        localStorage.setItem('mud-buttons', JSON.stringify(next));
+        safeStateStorage.setItem('mud-buttons', JSON.stringify(next));
         return { rawButtons: next };
     })
 }));

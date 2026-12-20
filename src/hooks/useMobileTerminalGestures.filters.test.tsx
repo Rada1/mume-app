@@ -10,6 +10,10 @@ import type { SuggestedTerminalTile } from '../utils/mobileTerminalSuggested';
 import { useUIStore } from '../stores/useUIStore';
 
 // --- Suggested ability filters ---
+const press = (coordinate: number) => ({
+    currentTarget: document.createElement('button'), button: 0, pointerId: 1,
+    clientX: coordinate, clientY: coordinate,
+} as React.PointerEvent<HTMLButtonElement>);
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 it('keeps the selected entity targeted when releasing a held ability', () => {
     vi.useFakeTimers();
@@ -24,7 +28,7 @@ it('keeps the selected entity targeted when releasing a held ability', () => {
     const pair = vi.fn();
     const { result } = renderHook(() => useMobileTerminalGestures({ tiles:[base], getSwipeCommand:() => null,
         getTileTargets:() => [target], getValidTargetsForCommand:() => [target], onExecuteQuick:vi.fn(), onExecutePair:pair, haptic:vi.fn() }));
-    act(() => result.current.handlers(tile).onPointerDown({button:0,pointerId:1,clientX:0,clientY:0} as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => vi.advanceTimersByTime(260));
     act(() => window.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId:1, clientX:0, clientY:0 })));
     expect(pair).toHaveBeenCalledWith(cmd, target, expect.anything());
@@ -42,7 +46,7 @@ it('retains a prediction target when holding and releasing its button', () => {
     const pair = vi.fn();
     const { result } = renderHook(() => useMobileTerminalGestures({ tiles:[base], getSwipeCommand:() => null,
         getTileTargets:() => [target], getValidTargetsForCommand:() => [target], onExecuteQuick:vi.fn(), onExecutePair:pair, haptic:vi.fn() }));
-    act(() => result.current.handlers(tile).onPointerDown({button:0,pointerId:1,clientX:0,clientY:0} as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => vi.advanceTimersByTime(260));
     act(() => window.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId:1, clientX:0, clientY:0 })));
     expect(pair).toHaveBeenCalledWith(cmd, target, expect.anything());
@@ -64,7 +68,7 @@ it('tracks a held finger over mount grid actions and opens cargo on release', ()
     const execute = vi.fn();
     const {result} = renderHook(() => useMobileTerminalGestures({tiles:[tile], getSwipeCommand:() => null,
         getTileTargets:() => [], getValidTargetsForCommand:() => [], onExecuteQuick:execute, onExecutePair:vi.fn(), haptic:vi.fn()}));
-    act(() => result.current.handlers(tile).onPointerDown({button:0,pointerId:1,clientX:0,clientY:0} as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => vi.advanceTimersByTime(260));
     const pointer = (type:string) => Object.assign(new Event(type), {pointerId:1,clientX:10,clientY:10});
     act(() => window.dispatchEvent(pointer('pointermove')));
@@ -89,7 +93,7 @@ it('cancels prediction actions when dragging but still opens the menu on hold', 
     const execute = vi.fn(), swipe = vi.fn();
     const {result} = renderHook(() => useMobileTerminalGestures({tiles:[base], getSwipeCommand:swipe, getTileTargets:() => [],
         getValidTargetsForCommand:() => [], onExecuteQuick:execute, onExecutePair:vi.fn(), haptic:vi.fn()}));
-    const down = () => result.current.handlers(tile, {scrollable:true}).onPointerDown({button:0, pointerId:1, clientX:0, clientY:0} as React.PointerEvent<HTMLButtonElement>);
+    const down = () => result.current.handlers(tile, {scrollable:true}).onPointerDown(press(0));
     const pointer = (type:string, x:number) => Object.assign(new Event(type), {pointerId:1, clientX:x, clientY:0});
     act(() => { down(); window.dispatchEvent(pointer('pointermove', 30)); window.dispatchEvent(pointer('pointerup', 30)); vi.advanceTimersByTime(300); });
     expect(execute).not.toHaveBeenCalled();
@@ -107,7 +111,7 @@ it.each([['fireball', 'damage'], ['armour', 'buffs'], ['cure light', 'heal'], ['
         const tile: SuggestedTerminalTile = { ...base, suggestedKey: `sug-${group}`, suggestedLabel: group, suggestedAccent: '', suggestedCommand: cmd };
         const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [base], getSwipeCommand: () => null,
             getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: vi.fn(), onExecutePair: vi.fn(), haptic: vi.fn() }));
-        act(() => result.current.handlers(tile).onPointerDown({ button: 0, pointerId: 1, clientX: 0, clientY: 0 } as React.PointerEvent<HTMLButtonElement>));
+        act(() => result.current.handlers(tile).onPointerDown(press(0)));
         act(() => vi.advanceTimersByTime(260));
         expect(result.current.activeGroupId).toBe(group);
         expect(result.current.selectedCommand?.command).toBe(cmd.command);
@@ -125,7 +129,7 @@ it('keeps the held suggested tile’s actual tap and swipe bindings in its picke
     const tile: SuggestedTerminalTile = { ...base, button: { ...base.button, command: heal.command, swipeCommands: { right: cure.command } }, suggestedKey: 'fixed-heal', suggestedLabel: 'Heal', suggestedAccent: '', suggestedCommand: heal };
     const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [base], getSwipeCommand: () => null,
         getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: vi.fn(), onExecutePair: vi.fn(), haptic: vi.fn() }));
-    act(() => result.current.handlers(tile).onPointerDown({ button: 0, pointerId: 1, clientX: 0, clientY: 0 } as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => vi.advanceTimersByTime(260));
     expect(result.current.pickerTile?.button.command).toBe(heal.command);
     expect(result.current.pickerTile?.button.swipeCommands).toEqual({ right: cure.command });
@@ -139,7 +143,7 @@ it('does not execute a held command after entering edit mode', () => {
     const execute = vi.fn();
     const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [tile], getSwipeCommand: () => null,
         getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: execute, onExecutePair: vi.fn(), haptic: vi.fn() }));
-    act(() => result.current.handlers(tile).onPointerDown({ button: 0, pointerId: 1, clientX: 0, clientY: 0 } as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => vi.advanceTimersByTime(260));
     act(() => { result.current.markRightHandFired(); result.current.closePicker(); });
     const release = Object.assign(new Event('pointerup'), { pointerId: 1, clientX: 0, clientY: 0 });
@@ -158,7 +162,7 @@ it('shows an empty swipe direction and sends nothing on release', () => {
     const execute = vi.fn();
     const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [tile], getSwipeCommand: () => null,
         getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: execute, onExecutePair: vi.fn(), haptic: vi.fn() }));
-    act(() => result.current.handlers(tile).onPointerDown({ button: 0, pointerId: 1, clientX: 0, clientY: 0 } as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     const pointer = (type: string) => Object.assign(new Event(type), { pointerId: 1, clientX: 30, clientY: 0 });
     act(() => window.dispatchEvent(pointer('pointermove')));
     expect(result.current.activeSwipe?.direction).toBe('right');
@@ -182,7 +186,7 @@ it('cancels when a held tile moves from a command to an empty grid cell', () => 
     Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => hit });
     const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [tile], getSwipeCommand: () => null,
         getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: execute, onExecutePair: vi.fn(), haptic: vi.fn() }));
-    act(() => result.current.handlers(tile).onPointerDown({ button: 0, pointerId: 1, clientX: 0, clientY: 0 } as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => vi.advanceTimersByTime(260));
     const pointer = (type: string) => Object.assign(new Event(type), { pointerId: 1, clientX: 10, clientY: 10 });
     act(() => window.dispatchEvent(pointer('pointermove')));
@@ -201,7 +205,7 @@ it.each([['sug-food', true], ['fixed-food', false]])('applies a predicted target
     const quick = vi.fn(), pair = vi.fn();
     const { result } = renderHook(() => useMobileTerminalGestures({ tiles: [base], getSwipeCommand: () => null,
         getTileTargets: () => [], getValidTargetsForCommand: () => [], onExecuteQuick: quick, onExecutePair: pair, haptic: vi.fn() }));
-    act(() => result.current.handlers(tile).onPointerDown({ button: 0, pointerId: 1, clientX: 0, clientY: 0 } as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => window.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1, clientX: 0, clientY: 0 })));
     expect(pair).toHaveBeenCalledTimes(autoTarget ? 1 : 0);
     expect(quick).toHaveBeenCalledTimes(autoTarget ? 0 : 1);
@@ -216,7 +220,7 @@ it('toggles the Take picker on hold and leaves it open on release', () => {
     const execute = vi.fn();
     const {result} = renderHook(() => useMobileTerminalGestures({tiles:[tile],getSwipeCommand:() => null,
         getTileTargets:() => [],getValidTargetsForCommand:() => [],onExecuteQuick:execute,onExecutePair:vi.fn(),haptic:vi.fn()}));
-    const down = () => result.current.handlers(tile).onPointerDown({button:0,pointerId:1,clientX:0,clientY:0} as React.PointerEvent<HTMLButtonElement>);
+    const down = () => result.current.handlers(tile).onPointerDown(press(0));
     const up = () => window.dispatchEvent(Object.assign(new Event('pointerup'),{pointerId:1,clientX:0,clientY:0}));
     act(() => {down(); vi.advanceTimersByTime(260);});
     act(up);
@@ -234,7 +238,7 @@ it('runs the Take sweep on a short tap instead of targeting one object', () => {
     const tile = {...spec,commands:[cmd],button:createMobileTerminalTileButton(spec,[cmd]),suggestedKey:'sug-take',suggestedLabel:'Take',suggestedAccent:'',suggestedCommand:cmd,suggestedTarget:{id:'corpse',label:'corpse',context:'corpse',keyword:'corpse',category:'cat-corpse',group:'objects' as const,scope:'room' as const}};
     const quick = vi.fn(), pair = vi.fn();
     const {result} = renderHook(() => useMobileTerminalGestures({tiles:[tile],getSwipeCommand:() => null,getTileTargets:() => [],getValidTargetsForCommand:() => [],onExecuteQuick:quick,onExecutePair:pair,haptic:vi.fn()}));
-    act(() => result.current.handlers(tile).onPointerDown({button:0,pointerId:1,clientX:0,clientY:0} as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile).onPointerDown(press(0)));
     act(() => window.dispatchEvent(Object.assign(new Event('pointerup'),{pointerId:1,clientX:0,clientY:0})));
     expect(quick.mock.calls[0][0].id).toBe('mobile-terminal-take-all');
     expect(pair).not.toHaveBeenCalled();
@@ -250,7 +254,7 @@ it('allows a swipe on the permanent Mount prediction', () => {
     const tile = {...base,suggestedKey:'sug-mount',suggestedLabel:'Mount',suggestedAccent:'green',suggestedCommand:ride};
     const execute = vi.fn();
     const {result} = renderHook(() => useMobileTerminalGestures({tiles:[base],getSwipeCommand:() => lead,getTileTargets:() => [],getValidTargetsForCommand:() => [],onExecuteQuick:execute,onExecutePair:vi.fn(),haptic:vi.fn()}));
-    act(() => result.current.handlers(tile,{scrollable:false}).onPointerDown({button:0,pointerId:1,clientX:50,clientY:50} as React.PointerEvent<HTMLButtonElement>));
+    act(() => result.current.handlers(tile,{scrollable:false}).onPointerDown(press(50)));
     act(() => window.dispatchEvent(Object.assign(new Event('pointermove'),{pointerId:1,clientX:80,clientY:50})));
     expect(result.current.activeSwipe?.direction).toBe('right');
     act(() => window.dispatchEvent(Object.assign(new Event('pointerup'),{pointerId:1,clientX:80,clientY:50})));

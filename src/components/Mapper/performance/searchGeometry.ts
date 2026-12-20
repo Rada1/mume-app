@@ -46,20 +46,34 @@ function appendRing(vertices: number[], center: FastMapSearchPoint, radius: numb
   }
 }
 
-function appendSegment(vertices: number[], from: FastMapSearchPoint, to: FastMapSearchPoint, color: Color): void {
+function appendSegment(vertices: number[], from: FastMapSearchPoint, to: FastMapSearchPoint, color: Color, alpha = 0.78, halfWidth = 0.055): void {
   if (from.z !== to.z) return;
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const length = Math.hypot(dx, dy);
   if (!length) return;
-  const ox = -dy / length * 0.055;
-  const oy = dx / length * 0.055;
+  const ox = -dy / length * halfWidth;
+  const oy = dx / length * halfWidth;
   const a = { ...from, x: from.x + ox, y: from.y + oy };
   const b = { ...to, x: to.x + ox, y: to.y + oy };
   const c = { ...from, x: from.x - ox, y: from.y - oy };
   const d = { ...to, x: to.x - ox, y: to.y - oy };
-  appendTriangle(vertices, a, b, c, color, 0.78);
-  appendTriangle(vertices, c, b, d, color, 0.78);
+  appendTriangle(vertices, a, b, c, color, alpha);
+  appendTriangle(vertices, c, b, d, color, alpha);
+}
+
+function appendTileBox(vertices: number[], point: FastMapSearchPoint, color: Color, fillAlpha: number, borderAlpha: number, halfWidth: number): void {
+  const { x, y, z } = point;
+  const nw = { x: x - 0.5, y: y - 0.5, z };
+  const ne = { x: x + 0.5, y: y - 0.5, z };
+  const se = { x: x + 0.5, y: y + 0.5, z };
+  const sw = { x: x - 0.5, y: y + 0.5, z };
+  appendTriangle(vertices, nw, ne, se, color, fillAlpha);
+  appendTriangle(vertices, nw, se, sw, color, fillAlpha);
+  appendSegment(vertices, nw, ne, color, borderAlpha, halfWidth);
+  appendSegment(vertices, ne, se, color, borderAlpha, halfWidth);
+  appendSegment(vertices, se, sw, color, borderAlpha, halfWidth);
+  appendSegment(vertices, sw, nw, color, borderAlpha, halfWidth);
 }
 
 export function buildSearchGeometry(overlay: FastMapSearchOverlay): SearchFloorGeometry[] {
@@ -95,19 +109,15 @@ export function buildSearchGeometry(overlay: FastMapSearchOverlay): SearchFloorG
   }
 
   if (overlay.selectedRoom) {
-    const { x, y, z } = overlay.selectedRoom;
-    const nw = { x: x - 0.5, y: y - 0.5, z };
-    const ne = { x: x + 0.5, y: y - 0.5, z };
-    const se = { x: x + 0.5, y: y + 0.5, z };
-    const sw = { x: x - 0.5, y: y + 0.5, z };
-    const selectionColor: Color = [1, 0.8, 0.25];
-    const vertices = floorVertices(z);
-    appendTriangle(vertices, nw, ne, se, selectionColor, 0.16);
-    appendTriangle(vertices, nw, se, sw, selectionColor, 0.16);
-    appendSegment(vertices, nw, ne, selectionColor);
-    appendSegment(vertices, ne, se, selectionColor);
-    appendSegment(vertices, se, sw, selectionColor);
-    appendSegment(vertices, sw, nw, selectionColor);
+    appendTileBox(floorVertices(overlay.selectedRoom.z), overlay.selectedRoom, [1, 0.8, 0.25], 0.16, 0.78, 0.055);
+  }
+
+  const sameAsSelected = overlay.hoveredRoom && overlay.selectedRoom
+    && overlay.hoveredRoom.x === overlay.selectedRoom.x
+    && overlay.hoveredRoom.y === overlay.selectedRoom.y
+    && overlay.hoveredRoom.z === overlay.selectedRoom.z;
+  if (overlay.hoveredRoom && !sameAsSelected) {
+    appendTileBox(floorVertices(overlay.hoveredRoom.z), overlay.hoveredRoom, [1, 1, 1], 0.10, 0.55, 0.038);
   }
 
   if (overlay.hovered) appendRing(floorVertices(overlay.hovered.z), overlay.hovered, 0.4, 0.04, [1, 1, 1], 1);

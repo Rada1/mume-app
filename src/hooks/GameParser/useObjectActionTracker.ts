@@ -12,7 +12,6 @@ import { findDrawerItemOccurrence, usePendingObjectCommand } from './usePendingO
 import { trackSaddleAction } from './objectSaddleTracker';
 import { addEquipmentLine, createItemLine, inferWearSlot, isMoney } from './objectActionUtils';
 import { stripResultTail, trackRemoveAction } from './objectRemoveTracker';
-import { useUIStore } from '../../stores/useUIStore';
 import { moveSelectedObject, moveSelectedObjectToContainer, removeConsumedSelection, selectPurchasedObject } from './selectedObjectMovement';
 
 export interface ObjectActionTrackerDeps {
@@ -131,15 +130,20 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
         if (wearMatch) {
             const itemText = cleanLine.match(/<object\b[^>]*>(.*?)<\/object>/i)?.[1] || wearMatch[1];
             moveToEquipment(itemText, inferWearSlot(itemText), ['wear']);
-            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['wear'])[0]);
+            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['wear'])[0], undefined, {
+                verb: 'wear', inventory: inventoryLinesRef.current, equipment: eqLinesRef.current,
+            });
             clear(); deps.onWear?.(); return true;
         }
 
-        const removeMatch = cleanLine.match(/You (remove|stop using) (.*?)\./i);
+        const removeMatch = textOnly.match(/You (remove|stop using|stop holding|stop wielding) (.*?)\./i)
+            || cleanLine.match(/You (remove|stop using|stop holding|stop wielding) (.*?)\./i);
         if (removeMatch) {
             const selector = getArguments(['remove'])[0] || null;
             trackRemoveAction(removeMatch[2], selector, inventoryLinesRef, eqLinesRef, deps.setInventoryLines, deps.setEqLines, deps.extractNoun, deps.ansiConvert);
-            moveSelectedObject(removeMatch[2], 'cat-inventory-object', selector || undefined);
+            moveSelectedObject(removeMatch[2], 'cat-inventory-object', selector || undefined, undefined, {
+                verb: 'remove', inventory: inventoryLinesRef.current, equipment: eqLinesRef.current,
+            });
             clear(); deps.onRemove?.(); return true;
         }
 
@@ -208,7 +212,9 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                 id, stableId: objectId || id, text: itemText, html: deps.ansiConvert.toHtml(itemText),
                 isItem: true, cmd: 'inventorylist', context: deps.extractNoun(itemText)
             }]);
-            moveSelectedObject(itemText, 'cat-inventory-object', args[0], containerSelector);
+            moveSelectedObject(itemText, 'cat-inventory-object', args[0], containerSelector, {
+                verb: 'get', inventory: inventoryLinesRef.current, equipment: eqLinesRef.current,
+            });
             clear(); deps.onGet?.(); return true;
         }
 
@@ -237,22 +243,13 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                 deps.setInventoryLines(previous => previous.filter(line => (line.stableId || line.entityId || line.id) !== objectId));
             }
             if (giveMatch[1].toLowerCase() === 'give') {
-                const ui = useUIStore.getState();
-                const objectId = item?.stableId || item?.entityId || item?.id;
-                const sameId = ui.selectedObjects.filter(selected => objectId && (selected.id === objectId || selected.id.endsWith(`:${objectId}`)));
-                const itemName = stripResultTail(item?.text || resultItemText).replace(/<[^>]*>/g, '').trim().toLowerCase();
-                const sameName = ui.selectedObjects.filter(selected => (selected.displayName || '').trim().toLowerCase() === itemName);
-                const matched = sameId.length === 1 ? sameId[0] : sameName.length === 1 ? sameName[0] : undefined;
-                if (matched) {
-                    const remaining = ui.selectedObjects.filter(selected => selected.id !== matched.id);
-                    const last = remaining[remaining.length - 1] || null;
-                    ui.setUI({ selectedObjects: remaining, selectedObjectIds: new Set(remaining.map(selected => selected.id)), selectedTarget: last });
-                    if (!last) ui.setPopoverState(null);
-                    else ui.setPopoverState(previous => previous ? {...previous, entityId:last.id, category:last.category, setId:last.setId || last.category || 'selection', context:last.context, keyword:last.keyword, displayName:last.displayName, parentNoun:last.parentNoun} : previous);
-                }
+                removeConsumedSelection(resultItemText, selector || undefined, 'give');
+            }
+            if (giveMatch[1].toLowerCase() === 'junk') {
+                removeConsumedSelection(resultItemText, selector || undefined, 'junk');
             }
             if (giveMatch[1].toLowerCase() === 'drop') {
-                moveSelectedObject(item?.text || resultItemText, 'cat-room-object', selector || undefined);
+                moveSelectedObject(item?.text || resultItemText, 'cat-room-object', selector || undefined, undefined, { verb: 'drop' });
                 if (deps.setRoomItems) {
                     const name = stripResultTail(item?.text || giveMatch[2]);
                     const objectId = item?.stableId || item?.entityId || item?.id || `dropped:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`;
@@ -269,7 +266,9 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
         if (wieldMatch) {
             const itemText = cleanLine.match(/<object\b[^>]*>(.*?)<\/object>/i)?.[1] || wieldMatch[1];
             moveToEquipment(itemText, '<wielded>', ['wield', 'hold']);
-            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['wield', 'hold'])[0]);
+            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['wield', 'hold'])[0], undefined, {
+                verb: 'wield', inventory: inventoryLinesRef.current, equipment: eqLinesRef.current,
+            });
             clear(); deps.onWear?.(); return true;
         }
 
@@ -277,6 +276,9 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
         if (drawMatch) {
             const itemText = cleanLine.match(/<object\b[^>]*>(.*?)<\/object>/i)?.[1] || drawMatch[1];
             updateEquipmentSlot(itemText, '<wielded>', ['draw']);
+            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['draw'])[0], undefined, {
+                verb: 'draw', inventory: inventoryLinesRef.current, equipment: eqLinesRef.current,
+            });
             clear(); deps.onWear?.(); return true;
         }
 
@@ -284,6 +286,9 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
         if (hangMatch) {
             const itemText = cleanLine.match(/<object\b[^>]*>(.*?)<\/object>/i)?.[1] || hangMatch[1];
             updateEquipmentSlot(itemText, '<worn across back>', ['hang', 'wear', 'sling']);
+            moveSelectedObject(itemText, 'cat-worn-object', getArguments(['hang', 'wear', 'sling'])[0], undefined, {
+                verb: 'hang', inventory: inventoryLinesRef.current, equipment: eqLinesRef.current,
+            });
             clear(); deps.onWear?.(); return true;
         }
 
@@ -292,7 +297,7 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
             const verb = consumeMatch[1].toLowerCase();
             const selector = getArguments([verb])[0] || null;
             if (verb === 'eat') {
-                removeConsumedSelection(consumeMatch[2], selector || undefined);
+                removeConsumedSelection(consumeMatch[2], selector || undefined, 'eat');
                 const inventoryFood = (deps.inventoryLines || []).filter(line =>
                     line.isItem && !line.isHeader && hasObjectTrait(line, 'trait-food')
                 ).map(line => ({ location: 'inventory' as const, keyword: getDrawerObjectKeyword(line), line }));
@@ -318,6 +323,7 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                     }
                 }
             } else if (verb === 'quaff' && !consumeMatch[0].includes('from')) {
+                removeConsumedSelection(consumeMatch[2], selector || undefined, 'quaff');
                 const lines = deps.inventoryLines || [];
                 const index = findDrawerItemOccurrence(lines, consumeMatch[2], selector);
                 if (index >= 0) {
@@ -326,6 +332,17 @@ export const useObjectActionTracker = (deps: ObjectActionTrackerDeps) => {
                 }
             }
             clear(); return true;
+        }
+
+        const dropContinuityArgs = getArguments(['sell', 'mend', 'sacrifice', 'junk']);
+        if (dropContinuityArgs[0] && !/^(?:You (?:can't|cannot|don't|do not|aren't|are not)|.*?\b(?:doesn't|does not|won't|will not) want)\b/i.test(textOnly)) {
+            const dropMatch = textOnly.match(/^You (?:sell|sacrifice|junk|hand)\s+(.+?)(?:\s+(?:for|to)\s+.+)?\.$/i)
+                || textOnly.match(/^.+?\s+(?:buys|mends|repairs)\s+(.+?)(?:\s+for\s+.+)?\.$/i);
+            if (dropMatch) {
+                const verb = getArguments(['sell']).length ? 'sell' : getArguments(['mend']).length ? 'mend' : getArguments(['sacrifice']).length ? 'sacrifice' : 'junk';
+                removeConsumedSelection(dropMatch[1], dropContinuityArgs[0], verb);
+                clear(); return true;
+            }
         }
 
         return false;

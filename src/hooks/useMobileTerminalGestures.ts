@@ -6,32 +6,31 @@ import type { CommandActionTargetEntry } from '../objects/commandActionTargetMod
 import type { MobileTerminalTile } from './useMobileTerminalDeck';
 import type { SuggestedTerminalTile } from '../utils/mobileTerminalSuggested';
 import type { TerminalTileId } from '../utils/mobileTerminalDeck';
-import { MOBILE_TERMINAL_TAKE_ALL } from '../utils/mobileTerminalDeck';
-import { getTerminalAbilityGroup } from '../utils/mobileTerminalVerbGroups';
-import { isMobileCommandTargetless } from '../utils/mobileCommandTiles';
-import { getMobileTerminalPointedTarget } from '../utils/mobileTerminalPointedTarget';
-import { focusVisibleCommandInput } from '../utils/focusVisibleCommandInput';
 import { useEdgeAutoScroll } from './useMobileTerminalScroll';
-import { useUIStore } from '../stores/useUIStore';
+import { useMobileTerminalGestureHandlers } from './useMobileTerminalGestureHandlers';
 
-type GestureTile = MobileTerminalTile | SuggestedTerminalTile;
+export type GestureTile = MobileTerminalTile | SuggestedTerminalTile;
 
 export interface TerminalSwipeState {
     tile: GestureTile;
     direction: SwipeDirection | 'center';
     command: CustomButton | null;
     showTargets: boolean;
+    previewGrid?: boolean;
+    deckGrid?: boolean;
 }
 
-const OCTANTS: SwipeDirection[] = ['right', 'se', 'down', 'sw', 'left', 'nw', 'up', 'ne'];
-const DRAG_THRESHOLD_PX = 14;
-const TARGETS_DELAY_MS = 140;
-const HOLD_DELAY_MS = 260;
+export interface TerminalSwipeFeedback {
+    tileKey: string;
+    direction: SwipeDirection;
+}
 
-interface GestureSession {
+export interface GestureSession {
     pointerId: number; startX: number; startY: number; tile: GestureTile;
     direction: SwipeDirection | 'center'; command: CustomButton | null;
     targetsVisible: boolean; inPicker: boolean; hoveredClose: boolean; slidToItem: boolean; firedByRightHand: boolean;
+    lastX: number; lastY: number; pickerStartX: number; pickerStartY: number;
+    pickerSelection: 'direction' | 'pointer' | null;
 }
 
 // --- Gesture Hook ---
@@ -52,9 +51,11 @@ export const useMobileTerminalGestures = ({
     haptic: (duration: number) => void;
 }) => {
     const [activeSwipe, setActiveSwipe] = useState<TerminalSwipeState | null>(null);
+    const [swipeFeedback, setSwipeFeedback] = useState<TerminalSwipeFeedback | null>(null);
     const [pressingTileId, setPressingTileId] = useState<TerminalTileId | null>(null);
     const [openTileId, setOpenTileId] = useState<TerminalTileId | null>(null);
     const [pickerTile, setPickerTile] = useState<MobileTerminalTile | null>(null);
+    const [pickerDirection, setPickerDirection] = useState<SwipeDirection | 'center' | null>(null);
     const [activeGroupId, setActiveGroupId] = useState<string>('all');
     const [selectedCommand, setSelectedCommand] = useState<CustomButton | null>(null);
     const [selectedTarget, setSelectedTarget] = useState<CommandActionTargetEntry | null>(null);
@@ -66,6 +67,7 @@ export const useMobileTerminalGestures = ({
     const sessionRef = useRef<GestureSession | null>(null);
     const targetsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const swipeFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const selectedCommandRef = useRef<CustomButton | null>(null);
     const selectedTargetRef = useRef<CommandActionTargetEntry | null>(null);
     const savedPickerRef = useRef<Record<string, { groupId: string; command: string | null }>>({});
@@ -92,7 +94,7 @@ export const useMobileTerminalGestures = ({
     const updateSelectedTarget = useCallback((target: CommandActionTargetEntry | null) => { selectedTargetRef.current = target; setSelectedTarget(target); }, []);
 
     const closePicker = useCallback(() => {
-        setOpenTileId(null); setPickerTile(null); setHoveringClose(false); setHoveringCancel(false); setIsHoldingPicker(false); setHoveredCommand(null);
+        setOpenTileId(null); setPickerTile(null); setPickerDirection(null); setHoveringClose(false); setHoveringCancel(false); setIsHoldingPicker(false); setHoveredCommand(null);
         selectedCommandRef.current = null; setSelectedCommand(null);
         updateSelectedTarget(null);
     }, [updateSelectedTarget]);
@@ -100,6 +102,7 @@ export const useMobileTerminalGestures = ({
     const openPicker = useCallback((tileId: TerminalTileId, initialGroupId?: string) => {
         if (openTileId === tileId && (!initialGroupId || activeGroupId === initialGroupId)) { closePicker(); return; }
         setPickerTile(null);
+        setPickerDirection(null);
         const tile = tilesRef.current.find(t => t.id === tileId);
         const saved = savedPickerRef.current[tileId];
         const nextGroup = initialGroupId ?? saved?.groupId ?? 'all';
@@ -128,7 +131,19 @@ export const useMobileTerminalGestures = ({
         detachWindowListenersRef.current?.(); detachWindowListenersRef.current = null;
     }, []);
 
-    useEffect(() => () => { clearTimers(); detachWindowListeners(); }, [clearTimers, detachWindowListeners]);
+    const showSwipeFeedback = useCallback((tileKey: string, direction: SwipeDirection) => {
+        setSwipeFeedback({ tileKey, direction });
+        if (swipeFeedbackTimerRef.current !== null) clearTimeout(swipeFeedbackTimerRef.current);
+        swipeFeedbackTimerRef.current = setTimeout(() => {
+            swipeFeedbackTimerRef.current = null;
+            setSwipeFeedback(null);
+        }, 1000);
+    }, []);
+
+    useEffect(() => () => {
+        clearTimers(); detachWindowListeners();
+        if (swipeFeedbackTimerRef.current !== null) clearTimeout(swipeFeedbackTimerRef.current);
+    }, [clearTimers, detachWindowListeners]);
 
     const handlePickerHover = useCallback((clientX: number, clientY: number) => {
         const current = sessionRef.current;
@@ -209,236 +224,18 @@ export const useMobileTerminalGestures = ({
         if (sessionRef.current) sessionRef.current.firedByRightHand = true;
     }, []);
 
-    const handlers = useCallback((tile: GestureTile, options?: { scrollable?: boolean }) => ({
-        onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
-            if (event.button !== 0) return;
-            const pickerFromPrediction = event.currentTarget.classList.contains('mobile-terminal-suggestion');
-            clearTimers();
-            detachWindowListeners();
-            const defaultCmd = ('suggestedCommand' in tile && tile.suggestedCommand)
-                || tile.commands.find(entry => entry.command === tile.button.command)
-                || (tile.id === 'skills' && !tile.button.command ? null : tile.commands[0])
-                || null;
-            const nextSession: GestureSession = {
-                pointerId: event.pointerId,
-                startX: event.clientX,
-                startY: event.clientY,
-                tile,
-                direction: 'center',
-                command: defaultCmd,
-                targetsVisible: false,
-                inPicker: false,
-                hoveredClose: false,
-                slidToItem: false,
-                firedByRightHand: false,
-            };
-            sessionRef.current = nextSession;
-            setPressingTileId(tile.id);
-            setActiveSwipe(defaultCmd ? { tile, direction: 'center', command: defaultCmd, showTargets: false } : null);
-
-            const startCenterHold = () => {
-                clearHoldTimer();
-                holdTimerRef.current = setTimeout(() => {
-                    const current = sessionRef.current;
-                    if (!current || current.pointerId !== nextSession.pointerId || current.direction !== 'center' || current.firedByRightHand) return;
-                    if (current.tile.id === 'take' && openTileIdRef.current === 'take') {
-                        clearTimers(); detachWindowListeners(); sessionRef.current = null;
-                        setPressingTileId(null); setActiveSwipe(null); closePicker(); haptic(12); return;
-                    }
-                    const sugKey = 'suggestedKey' in current.tile ? current.tile.suggestedKey : null;
-                    const specialOpen = sugKey === 'sug-shop' ? onOpenShop : sugKey === 'sug-practice' ? onOpenPractice : sugKey === 'sug-reply' ? onOpenReplyHistory : undefined;
-                    if (specialOpen) {
-                        clearTimers(); detachWindowListeners(); sessionRef.current = null;
-                        setPressingTileId(null); setActiveSwipe(null); haptic(18); specialOpen(); return;
-                    }
-                    if (((current.tile.id === 'skills' || current.tile.id === 'spells') || ('suggestedKey' in current.tile && ['fixed-fight', 'fixed-damage', 'fixed-control', 'fixed-use'].includes(current.tile.suggestedKey))) && onSyncAbilities?.()) {
-                        clearTimers(); detachWindowListeners(); sessionRef.current = null;
-                        setPressingTileId(null); setActiveSwipe(null); haptic(14); return;
-                    }
-                    current.inPicker = true;
-                    setPressingTileId(null); setActiveSwipe(null); setIsHoldingPicker(true);
-                    const saved = savedPickerRef.current[tile.id];
-                    const suggestedAbility = Boolean(sugKey && (tile.id === 'skills' || tile.id === 'spells') && defaultCmd);
-                    const groupId = sugKey?.startsWith('fixed-') && suggestedAbility ? sugKey.slice(6) : suggestedAbility ? getTerminalAbilityGroup(defaultCmd!).id : saved?.groupId ?? 'all';
-                    if (sugKey === 'sug-control' || (sugKey?.startsWith('fixed-') && suggestedAbility)) {
-                        const base = tilesRef.current.find(entry => entry.id === tile.id) || tile;
-                        const all = sugKey === 'sug-control' ? [...base.commands, ...tile.commands] : [...tilesRef.current.filter(entry => entry.id === 'skills' || entry.id === 'spells').flatMap(entry => entry.commands), ...tile.commands];
-                        const commands = all.filter((entry, index) => all.findIndex(cmd => cmd.command === entry.command) === index);
-                        setPickerTile({ ...tile, pickerFromPrediction, commands, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
-                    } else setPickerTile({ ...tile, pickerFromPrediction, button: { ...tile.button, command: defaultCmd?.command || tile.button.command } });
-                    const command = suggestedAbility || sugKey?.startsWith('sug-') ? defaultCmd : saved?.command ? tile.commands.find(entry => entry.command === saved.command) || null : defaultCmd;
-                    openTileIdRef.current = tile.id;
-                    activeGroupIdRef.current = groupId;
-                    setActiveGroupId(groupId); updateSelectedCommand(command); updateSelectedTarget(null);
-                    setOpenTileId(tile.id); haptic(18);
-                }, HOLD_DELAY_MS);
-            };
-            let outsideCenter = false;
-
-            const onWindowMove = (moveEvent: PointerEvent) => {
-                const current = sessionRef.current;
-                if (!current || current.pointerId !== moveEvent.pointerId) return;
-
-                if (current.hoveredClose) return;
-
-                if (current.inPicker) {
-                    if (current.tile.id === 'take') return;
-                    handlePickerHover(moveEvent.clientX, moveEvent.clientY);
-                    edgeScroll.update(moveEvent.clientX, moveEvent.clientY, handlePickerHover);
-                    return;
-                }
-
-                // Also allow edge auto-scroll if the user slides their finger onto the right-pane targets list
-                edgeScroll.update(moveEvent.clientX, moveEvent.clientY);
-
-                const dx = moveEvent.clientX - current.startX;
-                const dy = moveEvent.clientY - current.startY;
-                const dist = Math.hypot(dx, dy);
-                if (options?.scrollable && dist >= DRAG_THRESHOLD_PX) {
-                    clearTimers(); detachWindowListeners(); edgeScroll.stop(); sessionRef.current = null;
-                    setPressingTileId(null); setActiveSwipe(null);
-                    return;
-                }
-                if (dist < DRAG_THRESHOLD_PX && outsideCenter) { outsideCenter = false; startCenterHold(); }
-                else if (dist >= DRAG_THRESHOLD_PX) outsideCenter = true;
-
-                let nextDir: SwipeDirection | 'center' = 'center';
-                if (dist >= DRAG_THRESHOLD_PX) {
-                    clearHoldTimer();
-                    const octant = OCTANTS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
-                    nextDir = octant;
-                }
-
-                if (nextDir !== current.direction) {
-                    const returningToCenter = nextDir === 'center' && current.direction !== 'center';
-                    current.direction = nextDir;
-                    const nextCmd = nextDir !== 'center'
-                        ? getSwipeCommand(current.tile, nextDir)
-                        : returningToCenter
-                            ? null
-                            : ('suggestedCommand' in current.tile && current.tile.suggestedCommand) || current.tile.commands.find(entry => entry.command === current.tile.button.command) || (current.tile.id === 'skills' && !current.tile.button.command ? null : current.tile.commands[0]) || null;
-                    current.command = nextCmd;
-                    setActiveSwipe({ tile: current.tile, direction: nextDir, command: nextCmd, showTargets: current.targetsVisible && Boolean(nextCmd) });
-                    if (nextDir !== 'center') haptic(12);
-                }
-            };
-
-            const onWindowEnd = (endEvent: PointerEvent) => {
-                const current = sessionRef.current;
-                if (!current || current.pointerId !== endEvent.pointerId) return;
-                clearTimers();
-                detachWindowListeners(); edgeScroll.stop(); sessionRef.current = null;
-                setPressingTileId(null); setActiveSwipe(null); setHoveringClose(false); setHoveringCancel(false); setIsHoldingPicker(false); setHoveredCommand(null);
-
-                const isCancel = endEvent.type === 'pointercancel';
-                if (isCancel || current.hoveredClose || current.firedByRightHand) {
-                    if (current.inPicker) closePicker();
-                    return;
-                }
-
-                const syntheticMouse = endEvent as unknown as React.MouseEvent;
-                if (current.inPicker) {
-                    const isPredictedLoot = current.tile.id === 'take'
-                        && 'suggestedKey' in current.tile
-                        && current.tile.suggestedKey === 'sug-take';
-                    if (current.tile.id === 'take' && !isPredictedLoot) return;
-                    const releasedEl = document.elementFromPoint(endEvent.clientX, endEvent.clientY);
-                    const cargo = current.tile.id === 'mount' ? releasedEl?.closest<HTMLElement>('[data-terminal-cargo]') : null;
-                    if (cargo) { cargo.click(); return; }
-                    if (current.tile.id === 'mount' && !current.slidToItem) return;
-                    if (releasedEl?.closest('.mobile-terminal-swipe-empty, .mobile-terminal-swipe-grid button:disabled')) {
-                        closePicker();
-                        return;
-                    }
-                    if (releasedEl && !releasedEl.closest('.mobile-terminal-picker, .mobile-terminal-swipe-targets, .mobile-terminal-grid-branch')) {
-                        closePicker();
-                        return;
-                    }
-                    const cmd = selectedCommandRef.current;
-                    const targets = cmd ? getValidTargetsForCommand(current.tile.id, cmd) : [];
-                    const selected = selectedTargetRef.current;
-                    const target = (selected && targets.find(entry => entry.id === selected.id))
-                        || (cmd ? getMobileTerminalPointedTarget(current.tile, cmd, targets, useUIStore.getState().selectedTarget) : undefined);
-                    if (cmd?.id.startsWith('mobile-empty-')) { closePicker(); return; }
-                    if (current.tile.id === 'rent' && !current.slidToItem) return;
-                    if (isPredictedLoot && !target && (!cmd || !isMobileCommandTargetless(cmd, current.tile.id))) {
-                        closePicker();
-                        return;
-                    }
-                    try {
-                        const tileKey = 'suggestedKey' in current.tile ? current.tile.suggestedKey : current.tile.id;
-                        if (cmd && target && !isMobileCommandTargetless(cmd, current.tile.id)) { haptic(16); onRememberAction?.(tileKey, cmd); onExecutePair(cmd, target, syntheticMouse); }
-                        else if (cmd) { haptic(16); onRememberAction?.(tileKey, cmd); onExecuteQuick(cmd, syntheticMouse, current.tile.id); }
-                    } finally { closePicker(); }
-                    return;
-                }
-
-                if (((current.tile.id === 'skills' || current.tile.id === 'spells') || ('suggestedKey' in current.tile && ['fixed-fight', 'fixed-damage', 'fixed-control', 'fixed-use'].includes(current.tile.suggestedKey))) && onSyncAbilities?.()) { haptic(14); return; }
-                let chosen = current.command;
-                if (options?.scrollable && Math.hypot(endEvent.clientX - current.startX, endEvent.clientY - current.startY) >= DRAG_THRESHOLD_PX) return;
-                if (current.direction === 'center') {
-                    const dx = endEvent.clientX - current.startX;
-                    const dy = endEvent.clientY - current.startY;
-                    if (Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
-                        const octant = OCTANTS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
-                        chosen = getSwipeCommand(current.tile, octant);
-                        current.direction = octant;
-                    }
-                }
-                if (current.tile.id === 'take' && current.direction === 'center') {
-                    haptic(14); onExecuteQuick(MOBILE_TERMINAL_TAKE_ALL, syntheticMouse, 'take'); return;
-                }
-                if (chosen) {
-                    haptic(14);
-                    if ('suggestedKey' in current.tile && current.tile.suggestedKey === 'sug-shop' && current.direction === 'center' && onOpenShop) {
-                        onOpenShop(); return;
-                    }
-                    if (chosen.id.startsWith('mobile-empty-')) {
-                        if ((current.tile.id === 'skills' || current.tile.id === 'spells') && onSyncAbilities?.()) return;
-                        openPicker(current.tile.id, 'suggestedKey' in current.tile && current.tile.suggestedKey.startsWith('fixed-') ? current.tile.suggestedKey.slice(6) : undefined); return;
-                    }
-                    if ('suggestedKey' in current.tile && ['fixed-loot', 'fixed-take', 'fixed-doors'].includes(current.tile.suggestedKey) && !current.tile.suggestedTarget && !isMobileCommandTargetless(chosen, current.tile.id)) {
-                        openPicker(current.tile.id); return;
-                    }
-                    const pointedTarget = getMobileTerminalPointedTarget(current.tile, chosen,
-                        getValidTargetsForCommand(current.tile.id, chosen), useUIStore.getState().selectedTarget);
-                    const tileKey = 'suggestedKey' in current.tile ? current.tile.suggestedKey : current.tile.id;
-                    if (current.direction !== 'center') onRememberAction?.(tileKey, chosen);
-                    if (pointedTarget && !isMobileCommandTargetless(chosen, current.tile.id)) onExecutePair(chosen, pointedTarget, syntheticMouse);
-                    else onExecuteQuick(chosen, syntheticMouse, current.tile.id);
-                    if (tileKey === 'sug-reply') {
-                        onOpenReplyHistory?.();
-                        focusVisibleCommandInput();
-                    }
-                } else if (current.direction === 'center') {
-                    if ((current.tile.id === 'skills' || current.tile.id === 'spells') && onSyncAbilities?.()) { haptic(14); return; }
-                    setOpenTileId(current.tile.id);
-                }
-            };
-
-            window.addEventListener('pointermove', onWindowMove, { passive: true });
-            window.addEventListener('pointerup', onWindowEnd);
-            window.addEventListener('pointercancel', onWindowEnd);
-            detachWindowListenersRef.current = () => {
-                window.removeEventListener('pointermove', onWindowMove);
-                window.removeEventListener('pointerup', onWindowEnd);
-                window.removeEventListener('pointercancel', onWindowEnd);
-            };
-
-            targetsTimerRef.current = setTimeout(() => {
-                const current = sessionRef.current;
-                if (!current || current.pointerId !== nextSession.pointerId || current.inPicker || !current.command) return;
-                if ('suggestedKey' in current.tile && (current.tile.suggestedKey === 'sug-shop' || current.tile.suggestedKey === 'sug-practice')) return;
-                current.targetsVisible = true;
-                setActiveSwipe({ tile: current.tile, direction: current.direction, command: current.command, showTargets: true });
-            }, TARGETS_DELAY_MS);
-
-            startCenterHold();
-        },
-    }), [clearHoldTimer, clearTimers, closePicker, detachWindowListeners, edgeScroll, getSwipeCommand, getValidTargetsForCommand, handlePickerHover, haptic, onExecutePair, onExecuteQuick, onRememberAction, onSyncAbilities, onOpenPractice, onOpenShop, onOpenReplyHistory, openPicker, updateSelectedCommand, updateSelectedTarget]);
-
+    const handlers = useMobileTerminalGestureHandlers({
+        getSwipeCommand, getValidTargetsForCommand, onExecuteQuick, onExecutePair, onSwipeFeedback: showSwipeFeedback,
+        onRememberAction, onSyncAbilities, onOpenShop, onOpenPractice, onOpenReplyHistory, haptic,
+        sessionRef, targetsTimerRef, holdTimerRef, detachWindowListenersRef, tilesRef,
+        selectedCommandRef, selectedTargetRef, savedPickerRef, openTileIdRef, activeGroupIdRef,
+        setPressingTileId, setActiveSwipe, setPickerTile, setPickerDirection, setActiveGroupId: updateActiveGroupId,
+        setOpenTileId, setIsHoldingPicker, setHoveringClose, setHoveringCancel, setHoveredCommand,
+        clearTimers, clearHoldTimer, detachWindowListeners, closePicker, openPicker,
+        updateSelectedCommand, updateSelectedTarget, handlePickerHover, edgeScroll,
+    });
     return {
-        activeSwipe, pressingTileId, openTileId, pickerTile, activeGroupId, setActiveGroupId: updateActiveGroupId,
+        activeSwipe, swipeFeedback, pressingTileId, openTileId, pickerTile, pickerDirection, activeGroupId, setActiveGroupId: updateActiveGroupId,
         selectedCommand, setSelectedCommand: updateSelectedCommand, selectedTarget, setSelectedTarget: updateSelectedTarget,
         hoveringClose, hoveringCancel, hoveredCommand, isHoldingPicker, openPicker, closePicker, markRightHandFired, handlers,
     };

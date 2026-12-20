@@ -20,6 +20,7 @@ import { useCorpseContentsStore } from '../../stores/useCorpseContentsStore';
 import { isEmptyObjectListing, reconcileObjectSnapshot } from '../../objects/objectTargetModel';
 import { usePanelDataStore } from '../../stores/usePanelDataStore';
 import { formatCapturedLookLine } from '../../utils/lookTextUtils';
+import { useMumeTwoInspectionStore } from '../../stores/useMumeTwoInspectionStore';
 import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
 
 // --- Personal Report Capture ---
@@ -190,7 +191,7 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                         command: pendingFlagsRef.current.command,
                         entityId: useUIStore.getState().popoverState?.entityId
                     }
-                : ['whois', 'examine', 'consider', 'room_action'].includes(type)
+                : ['whois', 'examine', 'consider', 'room_action', 'inventory', 'equipment'].includes(type)
                     ? { command: pendingFlagsRef.current.command }
                 : ['board_list', 'board_read', 'mail_list', 'mail_read', 'book_read'].includes(type)
                     ? { archiveView }
@@ -373,6 +374,9 @@ export function useCaptureParser(deps: CaptureParserDeps) {
         }
 
         const lines = [...session.lines];
+        if (['inventory', 'equipment', 'info', 'consider', 'container'].includes(session.type)) {
+            useMumeTwoInspectionStore.getState().finish(session.metadata?.command || '', lines.map(formatCapturedLookLine));
+        }
         console.log(`[Capture] Finalizing ${session.type} session with ${lines.length} lines`);
 
         try {
@@ -429,6 +433,7 @@ export function useCaptureParser(deps: CaptureParserDeps) {
                     setAchievementLines(lines);
                     break;
                 case 'examine': {
+                    useMumeTwoInspectionStore.getState().finish(session.metadata?.command || '', lines.map(formatCapturedLookLine));
                     useCorpseContentsStore.getState().captureContents(session.metadata?.command || '', lines);
                     const store = useUIStore.getState();
                     const currentPopover = store.popoverState;

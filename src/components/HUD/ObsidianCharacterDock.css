@@ -32,6 +32,7 @@
 }
 .obsidian-character-identity-btn strong { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obsidian-character-identity-btn span { color: #71717a; font-size: 10px; white-space: nowrap; }
+.retro-character-you-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding: 1px 5px; border-radius: 3px; border: 1px solid rgba(250, 204, 21, 0.35); color: var(--retro-accent, #facc15); margin-right: 6px; vertical-align: middle; }
 .obsidian-character-identity-btn:hover:not([aria-expanded="true"]) { background: rgba(255, 255, 255, 0.06); }
 .obsidian-character-identity-btn[aria-expanded="true"] { color: var(--character-dock-highlight); background: var(--character-dock-selected); border-color: rgba(147, 197, 253, 0.28); }
 .obsidian-vital-bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0 2px; font-family: var(--font-mono, monospace); }

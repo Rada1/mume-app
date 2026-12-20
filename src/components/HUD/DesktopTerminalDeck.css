@@ -16,25 +16,10 @@
     overflow: visible;
     pointer-events: auto !important;
 }
-.desktop-terminal-deck-header, .desktop-terminal-footer {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border-bottom: 1px solid var(--retro-deck-border, #25221e);
-    padding-bottom: 5px;
+:root:has(.app-container.immersion-mode) .desktop-terminal-deck,
+.app-container.immersion-mode .desktop-terminal-deck {
+    background: transparent !important;
 }
-.desktop-terminal-deck-header button, .desktop-terminal-footer button {
-    color: var(--retro-deck-dim, #8c8479);
-    background: rgba(255, 255, 255, 0.03) !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    padding: 4px 2px;
-    font: inherit;
-    cursor: pointer;
-}
-.desktop-terminal-deck-header button[aria-pressed="true"], .desktop-terminal-footer button[aria-pressed="true"],
-.desktop-terminal-deck-header button:hover, .desktop-terminal-footer button:hover { color: var(--retro-deck-accent, #e4c36c); }
-.desktop-terminal-collapse { margin-left: auto; }
 .desktop-terminal-controls { display: flex; gap: 12px; align-items: stretch; min-height: 0; height: clamp(170px, 22vh, 198px); }
 .desktop-terminal-action-zone { display:flex; flex:1 1 0; flex-direction:column; min-width:0; min-height:0; }
 .desktop-terminal-zone-label { flex:none; padding:0 2px 6px; color:var(--retro-deck-dim, #8c8479); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
@@ -65,7 +50,6 @@
 .desktop-terminal-tile small { font-size: 11px; color: var(--retro-deck-dim, #8c8479); }
 .desktop-terminal-tile:is(:hover,:focus-visible,.is-selected,.is-fired) { background: var(--retro-deck-tile-hover, #221c12) !important; border-color: var(--retro-deck-border-strong, #6b5634) !important; }
 .desktop-terminal-tile:disabled { opacity: .35; cursor: default; }
-.desktop-terminal-footer { justify-content: space-between; gap: 3px; font-size: 11px; }
 .desktop-terminal-report-footer {
     display: flex;
     align-items: center;
@@ -377,12 +361,12 @@ html.desktop-right-panel-hidden .app-container:not(.is-mobile) .command-tree-doc
 }
 
 /* Override legacy Obsidian/retro icon styling in the terminal deck only. */
-:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell {
+:root .app-container.terminal-controls:not(.is-mobile) .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell {
     border: 1px solid var(--retro-deck-border, #26221c) !important;
     background: rgba(255, 255, 255, 0.03) !important;
     box-shadow: none !important;
 }
-:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell svg {
+:root .app-container.terminal-controls:not(.is-mobile) .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell svg {
     display: none !important;
 }
 
@@ -417,20 +401,48 @@ html.desktop-right-panel-hidden .app-container:not(.is-mobile) .command-tree-doc
 }
 #desktop-terminal-inline-actions-slot .mobile-prediction-inline-actions::after,
 #mobile-terminal-inline-actions-slot .mobile-prediction-inline-actions::after { display: none; }
-#desktop-terminal-inline-actions-slot .mobile-inline-prediction-actions button,
-#mobile-terminal-inline-actions-slot .mobile-inline-prediction-actions button {
+#desktop-terminal-inline-actions-slot .mobile-inline-prediction-actions button {
     appearance: none;
+    min-height: 40px;
     border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
-    border-radius: 999px !important;
-    background: var(--desktop-control-surface, #29231d) !important;
-    color: var(--text-primary, #e3d6ba);
+    border-radius: 0 !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: var(--retro-text, var(--text-primary, #e6e2d8));
     font: inherit;
-    padding: 2px 9px !important;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px !important;
     cursor: pointer;
 }
-#desktop-terminal-inline-actions-slot .mobile-inline-prediction-actions button:is(:hover, :focus-visible),
+#desktop-terminal-inline-actions-slot .mobile-inline-prediction-actions button:is(:hover, :focus-visible) {
+    background: var(--retro-deck-tile-hover, #221c12) !important;
+    border-color: var(--retro-deck-border-strong, #6b5634) !important;
+}
+#mobile-terminal-inline-actions-slot .mobile-inline-prediction-actions button {
+    appearance: none;
+    min-height: 36px;
+    border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
+    border-radius: 0 !important;
+    background: rgba(255, 255, 255, 0.045) !important;
+    color: var(--retro-text, #e6e2d8);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px !important;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: transform 90ms ease, background-color 90ms ease, border-color 90ms ease, box-shadow 90ms ease;
+    -webkit-tap-highlight-color: rgba(255, 220, 128, 0.38);
+}
 #mobile-terminal-inline-actions-slot .mobile-inline-prediction-actions button:is(:hover, :focus-visible) {
-    background: var(--desktop-control-hover, #493b27) !important;
+    background: var(--retro-deck-tile-hover, #221c12) !important;
+    border-color: var(--retro-deck-border-strong, #6b5634) !important;
+}
+#mobile-terminal-inline-actions-slot .mobile-inline-prediction-actions button:active {
+    transform: scale(0.94);
+    background: rgba(201, 168, 76, 0.3) !important;
+    border-color: rgba(255, 220, 128, 0.95) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 236, 184, 0.48), 0 0 12px rgba(255, 203, 92, 0.45) !important;
 }
 .desktop-terminal-prediction-wrap {
     position: relative;
@@ -449,7 +461,7 @@ html.desktop-right-panel-hidden .app-container:not(.is-mobile) .command-tree-doc
     color: inherit;
     background: rgba(255, 255, 255, 0.03) !important;
     border: 1px solid var(--retro-deck-border, #26221c) !important;
-    border-radius: 999px !important;
+    border-radius: 0 !important;
     font: inherit;
     cursor: pointer;
 }
@@ -469,6 +481,68 @@ html.desktop-right-panel-hidden .app-container:not(.is-mobile) .command-tree-doc
 /* --- Contextual prediction pills --- */
 :root .app-container .desktop-terminal-predictions button.desktop-terminal-prediction {
     border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
-    border-radius: 999px !important;
+    border-radius: 0 !important;
     box-sizing: border-box;
 }
+
+/* --- Inline Status Token Strips (Living Prose) --- */
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    border: 0 !important;
+    padding: 4px 0 0 !important;
+    width: 100% !important;
+}
+
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    grid-template-columns: none !important;
+    border: 0 !important;
+    gap: 2px 12px !important;
+    padding: 1px 0 !important;
+    width: 100% !important;
+}
+
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings-row > button {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-size: 11px !important;
+    padding: 2px 0 !important;
+}
+
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings-row > button:hover {
+    background: transparent !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings-row :is(span, small) {
+    color: #71717a !important;
+}
+
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings-row strong,
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings-row .obsidian-state-value {
+    color: #d4d4d8 !important;
+    font-weight: 500 !important;
+}
+
+html body:has(.app-container:not(.is-mobile):has(.desktop-terminal-deck)) #retro-character-footer .obsidian-quick-settings-row > button:is([aria-pressed="true"], .is-active, .active) :is(span, strong) {
+    color: #4ade80 !important;
+}
+/* --- Selected log target above the prediction strip --- */
+.desktop-terminal-selected-keyword { flex: none; color: var(--retro-deck-dim, #8c8479); font-size: 11px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* --- Keep the chat chooser on screen beside the desktop deck --- */
+.desktop-terminal-chat-popover { position: fixed; left: calc(var(--desktop-left-column-left, 12px) + var(--desktop-left-column-width, 240px) + 12px); right: auto; bottom: 52px; width: min(560px, 55vw); }

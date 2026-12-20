@@ -74,6 +74,7 @@ export const ExperimentalSettings: React.FC<ExperimentalSettingsProps> = ({
             />
             {isRetroMode && <RetroModeSettings />}
 
+
             <ToggleRow
                 label="Mobile Pro Mode"
                 description="Use the full command and target panels on mobile. Turn this off to return to the simpler readability layout."

@@ -4,6 +4,8 @@ import type { useCommandTreeController } from '../../hooks/useCommandTreeControl
 import { useActiveVitals } from '../../stores/useActiveGameState';
 import { ObsidianQuickSettings } from './ObsidianQuickSettings';
 import { PromptCharacterActions } from './PromptCharacterActions';
+import { PromptConditionGroups } from './PromptConditionGroups';
+import { PromptVitalsAsciiBars } from './PromptVitalsAsciiBars';
 
 // --- Render Section ---
 export const PromptStatusLines = ({
@@ -32,18 +34,20 @@ export const PromptStatusLines = ({
                         ['DB', activeVitals.db],
                         ['Armor', activeVitals.armour],
                     ].map(([label, value]) => (
-                        <button
+                        <span
                             key={String(label)}
-                            type="button"
-                            disabled={!canRefreshCombatStats}
-                            title="Run stat and show its output in the log"
-                            onClick={refreshCombatStats}
                         >
                             <span>{label}:</span>
                             <strong>{value ?? '—'}</strong>
-                        </button>
+                        </span>
                     ))}
+                    <button type="button" className="retro-stat-command" disabled={!canRefreshCombatStats} title="Run stat and refresh combat values" onClick={refreshCombatStats}>stat</button>
                 </div>
+                <div className="retro-vitals-score-row">
+                    <PromptVitalsAsciiBars />
+                    <button type="button" className="retro-score-command" disabled={!canRefreshCombatStats} title="Run score and refresh health, mana and movement" onClick={() => controller.game.executeCommand('score')}>score</button>
+                </div>
+                <PromptConditionGroups />
                 <ObsidianQuickSettings controller={controller} tree={tree} stance={stance} embedded />
                 <PromptCharacterActions controller={controller} />
                 <div id="mobile-group-inline-slot" />

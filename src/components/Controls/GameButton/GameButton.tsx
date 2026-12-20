@@ -634,11 +634,11 @@ export const GameButton: React.FC<GameButtonProps> = ({
         panelHoverCellRef,
         swapSourceRef
     });
-    const { endHeldGestureForDialog, ...gestureHandlers } = gestures;
+    const { endHeldGestureForDialog, currentCommandRef, ...gestureHandlers } = gestures;
     endHeldGestureForDialogRef.current = endHeldGestureForDialog;
 
     const targetCommand = tacticalTargeting.isTargetColumnOpen || heldButton?.id === button.id
-        ? gestures.currentCommandRef?.current ?? wheelButton.command
+        ? currentCommandRef?.current ?? wheelButton.command
         : wheelButton.command;
     const commandKey = (targetCommand || '').trim().toLowerCase().split(/\s+/)[0];
     const targetMenu = useGameButtonTargetSuggestions(
@@ -1145,7 +1145,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
     useEffect(() => {
         if (tacticalTargeting.isTargetColumnOpen || tacticalTargeting.isTargetMenuPending) return;
         if (heldButton?.id === button.id && heldButton.dx !== undefined && heldButton.dy !== undefined) {
-            const activeGestureCommand = gestures.currentCommandRef.current.trim().toLowerCase();
+            const activeGestureCommand = currentCommandRef.current.trim().toLowerCase();
             const baseCommand = wheelButton.command.trim().toLowerCase();
             // Category wheel hover owns its preview after leaving the center action.
             if (button.id.startsWith('deck-category-') && activeGestureCommand && activeGestureCommand !== baseCommand) return;
@@ -1153,10 +1153,10 @@ export const GameButton: React.FC<GameButtonProps> = ({
             const preview = getButtonCommand(wheelButton, heldButton.dx, heldButton.dy, undefined, undefined, heldButton.modifiers, joystick, effectiveTarget, joystick.isActive, heldButton.commandPrefixes);
             setCommandPreview(preview?.cmd || null);
         }
-    }, [joystick.isActive, heldButton?.id, button.id, joystick.currentDir, joystick.isTargetModifierActive, target, tacticalTargeting.isTargetColumnOpen, tacticalTargeting.isTargetMenuPending, tacticalTargeting.pendingTarget, setCommandPreview, wheelButton, gestures.currentCommandRef]);
+    }, [joystick.isActive, heldButton?.id, button.id, joystick.currentDir, joystick.isTargetModifierActive, target, tacticalTargeting.isTargetColumnOpen, tacticalTargeting.isTargetMenuPending, tacticalTargeting.pendingTarget, setCommandPreview, wheelButton, currentCommandRef]);
 
     const handleSwap = React.useCallback((displayedCell?: SwipeDirection | 'center' | null) => {
-        const currentCommand = (gestures.currentCommandRef.current || '').trim().toLowerCase();
+        const currentCommand = (currentCommandRef.current || '').trim().toLowerCase();
         const centerCommand = (wheelButton.command || '').trim().toLowerCase();
         const mappedDirection = Object.entries({ ...(wheelButton.longSwipeCommands || {}), ...(wheelButton.swipeCommands || {}) })
             .find(([, command]) => {
@@ -1226,7 +1226,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
         }
         beginPicker(rebindSetId);
     }, [activeDir, button, wheelButton, availableButtons, triggerHaptic, setHeldButton, tacticalTargeting,
-        setInlineAssignment, onSwapWheel, gestures.currentCommandRef, isWheelReplacementModeRef, isRebindingGestureRef]);
+        setInlineAssignment, onSwapWheel, currentCommandRef, isWheelReplacementModeRef, isRebindingGestureRef]);
     handleSwapRef.current = handleSwap;
 
     const handlePanelCellSwap = React.useCallback((hoveredCell: TacticalSwapCell) => {
@@ -1270,7 +1270,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
         }
 
         if (assignedCommand) {
-            gestures.currentCommandRef.current = assignedCommand;
+            currentCommandRef.current = assignedCommand;
             tacticalTargeting.clearSelection();
             setCommandPreview(assignedCommand);
         }
@@ -1278,7 +1278,7 @@ export const GameButton: React.FC<GameButtonProps> = ({
         swapSourceRef.current = null;
         setSwapSource(null);
         setIsSwapMode(false);
-    }, [assignPinnedCommand, button, gestures.currentCommandRef, movePinnedWheelCell, setCommandPreview, tacticalTargeting, triggerHaptic]);
+    }, [assignPinnedCommand, button, currentCommandRef, movePinnedWheelCell, setCommandPreview, tacticalTargeting, triggerHaptic]);
 
     React.useEffect(() => {
         if (buttonRef.current && needsCircularVitals) {
@@ -1389,11 +1389,11 @@ export const GameButton: React.FC<GameButtonProps> = ({
                 isPinned={isPanelPinned} onClose={cancelDecisionPanel}
                 paletteCommands={wheelPaletteCommands}
                 getCommandLearnedState={getCommandLearnedState}
-                buttonRect={buttonRef.current?.getBoundingClientRect()} rayParams={rayParams}
+                rayParams={rayParams}
                 isMobile={isMobile}
                 isTargetMenuOpen={tacticalTargeting.isTargetColumnOpen}
                 isTargetMenuHeld={tacticalTargeting.isTargetMenuHeld}
-                command={targetCommand} currentCommandRef={gestures.currentCommandRef}
+                command={targetCommand} currentCommandRef={currentCommandRef}
                 pendingCommandPrefix={pendingCommandPrefix}
                 activeTarget={/^assist(?:\s|$)/i.test(targetCommand.trim()) ? null : target} targetChipTarget={wheelTargetChipTarget} selectedTarget={displayedSelectedTarget}
                 selectedDirection={tacticalTargeting.pendingDirection}

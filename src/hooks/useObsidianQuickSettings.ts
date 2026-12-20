@@ -2,11 +2,20 @@
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { useQuickStateMenuPosition } from './useQuickStateMenuPosition';
 
+// --- Terminal posture shortcut ---
+export function terminalPostureCommand(stance?: string) {
+    switch (stance?.trim().toLowerCase()) {
+        case 'standing': return 'rest';
+        case 'sleeping': return 'wake';
+        default: return 'stand';
+    }
+}
+
 // --- Setting disclosure ---
-export function useObsidianQuickSettings(active: string | null, setActive: (label: string | null) => void) {
+export function useObsidianQuickSettings(active: string | null, setActive: (label: string | null) => void, mobileLandscape = false) {
     const menuId = useId();
     const focusOnOpen = useRef(true);
-    const placement = useQuickStateMenuPosition(active, true);
+    const placement = useQuickStateMenuPosition(active, !mobileLandscape);
     const { anchorRef, menuRef } = placement;
     const focusMenu = useCallback(() => {
         const menu = menuRef.current;

@@ -14,6 +14,8 @@ import { AsciiFrame } from '../AsciiFrame';
 import { PromptCharacterActions } from './PromptCharacterActions';
 import { PromptMovementToggles } from './PromptMovementToggles';
 import { PromptVitalsAsciiBars } from './PromptVitalsAsciiBars';
+import { PromptConditionGroups } from './PromptConditionGroups';
+import { DesktopCombatRoster } from './DesktopCombatRoster';
 import { formatCompactProgNumber } from '../../utils/characterProgressUtils';
 import { useCharacterSessionProgress } from '../../hooks/useCharacterSessionProgress';
 import { beginCharacterInfoRefresh } from '../../utils/characterInfoRefreshTracker';
@@ -44,6 +46,8 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
     const gold = characterInfo.gold || 0;
     const [progressView, setProgressView] = useState(0);
     const [characterActionsOpen, setCharacterActionsOpen] = useState(false);
+    const isMobile = Boolean(controller.game.viewport?.isMobile);
+    const [mobileStatsOpen, setMobileStatsOpen] = useState(false);
     const identityAnchorRef = useRef<HTMLDivElement>(null);
     const longPressTimerRef = useRef<number | null>(null);
     const suppressIdentityClickRef = useRef(false);
@@ -55,14 +59,14 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
         characterInfo.tpnl,
     );
     const xpValues = [
-        { label: 'XP', value: characterInfo.xp, title: `Total XP: ${characterInfo.xp.toLocaleString()}` },
-        { label: 'TNL', value: characterInfo.tnl, title: `XP to next level: ${characterInfo.tnl.toLocaleString()}` },
-        { label: 'XP+', value: sessionProgress.sessionXp, title: `XP gained this session: ${sessionProgress.sessionXp.toLocaleString()}` },
+        { label: 'XP', value: characterInfo.xp, title: `Total XP: ${(characterInfo.xp ?? 0).toLocaleString()}` },
+        { label: 'TNL', value: characterInfo.tnl, title: `XP to next level: ${(characterInfo.tnl ?? 0).toLocaleString()}` },
+        { label: 'XP+', value: sessionProgress.sessionXp, title: `XP gained this session: ${(sessionProgress.sessionXp ?? 0).toLocaleString()}` },
     ];
     const tpValues = [
-        { label: 'TP', value: characterInfo.tp, title: `Total TP: ${characterInfo.tp.toLocaleString()}` },
-        { label: 'TPNL', value: characterInfo.tpnl, title: `TP to next level: ${characterInfo.tpnl.toLocaleString()}` },
-        { label: 'TP+', value: sessionProgress.sessionTp, title: `TP gained this session: ${sessionProgress.sessionTp.toLocaleString()}` },
+        { label: 'TP', value: characterInfo.tp, title: `Total TP: ${(characterInfo.tp ?? 0).toLocaleString()}` },
+        { label: 'TPNL', value: characterInfo.tpnl, title: `TP to next level: ${(characterInfo.tpnl ?? 0).toLocaleString()}` },
+        { label: 'TP+', value: sessionProgress.sessionTp, title: `TP gained this session: ${(sessionProgress.sessionTp ?? 0).toLocaleString()}` },
     ];
     const canRefreshCombatStats = controller.game.gameState === 'playing' && !controller.game.isSpectateMode;
     const requestCombatStats = () => {
@@ -102,13 +106,14 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
         return () => document.removeEventListener('pointerdown', dismissOutside);
     }, [characterActionsOpen]);
     useEffect(() => () => clearIdentityLongPress(), []);
+    const combined = Boolean(modesSlot);
     const retro = useSettingsStore(state => state.isRetroMode);
     const showRetroStatus = useSettingsStore(state => state.retroShowCharacterStatus);
     const groupCount = groupMembers?.length ?? 0;
-    const identityLabel = retro && characterSubtitle ? characterSubtitle : characterName;
-    const expanded = retro ? showRetroStatus : true;
+    const identityLabel = combined && characterSubtitle ? characterSubtitle : characterName;
+    const expanded = combined ? showRetroStatus : true;
     const close = () => { focusTab(); onSelect(null); };
-    const viewsNav = <nav ref={tabs} className={retro ? 'desktop-command-views-nav' : 'obsidian-character-tabs'} aria-label="Character views">
+    const viewsNav = <nav ref={tabs} className={combined ? 'desktop-command-views-nav' : 'obsidian-character-tabs'} aria-label="Character views">
         {rightViews.map(label => <button key={label} type="button" data-character-view={label}
             aria-controls={panelId} aria-expanded={view === label} disabled={label === 'Group' && controller.game.isSpectateMode}
             onClick={() => onSelect(view === label ? null : label)}>
@@ -116,14 +121,14 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
             {label === 'Group' && <small className="obsidian-group-count" data-has-members={groupCount > 0 ? 'true' : undefined}>{groupCount}</small>}
         </button>)}
     </nav>;
-    return <div className={retro ? `retro-character-dock-inner${modesSlot ? ' retro-character-status' : ''}` : undefined} onKeyDown={event => {
+    return <div className={combined ? 'retro-character-dock-inner retro-character-status' : undefined} data-combat-active={combined && !isMobile && activeVitals.inCombat ? 'true' : undefined} onKeyDown={event => {
         if (event.key !== 'Escape' || event.defaultPrevented || !view) return;
         event.preventDefault();
         close();
     }}>
         {retro && !modesSlot && <AsciiFrame title="STATUS" />}
-        <div id={retro ? `${panelId}-footer` : undefined} className={retro ? "retro-character-footer-controls" : undefined}>
-        {!retro && <div className="obsidian-character-top-row">
+        <div id={combined ? `${panelId}-footer` : undefined} className={combined ? "retro-character-footer-controls" : undefined}>
+        {!combined && <div className="obsidian-character-top-row">
             <button type="button" className="obsidian-character-identity-btn" data-character-view="Character"
                 aria-controls={panelId} aria-expanded={view === 'Character'}
                 onClick={() => onSelect(view === 'Character' ? null : 'Character')}>
@@ -133,7 +138,7 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
             {viewsNav}
         </div>}
         {expanded && vitalsSlot}
-        {retro && (
+        {combined && (
             <div className="retro-combat-actions-row">
                 {expanded && (
                     <div className="retro-character-overview">
@@ -162,12 +167,19 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
                                     suppressIdentityClickRef.current = false;
                                     return;
                                 }
+                                if (isMobile) {
+                                    setMobileStatsOpen(prev => !prev);
+                                    return;
+                                }
                                 controller.game.executeCommand('info');
                             }}>
                             <strong>{characterName}</strong>
-                            {characterSubtitle && <span>{characterSubtitle}</span>}
-                            {characterLevel != null && <small>Lv. {characterLevel}</small>}
+                            {characterLevel != null && isMobile && <small className="mobile-level-badge">Lv.{characterLevel}</small>}
+                            {isMobile && <span className="mobile-stats-chevron" aria-hidden="true">{mobileStatsOpen ? '▴' : '▾'}</span>}
+                            {characterSubtitle && (!isMobile || mobileStatsOpen) && <span>{characterSubtitle}</span>}
+                            {characterLevel != null && !isMobile && <small>Lv. {characterLevel}</small>}
                         </button>
+                        <PromptConditionGroups />
                         {characterActionsOpen && <div className="retro-character-actions-popover" role="menu" aria-label="Character commands">
                             {[
                                 ['commands', 'commands'],
@@ -180,11 +192,13 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
                             ))}
                         </div>}
                     </div>
-                    <PromptVitalsAsciiBars
-                        disabled={!canRefreshCombatStats}
-                        onRefresh={requestVitalsScore}
-                    />
-                    <div className="retro-character-section">
+                    <div className="retro-vitals-score-row">
+                        <PromptVitalsAsciiBars />
+                        {!isMobile && (
+                            <button type="button" className="retro-score-command" disabled={!canRefreshCombatStats} title="Run score and refresh health, mana and movement" onClick={requestVitalsScore}>score</button>
+                        )}
+                    </div>
+                    {(!isMobile || mobileStatsOpen) && <div className="retro-character-section">
                     <div className="retro-combat-stats-line" role="group" aria-label="Combat stats">
                         {[
                             ['OB', activeVitals.ob],
@@ -192,16 +206,12 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
                             ['DB', activeVitals.db],
                             ['Armor', activeVitals.armour],
                         ].map(([label, value]) => (
-                            <button
+                            <span className="retro-combat-stat-value"
                                 key={String(label)}
-                                type="button"
-                                disabled={!canRefreshCombatStats}
-                                title="Run stat and show its output in the log"
-                                onClick={requestCombatStats}
                             >
                                 <span>{label}:</span>
                                 <strong>{value ?? '—'}</strong>
-                            </button>
+                            </span>
                         ))}
                         <button type="button" className="retro-progression-stat"
                             disabled={!canRefreshCombatStats}
@@ -221,13 +231,14 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
                             ))}
                         </button>
                     </div>
-                    </div>
+                    {!isMobile && <button type="button" className="retro-stat-command" disabled={!canRefreshCombatStats} title="Run stat and refresh combat values" onClick={requestCombatStats}>stat</button>}
+                    </div>}
                     </div>
                 )}
                 <div id="desktop-room-actions-slot" className="desktop-room-actions-slot" />
             </div>
         )}
-        {retro ? (
+        {combined ? (
             <>
                 {expanded && modesSlot}
                 <div className="retro-status-actions-row">
@@ -238,6 +249,7 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
                 </div>
             </>
         ) : modesSlot}
+        {combined && expanded && !isMobile && controller.game.gameState === 'playing' && <DesktopCombatRoster characterName={characterName} />}
         <div id="mobile-group-inline-slot" />
         <section id={panelId} className="obsidian-character-panel" aria-labelledby={`${panelId}-title`} hidden={!view}>
             {view && <>

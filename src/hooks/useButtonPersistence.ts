@@ -1,7 +1,9 @@
+/** @file useButtonPersistence.ts — Persist command buttons and their layout. */
 import { useState, useEffect, useCallback } from 'react';
 import { CustomButton } from '../types';
 import { DEFAULT_BUTTONS, DEFAULT_UI_POSITIONS } from '../constants/buttons';
 import MASTER_SETTINGS from '../constants/mastersettings.json';
+import { safeStateStorage } from '../stores/safeStorage';
 
 const CLASS_PICKER_SET_IDS = new Set([
     'magespelllist',
@@ -40,7 +42,7 @@ export const useButtonPersistence = (
     useEffect(() => {
         try {
             const toSave = rawButtons.map(b => ({ ...b, isVisible: undefined })); // Don't save transient visibility
-            localStorage.setItem('mud-buttons', JSON.stringify(toSave));
+            safeStateStorage.setItem('mud-buttons', JSON.stringify(toSave));
         } catch (e) {
             console.error('Failed to save buttons to localStorage:', e);
         }
@@ -48,7 +50,7 @@ export const useButtonPersistence = (
 
     useEffect(() => {
         try {
-            localStorage.setItem('mud-ui-positions', JSON.stringify(uiPositions));
+            safeStateStorage.setItem('mud-ui-positions', JSON.stringify(uiPositions));
         } catch (e) {
             console.error('Failed to save UI positions to localStorage:', e);
         }
@@ -62,8 +64,8 @@ export const useButtonPersistence = (
         setUiPositions(defaultUiPositions);
 
         // Immediately persist the reset state to prevent restorative effects on refresh
-        localStorage.setItem('mud-buttons', JSON.stringify(defaultButtons));
-        localStorage.setItem('mud-ui-positions', JSON.stringify(defaultUiPositions));
+        safeStateStorage.setItem('mud-buttons', JSON.stringify(defaultButtons));
+        safeStateStorage.setItem('mud-ui-positions', JSON.stringify(defaultUiPositions));
 
         addMessage?.('system', 'Reset to Default setup.');
     }, [setRawButtons, setUiPositions]);

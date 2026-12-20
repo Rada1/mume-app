@@ -17,14 +17,14 @@ export interface StatParserDeps {
     setMood: (val: string) => void;
     setStats: (val: GameStats | ((prev: GameStats) => GameStats)) => void;
     setSpectateStats?: VitalsState['setStats'];
-    setCharacterInfo: (val: CharacterInfo | ((prev: CharacterInfo) => CharacterInfo)) => void;
+    setCharacterInfo: (val: Partial<CharacterInfo> | ((prev: CharacterInfo) => CharacterInfo)) => void;
     inCombatRef: React.RefObject<boolean>;
     executeCommandRef: React.RefObject<(cmd: string, ...args: any[]) => void>;
     capture: import('../../types/capture').CaptureController;
 }
 
 export function useStatParser(deps: StatParserDeps) {
-    const isAffectedBySectionRef = useRef(false);
+    const affectSections = useRef<Record<'player' | 'target', string[] | null>>({ player: null, target: null });
 
     const {
         setMood,
@@ -37,6 +37,23 @@ export function useStatParser(deps: StatParserDeps) {
     } = deps;
 
     const parseGlobalStatus = useCallback((content: string, contentLower: string, allowTrackedRefresh = true, isSnoop = false) => {
+        // --- Stat snapshots can arrive in one burst, interleaved with snooped output. ---
+        const contentTrimmed = content.trim();
+        const scope = isSnoop ? 'target' : 'player';
+        const header = /^affected by:?$/i.test(contentTrimmed);
+        const section = affectSections.current[scope];
+        if (header || section) {
+            const match = contentTrimmed.match(/^-\s+(.+)$/);
+            if (header || match) {
+                const label = match?.[1].replace(/\s*\(\d+\)$/, '').trim();
+                const affectedBy = affectSections.current[scope] = header ? [] : [...(section ?? []), label!];
+                if (isSnoop) {
+                    setSpectateStats?.(prev => ({ characterInfo: { ...prev.characterInfo, affectedBy } }));
+                } else setCharacterInfo({ affectedBy });
+                return !header;
+            }
+            affectSections.current[scope] = null;
+        }
         const attributeValues = toCharacterAttributeValues(parseCharacterAttributes([content]));
         const refreshedCharacterInfo = allowTrackedRefresh ? consumeCharacterInfoRefreshLine(content) : null;
         if (refreshedCharacterInfo) {
@@ -70,25 +87,20 @@ export function useStatParser(deps: StatParserDeps) {
             return true;
         }
 
-        const contentTrimmed = content.trim();
-
-        if (/^affected by:?$/i.test(contentTrimmed)) {
-            isAffectedBySectionRef.current = true;
-            return false;
-        }
-
-        if (isAffectedBySectionRef.current) {
-            const affectMatch = contentTrimmed.match(/^-\s*(.+?)\s*$/);
-            if (affectMatch) {
-                return true;
+        // --- Stat can put Gold/Lauren on the Needed line or on its own line. ---
+        // Lauren is the elven name for a gold coin, so both labels represent gold.
+        const goldMatch = contentTrimmed.match(/^(?:Needed:\s+[\d,]+\s+xp\b.*?\s+)?(?:Gold|Lauren):\s*(\d+(?:,\d{3})*)(?=\.|\s|$)/i);
+        if (goldMatch) {
+            const gold = Number(goldMatch[1].replace(/,/g, ''));
+            if (isSnoop) {
+                setSpectateStats?.(prev => ({ characterInfo: { ...prev.characterInfo, gold } }));
             } else {
-                isAffectedBySectionRef.current = false;
+                setCharacterInfo({ gold });
+                useUIStore.getState().setShopBalance(`${gold} gold`);
             }
-        }
-
-        if (/^needed:\s+[\d,]+\s+xp/i.test(contentTrimmed) || contentLower.startsWith('needed:')) {
             return true;
         }
+        if (/^needed:/i.test(contentTrimmed)) return true;
 
         // --- LEVEL COMMAND PARSER ---
         const levelMatch = content.match(/^Level\s+(\d+)\s+([\d,]+)\s+exp,\s+([\d,]+)\s+tp/i);
@@ -175,7 +187,6 @@ export function useStatParser(deps: StatParserDeps) {
             return true;
         }
 
-        // Gold is intentionally updated only by the tracked `info %g` response.
         // Score text and arbitrary numeric output must never alter the panel total.
 
         return false;

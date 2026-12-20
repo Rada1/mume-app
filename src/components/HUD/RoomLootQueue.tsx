@@ -63,17 +63,22 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
     const retainRoom = useKillPromptStore(state => state.retainRoom);
     const corpseContents = useCorpseContentsStore(state => state.contents);
     const autoLootValuables = useSettingsStore(state => state.autoLootValuables);
-    const isRetro = useSettingsStore(state => state.isRetroMode && state.theme === 'dark' && !state.isClassicMode);
-    const hasMobileDeck = useSettingsStore(state => state.retroMobileTerminalDeck) && isRetro && isMobile;
+    const hasMobileDeck = useSettingsStore(state => state.retroMobileTerminalDeck) && isMobile;
     const [retroFooterSlot, setRetroFooterSlot] = React.useState<HTMLElement | null>(null);
     React.useEffect(() => {
-        if (!isRetro || typeof document === 'undefined') { setRetroFooterSlot(null); return; }
-        const find = () => setRetroFooterSlot(document.getElementById('desktop-room-actions-slot'));
-        find();
-        const observer = new MutationObserver(find);
+        if (typeof document === 'undefined') { setRetroFooterSlot(null); return; }
+        let slot = document.getElementById('desktop-room-actions-slot');
+        setRetroFooterSlot(slot);
+        const observer = new MutationObserver(() => {
+            if (slot?.isConnected) return;
+            const next = document.getElementById('desktop-room-actions-slot');
+            if (next === slot) return;
+            slot = next;
+            setRetroFooterSlot(next);
+        });
         observer.observe(document.body, { childList: true, subtree: true });
         return () => observer.disconnect();
-    }, [isRetro]);
+    }, []);
     const engagedOpponents = useCombatStore(state => state.engagedOpponents);
     const opponentId = useCombatStore(state => state.opponentId);
     const opponentName = useCombatStore(state => state.opponentName);
@@ -266,7 +271,7 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
         lootAllValuables={() => lootAllValuables(roomCorpses, giveLootToMount ? selectedRecipientTarget : null)} onClose={() => setIsOpen(false)} />;
 
     const lootPanel = renderLootPanel();
-    const dockedInFooter = Boolean(isRetro && retroFooterSlot);
+    const dockedInFooter = Boolean(retroFooterSlot);
     const rootContent = (
         <div className={`room-loot-root${isMobile ? ' is-mobile' : ''}${dockedInFooter ? ' is-retro-footer' : ''}`}>
             {shopLabel && <button className="room-shop-trigger" type="button" onClick={event => {
@@ -276,7 +281,7 @@ export const RoomLootQueue: React.FC<RoomLootQueueProps> = ({
                 aria-label={`Open ${shopLabel.toLowerCase()}`}>
                 <Store size={14} /><span>{shopLabel}</span>
             </button>}
-            {shopLabel && !(isRetro && !isMobile) && <button className="room-shop-trigger" type="button" disabled={cargoBusy}
+            {shopLabel && (isMobile || !dockedInFooter) && <button className="room-shop-trigger" type="button" disabled={cargoBusy}
                 onClick={() => sellMountLoot()} aria-label="Sell mount loot">
                 <Store size={14} /><span>{cargoBusy ? 'Selling…' : 'Sell mount loot'}</span>
             </button>}

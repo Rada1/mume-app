@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+/** @file useMapPersistence.ts — Load and save room snapshots without exhausting localStorage. */
+import { useEffect, useState } from 'react';
 import { MapperRoom, MapperMarker } from '../mapperTypes';
 import { perfMonitor } from '../../../utils/perfMonitor';
 import { withoutDeletedMapMarkers } from '../../../utils/deletedMapMarkers';
+import { loadMapSnapshot, saveMapSnapshot } from '../../../utils/storage/mapStorage';
 
 interface UseMapPersistenceProps {
     characterName: string | null;
@@ -37,11 +39,26 @@ export const useMapPersistence = ({
     const storageKey = `mume_mapper_data_${memoizedName}`;
     const markerStorageKey = `mume_mapper_markers_${memoizedName}`;
     const posStorageKey = `mume_mapper_pos_${memoizedName}`;
+    const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
     // Persistence Loading
     useEffect(() => {
+        let cancelled = false;
         const savedRooms = localStorage.getItem(storageKey);
-        if (savedRooms) try { setRooms(JSON.parse(savedRooms)); } catch (e) { }
+        const loadRooms = async () => {
+            try {
+                const data = savedRooms ?? await loadMapSnapshot(storageKey);
+                if (!cancelled && data) setRooms(JSON.parse(data));
+            } catch (error) {
+                console.warn('[MapperPersistence] Failed to load map data:', error);
+            } finally {
+                if (!cancelled) setLoadedKey(storageKey);
+            }
+        };
+        if (typeof indexedDB === 'undefined') {
+            if (savedRooms) try { setRooms(JSON.parse(savedRooms)); } catch { /* Keep current rooms. */ }
+            setLoadedKey(storageKey);
+        } else void loadRooms();
         const savedMarkers = localStorage.getItem(markerStorageKey);
         if (savedMarkers) try { setMarkers(withoutDeletedMapMarkers(JSON.parse(savedMarkers))); } catch (e) { }
         const savedPos = localStorage.getItem(posStorageKey) || localStorage.getItem('mume_mapper_last_pos_global');
@@ -67,17 +84,22 @@ export const useMapPersistence = ({
                 (cameraRef.current as any).targetZoom = 1.0;
             }
         }
+        return () => { cancelled = true; };
     }, [storageKey, markerStorageKey, posStorageKey, setRooms, setMarkers, setCurrentRoomId, currentRoomIdRef, cameraRef]);
 
     // Persistence Saving - Debounced for performance and to prevent infinite loops
     useEffect(() => {
-        if (!allowPersistence) return;
+        if (!allowPersistence || loadedKey !== storageKey) return;
 
         const saveFullData = () => {
             try {
                 const t0 = performance.now();
                 const roomsJson = JSON.stringify(rooms);
-                localStorage.setItem(storageKey, roomsJson);
+                if (typeof indexedDB === 'undefined') localStorage.setItem(storageKey, roomsJson);
+                else void saveMapSnapshot(storageKey, roomsJson).catch(error => {
+                    try { localStorage.setItem(storageKey, roomsJson); }
+                    catch { console.warn('[MapperPersistence] Failed to save full map data:', error); }
+                });
                 localStorage.setItem(markerStorageKey, JSON.stringify(markers));
                 localStorage.setItem('mume_mapper_explored', JSON.stringify(Array.from(exploredVnums)));
                 localStorage.setItem('mume_mapper_explored_markers_v2', JSON.stringify(Array.from(exploredMarkers)));
@@ -116,7 +138,7 @@ export const useMapPersistence = ({
             clearTimeout(fullDataTimer);
             clearTimeout(posDataTimer);
         };
-    }, [rooms, markers, exploredVnums, exploredMarkers, currentRoomId, allowPersistence, storageKey, markerStorageKey, posStorageKey, unveilMap, cameraRef]);
+    }, [rooms, markers, exploredVnums, exploredMarkers, currentRoomId, allowPersistence, loadedKey, storageKey, markerStorageKey, posStorageKey, unveilMap, cameraRef]);
 
     return { storageKey };
 };

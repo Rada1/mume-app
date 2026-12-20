@@ -57,6 +57,9 @@ export const L128 = {
   /** dir 0…5 (N S E W U D). */
   streamIn: (dir: number) => 84 + dir,
   streamOut: (dir: number) => 90 + dir,
+  /** Retro directional rock-wall padding for tunnel (96..99) and cavern (100..103). */
+  tunnelWall: (dir: number) => 96 + dir,
+  cavernWall: (dir: number) => 100 + dir,
 } as const;
 /** Dotted wall texture layers, generated in display/Textures.cpp order. */
 export const LDOTTED = { wall: (dir: number) => dir } as const;
@@ -77,6 +80,8 @@ function files128(): string[] {
   for (const d of DIR_FILES.slice(0, 4)) f.push(`wall-${d}.png`);
   for (const d of DIR_FILES) f.push(`stream-in-${d}.png`);
   for (const d of DIR_FILES) f.push(`stream-out-${d}.png`);
+  for (const d of DIR_FILES.slice(0, 4)) f.push(`retro-tunnel-wall-${d}.png`);
+  for (const d of DIR_FILES.slice(0, 4)) f.push(`retro-cavern-wall-${d}.png`);
   return f;
 }
 

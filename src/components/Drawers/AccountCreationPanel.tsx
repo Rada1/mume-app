@@ -103,13 +103,16 @@ export const AccountCreationPanel: React.FC<AccountCreationPanelProps> = ({ acco
         setCreationInput('');
     };
 
-    // From within character creation, back out to the account menu with two blank
-    // returns, then send "menu" to display it.
+    const stageRef = React.useRef(accountState.stage);
+    stageRef.current = accountState.stage;
+
+    // Stop sending returns once the account prompt has replaced creation.
     const goMainMenu = () => {
         triggerHaptic(15);
         executeCommand('');
-        setTimeout(() => executeCommand(''), 150);
-        setTimeout(() => executeCommand('menu'), 300);
+        setTimeout(() => {
+            if (['character-creation', 'stat-editing'].includes(stageRef.current)) executeCommand('');
+        }, 150);
     };
 
     const adjustStat = (id: string, delta: number, currentValue?: number) => {
@@ -120,11 +123,41 @@ export const AccountCreationPanel: React.FC<AccountCreationPanelProps> = ({ acco
 
     return (
         <div className="cmd-action-panel">
-            <AccountHeader title={title} />
-            {isStatStage && accountState.pointsLeft !== undefined && (
-                <div className="creation-points-header">
-                    <span>{accountState.pointsLeft} {accountState.pointsLeft === 1 ? 'Point' : 'Points'} Left</span>
+            {isStatStage ? (
+                <div
+                    className="stat-editor-top-bar"
+                    style={{
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        gap: 16,
+                        paddingBottom: 12,
+                        marginBottom: 4,
+                        borderBottom: '1px solid #1e2229',
+                        width: '100%'
+                    }}
+                >
+                    <span
+                        className="stat-editor-heading"
+                        style={{ color: 'var(--ansi-bright-yellow, #ffff00)', fontSize: 14, fontWeight: 600 }}
+                    >
+                        {title}
+                    </span>
+                    {accountState.pointsLeft !== undefined && (
+                        <span
+                            className="stat-editor-points"
+                            style={{
+                                fontSize: 12,
+                                color: accountState.pointsLeft > 0 ? '#4ade80' : '#71717a',
+                                fontWeight: accountState.pointsLeft > 0 ? 600 : 400
+                            }}
+                        >
+                            {accountState.pointsLeft} {accountState.pointsLeft === 1 ? 'point' : 'points'} left
+                        </span>
+                    )}
                 </div>
+            ) : (
+                <AccountHeader title={title} />
             )}
             <div className="creation-options-list">
                 {isStatStage ? (
@@ -144,9 +177,69 @@ export const AccountCreationPanel: React.FC<AccountCreationPanelProps> = ({ acco
                                 );
                             })}
                         </div>
-                        <div className="account-stat-actions">
-                            {actionOptions.map(opt => <button key={opt.id} className="account-menu-btn creation-option-btn no-arrow" onClick={() => selectOption(opt.id)}>{opt.label.split(' ')[0]}</button>)}
-                        </div>
+                        {(() => {
+                            const doneOpt = actionOptions.find(opt => opt.id.toLowerCase() === 'done' || opt.label.toLowerCase().startsWith('done'));
+                            const otherOpts = actionOptions.filter(opt => opt !== doneOpt);
+                            const btnBaseStyle: React.CSSProperties = {
+                                background: 'transparent',
+                                border: 0,
+                                padding: '2px 4px',
+                                font: 'inherit',
+                                fontSize: 12,
+                                cursor: 'pointer',
+                                color: '#a1a1aa'
+                            };
+                            return (
+                                <div
+                                    className="stat-editor-footer"
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        gap: 16,
+                                        paddingTop: 14,
+                                        marginTop: 10,
+                                        borderTop: '1px solid #1e2229'
+                                    }}
+                                >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+                                        <button
+                                            type="button"
+                                            className="stat-editor-footer-btn"
+                                            style={btnBaseStyle}
+                                            onClick={() => selectOption('back')}
+                                        >
+                                            <span style={{ color: '#52525b' }}>[</span>Back<span style={{ color: '#52525b' }}>]</span>
+                                        </button>
+                                        {otherOpts.map(opt => (
+                                            <button
+                                                key={opt.id}
+                                                type="button"
+                                                className="stat-editor-footer-btn"
+                                                style={btnBaseStyle}
+                                                onClick={() => selectOption(opt.id)}
+                                            >
+                                                <span style={{ color: '#52525b' }}>[</span>{opt.label.split(' ')[0]}<span style={{ color: '#52525b' }}>]</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                    {doneOpt && (
+                                        <button
+                                            type="button"
+                                            className="stat-editor-footer-btn is-primary"
+                                            style={{
+                                                ...btnBaseStyle,
+                                                color: 'var(--ansi-bright-yellow, #ffff00)',
+                                                fontWeight: 600
+                                            }}
+                                            onClick={() => selectOption(doneOpt.id)}
+                                        >
+                                            <span style={{ color: '#52525b' }}>[</span>{doneOpt.label.split(' ')[0]}<span style={{ color: '#52525b' }}>]</span>
+                                        </button>
+                                    )}
+                                </div>
+                            );
+                        })()}
                     </div>
                 ) : (
                     options.map(opt => <CreationOptionButton key={opt.id} option={opt} onSelect={selectOption} />)
@@ -165,7 +258,7 @@ export const AccountCreationPanel: React.FC<AccountCreationPanelProps> = ({ acco
                     <button className="account-btn account-btn-primary" disabled={!creationInput.trim()} onClick={submitCreationInput}>Enter</button>
                 </div>
             )}
-            {accountState.stage !== 'account-confirmation' && (
+            {!isStatStage && accountState.stage !== 'account-confirmation' && (
                 <div className="creation-nav-buttons" style={{ display: 'flex', gap: 8, padding: 12 }}>
                     <button className="account-menu-btn no-arrow" onClick={() => selectOption('back')}>Back</button>
                     {!compactMobileNavigation && <>

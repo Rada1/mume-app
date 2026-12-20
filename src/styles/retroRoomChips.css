@@ -32,7 +32,7 @@
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
     column-gap: 2ch; row-gap: 2px; width: 100%; box-sizing: border-box;
 }
-:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-combat-actions-row:not(:has(.retro-combat-stats-line)):has(.desktop-room-actions-slot:empty) {
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-combat-actions-row:not(:has(.retro-character-overview)):has(.desktop-room-actions-slot:empty) {
     display: none;
 }
 :root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .retro-status-actions-right {

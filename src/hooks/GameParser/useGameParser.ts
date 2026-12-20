@@ -51,6 +51,7 @@ import { parseResourceGainLine } from '../../utils/resourceGainUtils';
 import { consumeTextMapperLine, createTextMapperState, extractXmlMovementDir } from './textMapperEvents';
 import { useShaperLiveImportStore } from '../../shaper/import/useShaperLiveImportStore';
 import { canBootstrapExpectedCapture } from './captureBootstrap';
+import { useMumeTwoInspectionStore } from '../../stores/useMumeTwoInspectionStore';
 import { consumeCommandCompletionSound } from '../../services/audio/commandCompletionSounds';
 import { beginCharacterInfoRefresh } from '../../utils/characterInfoRefreshTracker';
 import { changesCombatStatsFromSpell } from '../../utils/spellCombatStatUtils';
@@ -1137,6 +1138,9 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         if (!isSnoop && /You took \d+ out of \d+ sessions?.*knowledge is now \d+%/i.test(textOnly)) {
             deps.playEffect('practice');
         }
+        if (!isSnoop && /^(?:Banzai!\s+To the rescue\b|You (?:rescue\b|are rescued by\b|heroically rescue\b))/i.test(textOnly.trim())) {
+            deps.playEffect('rescue');
+        }
 
         if ((!isSnoop || deps.isSpectateMode) && /^As you call upon Elbereth,\s+.+\s+shivers in pain\.?$/i.test(textOnly.trim())) {
             playObservedSpellEffect?.('dispelevil');
@@ -1266,6 +1270,11 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
 
         const commResult = comm.parseComm(lineToParse, textOnly, lower);
         if (commResult.isSuppressed) return;
+        const typedInspectionPending = !isSnoop && useMumeTwoInspectionStore.getState().pending &&
+            (['examine', 'consider', 'inventory', 'equipment', 'info', 'container'].includes(expectedCaptureBeforeTokenize) ||
+             ['examine', 'consider', 'inventory', 'equipment', 'info', 'container'].includes(capture.getActiveType()));
+        if (typedInspectionPending && !isEndPrompt && !isCombatMessage && commResult.msgType === 'game'
+            && !isEnvironmentEventLine(textOnly)) isVisible = false;
         if (commResult.msgType !== 'game') msgType = commResult.msgType;
         const isSilentInspectCapture = !isSnoop && (
             (capture.isSilent() && (capture.getActiveType() === 'examine' || capture.getActiveType() === 'consider' || capture.getActiveType() === 'container')) ||
@@ -1280,6 +1289,10 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
                 || /\bis dead!\s*r\.?i\.?p\b|\byou have slain\b|\byou are dead\b/i.test(lower),
             isCommunication: commResult.msgType !== 'game', isEnvironment: isEnvironmentEventLine(textOnly)
         })) isVisible = false;
+        // Silent popover examinations own their full response. Room-style XML
+        // markup inside an examine reply must not leak those lines into the log.
+        if (isSilentInspectCapture && !isSnoop && !isEndPrompt && !isCombatMessage
+            && commResult.msgType === 'game' && !isEnvironmentEventLine(textOnly)) isVisible = false;
         const plainSpectateTell = textOnly.match(/^(.+?)\s+(?:tells?\s+you|whispers?\s+you)\s*[:,]?\s*['"]?(spectateon|spectateoff)['"]?[.!]?\s*$/i);
         const spectateTellCommand = normalizeSpectateTellCommand(commResult.commText || plainSpectateTell?.[2]);
         const tellSpectateControlEnabled = useSettingsStore.getState().enableTellSpectateControl;
@@ -1434,6 +1447,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         if (!isSnoop && effectiveCaptureBoundary) {
             if (!capture.hasSession() && capture.getPendingCommand()) {
                 usePinnedGearReportStore.getState().finishAction(capture.getPendingCommand()!, []);
+                useMumeTwoInspectionStore.getState().finish(capture.getPendingCommand()!, []);
             }
             const wasSilentInspectBoundary = isEndPrompt && (
                 (capture.hasSession() && capture.isSilent() && (capture.getActiveType() === 'examine' || capture.getActiveType() === 'consider')) ||
@@ -1517,7 +1531,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             : detectedCaptureType;
         // "When you look inside..." inside an examine response belongs to that
         // examine capture rather than starting an unsilenced container capture.
-        const incomingCaptureType = !isSnoop && rawIncomingCaptureType === 'container' && (
+        const incomingCaptureType = !isSnoop && rawIncomingCaptureType && rawIncomingCaptureType !== 'examine' && (
             lineCapture.getActiveType() === 'examine' ||
             (!lineCapture.hasSession() && expectedCaptureType === 'examine')
         )
@@ -1727,11 +1741,14 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         )) {
             deps.playEffect?.('group');
             if (!isSnoop) {
+                const normalizeGroupName = (value: string) => value.trim().replace(/^(?:a|an|the)\s+/i, '').toLowerCase();
                 const joinMatch = textOnly.trim().match(/^(.+?)\s+is now a group member\.?$/i);
                 const joinedName = joinMatch?.[1]?.trim();
                 const selfLower = deps.characterName?.toLowerCase();
                 if (joinedName && joinedName.toLowerCase() !== 'you' && joinedName.toLowerCase() !== selfLower) {
-                    useCombatStore.getState().setGroupMembers(prev => prev.some(m => (m.name || m.label || '').toLowerCase() === joinedName.toLowerCase()) ? prev : [...prev, { name: joinedName }]);
+                    const normalizedJoined = normalizeGroupName(joinedName);
+                    const displayJoined = joinedName.replace(/^(?:a|an|the)\s+/i, '');
+                    useCombatStore.getState().setGroupMembers(prev => prev.some(m => normalizeGroupName(m.name || m.label || '') === normalizedJoined) ? prev : [...prev, { name: displayJoined }]);
                 }
             }
         }
@@ -1739,10 +1756,12 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             useCombatStore.getState().setGroupMembers([]);
         }
         if (!isSnoop) {
+            const normalizeGroupName = (value: string) => value.trim().replace(/^(?:a|an|the)\s+/i, '').toLowerCase();
             const leaveMatch = textOnly.trim().match(/^(.+?)\s+(?:is no longer a group member|leaves? the group)\.?$/i);
-            const leftName = leaveMatch?.[1]?.trim().toLowerCase();
-            if (leftName && leftName !== 'you') {
-                useCombatStore.getState().setGroupMembers(prev => prev.filter(m => (m.name || m.label || '').toLowerCase() !== leftName));
+            const leftName = leaveMatch?.[1]?.trim();
+            if (leftName && leftName.toLowerCase() !== 'you') {
+                const normalizedLeft = normalizeGroupName(leftName);
+                useCombatStore.getState().setGroupMembers(prev => prev.filter(m => normalizeGroupName(m.name || m.label || '') !== normalizedLeft));
             }
         }
         if ((!isSnoop || deps.isSpectateMode) && (
@@ -1866,6 +1885,17 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         // A live Shaper import streams hundreds of god-command output lines; keep
         // them out of the log entirely (progress is shown in the Shaper topbar).
         if (!isSnoop && useShaperLiveImportStore.getState().importing) {
+            isVisible = false;
+        }
+
+        const activeSceneInspection = useUIStore.getState().popoverState;
+        const isSceneExamineResponse = !isSnoop && useSettingsStore.getState().isMumeTwoMode && Boolean(
+            activeSceneInspection?.isCapturingExamine && (
+                expectedCaptureBeforeTokenize === 'examine' || capture.getActiveType() === 'examine'
+            )
+        );
+        if (isSceneExamineResponse && !isCombatMessage && commResult.msgType === 'game'
+            && !isEnvironmentEventLine(textOnly)) {
             isVisible = false;
         }
 

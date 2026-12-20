@@ -15,6 +15,7 @@ import { useSessionState } from './useSessionState';
 import { useUIStore } from '../../stores/useUIStore';
 import { useInputStore } from '../../stores/useInputStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
+import { bumpImmersionActivity, resetImmersionActivity } from '../../utils/immersionActivity';
 import { useModeStore } from '../../stores/useModeStore';
 import { useSpectateLiveVitalsStore } from '../../stores/spectate/useSpectateLiveVitalsStore';
 import { useSpectateLiveRoomStore } from '../../stores/spectate/useSpectateLiveRoomStore';
@@ -65,33 +66,15 @@ export const useGameProviderState = (audioTriggers?: {
     React.useEffect(() => { accountStageRef.current = accountState.stage; }, [accountState.stage]);
 
     // --- Activity State ---
-    const [messageActivity, setMessageActivity] = useState(0);
-    const activityRef = useRef(0);
-
-    // Activity is only consumed by the immersion ember effect. Keep its timer
-    // out of the regular rendering path, where these updates only churn context.
+    // Activity is only consumed by the immersion ember effect via imperative
+    // subscription so 100ms decay ticks never re-render GameProvider.
     React.useEffect(() => {
-        if (!settings.isImmersionMode) {
-            if (activityRef.current !== 0) {
-                activityRef.current = 0;
-                setMessageActivity(0);
-            }
-            return;
-        }
-
-        const interval = setInterval(() => {
-            if (activityRef.current > 0) {
-                activityRef.current = Math.max(0, activityRef.current - 0.05);
-                setMessageActivity(activityRef.current);
-            }
-        }, 100);
-        return () => clearInterval(interval);
+        if (!settings.isImmersionMode) resetImmersionActivity();
     }, [settings.isImmersionMode]);
 
     const bumpActivity = useCallback(() => {
         if (!useSettingsStore.getState().isImmersionMode) return;
-        activityRef.current = Math.min(1, activityRef.current + 0.2);
-        setMessageActivity(activityRef.current);
+        bumpImmersionActivity();
     }, []);
 
     // --- Global Refs ---
@@ -120,6 +103,8 @@ export const useGameProviderState = (audioTriggers?: {
     const liveBufferName = useSpectateLiveCombatStore(state => showLiveSpectate ? state.bufferName : null);
 
     const active = mode.isSpectating && mode.activeView === 'target' ? spectateSession : userSession;
+    const sharedGameTime = userSession.game.gameTime ?? spectateSession.game.gameTime;
+    const setSharedGameTime = userSession.game.setGameTime;
 
     // --- UI State ---
     const executeCommandRef = useRef<(cmd: string, silent?: boolean, isSystem?: boolean, isHistorical?: boolean, fromDrawer?: boolean) => void>(() => { });
@@ -134,6 +119,8 @@ export const useGameProviderState = (audioTriggers?: {
     // --- Parser Engine (Aliased to active session) ---
     const vitals = {
         ...active.vitals,
+        gameTime: sharedGameTime,
+        setGameTime: setSharedGameTime,
         opponentName: (mode.isSpectating && mode.activeView === 'target')
             ? (liveOpponentName || active.vitals.opponentName)
             : active.vitals.opponentName,
@@ -158,6 +145,8 @@ export const useGameProviderState = (audioTriggers?: {
 
     const game = {
         ...active.game,
+        gameTime: sharedGameTime,
+        setGameTime: setSharedGameTime,
         ...settings,
         ...active.game.registry,
         ...ui,
@@ -227,7 +216,7 @@ export const useGameProviderState = (audioTriggers?: {
         setSpectateQueue: mode.setSpectateQueue,
         lastSnoopStartTime: mode.lastSnoopStartTime,
         setLastSnoopStartTime: mode.setLastSnoopStartTime,
-        messageActivity,
+        messageActivity: 0,
         bumpActivity
     } as any;
 

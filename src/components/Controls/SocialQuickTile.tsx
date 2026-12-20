@@ -13,7 +13,7 @@ import './SocialQuickTile.css';
 
 type Direction = SocialDirection;
 const GRID: Array<Direction | null> = ['nw', 'up', 'ne', 'left', null, 'right', 'sw', 'down', 'se'];
-const EXTRA_GRID_SOCIALS = ['giggle', 'roar', 'snap', 'sniff', 'think'];
+const EXTRA_GRID_SOCIALS = ['giggle', 'roar', 'snap', 'sniff', 'think', 'tip'];
 const OCTANTS: Direction[] = ['right', 'se', 'down', 'sw', 'left', 'nw', 'up', 'ne'];
 const HOLD_DELAY_MS = 220;
 const FILTER_EDGE_SCROLL_ZONE_PX = 28;
@@ -21,7 +21,7 @@ const SOCIAL_BY_CMD = new Map(COMMAND_TREE_SOCIAL_THEMES.flatMap(theme => theme.
 const POINT_DIRECTIONS = ['north', 'east', 'south', 'west', 'up', 'down'].map(token => ({ label: token, token }));
 
 // --- Gesture and Render Section ---
-export const SocialQuickTile = ({ execute, haptic, character = '' }: { execute: (command: string) => void; haptic?: (duration: number) => void; character?: string }) => {
+export const SocialQuickTile = ({ execute, haptic, character = '' }: { execute: (command: string) => void; haptic?: (duration: number) => void; character?: string | null }) => {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState(false);
     const [editingDirection, setEditingDirection] = useState<Direction | null>(null);
@@ -29,7 +29,7 @@ export const SocialQuickTile = ({ execute, haptic, character = '' }: { execute: 
     const [pendingCommand, setPendingCommand] = useState<string | null>(null);
     const [direction, setDirection] = useState<Direction | null>(null);
     const [cancelHovered, setCancelHovered] = useState(false);
-    const characterKey = character.trim().toLowerCase();
+    const characterKey = character?.trim().toLowerCase() ?? '';
     const storedBindings = useSocialQuickStore(state => state.characters[characterKey]);
     const bindings = storedBindings ? { ...DEFAULT_SOCIAL_BINDINGS, ...storedBindings } : DEFAULT_SOCIAL_BINDINGS;
     const lastCommand = useSocialQuickStore(state => state.lastActions?.[characterKey]) || bindings.left;

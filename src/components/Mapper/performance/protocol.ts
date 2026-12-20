@@ -6,6 +6,9 @@
 import type { FastMapData, FastMapGroupMember, FastMapTextLabel, FastRoomOverlay } from './model';
 import type { FastMapBackground } from './mapBackground';
 
+export type MapTileset = 'classic' | 'retro';
+export type MapSeason = 'spring' | 'summer' | 'autumn' | 'winter';
+
 export interface FastMapView {
   x: number;
   y: number;
@@ -27,6 +30,7 @@ export interface FastMapSearchOverlay {
   target: FastMapSearchPoint | null;
   selectedRoom: FastMapSearchPoint | null;
   hovered: FastMapSearchPoint | null;
+  hoveredRoom?: FastMapSearchPoint | null;
   color: readonly [number, number, number];
 }
 
@@ -38,6 +42,8 @@ export interface FastMapFrame {
   prediction: FastMapPrediction | null;
   background: FastMapBackground;
   brightness: number;
+  tileset?: MapTileset;
+  season?: MapSeason;
 }
 
 export type MainToFastMapWorker =

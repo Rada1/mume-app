@@ -9,6 +9,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { MovementPad } from './MovementPad';
 import { useRoomStore } from '../../stores/useRoomStore';
+import { useUIStore } from '../../stores/useUIStore';
 
 vi.mock('../../context/GameContext', () => ({
     useGame: () => ({
@@ -236,5 +237,37 @@ describe('MovementPad Component', () => {
         expect(button.classList.contains('is-key-pressed')).toBe(true);
         act(() => vi.advanceTimersByTime(150));
         expect(button.classList.contains('is-key-pressed')).toBe(false);
+    });
+    it('colors the selected target token in swipe command previews', () => {
+        useUIStore.setState({
+            selectedTarget: {
+                id: 'roomchars:1',
+                displayName: 'lithe orc',
+                keyword: 'orc',
+                context: 'orc',
+                category: 'cat-npc-enemy',
+                setId: 'inline-cat-npc',
+                accentColor: 'rgb(255, 85, 85)',
+            },
+        });
+        const { container } = render(
+            <MovementPad
+                layout="menu"
+                onGridSwipe={vi.fn()}
+                resolveGridSwipe={() => 'follow orc'}
+            />
+        );
+        const north = screen.getByRole('button', { name: /North/i });
+        const pointer = (type: string, x: number, y: number) => {
+            const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: y });
+            Object.defineProperties(event, { pointerType: { value: 'touch' }, pointerId: { value: 1 } });
+            fireEvent(north, event);
+        };
+        pointer('pointerdown', 100, 100);
+        pointer('pointermove', 100, 60);
+        const target = container.querySelector<HTMLElement>('.movement-pad-preview-target');
+        expect(target?.textContent).toBe('orc');
+        expect(target?.style.color).toBe('rgb(255, 85, 85)');
+        useUIStore.setState({ selectedTarget: null });
     });
 });

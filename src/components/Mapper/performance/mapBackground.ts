@@ -28,6 +28,9 @@ function composite(foreground: FastMapBackground, alpha: number, background: Fas
 }
 
 export function readMapBackground(canvas: HTMLCanvasElement): FastMapBackground {
+  if (canvas.closest('.app-container.retro-mode:not(.light-mode):not(.retro-palette-parchment):not(.retro-palette-slate)')) {
+    return [0, 0, 0];
+  }
   const styles = getComputedStyle(canvas);
   const retroBg = canvas.closest('.app-container.retro-mode:not(.light-mode)')
     ? parseColor(styles.getPropertyValue('--retro-bg'))?.color

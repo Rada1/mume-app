@@ -26,6 +26,19 @@ const classify = (m: Message): RoomBlockSection | null => {
 };
 
 describe('annotateRoomBlockBatch', () => {
+    it('hides expanded-chip arrival contents across batches while keeping later looks', () => {
+        const room = makeMsg({ id: 'arrival', isRoomName: true, type: 'room-name', roomArrivalDirection: 'n', suppressArrivalRoomText: true });
+        const first = [room];
+        const state = annotateRoomBlockBatch(first, null, 'A quiet hall.', classify);
+        const following = [makeMsg({ id: 'desc', type: 'room-description', textOnly: 'A quiet hall.' }),
+            makeMsg({ id: 'entity', textOnly: 'A guard is here.' }),
+            makeMsg({ id: 'exits', type: 'room-exits', textOnly: 'Obvious exits: north.' })];
+        annotateRoomBlockBatch(following, state.nextActiveRoomBlock, 'A quiet hall.', classify);
+        const look = makeMsg({ id: 'look', isRoomName: true, type: 'room-name' });
+        const event = makeMsg({ id: 'combat', isCombat: true, textOnly: 'A guard attacks you!' });
+        const result = buildCollapsibleRoomDisplay([...first, ...following, event, look], false);
+        expect(result.visibleMessages.map(message => message.id)).toEqual(['combat', 'look']);
+    });
     it('preserves room block, contents, and collapse metadata when room output splits across flush batches', () => {
         const batch1: Message[] = [
             makeMsg({ id: 'flee-1', textOnly: 'You flee head over heels.' }),

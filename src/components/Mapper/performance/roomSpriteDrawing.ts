@@ -14,12 +14,14 @@ export function drawRoomSpriteFlags(
   view: Float32Array,
   color: Float32Array,
   range?: { first: number; count: number },
+  grayNoRide = false,
 ): void {
   if (!mesh || !texture) return;
   gl.useProgram(program.program);
   gl.uniform4fv(program.uniforms.get('uView') ?? null, view);
   gl.uniform4fv(program.uniforms.get('uColor') ?? null, color);
   gl.uniform1i(program.uniforms.get('uTex') ?? null, 0);
+  gl.uniform1i(program.uniforms.get('uGrayNoRide') ?? null, grayNoRide ? 1 : 0);
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
   gl.bindVertexArray(mesh.vao);

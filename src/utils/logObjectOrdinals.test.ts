@@ -38,5 +38,15 @@ it('numbers repeated room creatures without mixing them across rooms', () => {
  const result = numberLogObjects([wolf('a'),wolf('b'),room,wolf('c')]);
  expect((result[0].tokens![0] as EntityToken).metadata?.context).toBe('1.wolf');
  expect((result[1].tokens![0] as EntityToken).metadata?.context).toBe('2.wolf');
+ expect((result[0].tokens![0] as EntityToken).metadata?.displayOrdinal).toBe(1);
+ expect((result[1].tokens![0] as EntityToken).metadata?.displayOrdinal).toBe(2);
  expect((result[3].tokens![0] as EntityToken).metadata?.displayOrdinal).toBeUndefined();
+});
+
+it('preserves object identity for unchanged numbered rows when new messages are appended', () => {
+ const input = [row('i1', 'cat-inventory-object'), row('i2', 'cat-inventory-object')];
+ const first = numberLogObjects(input);
+ const second = numberLogObjects([...input, { id: 'tail', type: 'system', timestamp: 1, html: '', textRaw: 'Ok.' }]);
+ expect(second[0]).toBe(first[0]);
+ expect(second[1]).toBe(first[1]);
 });

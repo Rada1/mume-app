@@ -25,7 +25,7 @@ import { declutterDoorLabels } from './doorLabelLayout';
 import { buildPredictionOverlayGeometry } from './predictionOverlayGeometry';
 import { DeathMarkerOverlay } from './deathMarkerOverlay';
 
-const SPRITE_UNIFORMS = ['uView', 'uTex', 'uColor'] as const;
+const SPRITE_UNIFORMS = ['uView', 'uTex', 'uColor', 'uGrayNoRide'] as const;
 const COLOR_UNIFORMS = ['uView', 'uColor'] as const;
 const ROOM_OVERLAY_COLOR = new Float32Array([
   FAST_MAP_TILE_TINT[0], FAST_MAP_TILE_TINT[1], FAST_MAP_TILE_TINT[2], 1,
@@ -33,6 +33,7 @@ const ROOM_OVERLAY_COLOR = new Float32Array([
 
 export class FastMapOverlays {
   private readonly spriteProgram: WebGLProgramWithUniforms;
+  private grayNoRide = false;
   private readonly lineProgram: WebGLProgramWithUniforms;
   private readonly lineMesh: GpuColorMesh;
   private readonly arrowMesh: GpuColorMesh;
@@ -204,8 +205,10 @@ export class FastMapOverlays {
     this.text.setLiveLabels(declutterDoorLabels(live, this.doorLabelZoom));
   }
 
+  setGrayNoRide(enabled: boolean): void { this.grayNoRide = enabled; }
+
   drawRoomFlags(mesh: GpuSpriteMesh | null, texture: WebGLTexture | null, view: Float32Array, range?: { first: number; count: number }): void {
-    drawRoomSpriteFlags(this.gl, this.spriteProgram, mesh, texture, view, ROOM_OVERLAY_COLOR, range);
+    drawRoomSpriteFlags(this.gl, this.spriteProgram, mesh, texture, view, ROOM_OVERLAY_COLOR, range, this.grayNoRide);
   }
 
   roomIndexAt(x: number, y: number, z: number): number | undefined { return this.roomIndexByPosition.get(`${x}:${y}:${z}`); }

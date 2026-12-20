@@ -39,11 +39,7 @@ describe('formatCombatLineTokens', () => {
                 content: 'Morgundul orc-guard',
                 entityId: 'mob-1'
             },
-            {
-                type: 'text',
-                content: "'s left foot and tickle it.",
-                classes: ['combat-dimmed']
-            }
+            { type: 'text', content: "'s left foot and tickle it.", classes: ['combat-dimmed'] }
         ]);
     });
 
@@ -76,11 +72,7 @@ describe('formatCombatLineTokens', () => {
                 content: 'slashes',
                 classes: ['combat-verb', 'combat-verb-incoming']
             },
-            {
-                type: 'text',
-                content: ' your left leg and ticks you.',
-                classes: ['combat-dimmed']
-            }
+            { type: 'text', content: ' your left leg and ticks you.', classes: ['combat-dimmed'] }
         ]);
     });
 
@@ -108,9 +100,7 @@ describe('formatCombatLineTokens', () => {
             classes: ['combat-verb', 'combat-verb-player']
         });
 
-        // 'head' is dimmed along with other narrative text
-        const headMatch = result.find(t => t.content.includes('head'));
-        expect(headMatch && 'classes' in headMatch ? headMatch.classes : undefined).toContain('combat-dimmed');
+        expect(result).toContainEqual({ type: 'text', content: "'s head and ", classes: ['combat-dimmed'] });
     });
 
     it('italicizes and dims hit strength adverbs in hit lines while keeping strike verbs 100% opacity', () => {
@@ -198,5 +188,21 @@ describe('formatCombatLineTokens', () => {
             { type: 'text', content: 'hard', classes: ['combat-dimmed', 'combat-adverb'] },
             { type: 'text', content: ' and shatter it.', classes: ['combat-dimmed'] }
         ]);
+    });
+
+    it('keeps body parts dimmed for outgoing and incoming hits', () => {
+        const outgoing: Token[] = [
+            { type: 'text', content: 'You slash ' },
+            { type: 'entity', content: 'a huorn', entityId: 'mob-3' },
+            { type: 'text', content: "'s trunk hard." }
+        ];
+        const incoming: Token[] = [
+            { type: 'entity', content: 'A huorn', entityId: 'mob-3' },
+            { type: 'text', content: ' smashes your trunk!' }
+        ];
+        expect(formatCombatLineTokens(outgoing)).toContainEqual({ type: 'text', content: "'s trunk ", classes: ['combat-dimmed'] });
+        expect(formatCombatLineTokens(outgoing)).toContainEqual({ type: 'text', content: 'slash', classes: ['combat-verb', 'combat-verb-player'] });
+        expect(formatCombatLineTokens(incoming)).toContainEqual({ type: 'text', content: ' your trunk!', classes: ['combat-dimmed'] });
+        expect(formatCombatLineTokens(incoming)).toContainEqual({ type: 'text', content: 'smashes', classes: ['combat-verb', 'combat-verb-incoming'] });
     });
 });

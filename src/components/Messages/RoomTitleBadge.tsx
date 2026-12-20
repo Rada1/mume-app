@@ -13,15 +13,33 @@ import { findRoomShopkeeper } from '../../utils/shopkeeperUtils';
 import { getShopRoomLabel } from '../../utils/shopRoomUtils';
 import { getGuildClassFromFlags } from '../../utils/practiceClassCatalog';
 import { EntityCapability } from '../../types';
+import { useSettingsStore } from '../../stores/useSettingsStore';
+import { toThemeLinkedColor } from '../../utils/themeLinkedColors';
+import { getMapSeason, getMapTerrainFeatureColor, getMapTerrainTitleColor } from '../../utils/mapTerrainTitleColor';
+import { getTerrainLabel } from '../HUD/customPromptHelpers';
 
 export function RoomTitleBadge({ msg, roomColor, hasRoomDetails = false, showRoomDetailsToggle = false,
     isDescriptionCollapsed = false, onToggleRoomDescription }: {
     msg: Message; roomColor?: string; hasRoomDetails?: boolean; showRoomDetailsToggle?: boolean;
     isDescriptionCollapsed?: boolean; onToggleRoomDescription?: () => void;
 }) {
+    const theme = useSettingsStore(state => state.theme);
+    const matchMap = useSettingsStore(state => state.roomNameMatchesMap);
+    const tileset = useSettingsStore(state => state.mapTileset);
+    const brightness = useSettingsStore(state => state.mapBrightness);
+    const seasonal = useSettingsStore(state => state.seasonalMapTiles);
     const game = useGame();
     const mapper = useMapper();
     const latestHeadingId = useMessageStore(state => state.latestUserRoomHeading?.id);
+    const terrain = msg.terrain || (msg.id === latestHeadingId ? game.currentTerrain : null);
+    const season = getMapSeason(game.gameTime?.month, game.gameTime?.season, seasonal);
+    const resolvedRoomColor = toThemeLinkedColor(matchMap ? getMapTerrainTitleColor(terrain, tileset, season, brightness) ?? undefined : undefined, theme)
+        || toThemeLinkedColor(roomColor, theme)
+        || '#22c55e';
+    const featureAccentColor = matchMap
+        ? toThemeLinkedColor(getMapTerrainFeatureColor(terrain, tileset, season, brightness) ?? undefined, theme)
+        : undefined;
+    const hasTerrainUnderline = matchMap && Boolean(terrain);
     const roomId = String(mapper.currentRoomId || '').replace(/^m_/, '');
     const room = mapper.rooms[mapper.currentRoomId || ''] || mapper.rooms[`m_${roomId}`] || mapper.rooms[roomId];
     const preloaded = mapper.preloadedCoordsRef.current?.[roomId];
@@ -33,7 +51,8 @@ export function RoomTitleBadge({ msg, roomColor, hasRoomDetails = false, showRoo
     const rawZone = msg.isXmlRoomName
         ? (msg.roomZone || useRoomStore.getState().roomZone)?.trim()
         : undefined;
-    const formatted = rawZone ? `(${formatZoneDisplayName(rawZone)})` : null;
+    const details = [getTerrainLabel(terrain), rawZone ? formatZoneDisplayName(rawZone) : ''].filter(Boolean).join(', ');
+    const formatted = details ? `(${details})` : null;
     const rawTitleHtml = sanitizeMumeHtml(content.split(/<div class="room-desc-line">/i, 1)[0]);
     const titleHtml = rawZone
         ? rawTitleHtml.replace(
@@ -46,10 +65,11 @@ export function RoomTitleBadge({ msg, roomColor, hasRoomDetails = false, showRoo
         : rawTitleHtml;
     return (
         <span className="room-title-badge">
-            <span className="inline-btn room-name-inline" data-id={`room:${(msg.textOnly || msg.textRaw || '').toLowerCase()}`}
-                data-cmd="cat-room" data-category="cat-room" data-action="menu" data-targetable="false"
-                data-context={msg.textOnly || msg.textRaw || ''}
-                style={{ '--glow-color': roomColor || '#22c55e' } as React.CSSProperties}
+            <span className={`room-name-inline${hasTerrainUnderline ? ' has-terrain-feature-accent' : ''}`} data-inline-category="cat-room" data-id={`room:${(msg.textOnly || msg.textRaw || '').toLowerCase()}`}
+                style={{
+                    '--glow-color': resolvedRoomColor,
+                    ...(featureAccentColor ? { '--terrain-feature-accent': featureAccentColor } : {}),
+                } as React.CSSProperties}
                 dangerouslySetInnerHTML={{ __html: titleHtml }} />
             {formatted && <span className="room-zone-name">{formatted}</span>}
             {showServices && shop && <button type="button" className="room-title-service" onClick={event => {

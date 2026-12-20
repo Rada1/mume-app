@@ -51,13 +51,10 @@
 }
 .app-container:not(.is-mobile) .command-dock-shell .command-tree-you-expanded :is(.command-tree-you-combat-stats,.command-tree-you-details) { margin-top:14px; }
 .app-container:not(.is-mobile) .command-dock-shell .command-tree-you-expanded .command-tree-you-combat-stats {
- grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px;
+ grid-template-columns:repeat(2,minmax(0,1fr)) auto; gap:4px 12px;
 }
-.app-container:not(.is-mobile) .command-dock-shell .command-tree-you-expanded .command-tree-you-combat-stats > button {
+.app-container:not(.is-mobile) .command-dock-shell .command-tree-you-expanded .command-tree-you-combat-stat {
  min-height:28px; align-items:center; padding:4px 2px; background:transparent; border-bottom:1px solid #463b30;
-}
-.app-container:not(.is-mobile) .command-dock-shell .command-tree-you-expanded .command-tree-you-combat-stats > button:is(:hover,:focus-visible):not(:disabled) {
- background:var(--desktop-control-hover);
 }
 .app-container:not(.is-mobile) .command-dock-shell .command-tree-you-expanded .command-tree-you-details > div {
  grid-column:auto; grid-row:auto; justify-content:space-between; gap:12px; padding:3px 2px; background:transparent;

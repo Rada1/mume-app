@@ -76,7 +76,7 @@
 }
 
 :root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-container > .log-opaque-backdrop {
-    background-color: var(--retro-surface) !important;
+    background-color: var(--retro-bg) !important;
 }
 
 :root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.immersion-mode) .message-log-docked-input {

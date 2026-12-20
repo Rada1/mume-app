@@ -23,6 +23,73 @@ type Props = {
 
 // --- People workspace ---
 const displayRoom = (room: string | undefined) => stripAnsiCodes(room).replace(/\[(?:\d{1,3})(?:;\d{1,3})*m/g, '').trim();
+
+const decodeHtmlEntities = (value: string) => value
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+
+const WHO_STATUS_TAG_RE = /\s*\((Newbie|Idle|Linkless|iM[wa]?|AFK)\)\s*$/i;
+
+interface ParsedWhoPlayer {
+    line: DrawerLine;
+    prefix: string;
+    isImmPrefix: boolean;
+    name: string;
+    title: string;
+    tags: string[];
+    isDim: boolean;
+}
+
+const parseWhoLines = (lines: DrawerLine[]) => {
+    let onlineCount: string | null = null;
+    let recentCount: string | null = null;
+    const players: ParsedWhoPlayer[] = [];
+
+    for (const line of lines) {
+        const clean = decodeHtmlEntities(stripAnsiCodes(line.text)).replace(/\[(?:\d{1,3})(?:;\d{1,3})*m/g, '').trim();
+        if (!clean || /^players$/i.test(clean) || /^-+$/.test(clean)) continue;
+        const onMatch = clean.match(/^(\d+)\s+players?\s+on\.?$/i);
+        if (onMatch) { onlineCount = onMatch[1]; continue; }
+        const warMatch = clean.match(/(\d+)\s+recently\s+active/i);
+        if (warMatch || /^\d+\s+accounts?\s+engaged/i.test(clean)) {
+            if (warMatch) recentCount = warMatch[1];
+            continue;
+        }
+
+        let rest = clean;
+        let prefix = line.prefix ? decodeHtmlEntities(stripAnsiCodes(line.prefix)).replace(/\[(?:\d{1,3})(?:;\d{1,3})*m/g, '').trim() : '';
+        let isImmPrefix = prefix.startsWith('*[');
+        if (!prefix) {
+            const prefixMatch = rest.match(/^(<[^>]+>|\*?\[[^\]]+\])\s+/);
+            if (prefixMatch) {
+                prefix = prefixMatch[1];
+                isImmPrefix = prefix.startsWith('*[');
+                rest = rest.slice(prefixMatch[0].length).trim();
+            }
+        }
+
+        const tags: string[] = [];
+        let tagMatch = rest.match(WHO_STATUS_TAG_RE);
+        while (tagMatch) {
+            tags.unshift(tagMatch[1]);
+            rest = rest.slice(0, tagMatch.index).trim();
+            tagMatch = rest.match(WHO_STATUS_TAG_RE);
+        }
+
+        const spaceIdx = rest.search(/\s/);
+        const name = spaceIdx === -1 ? rest : rest.slice(0, spaceIdx);
+        const title = spaceIdx === -1 ? '' : rest.slice(spaceIdx + 1).trim();
+        if (!name) continue;
+
+        const isDim = tags.some(t => /^(?:idle|linkless)$/i.test(t));
+        players.push({ line, prefix, isImmPrefix, name, title, tags, isDim });
+    }
+
+    return { onlineCount, recentCount, players };
+};
 export const MobilePeoplePopover = ({ view, members, selfName, selfStats, selfRoom, found, groupCommands, findCommands, validTargets, onAction, onSelectMember, whoLines }: Props) => {
     const [selected, setSelected] = useState<CommandActionTargetEntry | null>(null);
     const [adding, setAdding] = useState(false);
@@ -54,36 +121,112 @@ export const MobilePeoplePopover = ({ view, members, selfName, selfStats, selfRo
         : members;
     return <section ref={panelRef} className={`mobile-people-popover${view === 'group' ? ' is-group' : ''}`} aria-label="People">
         <div className="mobile-people-list">
-            {view === 'group' ? groupEntries.length ? <table className="mobile-people-group-table" aria-label="Group members">
-                <thead><tr><th>Group Member</th><th>Hits</th><th>Mana</th><th>Moves</th><th>State</th><th><div className="mobile-people-room-header"><span>Room</span><button type="button" className="mobile-people-add" aria-label="Add group member" aria-expanded={adding} onClick={() => { setSelected(null); setAdding(!adding); }}>Add</button></div></th></tr></thead>
-                <tbody>{groupEntries.map(entry => {
+            {view === 'group' ? groupEntries.length ? <div className="group-tui-list" role="list" aria-label="Group members">
+                <div className="group-meta-bar">
+                    <span>{groupEntries.length === 1 ? 'Solo' : `${groupEntries.length} in group`}</span>
+                    <button type="button" className="group-add-link" aria-label="Add group member" aria-expanded={adding} onClick={() => { setSelected(null); setAdding(!adding); }}>+ Add</button>
+                </div>
+                {groupEntries.map(entry => {
                     const member = entry.groupMember;
-                    return <tr key={entry.id} className={selected?.id === entry.id ? 'is-selected' : undefined} onClick={event => { onSelectMember?.(); setAdding(false); selectTarget(entry); }}><td><button type="button" aria-pressed={selected?.id === entry.id}>{member ? getGroupMemberName(member) : entry.label}</button></td>
-                        <td className="mobile-people-vital">{member ? getGroupMemberHits(member) : ''}</td>
-                        <td className="mobile-people-vital">{member ? getGroupMemberMana(member) : ''}</td>
-                        <td className="mobile-people-vital">{member ? getGroupMemberMoves(member) : ''}</td>
-                        <td>{member ? getGroupMemberState(member) : ''}</td><td>{displayRoom(member?.room)}</td></tr>;
-                })}</tbody>
-            </table> : <p className="mobile-people-empty">No group members.</p> : whoLines.length ? <div className="mobile-people-who" onClick={event => {
-                const name = (event.target as HTMLElement).closest<HTMLElement>('.inline-btn')?.dataset.context;
-                const target = name && found.find(entry => entry.context.toLowerCase() === name.toLowerCase());
-                if (target) { event.stopPropagation(); selectTarget(target); }
-            }}>{whoLines.map(line => {
-                const rowTarget = found.find(entry => (line.context && entry.context.toLowerCase() === line.context.toLowerCase()) || new RegExp(`\\b${entry.context.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(line.text));
-                const isSelected = Boolean(selected && rowTarget && selected.id === rowTarget.id);
-                return <div key={line.id} className={`mobile-people-who-row${isSelected ? ' is-selected' : ''}`} onClick={event => {
-                    if (!rowTarget || (event.target as HTMLElement).closest('.inline-btn')) return;
-                    event.stopPropagation(); selectTarget(rowTarget);
-                }}><LineItem line={line} /></div>;
-            })}</div> : rows(found, 'No online players found.')}
+                    const memberName = member ? getGroupMemberName(member) : entry.label;
+                    const hits = member ? getGroupMemberHits(member) : '';
+                    const mana = member ? getGroupMemberMana(member) : '';
+                    const moves = member ? getGroupMemberMoves(member) : '';
+                    const stateText = member ? getGroupMemberState(member) : '';
+                    const roomText = displayRoom(member?.room);
+                    const isSelf = member?.type === 'you';
+                    const hpMatch = hits.match(/^(\d+)\/(\d+)/);
+                    const isLowHp = Boolean(hpMatch && Number(hpMatch[2]) > 0 && Number(hpMatch[1]) / Number(hpMatch[2]) < 0.65);
+                    return (
+                        <div
+                            key={entry.id}
+                            role="listitem"
+                            className={`group-tui-row${selected?.id === entry.id ? ' is-selected' : ''}`}
+                            onClick={() => { onSelectMember?.(); setAdding(false); selectTarget(entry); }}
+                        >
+                            <div className="group-tui-top">
+                                <div className="group-tui-identity">
+                                    <button type="button" className={`group-tui-name${isSelf ? ' is-self' : ''}`} aria-pressed={selected?.id === entry.id}>
+                                        {memberName}
+                                    </button>
+                                    {stateText && (
+                                        <span className="group-tui-state" data-state={stateText.toLowerCase()}>
+                                            {stateText}
+                                        </span>
+                                    )}
+                                </div>
+                                {roomText && <span className="group-tui-room">{roomText}</span>}
+                            </div>
+                            <div className="group-tui-vitals">
+                                {hits && <span>HP <strong className={isLowHp ? 'is-low' : undefined}>{hits}</strong></span>}
+                                {mana && <span>MN <strong>{mana}</strong></span>}
+                                {moves && <span>MV <strong>{moves}</strong></span>}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div> : <p className="mobile-people-empty">No group members.</p> : whoLines.length ? (() => {
+                const { onlineCount, recentCount, players } = parseWhoLines(whoLines);
+                if (!players.length) {
+                    return <div className="mobile-people-who">{whoLines.map(line => <div key={line.id} className="mobile-people-who-row"><LineItem line={line} /></div>)}</div>;
+                }
+                return <div className="mobile-people-who">
+                    <div className="who-meta-bar">
+                        <span>{onlineCount ?? players.length} online{recentCount ? ` · ${recentCount} recent` : ''}</span>
+                    </div>
+                    {players.map(({ line, prefix, isImmPrefix, name, title, tags, isDim }) => {
+                        const rowTarget = found.find(entry =>
+                            entry.context.toLowerCase() === name.toLowerCase()
+                            || (line.context && entry.context.toLowerCase() === line.context.toLowerCase())
+                        ) ?? {
+                            id: `who:${name.toLowerCase()}`,
+                            label: name,
+                            keyword: name,
+                            context: name,
+                            category: 'cat-ally-remote',
+                            group: 'online' as const,
+                            scope: 'remote' as const,
+                        };
+                        const isSelected = Boolean(selected && selected.id === rowTarget.id);
+                        return (
+                            <div
+                                key={line.id}
+                                className={`mobile-people-who-row who-tui-row${isDim ? ' is-dim' : ''}${isSelected ? ' is-selected' : ''}`}
+                                onClick={event => {
+                                    event.stopPropagation();
+                                    selectTarget(rowTarget);
+                                }}
+                            >
+                                <div className="who-tui-left">
+                                    <span className={`who-tui-prefix${isImmPrefix ? ' is-imm' : ''}`}>{prefix}</span>
+                                    <span className="who-tui-name">{name}</span>
+                                    {title && <span className="who-tui-title">{title}</span>}
+                                </div>
+                                {tags.length > 0 && (
+                                    <div className="who-tui-tags">
+                                        {tags.map((tag, idx) => (
+                                            <span key={`${tag}-${idx}`} className="who-tui-tag" data-tag={tag.toLowerCase()}>
+                                                {idx > 0 ? `· ${tag}` : tag}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>;
+            })() : rows(found, 'No online players found.')}
         </div>
         {view === 'group' && adding && <div className="mobile-people-actions" role="group" aria-label="Add group member">
             <div className="mobile-people-heading">People in the room</div>
             {addCommand && addTargets.length ? addTargets.map(target => <button key={target.id} type="button" onClick={event => { onAction(addCommand, target, event); setAdding(false); }}>{target.label}</button>) : <p className="mobile-people-empty">No eligible people in the room.</p>}
         </div>}
         {selected && <div className="mobile-people-selection-actions" role="group" aria-label={`Actions for ${selected.label}`}>
-            <button type="button" onClick={() => setSelected(null)}>Clear</button>
-            {actions.length ? actions.map(button => <button key={button.id} type="button" style={{ color: getCommandTextColor(button.command, button.setId) }} onClick={event => { onAction(button, selected, event); setSelected(null); }}>{button.label.replace(/\s*%n.*/i, '')}</button>) : <p className="mobile-people-empty">No actions available.</p>}
+            <span className="who-selection-name">{selected.label}</span>
+            <div className="who-selection-buttons">
+                {actions.length ? actions.map(button => <button key={button.id} type="button" style={{ color: getCommandTextColor(button.command, button.setId) }} onClick={event => { onAction(button, selected, event); setSelected(null); }}>{button.label.replace(/\s*%n.*/i, '')}</button>) : <p className="mobile-people-empty">No actions available.</p>}
+                <button type="button" className="who-selection-clear" onClick={() => setSelected(null)}>Clear</button>
+            </div>
         </div>}
     </section>;
 };

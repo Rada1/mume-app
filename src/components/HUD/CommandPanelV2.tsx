@@ -54,7 +54,7 @@ import { useMobileReadabilityMenuBounds } from '../../hooks/useMobileReadability
 import { useMobileCommandTileLayout } from '../../hooks/useMobileCommandTileLayout';
 import type { PopoverState } from '../../types';
 import { isDesktopTargetWorkspaceRequest } from '../../utils/popoverPanelUtils';
-import { useDesktopObsidianDock, useObsidianCharacterDock } from '../../hooks/useObsidianCharacterDock';
+import { useObsidianCharacterDock } from '../../hooks/useObsidianCharacterDock';
 import { ObsidianCharacterDock } from './ObsidianCharacterDock';
 import { ObsidianQuickSettings } from './ObsidianQuickSettings';
 import { getObsidianStateTone } from '../../utils/obsidianStateTone';
@@ -113,13 +113,13 @@ export const CommandPanelV2 = withUiProfiler('Commands', ({initialScope, onClose
   if (isMobile && tutorialCommand && useCommandInfoStore.getState().collapsed === false) useCommandInfoStore.getState().collapse();
  }, [isMobile, tutorialCommand]);
  const isObsidianTheme = useSettingsStore(state => state.isObsidianMode && state.theme !== 'light');
- const useCombinedRetroStatus = useSettingsStore(state => state.isRetroMode && state.theme === 'dark' && !state.isClassicMode);
- const useMobileTerminalDeck = useSettingsStore(state => state.isRetroMode && state.retroMobileTerminalDeck && state.theme === 'dark' && !state.isClassicMode);
- const isObsidianMobile = isMobile && isObsidianTheme && !useCombinedRetroStatus;
+ const playing = game.gameState === 'playing';
+ const mobileDeckEnabled = useSettingsStore(state => isMobile && playing && state.retroMobileTerminalDeck);
+ const isObsidianMobile = isMobile && isObsidianTheme && !playing;
  const mobileCharacterView = isObsidianMobile ? obsidianDock.view : null;
  const dockPanels = useDesktopDockPanels();
  const gearPin = useDesktopGearPin();
- const quickMenuPlacement = useQuickStateMenuPosition(tree.quick,true);
+ const quickMenuPlacement = useQuickStateMenuPosition(tree.quick, !(isMobile && game.viewport?.isLandscape));
  const quickHover = useQuickStateHover(tree.quick, () => tree.setQuick(null));
  const mobileCommandFocus = isMobile;
  const atShop = controller.shop.atShop ?? controller.shop.available;
@@ -189,11 +189,11 @@ export const CommandPanelV2 = withUiProfiler('Commands', ({initialScope, onClose
  const isRotatedLandscape = game.viewport?.isRotatedLandscape === true;
  const landscapeSummaryOverlay = Boolean(isMobile && game.viewport?.isLandscape && !isRotatedLandscape);
  const dockSlots = useCommandDockSlots(isRotatedLandscape);
- const tabbedCharacterDock = (useDesktopObsidianDock(isMobile) || useCombinedRetroStatus) && Boolean(dockSlots);
+ const tabbedCharacterDock = (playing || (!isMobile && isObsidianTheme)) && Boolean(dockSlots);
  React.useEffect(() => { obsidianDock.reset(); tree.setQuick(null); }, [obsidianDock.reset, tree.setQuick, tabbedCharacterDock, isObsidianMobile, summaryScopeKey]);
  const mobileReadabilitySplit = Boolean(isMobile && dockSlots && !isRotatedLandscape);
  useMobileCommandTileLayout(isMobile,dockSlots?.app);
- const readabilityInlinePopoverOpen = mobileReadabilitySplit && !useMobileTerminalDeck && isInlineEntityPopover(controller.ui.popoverState);
+ const readabilityInlinePopoverOpen = mobileReadabilitySplit && !mobileDeckEnabled && isInlineEntityPopover(controller.ui.popoverState);
  const hideCommandMenuForInlinePopover = readabilityInlinePopoverOpen && !isDesktopTargetWorkspaceRequest(controller.ui.popoverState);
  const dismissReadabilityInlinePopover = () => {
   if (!readabilityInlinePopoverOpen) return false;
@@ -246,9 +246,9 @@ export const CommandPanelV2 = withUiProfiler('Commands', ({initialScope, onClose
   onSelect={desktopCategoryNavigation.select} onPointerEnter={cancelScheduledMenuClose}
   onPointerLeave={pointerType=>{tree.cancelPreview();if(dockSlots)dismissMenuOnPointerLeave(pointerType);}} controller={controller} tree={tree}/>;
  const useDesktopBar = !isMobile && Boolean(dockSlots?.bar);
- const useRetroMobileBar = isMobile && useCombinedRetroStatus && !useMobileTerminalDeck && Boolean(dockSlots?.bar);
- const useDesktopContextDeck = useDesktopBar && useCombinedRetroStatus && game.gameState === 'playing';
- const useUnifiedBar = (useDesktopBar && !useDesktopContextDeck) || useRetroMobileBar;
+ const useMobileBar = isMobile && playing && !mobileDeckEnabled && Boolean(dockSlots?.bar);
+ const useDesktopContextDeck = useDesktopBar && playing;
+ const useUnifiedBar = (useDesktopBar && !useDesktopContextDeck) || useMobileBar;
  const commandToolbar = !isMobile && (useDesktopBar
   ? <div id="desktop-commands-panel" className="command-tree-dock-action-bar">
    {!useDesktopContextDeck && <div id="desktop-movement-pad-slot" className="desktop-movement-pad-slot" hidden={!showMovePad} />}
@@ -267,7 +267,7 @@ export const CommandPanelV2 = withUiProfiler('Commands', ({initialScope, onClose
  const gearControls = (!isMobile || isObsidianMobile) && !tabbedCharacterDock && <DesktopGearControls active={activeGear}
   pin={gearPin} controller={controller} tree={tree} open={isObsidianMobile ? selectMobileCharacterView : openGearMenu}
   close={isObsidianMobile ? () => selectMobileCharacterView(null) : closeGearMenu} compact={isObsidianMobile}/>;
- const combineCharacterStatus = tabbedCharacterDock && useCombinedRetroStatus;
+ const combineCharacterStatus = tabbedCharacterDock && playing;
  const retroFooter = combineCharacterStatus ? (dockSlots?.retroFooter ?? null) : null;
  const quickSettings = tabbedCharacterDock ? <ObsidianQuickSettings controller={controller} tree={tree} stance={stanceValue} embedded={combineCharacterStatus}/> : null;
  const characterSummary = <UiProfiler id="Character summary"><CommandPanelYouSummary fallbackName={game.characterName} scoreLines={controller.ui?.scoreLines}
@@ -280,9 +280,9 @@ export const CommandPanelV2 = withUiProfiler('Commands', ({initialScope, onClose
   onActivateCharacter={() => {if (gearMenu) closeGearMenu(); setFrontCharacterMenu('character');}}
   onActivateGroup={() => {if (gearMenu) closeGearMenu(); useCommandInfoStore.getState().collapse(); setFrontCharacterMenu('group');}}/></UiProfiler>;
  const characterSummaryPortal = landscapeSummaryOverlay
-  ? <div className="command-tree-v2 landscape-character-summary-overlay">{combineCharacterStatus && useMobileTerminalDeck ? <><div id="landscape-panel-toggles" /><div id="portrait-character-footer">{characterSummary}</div></> : characterSummary}</div>
+  ? <div className="command-tree-v2 landscape-character-summary-overlay">{combineCharacterStatus ? <><div id="landscape-panel-toggles" /><div id="portrait-character-footer">{characterSummary}</div></> : characterSummary}</div>
   : characterSummary;
- const portraitTerminalStatusSlot = isMobile && !game.viewport?.isLandscape && combineCharacterStatus && useMobileTerminalDeck
+ const portraitTerminalStatusSlot = isMobile && !game.viewport?.isLandscape && combineCharacterStatus && mobileDeckEnabled
   ? dockSlots?.actions ?? null
   : null;
  const characterControls = tabbedCharacterDock ? (combineCharacterStatus ? null : quickSettings) : <>{!isMobile && dockSlots && <button type="button" className="desktop-dock-toggle desktop-character-toggle" aria-expanded={dockPanels.characterOpen} aria-controls="desktop-character-controls command-dock-summary" onClick={()=>{if(dockPanels.characterOpen){tree.setQuick(null);closeGearMenu();useCommandInfoStore.getState().collapse();setFrontCharacterMenu('character');}dockPanels.toggle('character');}}><span>Character</span><ChevronUp aria-hidden="true" size={14}/></button>}<div id={!isMobile && dockSlots ? 'desktop-character-controls' : undefined} hidden={!isMobile && !!dockSlots && !dockPanels.characterOpen} className="command-tree-dock-controls-inner">
@@ -328,7 +328,7 @@ export const CommandPanelV2 = withUiProfiler('Commands', ({initialScope, onClose
  if (dockSlots) return <>
   {createPortal(portraitTerminalStatusSlot ? <><div id="portrait-panel-toggles" /><div id="portrait-character-footer">{characterSummaryPortal}</div></> : characterSummaryPortal, landscapeSummaryOverlay ? dockSlots.app : portraitTerminalStatusSlot ?? retroFooter ?? dockSlots.summary)}{createPortal(characterControls, dockSlots.controls)}{createPortal(commandToolbar, dockSlots.actions)}
   {isMobile && !retroFooter && dockSlots.retroFooter && createPortal(<PromptStatusLines controller={controller} tree={tree} stance={stanceValue} />, dockSlots.retroFooter)}
-  {useUnifiedBar && !useCombinedRetroStatus && dockSlots.context && createPortal(<DesktopCommandRightNow controller={controller} atShop={atShop} />, dockSlots.context)}
+  {useUnifiedBar && !playing && dockSlots.context && createPortal(<DesktopCommandRightNow controller={controller} atShop={atShop} />, dockSlots.context)}
   {useDesktopContextDeck && createPortal(<DesktopTerminalDeck controller={controller} tree={tree} atShop={atShop} showMovePad={showMovePad} onToggleMovePad={toggleMovePad}/>, dockSlots.app)}
   {useUnifiedBar && dockSlots.bar && createPortal(<DesktopCommandBar activeGroup={desktopGroup} onToggleGroup={id => {
    const next = desktopGroup === id ? null : id;

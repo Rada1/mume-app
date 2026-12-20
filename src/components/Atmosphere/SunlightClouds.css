@@ -64,14 +64,14 @@
     background: url('/assets/atmosphere/clear-sky-wisps.svg') center / 100% 100% no-repeat;
     opacity: 0.16;
     animation: clear-sky-wisp-drift 90s ease-in-out infinite alternate;
-    /* The parent lighting overlay supplies the shared sky fade exactly once. */
-    mask-image: none;
-    -webkit-mask-image: none;
+    /* Only the texture moves. Its fade stays aligned with the painted sky. */
+    -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, var(--sunlight-fade-stops));
+    mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, var(--sunlight-fade-stops));
 }
 
 @keyframes clear-sky-wisp-drift {
-    from { transform: translateX(2%); }
-    to { transform: translateX(-6%); }
+    from { background-position: 1.12vw center; }
+    to { background-position: -3.36vw center; }
 }
 
 /* The clear-sky wisps disappear underneath a continuous rainy overcast. */

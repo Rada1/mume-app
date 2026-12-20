@@ -52,6 +52,59 @@
         background: transparent;
     }
 
+    .app-container:not(.is-mobile) :is(
+        .client-panels-stack,
+        .obsidian-character-panel,
+        .desktop-command-views-nav,
+        .desktop-command-views-slot,
+        .desktop-top-right-toggles,
+        .obsidian-character-tabs,
+        .pinned-gear-report
+    ) {
+        filter: grayscale(1) !important;
+        transition: filter 0.2s ease;
+    }
+
+    .app-container:not(.is-mobile) :is(
+        .client-panels-stack,
+        .obsidian-character-panel,
+        .desktop-command-views-nav,
+        .desktop-command-views-slot,
+        .desktop-top-right-toggles,
+        .obsidian-character-tabs,
+        .pinned-gear-report
+    ):is(:hover, :focus-within) {
+        filter: grayscale(0) !important;
+    }
+
+    /* Keep secondary panels quiet until the pointer or keyboard enters them. */
+    @media (hover: hover) and (pointer: fine) {
+        .app-container:not(.is-mobile) :is(
+            .client-panels-stack,
+            .obsidian-character-panel:not(.client-panels-stack *),
+            .pinned-gear-report:not(.client-panels-stack *),
+            #mobile-people-log-view-slot:has(> .mobile-people-popover)
+        ) {
+            opacity: 0.65;
+            transition: opacity 0.2s ease, filter 0.2s ease;
+        }
+
+        .app-container:not(.is-mobile) :is(
+            .client-panels-stack,
+            .obsidian-character-panel:not(.client-panels-stack *),
+            .pinned-gear-report:not(.client-panels-stack *),
+            #mobile-people-log-view-slot:has(> .mobile-people-popover)
+        ):is(:hover, :focus-within) {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .app-container:not(.is-mobile) :is(.client-panels-stack, .obsidian-character-panel, .pinned-gear-report, #mobile-people-log-view-slot) {
+            transition: none;
+        }
+    }
+
     /* Keep Chat and Help above the desktop command dock and its cascading menu columns. */
     .client-panels-stack[data-overlay-panel-open="true"] { z-index: 65003; }
 

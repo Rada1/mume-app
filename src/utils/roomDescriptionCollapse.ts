@@ -13,15 +13,12 @@ export function hasMergedRoomDescription(html?: string): boolean {
     return Boolean(html && html.includes(ROOM_DESC_MARKER));
 }
 
-let entityDecoderEl: HTMLTextAreaElement | null = null;
+const PREVIEW_CACHE_LIMIT = 512;
+const previewCache = new Map<string, string>();
+const plainMessageTextCache = new WeakMap<Message, string>();
 
 function decodeHtmlEntities(text: string): string {
     if (!text.includes('&')) return text;
-    if (typeof document !== 'undefined') {
-        if (!entityDecoderEl) entityDecoderEl = document.createElement('textarea');
-        entityDecoderEl.innerHTML = text;
-        return entityDecoderEl.value;
-    }
     return text
         .replace(/&#(\d+);/g, (_m, dec) => String.fromCodePoint(Number.parseInt(dec, 10)))
         .replace(/&#x([0-9a-f]+);/gi, (_m, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
@@ -39,6 +36,8 @@ function decodeHtmlEntities(text: string): string {
  * at any viewport width without breaking mid-word.
  */
 export function extractRoomDescriptionPreview(html: string): string {
+    const cached = previewCache.get(html);
+    if (cached !== undefined) return cached;
     const startIdx = html.indexOf(ROOM_DESC_MARKER);
     if (startIdx === -1) return '';
     const descHtml = html.slice(startIdx);
@@ -47,12 +46,19 @@ export function extractRoomDescriptionPreview(html: string): string {
             .replace(/<\/div>/gi, ' ')
             .replace(/<[^>]+>/g, '')
     );
-    return plain.replace(/\s+/g, ' ').trim();
+    const result = plain.replace(/\s+/g, ' ').trim();
+    if (previewCache.size >= PREVIEW_CACHE_LIMIT) previewCache.clear();
+    previewCache.set(html, result);
+    return result;
 }
 
 function extractPlainMessageText(msg: Message): string {
+    const cached = plainMessageTextCache.get(msg);
+    if (cached !== undefined) return cached;
     const raw = (msg.textOnly || msg.textRaw || '').replace(/\x1b\[[0-9;]*m/g, '');
-    return decodeHtmlEntities(raw).replace(/\s+/g, ' ').trim();
+    const result = decodeHtmlEntities(raw).replace(/\s+/g, ' ').trim();
+    plainMessageTextCache.set(msg, result);
+    return result;
 }
 
 // --- Logic Section: Display Projection ---
@@ -82,7 +88,7 @@ export function buildCollapsibleRoomDisplay(
     while (i < messages.length) {
         const msg = messages[i];
         if (!msg.isRoomName) {
-            visibleMessages.push(msg);
+            if (!(msg.suppressArrivalRoomText && (msg.isRoomBlock || msg.type === 'room-description' || msg.type === 'room-exits'))) visibleMessages.push(msg);
             i++;
             continue;
         }
@@ -129,14 +135,14 @@ export function buildCollapsibleRoomDisplay(
             roomsWithContents.add(msg.id);
         }
 
-        visibleMessages.push(msg);
+        if (!msg.suppressArrivalRoomText) visibleMessages.push(msg);
 
         const collapsed = Boolean(combinedPreview) && collapseDescriptions;
         const emptyBeforeContents = omitEmptyBeforeContents && !combinedPreview && Boolean(messages[j]?.isRoomContentsLine)
             && preContentsRows.every(row => row.isEmpty || row.isSpacer);
         if (!collapsed && !emptyBeforeContents) {
             for (const row of preContentsRows) {
-                visibleMessages.push(row);
+                if (!(msg.suppressArrivalRoomText && (row.type === 'room-description' || row.isEmpty || row.isSpacer))) visibleMessages.push(row);
             }
         }
 

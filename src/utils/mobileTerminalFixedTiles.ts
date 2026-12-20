@@ -31,7 +31,7 @@ export const buildFixedTerminalTiles = (tiles: MobileTerminalTile[], suggestions
         const swipes = Object.fromEntries(commands.slice(0, 8).map((item, index) => [MOBILE_TERMINAL_DIRECTIONS[index], item.command])) as Partial<Record<SwipeDirection, string>>;
         const target = group === 'control' || group === 'damage' ? enemy || undefined : undefined;
         return { ...base, commands, button: { ...base.button, command: cmd.command, swipeCommands: swipes }, suggestedKey: `fixed-${group}`,
-            suggestedLabel: label, suggestedAccent: group === 'damage' ? 'var(--ansi-bright-red, #f87171)' : getTerminalAbilityGroup(commands[0] || createButton({ id: group, label: group === 'buffs' ? 'armour' : group === 'blink' ? 'teleport' : group, command: '', setId: 'Mage' })).color,
+            suggestedLabel: label, suggestedAccent: group === 'damage' ? '#f87171' : getTerminalAbilityGroup(commands[0] || createButton({ id: group, label: group === 'buffs' ? 'armour' : group === 'blink' ? 'teleport' : group, command: '', setId: 'Mage' })).color,
             suggestedCommand: cmd, suggestedTarget: target };
     };
     const standard = (id: string, key: string, label: string, target?: CommandActionTargetEntry): SuggestedTerminalTile | null => {

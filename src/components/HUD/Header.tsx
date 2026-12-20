@@ -6,7 +6,9 @@ import { useGame } from '../../context/GameContext';
 import { useClientChromeMenu } from '../../hooks/useClientChromeMenu';
 import { usePressAndHold } from '../../hooks/usePressAndHold';
 import { useHeldPanelSecondTouch } from '../../hooks/useHeldPanelSecondTouch';
+import { DesktopHoverPanel, useDesktopHoverPanels } from '../../hooks/useDesktopHoverPanels';
 import { MobileHeaderTime } from './MobileHeaderTime';
+import { ExpandedRoomDetails } from './ExpandedRoomDetails';
 import { HeaderEnvironmentStrip } from './HeaderEnvironmentStrip';
 import { ClientPanelMenu } from './ClientPanelMenu';
 import { ClientSettingsMenu } from './ClientSettingsMenu';
@@ -134,8 +136,25 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
             usePinnedGearReportStore.getState().close();
         }
     };
+    const closeHoverPanels = React.useCallback(() => {
+        const gearStore = usePinnedGearReportStore.getState();
+        if (gearStore.report) gearStore.close();
+        if (gearStore.peopleOpen && useCommandPanelStore.getState().utilityToggleRequest?.panel === 'players') {
+            gearStore.setPeopleOpen(false);
+        }
+        useCommandPanelStore.getState().requestPracticeClose();
+    }, []);
+    const { hoverProps } = useDesktopHoverPanels({
+        isDesktopPlaying,
+        isSpectateMode,
+        openPanel: openHeldPanel as (panel: DesktopHoverPanel) => void,
+        closeHoverPanels,
+    });
     const hold = usePressAndHold<Panel>(openHeldPanel, closeHeldPanel, isMobilePlaying, 200);
     const panelGesture = (panel: Panel) => ({
+        ...(panel === 'equipment' || panel === 'inventory' || panel === 'players' || panel === 'practice'
+            ? hoverProps(panel)
+            : {}),
         onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => hold.onPointerDown(panel, event),
         onContextMenu: (event: React.MouseEvent<HTMLButtonElement>) => { if (isMobilePlaying) event.preventDefault(); },
         onClick: () => {
@@ -150,6 +169,7 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
             executeCommand(panel === 'players' ? 'who' : panel);
         },
     });
+
     const close = () => menu.setOpen(false);
     return <div className={`client-chrome${menuOnly ? ' client-chrome-account-menu' : ''}`} aria-label="Client controls">
         {viewport?.isMobile && <MobileFullscreenButton />}
@@ -159,6 +179,12 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
                 {...panelGesture('shop')}>Shop</button>;
             const practiceButton = <button type="button" className="client-gear-toggle" disabled={isSpectateMode}
                 {...panelGesture('practice')}>Practice</button>;
+            const scoreButton = isMobilePlaying && <button type="button" className="client-gear-toggle" disabled={isSpectateMode}
+                title="Run score and refresh health, mana and movement"
+                onClick={() => { triggerHaptic?.(12); executeCommand('score'); }}>Score</button>;
+            const statButton = isMobilePlaying && <button type="button" className="client-gear-toggle" disabled={isSpectateMode}
+                title="Run stat and refresh combat values"
+                onClick={() => { triggerHaptic?.(12); executeCommand('stat'); }}>Stat</button>;
             const toggles = <>
                 <div className="client-mobile-people-toggles" role="group" aria-label="Group and Players">
                     {(['group', 'players'] as const).map(panel => (
@@ -175,6 +201,8 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
                     ))}
                     {isMobilePlaying && <button type="button" className="client-gear-toggle" disabled={isSpectateMode}
                         onClick={() => { triggerHaptic?.(12); executeCommand('where'); }}>Where</button>}
+                    {!landscapeShortcuts && scoreButton}
+                    {!landscapeShortcuts && statButton}
                     {landscapeShortcuts && shopButton}
                     {landscapeShortcuts && practiceButton}
                 </div>
@@ -191,23 +219,10 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
                             {report === 'equipment' ? 'Equipment' : 'Inventory'}
                         </button>
                     ))}
+                    {landscapeShortcuts && scoreButton}
+                    {landscapeShortcuts && statButton}
                     {!landscapeShortcuts && shopButton}
                     {!landscapeShortcuts && practiceButton}
-                    {isMobilePlaying && (['score', 'stat'] as const).map(command => (
-                        <button
-                            key={command}
-                            type="button"
-                            className="client-gear-toggle"
-                            disabled={isSpectateMode}
-                            onClick={() => {
-                                triggerHaptic?.(12);
-                                executeCommand(command);
-                            }}
-                        >
-                            {command === 'score' ? 'Score' : 'Stat'}
-                        </button>
-                    ))}
-
                 </div>
             </>;
             return isDesktopPlaying ? createPortal(<>
@@ -234,12 +249,13 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
         {playing && !hideTime && !viewport?.isMobile && desktopMapSurface && createPortal(<details className="client-time-control desktop-map-time-control">
             <summary className="client-time-chip" aria-label="Time and environment details">
                 <MobileHeaderTime />
+                <span className="client-time-expanded-clock"><MobileHeaderTime expanded /></span>
                 <HeaderEnvironmentStrip showTime={false} roomTerrainOnly />
                 <ChevronDown className="client-time-chevron" size={12} strokeWidth={1.5} aria-hidden="true" />
             </summary>
             <div className="client-time-expanded">
-                <MobileHeaderTime expanded showTime={false} />
-                <HeaderEnvironmentStrip showTime={false} />
+                <HeaderEnvironmentStrip showTime={false} weatherOnly />
+                <ExpandedRoomDetails />
             </div>
         </details>, desktopMapSurface)}
         <button ref={menu.buttonRef} type="button" className="client-menu-trigger" aria-label="Client menu"

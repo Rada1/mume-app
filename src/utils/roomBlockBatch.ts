@@ -16,6 +16,7 @@ export interface ActiveRoomBlockState {
     terrain?: string;
     roomArrivalDirection?: MovementDirection;
     isRoomArrival: boolean;
+    suppressArrivalRoomText?: boolean;
     roomDescNorm: string;
     markedContentsStart: boolean;
     prevSection: RoomBlockSection | null;
@@ -57,6 +58,7 @@ export function annotateRoomBlockBatch(
             terrain: roomNameMsg.terrain,
             roomArrivalDirection: roomNameMsg.roomArrivalDirection,
             isRoomArrival,
+            suppressArrivalRoomText: roomNameMsg.suppressArrivalRoomText,
             roomDescNorm: normalizeRoomLineText(fallbackRoomDesc),
             markedContentsStart: false,
             prevSection: null,
@@ -105,6 +107,7 @@ export function annotateRoomBlockBatch(
             terrain: m.terrain ?? state.terrain,
             roomArrivalDirection: state.roomArrivalDirection,
             isRoomArrival: state.isRoomArrival,
+            suppressArrivalRoomText: state.suppressArrivalRoomText,
             isRoomContentsStart: !state.markedContentsStart && isContents,
             isRoomContentsLine,
             roomSection,

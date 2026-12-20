@@ -13,16 +13,21 @@ type ObjectObservation = { label: string; text: string; timestamp: number };
 
 // --- Room-local observations ---
 export const useMumeTwoObjectRows = (roomKey: string, objects: CommandActionTargetEntry[], messages: Message[]) => {
-    const cache = useRef<{ roomKey: string; rows: Map<string, ObjectObservation> }>({ roomKey, rows: new Map() });
+    const cache = useRef<{ roomKey: string; scanId?: string; rows: Map<string, ObjectObservation> }>({ roomKey, rows: new Map() });
     if (cache.current.roomKey !== roomKey) cache.current = { roomKey, rows: new Map() };
+    const latestRoomName = messages.findLastIndex(message => !message.isSnoop && message.isRoomName);
+    const scanId = messages[latestRoomName]?.id;
+    if (scanId && cache.current.scanId !== scanId) {
+        cache.current.rows.clear();
+        cache.current.scanId = scanId;
+    }
     const rows = cache.current.rows;
     const ids = new Set(objects.map(object => object.id));
     for (const id of rows.keys()) if (!ids.has(id)) rows.delete(id);
     const arrival = messages.findLastIndex(message => !message.isSnoop && message.isRoomArrival && message.isRoomName);
-    const latestRoomName = messages.findLastIndex(message => !message.isSnoop && message.isRoomName);
-    const start = arrival >= 0 ? arrival : Math.max(0, latestRoomName);
+    const start = Math.max(0, arrival, latestRoomName);
     for (const message of messages.slice(start)) {
-        if (message.isSnoop || message.isComm || message.isCombat || !['game', 'room-description'].includes(message.type)) continue;
+        if (message.isSnoop || message.isComm || message.isCombat || !message.isRoomContentsLine) continue;
         const line = clean(message.textOnly || message.textRaw);
         const surface = parseRoomSurfaceItemList(line);
         const match = objectLine.exec(line);

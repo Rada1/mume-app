@@ -1,0 +1,251 @@
+/** @file TerminalStatGrid.css — Shared terminal character controls. */
+@import './TerminalReadouts.css';
+
+/* --- Keep the footer's important layout rules local to the embedded grid. --- */
+@layer terminalStatGrid {
+    :is(#portrait-character-footer, #retro-character-footer) [data-terminal-grid] {
+        --rule: color-mix(in srgb, currentColor 17%, transparent);
+        --lit: var(--ansi-bright-green, #44ff70);
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-top: 0 !important;
+
+        & .obsidian-quick-settings-row {
+            container-type: inline-size;
+            display: flex !important;
+            flex-wrap: wrap !important;
+            width: 100% !important;
+            gap: 0 !important;
+            align-items: stretch !important;
+        }
+        & .obsidian-quick-settings-row > button {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 0 1 auto !important;
+            width: auto !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            min-height: 30px !important;
+            padding: 1px 5px !important;
+            gap: .35ch !important;
+            font-size: clamp(10px, 3.7cqi, 13px) !important;
+            line-height: 1.12 !important;
+            border-radius: 0 !important;
+            touch-action: manipulation;
+        }
+        & .obsidian-quick-settings-row > button > :is(span, strong) {
+            font-size: inherit !important;
+            line-height: inherit !important;
+        }
+        & .obsidian-quick-settings-row > button + button { border-left: 0 !important; }
+        & .obsidian-quick-settings-state-row > button {
+            flex-direction: row !important;
+            min-height: 28px !important;
+            gap: 1px !important;
+        }
+        & .obsidian-state-value { max-width: none !important; font-size: inherit !important; }
+        & .obsidian-quick-settings-row > button > strong::before,
+        & .obsidian-quick-settings-row > button > strong::after { content: none !important; }
+
+        /* --- Movement flags and threshold --- */
+        & .obsidian-quick-settings-movement-row { border-top: 0 !important; }
+        & .obsidian-quick-settings-movement-row button[aria-pressed] > strong { display: none !important; }
+        & .obsidian-quick-settings-movement-row button[aria-pressed] > span::before { content: none !important; }
+        & .obsidian-quick-settings-movement-row button[aria-pressed=false] > span { color: var(--retro-dim, #8c8479) !important; }
+        & .obsidian-quick-settings-movement-row button[aria-pressed=true] > span { color: var(--lit) !important; }
+        & .obsidian-quick-settings-row > button:is(:active, :focus-visible, [aria-expanded=true]):not(:disabled) {
+            background: var(--retro-text, #c6d4dd) !important;
+            & :is(span, strong, .obsidian-state-value) { color: var(--retro-bg, #101820) !important; }
+        }
+        @media (hover: hover) {
+            & .obsidian-quick-settings-row > button:hover:not(:disabled, :active, :focus-visible, [aria-expanded=true]) {
+                background: color-mix(in srgb, currentColor 12%, transparent) !important;
+            }
+        }
+    }
+
+    /* --- Mobile identity and narrow landscape rail --- */
+    .is-mobile :is(#portrait-character-footer, #retro-character-footer):has([data-terminal-grid]) .retro-character-identity > span {
+        display: none !important;
+    }
+    .app-container.is-mobile :is(#portrait-character-footer, #retro-character-footer) [data-terminal-grid] .obsidian-quick-settings-row > button {
+        box-sizing: border-box !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 2px !important;
+    }
+    .app-container.is-mobile .obsidian-quick-settings .obsidian-quick-settings-row > button {
+        box-sizing: border-box !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 2px !important;
+    }
+    .is-mobile.is-landscape :is(#portrait-character-footer, #retro-character-footer) [data-terminal-grid] {
+        & .obsidian-quick-settings-row {
+            display: flex !important;
+        }
+        & .obsidian-quick-settings-row > button {
+            flex-direction: row !important;
+            font-size: clamp(10px, 5.6cqi, 12px) !important;
+            min-height: clamp(24px, 6.5dvh, 30px) !important;
+            gap: .4ch !important;
+            flex-wrap: wrap !important;
+        }
+        & button:first-child { border-left: none !important; }
+        & button:nth-child(n+3) { border-top: none !important; }
+    }
+
+    /* --- Portrait mobile stat box: keep settings and refresh actions compact. --- */
+    .app-container.is-mobile:not(.is-landscape) :is(#portrait-character-footer, #retro-character-footer) {
+        & .retro-character-overview:has(.retro-vitals-score-row) {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto !important;
+            align-items: center !important;
+            column-gap: 0 !important;
+            row-gap: 0 !important;
+        }
+        & .retro-character-overview:has(.affect-slot):has(.retro-vitals-score-row) {
+            grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) !important;
+        }
+        & .retro-character-identity-anchor:has(.affect-slot) .affect-slot {
+            flex-basis: 10ch !important;
+            width: 10ch !important;
+        }
+        & .retro-character-overview:has(.retro-vitals-score-row) > .retro-character-section {
+            grid-column: 1 / -1 !important;
+        }
+        & [data-terminal-grid] .obsidian-quick-settings-state-row > button {
+            flex-direction: row !important;
+            height: 28px !important;
+            min-height: 28px !important;
+            gap: .35ch !important;
+        }
+        & [data-terminal-grid] .obsidian-quick-settings-movement-row > button {
+            height: 28px !important;
+            min-height: 28px !important;
+        }
+        & .retro-character-overview :is(.retro-vitals-score-row, .retro-character-section) {
+            grid-template-columns: minmax(0, 1fr) 5ch !important;
+        }
+        & .retro-character-overview :is(.retro-score-command, .retro-stat-command) {
+            width: 5ch !important;
+            min-height: 30px !important;
+        }
+    }
+    /* --- One scrollable strip, matching the mobile stat-box concept. --- */
+    :root body .app-container.is-mobile:not(.is-landscape) :is(#portrait-character-footer, #retro-character-footer) .retro-character-overview:not(:has(.retro-character-section)) {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 1ch !important;
+    }
+    :root body .app-container.is-mobile:not(.is-landscape) :is(#portrait-character-footer, #retro-character-footer) .retro-character-overview:not(:has(.retro-character-section)) > .retro-character-identity-anchor {
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    :root body .app-container.is-mobile:not(.is-landscape) :is(#portrait-character-footer, #retro-character-footer) .retro-character-overview:not(:has(.retro-character-section)) > .retro-vitals-score-row {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: auto !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings[data-terminal-grid] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 1ch !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        touch-action: pan-x !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        white-space: nowrap;
+    }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings[data-terminal-grid] .obsidian-quick-settings-row {
+        display: contents !important;
+    }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings[data-terminal-grid] .obsidian-quick-settings-row > button {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: max-content !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        font-size: 10px !important;
+    }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings[data-terminal-grid] button[data-state-key] > span {
+        font-size: 0 !important;
+    }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings[data-terminal-grid] button[data-state-key] > span::after {
+        font-size: 10px;
+        color: var(--retro-dim, #71717a);
+    }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Mood"] > span::after { content: 'm:'; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Wimpy"] > span::after { content: 'w:'; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Cast Speed"] > span::after { content: 'c:'; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Alertness"] > span::after { content: 'a:'; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Position"] { order: 1; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Mood"] { order: 2; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Wimpy"] { order: 3; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Cast Speed"] { order: 4; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) button[data-state-key="Alertness"] { order: 5; }
+    :root body .app-container :is(#portrait-character-footer, #retro-character-footer) .obsidian-quick-settings-movement-row > button[aria-pressed] { order: 6; }
+
+    /* --- Flat, compact controls across desktop and mobile --- */
+    :root body .app-container .obsidian-quick-settings:has(.obsidian-quick-settings-state-row) {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+        border: 0 !important;
+    }
+    :root body .app-container .obsidian-quick-settings :is(.obsidian-quick-settings-state-row, .obsidian-quick-settings-movement-row) {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        width: 100% !important;
+        gap: 0 !important;
+        border: 0 !important;
+    }
+    :root body .app-container .obsidian-quick-settings :is(.obsidian-quick-settings-state-row, .obsidian-quick-settings-movement-row) > button {
+        display: flex !important;
+        flex: 0 1 auto !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 2px !important;
+        gap: .35ch !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    :root body .app-container .obsidian-quick-settings :is(.obsidian-quick-settings-state-row, .obsidian-quick-settings-movement-row) > button > strong::before,
+    :root body .app-container .obsidian-quick-settings :is(.obsidian-quick-settings-state-row, .obsidian-quick-settings-movement-row) > button > strong::after {
+        content: none !important;
+    }
+    :root body .app-container .obsidian-quick-settings .obsidian-quick-settings-movement-row button[aria-pressed] > strong {
+        display: none !important;
+    }
+    :root body .app-container .obsidian-quick-settings .obsidian-quick-settings-movement-row button[aria-pressed=false] > span {
+        color: var(--retro-dim, #8c8479) !important;
+    }
+    :root body .app-container .obsidian-quick-settings .obsidian-quick-settings-movement-row button[aria-pressed=true] > span {
+        color: var(--ansi-bright-green, #44ff70) !important;
+    }
+}

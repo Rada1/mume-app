@@ -107,7 +107,7 @@ export const CommandPanelV2Branches = ({
     }, [controller, onCommandExecuted]);
     const fleePad = useMobileFleePad(executeFleePad, controller.game.triggerHaptic);
     const activeLookVerbRef = React.useRef<ObserveVerbId>('look');
-    const useTerminalDeck = useSettingsStore(state => isMobile && state.isRetroMode && state.retroMobileTerminalDeck && state.theme === 'dark' && !state.isClassicMode);
+    const useTerminalDeck = useSettingsStore(state => isMobile && controller.game.gameState === 'playing' && state.retroMobileTerminalDeck);
     React.useEffect(() => {
         if (!followTargetsOpen || !useTerminalDeck) return;
         const onMove = (event: PointerEvent) => {
@@ -377,7 +377,6 @@ export const CommandPanelV2Branches = ({
     const lookClick = React.useCallback(() => {
         if (lookTargetsOpen) { setLookTargetsOpen(false); controller.game.setCommandPreview?.(null); return; }
         if (controller.isHelpMode) { controller.executeHelp('look'); return; }
-        controller.game.triggerHaptic(14);
         const selected = useUIStore.getState().selectedTarget;
         executeCommandPanelInput(controller.game, selected?.context || selected?.keyword ? `look ${selected.context || selected.keyword}` : 'look');
         onCommandExecuted();
@@ -526,7 +525,7 @@ export const CommandPanelV2Branches = ({
             {useTerminalDeck && (
                 <div className="mobile-terminal-top-rows">
                 <MobileTerminalPredictionRow suggestions={terminalDeck.suggestedTiles.filter(tile => !['sug-heal', 'sug-damage', 'sug-fight', 'sug-moves', 'sug-armour', 'sug-control'].includes(tile.suggestedKey))}
-                    activeSwipe={activeTerminalSwipe} bindMode={terminalBindMode} handlers={terminalGestures.handlers} getFoodQuickTarget={terminalDeck.getFoodQuickTarget} />
+                    activeSwipe={activeTerminalSwipe} swipeFeedback={terminalGestures.swipeFeedback} bindMode={terminalBindMode} handlers={terminalGestures.handlers} getFoodQuickTarget={terminalDeck.getFoodQuickTarget} />
                 <MobileTerminalStrip
                     controller={controller}
                     character={terminalDeck.character}
@@ -630,9 +629,11 @@ export const CommandPanelV2Branches = ({
                     onClose={() => { setFooterPanel(null); terminalGestures.closePicker(); }} /> : <MobileTerminalDeckPicker
                     controller={controller}
                     getSwipeCommand={terminalDeck.getSwipeCommand}
+                    activeSwipeDirection={terminalGestures.pickerDirection}
                     deckMode={terminalDeckMode}
                     forceList={footerPanel === 'chat'}
-                    tile={socialPickerOpen ? terminalDeck.socialTile : abilitiesPickerOpen && abilitiesTile ? abilitiesTile : openTerminalTile!}
+                    fullHeightLandscape={!footerPanel}
+                    tile={socialPickerOpen ? terminalDeck.socialTile : abilitiesPickerOpen && abilitiesTile ? abilitiesTile : terminalGestures.pickerTile?.pickerFromPrediction ? { ...openTerminalTile!, pickerFromPrediction: true } : openTerminalTile!}
                     hideAbilityFilters={!abilitiesPickerOpen && (openTerminalTile?.id === 'skills' || openTerminalTile?.id === 'spells')}
                     isSocial={socialPickerOpen}
                     targets={terminalDeck.getTileTargets(socialPickerOpen ? 'chat' : openTerminalTile!.id)}
@@ -694,10 +695,10 @@ export const CommandPanelV2Branches = ({
                     deckMode={terminalDeckMode}
                     groupCount={terminalDeck.groupCount}
                       abilitySyncStatus={terminalDeck.abilitySyncStatus}
-                    pressingTileId={terminalGestures.pressingTileId} activeSwipe={activeTerminalSwipe}
+                    pressingTileId={terminalGestures.pressingTileId} activeSwipe={activeTerminalSwipe} swipeFeedback={terminalGestures.swipeFeedback}
                     bindMode={terminalBindMode} onPickBindTile={(_tile, index) => { setEditingTileIndex(index); setEditingCommandTile(null); }}
                     getSwipeCommand={terminalDeck.getSwipeCommand} getFoodQuickTarget={terminalDeck.getFoodQuickTarget} getValidTargetsForCommand={terminalDeck.getValidTargetsForCommand} handlers={terminalGestures.handlers}/>
-                    <div className="mobile-terminal-footer-bar"><PromptCharacterActions controller={controller} /></div></>
+                    {!controller.game.viewport?.isLandscape && <div className="mobile-terminal-footer-bar"><PromptCharacterActions controller={controller} /></div>}</>
                 : isMobile ? <MobileCommandTiles controller={controller} tree={tree} commandSent={heldCommandSent} heldSocialRelease={heldSocialRelease} onArrangeChange={setMobileArranging} closeRequest={mobileCloseRequest}
                     onTargetCommand={setHeldCommand}/>
                 : desktopCategoryId === 'social' ? null

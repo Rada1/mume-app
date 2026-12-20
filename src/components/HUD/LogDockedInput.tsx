@@ -45,7 +45,7 @@ import { useTacticalArgumentChipStore } from '../../stores/useTacticalArgumentCh
 import './LogDockedInput.css';
 import { ParleyChannelChip } from '../Messages/ParleyChannelChip';
 import { getCommandTextColor } from '../../utils/swipeCommandColors';
-import { getChatChannelColor } from '../../utils/chatWindowUtils';
+import { getChatChannelColor, normalizeChatChannel } from '../../utils/chatWindowUtils';
 import { isOffensiveTargetCommand } from '../../utils/commandTargetUtils';
 import { classifyAccountLoginPrompt } from '../../utils/accountLoginPrompt';
 import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
@@ -149,9 +149,9 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
     const tacticalArgumentChips = useTacticalArgumentChipStore(state => state.chips);
     const rememberLogin = useSettingsStore(s => s.rememberLogin);
     const isClassicMode = useSettingsStore(s => s.isClassicMode);
-    const isRetroDark = useSettingsStore(s => s.isRetroMode && s.theme === 'dark' && !s.isClassicMode);
-    const hasMobileDeck = useSettingsStore(s => s.retroMobileTerminalDeck) && isRetroDark && viewport?.isMobile;
-    const hasTerminalDeck = Boolean(hasMobileDeck || (isRetroDark && !viewport?.isMobile));
+    const hasMobileDeck = useSettingsStore(s => Boolean(viewport?.isMobile && s.retroMobileTerminalDeck));
+    const hasTerminalDeck = !viewport?.isMobile || hasMobileDeck;
+    const messageColors = useSettingsStore(s => s.messageColorOverrides);
     const loginName = useSettingsStore(s => s.loginName);
     const loginPassword = useSettingsStore(s => s.loginPassword);
     const setLoginName = useSettingsStore(s => s.setLoginName);
@@ -335,7 +335,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
         gameState,
         isPasswordMode,
         currentMode,
-        disabled: isClassicMode,
+        disabled: false,
         abilities,
         characterClass,
         wrapRef: commandInputWrapRef,
@@ -394,6 +394,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
     const rotatingCommand = useRotatingCommandSuggestion(showRotatingSuggestion);
 
     const isParleyActive = Boolean(parley?.active && parley?.command);
+    const parleyColor = messageColors[normalizeChatChannel(parley?.command)] || getChatChannelColor(parley?.command);
     const chatCharacterKey = (characterName || '').trim().toLowerCase();
     const savedChat = useChatQuickStore(state => state.characters[chatCharacterKey]);
     const savedChatCommand = savedChat?.command === 'group' ? 'tell' : savedChat?.command;
@@ -608,13 +609,13 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
     );
 
     return (
-        <div className={`message-log-docked-input${commandDockActive ? ' command-dock-row' : ''}`}>
+        <div className={`message-log-docked-input${commandDockActive ? ' command-dock-row' : ''}`} style={isParleyActive ? { '--parley-rule-color': parleyColor } as React.CSSProperties : undefined}>
             {commandDockActive && <div id="command-dock-controls" className="command-dock-controls" />}
             <div className={`command-dock-input-main${commandDockActive ? '' : ' is-inline'}${isParleyActive ? ' has-parley' : ''}`}
-                style={isParleyActive ? { '--parley-channel-color': getChatChannelColor(parley.command) } as React.CSSProperties : undefined}>
+                style={isParleyActive ? { '--parley-channel-color': parleyColor } as React.CSSProperties : undefined}>
             {commandDockActive && <AsciiRule />}
 
-            {gameState === 'playing' && !hasMobileDeck && !hasTerminalDeck && <ParleyChannelChip command={isParleyActive ? parley.command : 'none'} target={isParleyActive ? parley.target : null} whoList={whoList} iconOnly={!isParleyActive}
+            {gameState === 'playing' && !hasTerminalDeck && <ParleyChannelChip command={isParleyActive ? parley.command : 'none'} target={isParleyActive ? parley.target : null} whoList={whoList} iconOnly={!isParleyActive}
                 aboveCommandBar={!viewport?.isMobile}
                 requestWhoList={requestWhoList} onClear={handleParleyClear}
                 onChoose={(command,target) => {
@@ -711,7 +712,7 @@ export const LogDockedInput: FC<LogDockedInputProps> = ({
                 }} />}
             </form>
             {viewport?.isMobile && viewport?.isLandscape && targetBadge}
-            {gameState === 'playing' && (hasMobileDeck || hasTerminalDeck) && <button id="mobile-chat-trigger" type="button" className="docked-chat-shortcut" onClick={() => {
+            {gameState === 'playing' && hasTerminalDeck && <button id="mobile-chat-trigger" aria-label="chat" type="button" className="docked-chat-shortcut" onClick={() => {
                 triggerHaptic?.(12);
                 setParley(current => ({ ...current, active: true, mode: 'parley', command: savedChatCommand || 'say', target: savedChatTarget || null }));
                 focusCommandInput();

@@ -15,7 +15,6 @@ import { MobileTerminalDeckPicker } from './MobileTerminalDeckPicker';
 import { MobilePeoplePopover } from './MobilePeoplePopover';
 import { MobileChatPopover } from './MobileChatPopover';
 import { DesktopCommandBar } from './DesktopCommandBar';
-import { PromptCharacterActions } from './PromptCharacterActions';
 import { useDesktopPinnedCommandsStore } from '../../stores/useDesktopPinnedCommandsStore';
 import { useCommandPanelStore } from '../../stores/useCommandPanelStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -26,8 +25,8 @@ import { usePredictionTransitions } from '../../hooks/usePredictionTransitions';
 import { getPredictionCommandColor } from '../../utils/predictionCommandColor';
 import { executeCommandPanelInput } from '../../hooks/executeCommandPanelInput';
 import { getMovementPadSwipeCommand } from '../../utils/movementPadSwipeCommands';
-import { isCommandTreeOffensiveTargetAction } from '../../utils/commandTreeCurrentTarget';
 import { getMobileTileTargetToken } from '../../utils/mobileTileTargetToken';
+import { useDesktopTerminalSelection } from '../../hooks/useDesktopTerminalSelection';
 import type { SwipeDirection } from '../../types';
 import './DesktopTerminalDeck.css';
 import './DesktopTerminalLayout.css';
@@ -60,7 +59,7 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
         handledUtilityToggle.current = utilityToggleRequest.id;
         if (utilityToggleRequest.panel === 'chat') {
             setDesktopChatOpen(v => {
-                const next = !v;
+                const next = utilityToggleRequest.openOnly ? true : !v;
                 if (next && !(controller.game.whoLines || []).length) {
                     executeCommandPanelInput(controller.game, 'who', true, true, false, true);
                 } else if (!next) {
@@ -106,6 +105,7 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
     const [target, setTarget] = useState<CommandActionTargetEntry | null>(null);
     const [fired, setFired] = useState<string | null>(null);
     const deck = useMobileTerminalDeck(controller, tree, open === 'social' || open === 'view' ? (open === 'view' ? 'room' : 'chat') : (open as MobileTerminalTile['id'] | null));
+    const selection = useDesktopTerminalSelection(deck.getValidTargetsForCommand);
     const position = useDesktopTerminalDeckPosition(deckMinimized);
     const room = deck.tiles.find(t => t.id === 'room');
     const view = useMemo<MobileTerminalTile | null>(() => room ? {
@@ -120,7 +120,6 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
     const shown: { key: string; tile: DeckTile }[] = [
         ...coreSuggested.map(tile => ({ key: tile.suggestedKey, tile })),
     ];
-    const footerTiles = deck.tiles.filter(t => ['equipped','inventory','info','chat','group'].includes(t.id));
     const active = open === 'social' ? deck.socialTile : open === 'view' ? view
         : shown.find(t => t.key === open)?.tile
         || predictionTiles.find(t => t.suggestedKey === open)
@@ -192,7 +191,7 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
             else { panel.requestPracticeOpen(); panel.requestTargetSection('practice'); }
             return;
         }
-        const pointed = 'suggestedTarget' in tile ? tile.suggestedTarget : tile.centerTarget;
+        const pointed = selection.resolve(tile, cmd) || ('suggestedTarget' in tile ? tile.suggestedTarget : tile.centerTarget);
         if (pointed && !isMobileCommandTargetless(cmd)) deck.executePair(cmd, pointed, event);
         else deck.executeQuick(cmd, event, tile.id);
         showFlash(key);
@@ -200,36 +199,40 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
     if (!position) return null;
     return <aside className="desktop-terminal-deck" style={position} aria-label="Desktop contextual command deck"
         onKeyDown={event => { if (event.key === 'Escape') close(); }}>
+        {!deckMinimized && selection.keyword && <div className="desktop-terminal-selected-keyword">Selected: <span style={{ color: selection.color }}>{selection.keyword}</span></div>}
         {!deckMinimized && (animatedPredictions.length > 0 || catalogActionsOpen) && <div className="desktop-terminal-predictions" aria-label="Context suggestions">
             <div id="desktop-terminal-inline-actions-slot" style={{ display: catalogActionsOpen ? 'flex' : 'none', flex: '1 1 auto', minWidth: 0 }} />
             {!catalogActionsOpen && animatedPredictions.map(({ tile, leaving }) => {
-                const subtitle = formatSuggestedCmdSubtitle(tile.suggestedCommand, tile.suggestedTarget);
+                const pointed = selection.resolve(tile, tile.suggestedCommand) || tile.suggestedTarget;
+                const subtitle = formatSuggestedCmdSubtitle(tile.suggestedCommand, pointed);
+                const token = pointed && getMobileTileTargetToken(pointed);
                 return <div key={tile.suggestedKey} className={`desktop-terminal-prediction-wrap prediction-animated${leaving ? ' is-leaving' : ''}`} aria-hidden={leaving || undefined} inert={leaving}><button type="button"
                     className={`desktop-terminal-prediction${fired === tile.suggestedKey ? ' is-fired' : ''}`}
                     aria-label={`${tile.suggestedLabel}: ${subtitle}`} title={`Run ${subtitle}`}
                     onClick={event => run(tile.suggestedKey, tile, event)}>
                     <strong style={{ color: getPredictionCommandColor(tile.suggestedKey, tile.suggestedCommand.command) }}>{tile.suggestedLabel}</strong>
-                    <small>{subtitle}</small>
+                    <small>{token && subtitle.endsWith(` ${token}`) ? <>{subtitle.slice(0, -token.length)}<span style={{ color: selection.colorFor(pointed!) }}>{token}</span></> : subtitle}</small>
                 </button><button type="button" className="desktop-terminal-browse" aria-label={`Browse ${tile.suggestedLabel} actions`} title="Browse actions and targets" onClick={() => select(tile.suggestedKey, tile)}>›</button></div>;
             })}
         </div>}
         {!deckMinimized && <div className="desktop-terminal-workspace">
-            <div className="desktop-terminal-controls" hidden={Boolean(pickerTile && activeId)} inert={Boolean(pickerTile && activeId)}><section className="desktop-terminal-action-zone" aria-label="Actions"><div className="desktop-terminal-zone-label">Actions</div><div className="desktop-terminal-grid">
+            <div className="desktop-terminal-controls" hidden={Boolean(pickerTile && activeId)} inert={Boolean(pickerTile && activeId)}><section className="desktop-terminal-action-zone" aria-label="Actions"><div className="desktop-terminal-grid">
                 {shown.map(({key,tile}) => {
                     const primary = primaryFor(tile);
                     const needsSync = deck.abilitySyncStatus !== 'ready' && ['fixed-fight', 'fixed-damage', 'fixed-control', 'fixed-use'].includes(key);
-                    const subtitle = 'suggestedCommand' in tile ? formatSuggestedCmdSubtitle(primary, ['fixed-fight', 'fixed-damage'].includes(key) ? undefined : tile.suggestedTarget)
-                        : primary ? getTerminalCommandShortLabel(primary).toLowerCase() : '—';
+                    const pointed = primary ? selection.resolve(tile, primary) || ('suggestedTarget' in tile ? tile.suggestedTarget : tile.centerTarget) : undefined;
+                    const subtitle = primary && pointed && !isMobileCommandTargetless(primary, tile.id) ? formatSuggestedCmdSubtitle(primary, pointed) : primary ? getTerminalCommandShortLabel(primary).toLowerCase() : '�';
+                    const token = pointed && getMobileTileTargetToken(pointed);
                     return <div key={key} className="desktop-terminal-tile-wrap"><button type="button" className={`desktop-terminal-tile${open === key ? ' is-selected' : ''}${fired === key ? ' is-fired' : ''}`}
                         aria-label={`${'suggestedLabel' in tile ? tile.suggestedLabel : tile.label}: ${subtitle}`} aria-expanded={open === key} disabled={!primary} title={`Run ${subtitle}`}
                         onClick={event => run(key,tile,event)}>
                         <strong style={{color: needsSync ? '#777' : 'suggestedAccent' in tile ? tile.suggestedAccent : tile.accent}}>{'suggestedLabel' in tile ? tile.suggestedLabel : tile.label}</strong>
-                        <small>{needsSync ? 'sync' : subtitle}{!needsSync && 'suggestedTarget' in tile && tile.suggestedTarget && primary && isCommandTreeOffensiveTargetAction(primary) && ['fixed-fight', 'fixed-damage'].includes(key) && <span style={{ color: '#f87171' }}> {getMobileTileTargetToken(tile.suggestedTarget)}</span>}</small>
+                        <small>{needsSync ? 'sync' : token && subtitle.endsWith(` ${token}`) ? <>{subtitle.slice(0, -token.length)}<span style={{ color: selection.colorFor(pointed!) }}>{token}</span></> : subtitle}</small>
                     </button><button type="button" className="desktop-terminal-browse" aria-label={`Browse ${'suggestedLabel' in tile ? tile.suggestedLabel : tile.label} actions`} title="Browse actions and targets" disabled={!primary} onClick={() => select(key,tile)}>›</button></div>;
                 })}
             </div>
             </section>
-            <section className="desktop-terminal-movement-zone" hidden={!showMovePad} aria-label="Movement"><div className="desktop-terminal-zone-label">Move</div><div ref={movementSlotRef} id="desktop-movement-pad-slot" className="desktop-terminal-movement-slot" aria-label="Movement pad"/></section>
+            <section className="desktop-terminal-movement-zone" hidden={!showMovePad} aria-label="Movement"><div ref={movementSlotRef} id="desktop-movement-pad-slot" className="desktop-terminal-movement-slot" aria-label="Movement pad"/></section>
             </div>
             {(pickerTile && activeId) && <div className="desktop-terminal-picker">
                 <MobileTerminalDeckPicker controller={controller} tile={pickerTile} desktop isSocial={open === 'social'} onPinCommand={cmd => togglePin(controller.game.characterName, cmd.command)}
@@ -239,9 +242,6 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
                     onExecuteQuick={(cmd,event) => { deck.rememberAction(open || undefined, cmd); deck.executeQuick(cmd,event,activeId); }}
                     onExecutePair={(cmd,target,event) => { deck.rememberAction(open || undefined, cmd); deck.executePair(cmd,target,event); }} onStagedExecuted={() => undefined} onClose={close}/>
             </div>}
-        </div>}
-        {!deckMinimized && <div className="desktop-terminal-report-footer">
-            <PromptCharacterActions controller={controller} />
         </div>}
         {!deckMinimized && <div className="desktop-terminal-log-pins" aria-label="Pinned commands">
             <DesktopCommandBar pinnedOnly activeGroup={null} onToggleGroup={() => undefined} controller={controller} tree={tree} atShop={atShop}/>

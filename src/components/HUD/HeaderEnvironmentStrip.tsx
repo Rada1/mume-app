@@ -17,7 +17,7 @@ import {
 } from './customPromptHelpers';
 import './HeaderEnvironmentStrip.css';
 
-export const HeaderEnvironmentStrip: FC<{ showTime?: boolean; roomTerrainOnly?: boolean }> = ({ showTime = true, roomTerrainOnly = false }) => {
+export const HeaderEnvironmentStrip: FC<{ showTime?: boolean; roomTerrainOnly?: boolean; weatherOnly?: boolean }> = ({ showTime = true, roomTerrainOnly = false, weatherOnly = false }) => {
     const activeRoom = useActiveRoom();
     const { stats } = useVitals();
     const {
@@ -40,16 +40,17 @@ export const HeaderEnvironmentStrip: FC<{ showTime?: boolean; roomTerrainOnly?: 
     const timeLabel = stripAnsiCodes(formatMumeTime(currentTime));
 
     const envItems: Array<{ id: string; label: string; icon: React.ReactNode }> = [];
-    if (terrainLabel) envItems.push({ id: 'terrain', label: terrainLabel, icon: getTerrainIcon(terrain) });
+    if (terrainLabel && !weatherOnly) envItems.push({ id: 'terrain', label: terrainLabel, icon: getTerrainIcon(terrain) });
     if (roomTerrainOnly && lightingLabel) envItems.push({ id: 'lighting', label: lightingLabel, icon: null });
     if (weatherLabel) {
         envItems.push({ id: 'weather', label: weatherLabel, icon: roomTerrainOnly ? null : getWeatherIcon(weather, isFoggy) });
     } else if (isFoggy) {
         envItems.push({ id: 'weather', label: 'Fog', icon: roomTerrainOnly ? null : getWeatherIcon('fog', true) });
     }
-    if (!roomTerrainOnly && lightingLabel) envItems.push({ id: 'lighting', label: lightingLabel, icon: getLightingIcon(lighting) });
+    if (!roomTerrainOnly && !weatherOnly && lightingLabel) envItems.push({ id: 'lighting', label: lightingLabel, icon: getLightingIcon(lighting) });
     if (!roomTerrainOnly && showTime && timeLabel) envItems.push({ id: 'time', label: timeLabel, icon: getTimeIcon() });
 
+    if (weatherOnly && envItems.length === 0) return null;
     if (!roomName && envItems.length === 0) {
         return <div className="header-environment-spacer" />;
     }

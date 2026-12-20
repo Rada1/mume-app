@@ -7,38 +7,38 @@
 :root .app-container.is-mobile .mobile-terminal-footer-bar {
     display: none !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck #retro-character-footer .retro-footer-panel-triggers,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .retro-mobile-loot-chip,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .desktop-command-views-nav,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .obsidian-character-tabs,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-gear-controls,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-group-control,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .group-state-button,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .retro-status-actions-row .prompt-character-actions,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .retro-character-status .prompt-character-actions,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck #desktop-room-actions-slot {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck #retro-character-footer .retro-footer-panel-triggers,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .retro-mobile-loot-chip,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .desktop-command-views-nav,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .obsidian-character-tabs,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-gear-controls,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .mobile-group-control,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .group-state-button,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .retro-status-actions-row .prompt-character-actions,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .retro-character-status .prompt-character-actions,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck #desktop-room-actions-slot {
     display: none !important;
 }
 
 /* --- Keep Unified Strip visible above the mobile keyboard when adding a quick command --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) {
     display: block !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .command-tree-branches {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .command-tree-branches {
     top: auto !important;
     bottom: 0 !important;
     height: 40px !important;
     grid-template-rows: 40px !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .command-tree-branches > :not(.mobile-terminal-top-rows) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .command-tree-branches > :not(.mobile-terminal-top-rows) {
     display: none !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .mobile-terminal-prediction-row { display: none; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.kb-open .command-tree-mobile-readability-popup:has(.mobile-terminal-strip-input) .mobile-terminal-prediction-row { display: none; }
 
 /* --- Unified 36px Context / Quick / Bind Strip + Lower Deck + Quiet 24px Footer Bar --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-rows: 78px minmax(0, 1fr) 24px !important;
@@ -102,8 +102,8 @@
     font-weight: 600;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) > .command-tree-branch,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) > .command-tree-movement-map-slot {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) > .command-tree-branch,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-strip) > .command-tree-movement-map-slot {
     grid-row: 2 !important;
 }
 
@@ -301,7 +301,7 @@
 }
 
 /* --- 3x3 Swipe & Tap Binder inside Lower Deck --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-binder,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-binder,
 .mobile-terminal-binder {
     grid-column: 1 / -1 !important;
     grid-row: 2 !important;
@@ -410,7 +410,7 @@
 }
 
 /* --- Keep held direction / Follow / Look target sheets on the LEFT column (never over the right map) --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch:is(.command-tree-held-command-targets, .command-tree-held-direction-actions) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch:is(.command-tree-held-command-targets, .command-tree-held-direction-actions) {
     grid-column: 1 !important;
     grid-row: 2 !important;
     z-index: 5 !important;
@@ -423,18 +423,18 @@
 }
 
 /* Concise retro-terminal styling for held direction actions (North / Up / East / etc.) */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .held-direction-header {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .held-direction-header {
     padding: 6px 9px !important;
     border-bottom: 1px solid var(--retro-palette-edge, #26221c) !important;
     background: var(--retro-palette-panel, #12100d) !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .desktop-command-category-icon,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-intent-group-dot {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .desktop-command-category-icon,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-intent-group-dot {
     display: none !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .desktop-command-category-header-title {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .desktop-command-category-header-title {
     font-size: 11px !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
@@ -442,7 +442,7 @@
     color: #f5e6b3 !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-intent-group-header {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-intent-group-header {
     padding: 3px 9px 2px !important;
     font-size: 8.5px !important;
     text-transform: uppercase !important;
@@ -452,14 +452,14 @@
     border-bottom: 1px solid #181612 !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-section-commands {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-section-commands {
     display: flex !important;
     flex-direction: column !important;
     gap: 0 !important;
     padding: 0 !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row {
     min-height: 30px !important;
     padding: 5px 9px !important;
     border: 0 !important;
@@ -469,18 +469,18 @@
     justify-content: flex-start !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row:active {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row:active {
     background: #221c12 !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row-label {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-held-direction-actions .command-tree-row-label {
     color: var(--retro-text, #dcd6ca) !important;
     font-size: 11.5px !important;
     font-weight: 500 !important;
 }
 
 /* --- Left-Pane Inline Entity Target Sheet (overlays left 50% grid, keeps Map live on right) --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-entity-sheet,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-entity-sheet,
 .mobile-terminal-entity-sheet {
     grid-column: 1 !important;
     grid-row: 2 !important;
@@ -589,7 +589,7 @@
 }
 
 /* --- Right-Pane 3x3 Observe Pad (overlays map while holding center Look) --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-observe-pad,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-observe-pad,
 .mobile-terminal-observe-pad {
     grid-column: 2 !important;
     grid-row: 2 !important;
@@ -687,14 +687,14 @@
 }
 
 /* --- Left Pure-Text Terminal Grid --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-grid-branch,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-grid-branch,
 .mobile-terminal-grid-branch {
     grid-column: 1 !important;
     grid-row: 2 !important;
     z-index: 1 !important;
     display: flex !important;
     flex-direction: column;
-    padding: 4px 4px 4px 0 !important;
+    padding: 0 !important;
     background: var(--retro-bg, #080807) !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -756,7 +756,7 @@
     white-space: nowrap;
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 999px !important;
+    border-radius: 0 !important;
     font: inherit;
     font-size: 10px;
     padding: 2px 9px;
@@ -774,9 +774,12 @@
     line-height: 1.1;
 }
 
+.mobile-terminal-suggestion-label { color: var(--retro-text, #e6e2d8); font-size: 12px; font-weight: 700; }
+
 .mobile-terminal-suggestion-command {
     color: var(--retro-dim, #78716c);
-    font-size: 9px;
+    font-size: 10px;
+    font-weight: 400;
 }
 
 /* Keep the held Loot gesture alive while sliding from its pill into the target panel. */
@@ -805,6 +808,7 @@
     cursor: pointer;
 }
 
+.mobile-terminal-tile:active,
 .mobile-terminal-tile.is-holding-center {
     background: #14120e !important;
     border-color: rgba(201, 168, 76, 0.45) !important;
@@ -820,14 +824,14 @@
     opacity: 0.4;
 }
 
-/* Flipped typography: bold colored label on top, quiet neutral command subtitle below */
+/* Keep the colored tile name prominent above its quiet command preview. */
 .mobile-terminal-tile-label {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
-    line-height: 1.15;
+    font-size: 12px;
+    line-height: 1.1;
     font-weight: 700;
     letter-spacing: 0.01em;
 }
@@ -837,10 +841,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1.15;
     color: var(--retro-dim, #78716c);
+    font-weight: 400;
 }
+
+.mobile-terminal-preview-target { color: inherit; font-weight: inherit; }
 
 .mobile-terminal-grid.is-suggested .mobile-terminal-tile {
     gap: 3px;
@@ -848,16 +855,11 @@
 }
 
 .mobile-terminal-grid.is-suggested .mobile-terminal-tile-label {
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .mobile-terminal-grid.is-suggested .mobile-terminal-tile-cmd {
-    font-size: 10.5px;
-}
-
-.mobile-terminal-tile.is-swiping .mobile-terminal-tile-cmd {
-    color: #f5e6b3;
-    font-weight: 600;
+    font-size: 10px;
 }
 
 /* --- Active swipe direction --- */
@@ -917,7 +919,7 @@
 .mobile-terminal-hint.is-lit { color: #f5e6b3 !important; font-weight: 700; }
 
 /* --- Right-Pane Live Two-Handed Target List (overlays the map without unmounting it) --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-targets-branch,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-targets-branch,
 .mobile-terminal-targets-branch {
     grid-column: 2 !important;
     grid-row: 2 !important;
@@ -931,7 +933,7 @@
     overflow: hidden !important;
     background: var(--retro-bg, #0a0908) !important;
     border: 0 !important;
-    border-left: 1px solid var(--retro-palette-edge, #24201b) !important;
+    border-left: 0 !important;
     border-radius: 0 !important;
     pointer-events: auto !important;
     font-family: var(--retro-mono, ui-monospace, monospace) !important;
@@ -975,30 +977,31 @@
 
 /* Target rows share the available column height, but retain the current row size as their floor. */
 .mobile-terminal-targets-list > .mobile-terminal-row,
+.mobile-terminal-entity-list > .mobile-terminal-row,
 .mobile-terminal-picker .mobile-terminal-col-targets .mobile-terminal-col-body:has(> .mobile-terminal-row) > .mobile-terminal-row {
     flex: 1 1 28px;
     min-height: 28px;
 }
 
 /* --- Full-Deck Zero-Log-Overlap Two-Column Terminal Picker (overlays the map without resizing/unmounting it) --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-picker),
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-picker),
 .command-tree-branches:has(.mobile-terminal-picker) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-rows: 76px minmax(0, 1fr) !important;
-    padding: 0 4px !important;
+    padding: 0 !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-picker) > .command-tree-movement-map-slot,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-targets-branch) > .command-tree-movement-map-slot,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-binder) > .command-tree-movement-map-slot {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-picker) > .command-tree-movement-map-slot,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-targets-branch) > .command-tree-movement-map-slot,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-binder) > .command-tree-movement-map-slot {
     grid-column: 2 !important;
     grid-row: 2 !important;
     z-index: 0 !important;
     pointer-events: none !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-picker,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-picker,
 .mobile-terminal-picker {
     grid-column: 1 / -1 !important;
     grid-row: 2 !important;
@@ -1013,7 +1016,7 @@
     min-height: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
-    border: 1px solid var(--retro-frame, #26221c) !important;
+    border: 0 !important;
     border-radius: 0 !important;
     pointer-events: auto !important;
     background: var(--retro-bg, #0b0a09) !important;
@@ -1705,22 +1708,22 @@
 }
 
 /* --- Mobile D-pad with an opaque panel and ghost-typography controls --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .ascii-frame,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell svg,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell::before,
-:root .app-container.obsidian-mode.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-v2 .movement-pad-menu .movement-pad-cell::before {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .ascii-frame,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell svg,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell::before,
+:root .app-container.obsidian-mode.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-v2 .movement-pad-menu .movement-pad-cell::before {
     display: none !important;
     content: none !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu {
     background: transparent !important;
     border: 0 !important;
     gap: 4px !important;
     padding: 0 !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1735,74 +1738,74 @@
 }
 
 /* Replace full direction words with crisp monospace short tokens; keep Follow and Flee full */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-label {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-label {
     font-size: 0 !important;
     line-height: 1 !important;
     letter-spacing: 0.04em;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-label::after {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-label::after {
     font-size: 13px;
     font-weight: 800;
     line-height: 1;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n .movement-pad-label::after { content: 'N'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s .movement-pad-label::after { content: 'S'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e .movement-pad-label::after { content: 'E'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w .movement-pad-label::after { content: 'W'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u .movement-pad-label::after { content: 'U'; font-size: 13px; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d .movement-pad-label::after { content: 'D'; font-size: 13px; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-follow .movement-pad-label::after { content: 'Follow'; font-size: 13px; font-weight: 700; color: #38bdf8; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-flee .movement-pad-label::after { content: 'Flee'; font-size: 13px; font-weight: 700; color: rgba(248, 113, 113, 0.85); }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look { grid-area: 2 / 2; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::before { content: 'View'; display: block; font-size: 13px; line-height: 1.15; font-weight: 700; letter-spacing: 0.01em; color: #dcd6ca; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::after { content: attr(data-look-command); font-size: 10.5px; line-height: 1.15; font-weight: 400; color: var(--retro-dim, #78716c); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n .movement-pad-label::after { content: 'N'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s .movement-pad-label::after { content: 'S'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e .movement-pad-label::after { content: 'E'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w .movement-pad-label::after { content: 'W'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u .movement-pad-label::after { content: 'U'; font-size: 13px; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d .movement-pad-label::after { content: 'D'; font-size: 13px; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-follow .movement-pad-label::after { content: 'Follow'; font-size: 13px; font-weight: 700; color: #38bdf8; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-flee .movement-pad-label::after { content: 'Flee'; font-size: 13px; font-weight: 700; color: rgba(248, 113, 113, 0.85); }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look { grid-area: 2 / 2; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::before { content: 'View'; display: block; font-size: 13px; line-height: 1.15; font-weight: 700; letter-spacing: 0.01em; color: #dcd6ca; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-look .movement-pad-label::after { content: attr(data-look-command); font-size: 10.5px; line-height: 1.15; font-weight: 400; color: var(--retro-dim, #78716c); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Show the command being swiped in the original D-pad cell. */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label {
     display: block !important; font: 700 13px/1.15 var(--retro-mono, monospace) !important;
     color: var(--retro-text, #e6e2d8) !important; text-transform: capitalize;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label::before,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label::after { content: none !important; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label::before,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-grid-swiping .movement-pad-label::after { content: none !important; }
 
 /* Closed doors get orange [brackets]; open doors get orange (parentheses) */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n.is-closed-door .movement-pad-label::after { content: '[N]'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s.is-closed-door .movement-pad-label::after { content: '[S]'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e.is-closed-door .movement-pad-label::after { content: '[E]'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w.is-closed-door .movement-pad-label::after { content: '[W]'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u.is-closed-door .movement-pad-label::after { content: '[U]'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d.is-closed-door .movement-pad-label::after { content: '[D]'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n.is-closed-door .movement-pad-label::after { content: '[N]'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s.is-closed-door .movement-pad-label::after { content: '[S]'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e.is-closed-door .movement-pad-label::after { content: '[E]'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w.is-closed-door .movement-pad-label::after { content: '[W]'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u.is-closed-door .movement-pad-label::after { content: '[U]'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d.is-closed-door .movement-pad-label::after { content: '[D]'; }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n.is-open-door .movement-pad-label::after { content: '(N)'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s.is-open-door .movement-pad-label::after { content: '(S)'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e.is-open-door .movement-pad-label::after { content: '(E)'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w.is-open-door .movement-pad-label::after { content: '(W)'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u.is-open-door .movement-pad-label::after { content: '(U)'; }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d.is-open-door .movement-pad-label::after { content: '(D)'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-n.is-open-door .movement-pad-label::after { content: '(N)'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-s.is-open-door .movement-pad-label::after { content: '(S)'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-e.is-open-door .movement-pad-label::after { content: '(E)'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-w.is-open-door .movement-pad-label::after { content: '(W)'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-u.is-open-door .movement-pad-label::after { content: '(U)'; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .pad-d.is-open-door .movement-pad-label::after { content: '(D)'; }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-valid-exit .movement-pad-label::after {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-valid-exit .movement-pad-label::after {
     color: #44ff70;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(.is-closed-door, .is-open-door) .movement-pad-label::after {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(.is-closed-door, .is-open-door) .movement-pad-label::after {
     color: #f97316;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-no-exit .movement-pad-label::after {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell.is-no-exit .movement-pad-label::after {
     color: #9ca3af;
     font-weight: 500;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held):not(:disabled) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held):not(:disabled) {
     border-color: rgba(201, 168, 76, 0.65) !important;
     background: rgba(34, 28, 18, 0.55) !important;
     box-shadow: none !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held):not(:disabled) .movement-pad-label::after {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held):not(:disabled) .movement-pad-label::after {
     color: #f5e6b3 !important;
 }
 
@@ -1816,20 +1819,20 @@
     color: #f5e6b3;
     background: #221c12 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-movement-map-slot.is-map-interactive[data-map-visible="true"] .mobile-mapper-touch-surface {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-movement-map-slot.is-map-interactive[data-map-visible="true"] .mobile-mapper-touch-surface {
     pointer-events: auto !important;
     touch-action: none !important;
 }
 
 /* Keep the movement branch mounted: minimap layout and visibility depend on it. */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch.is-map-control-hidden,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch.is-map-control-hidden * {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch.is-map-control-hidden,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch.is-map-control-hidden * {
     visibility: hidden !important;
     pointer-events: none !important;
 }
 
 /* The compact map normally suppresses overlays, but Map mode needs the search route action. */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-movement-map-slot.is-map-interactive[data-map-visible="true"] .mapper-container > .map-go-there-popup {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-movement-map-slot.is-map-interactive[data-map-visible="true"] .mapper-container > .map-go-there-popup {
     display: flex !important;
     visibility: visible !important;
     pointer-events: auto !important;
@@ -1890,45 +1893,60 @@
 .mobile-terminal-tick.is-lit[style*="--swipe-color"] { background: var(--swipe-color) !important; }
 
 /* --- Tile-styled movement grid matching the left 3x3 tactical tiles --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.kb-open) :is(.mobile-command-column, .command-dock-shell-mobile, .command-tree-mobile-readability-popup, .command-tree-mobile-readability-popup .command-tree-branches, .mobile-terminal-grid-branch) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.kb-open) :is(.mobile-command-column, .command-dock-shell-mobile, .command-tree-mobile-readability-popup, .command-tree-mobile-readability-popup .command-tree-branches, .mobile-terminal-grid-branch) {
     border-bottom: 0 !important;
     box-shadow: none !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .command-tree-movement-map-slot),
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel),
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) :is(.drawer-content, .mapper-container) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .command-tree-movement-map-slot),
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel),
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .mobile-map-panel:not(.mobile-log-map-slot > .mobile-map-panel) :is(.drawer-content, .mapper-container) {
     border: 0 !important;
     outline: 0 !important;
     box-shadow: none !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch {
     background: var(--retro-bg, #080807) !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck :is(.command-dock-shell-mobile .command-dock-controls, #command-dock-controls, .command-dock-shell-mobile .command-dock-summary, #command-dock-summary) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck :is(.command-dock-shell-mobile .command-dock-controls, #command-dock-controls, .command-dock-shell-mobile .command-dock-summary, #command-dock-summary) {
     border-top: 0 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .is-movement-branch .movement-pad-menu)::before,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .is-movement-branch .movement-pad-menu)::after {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .is-movement-branch .movement-pad-menu)::before,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup :is(.is-movement-branch, .is-movement-branch .movement-pad-menu)::after {
     content: none !important;
     display: none !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch:not(.is-map-control-hidden) .movement-pad-menu {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch:not(.is-map-control-hidden) .movement-pad-menu {
     background: transparent !important;
     background-image: none !important;
     border: 0 !important;
     gap: 4px !important;
     padding: 0 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .mobile-terminal-grid .mobile-terminal-tile {
+/* --- Keep the two control areas flush, with borders only on their buttons. --- */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches:has(.mobile-terminal-grid-branch) {
+    column-gap: 4px !important;
+    padding-inline: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .command-tree-branches :is(.mobile-terminal-grid-branch, .is-movement-branch, .command-tree-movement-map-slot) {
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-grid {
+    gap: 4px !important;
+}
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-grid .mobile-terminal-tile {
     background: transparent !important;
     border-color: transparent !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .mobile-terminal-grid .mobile-terminal-tile,
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .mobile-terminal-grid .mobile-terminal-tile,
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-cell {
     box-sizing: border-box;
     border: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.16)) !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch:not(.is-map-control-hidden) .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held, :focus-visible) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck .command-tree-mobile-readability-popup .is-movement-branch:not(.is-map-control-hidden) .movement-pad-cell:is(:active, .is-key-pressed, .is-gesture-held, :focus-visible) {
     background: color-mix(in srgb, var(--retro-accent, #86c5d6) 28%, transparent) !important;
 }
 /* Ability commands are loaded on the first tap after login. */
@@ -1938,33 +1956,33 @@
 /* Shop actions use the same gold as other shop commands. */
 .mobile-gear-popover.is-shop-action-popover .mobile-gear-popover-actions .mobile-terminal-row { color: #eab308; }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck :is(.is-movement-branch, .mobile-terminal-deck, .command-tree-mobile-readability-popup, .command-tree-mobile-readability-popup .command-tree-branches, .mobile-terminal-footer-bar) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck :is(.is-movement-branch, .mobile-terminal-deck, .command-tree-mobile-readability-popup, .command-tree-mobile-readability-popup .command-tree-branches, .mobile-terminal-footer-bar) {
     border-top: 0 !important;
     border-bottom: 0 !important;
     box-shadow: none !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck :is(.movement-pad-menu, .command-tree-movement-pad, .command-tree-movement-pad-wrap, .mobile-terminal-deck-grid) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck :is(.movement-pad-menu, .command-tree-movement-pad, .command-tree-movement-pad-wrap, .mobile-terminal-deck-grid) {
     border-top: 0 !important;
     border-bottom: 0 !important;
     box-shadow: none !important;
 }
 
 /* --- Reclaim quick row: divider under prediction row + floating bottom-right log quick stack --- */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape):not(.kb-open) .command-tree-mobile-readability-popup .command-tree-branches {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape):not(.kb-open) .command-tree-mobile-readability-popup .command-tree-branches {
     grid-template-rows: 0 minmax(0, 1fr) 40px !important;
-    border-top: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12)) !important;
+    border-top: 0 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .mobile-terminal-top-rows {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .mobile-terminal-top-rows {
     position: relative;
     height: 40px !important;
     min-height: 40px !important;
     justify-content: center;
     border-bottom: 0 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape):not(.kb-open) .mobile-terminal-top-rows {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape):not(.kb-open) .mobile-terminal-top-rows {
     grid-row: 3 !important;
-    border-top: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12)) !important;
+    border-top: 0 !important;
 }
 .mobile-terminal-edit-corner {
     position: static;
@@ -2009,11 +2027,11 @@
     pointer-events: auto !important;
 }
 
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
     grid-column: 2 !important;
     grid-row: 2 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-main-branch {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-main-branch {
     grid-column: 1 !important;
     grid-row: 2 !important;
 }
@@ -2062,22 +2080,22 @@
 .mobile-terminal-pinned-mount > .mobile-terminal-suggestion,
 .mobile-terminal-pinned-loot > .mobile-terminal-suggestion { height: 100%; box-sizing: border-box; }
 .mobile-terminal-prediction-scroll { display: flex; flex: 1 1 auto; min-width: 0; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-top-rows .mobile-terminal-prediction-row { display:flex !important; overflow:hidden; pointer-events:auto; }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :is(.mobile-terminal-pinned-mount, .mobile-terminal-pinned-loot) { width:auto; flex:none; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-top-rows .mobile-terminal-prediction-row { display:flex !important; overflow:hidden; pointer-events:auto; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > :is(.mobile-terminal-pinned-mount, .mobile-terminal-pinned-loot) { width:auto; flex:none; }
 
 /* A held prediction opens a full-height portrait picker above the character status card. */
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) {
     top: var(--mobile-prediction-picker-top, var(--mobile-readability-menu-top, calc(50dvh + clamp(72px, 11dvh, 96px)))) !important;
     z-index: 2147483002 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) > .mobile-terminal-picker.is-prediction-picker {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) > .mobile-terminal-picker.is-prediction-picker {
     grid-row: 1 / -1 !important;
 }
-:root .app-container.is-mobile.retro-mode.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) > .mobile-terminal-top-rows {
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches:has(> .mobile-terminal-picker.is-prediction-picker) > .mobile-terminal-top-rows {
     visibility: hidden !important;
     pointer-events: none !important;
 }
-:root .app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck .mobile-terminal-prediction-row > .mobile-terminal-prediction-scroll { width:auto; flex:1 1 auto; min-width:0; overflow-x:auto; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck .mobile-terminal-prediction-row > .mobile-terminal-prediction-scroll { width:auto; flex:1 1 auto; min-width:0; overflow-x:auto; }
 .mobile-terminal-suggestion.is-permanent-mount { touch-action: none; }
 .mobile-terminal-suggestion.is-permanent-mount { position: relative; }
 
@@ -2090,7 +2108,7 @@
 /* --- Mount and contextual prediction pills --- */
 :root .app-container.is-mobile .mobile-terminal-prediction-row button.mobile-terminal-suggestion {
     border: 1px solid var(--retro-deck-border, rgba(201, 168, 76, 0.3)) !important;
-    border-radius: 999px !important;
+    border-radius: 0 !important;
     box-sizing: border-box;
     transition: transform 90ms ease, background-color 90ms ease, border-color 90ms ease, box-shadow 90ms ease;
     -webkit-tap-highlight-color: rgba(255, 220, 128, 0.38);

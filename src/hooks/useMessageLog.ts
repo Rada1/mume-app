@@ -1,4 +1,5 @@
 import { useCallback, useRef, useEffect, useMemo, useState } from 'react';
+import { pulseCombat } from './interactions/useHaptics';
 import { commandLatency } from '../utils/commandLatency';
 import { MessageType, Message } from '../types';
 import { useMessageStore } from '../stores/useMessageStore';
@@ -7,6 +8,7 @@ import { useTutorialHintStore } from '../stores/useTutorialHintStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useRoomStore } from '../stores/useRoomStore';
 import { useSpectateRoomStore } from '../stores/spectate/useSpectateRoomStore';
+import { useSpectateLiveRoomStore } from '../stores/spectate/useSpectateLiveRoomStore';
 import { gmcpBus } from '../events/gmcpBus';
 import { ansiConvert } from '../utils/ansi';
 import { useVitalsStore } from '../stores/useVitalsStore';
@@ -97,7 +99,7 @@ const mergeResourceGains = <T extends Message>(m: T, gains: import('../types').R
 };
 
 // ---------------------------------------------------------------------------
-let lastVibrateTime = 0;
+
 const MOBILE_LOG_MESSAGE_LIMIT = 500;
 const DESKTOP_LOG_MESSAGE_LIMIT = 2000;
 const SPECTATE_LOG_MESSAGE_LIMIT = Number.POSITIVE_INFINITY;
@@ -445,7 +447,7 @@ export function useMessageLog(
         const isPostureAction = /^You\s+(?:go\s+to\s+sleep|fall\s+asleep|(?:(?:are|are now|start|stop|begin(?:\s+to)?|continue(?:\s+to)?)\s+)?(?:stand(?:ing)?|sit(?:ting)?|sleep(?:ing)?|rest(?:ing)?|ride|riding|lead(?:ing)?|mount(?:ing)?|dismount(?:ing)?|wake(?:\s+up)?|lie(?:\s+down)?|lay(?:\s+down)?))\b/i.test(currentTextOnly);
         const isSubduedAction = isItemAction || isPostureAction;
         const combatSide = isCombat
-            ? (providedCombatSide || ((currentTextLower.startsWith('you ') || currentTextLower.startsWith('your ')) ? 'player' : /\b(?:you|your)\b/i.test(currentTextLower) ? 'opponent' : 'groupmate'))
+            ? (providedCombatSide || ((currentTextLower.startsWith('you ') || currentTextLower.startsWith('your ') || /\bas you\b/i.test(currentTextLower)) ? 'player' : /\b(?:you|your)\b/i.test(currentTextLower) ? 'opponent' : 'groupmate'))
             : undefined;
         const isTaggedSocial = /<(social|emote)(?:\s+[^>]*)?>/i.test(currentText) ||
             /<(social|emote)(?:\s+[^>]*)?>/i.test(String(precalculated?.html || ''));
@@ -828,10 +830,14 @@ export function useMessageLog(
             isRoomName: isActuallyRoomName,
             isXmlRoomName: isActuallyRoomName && !!precalculated?.isXmlRoomName,
             terrain: isActuallyRoomName ? roomContext.terrain : undefined,
+            exitSourceRoomNum: tokens?.some((token: import('../types').Token) => token.type === 'entity' && token.metadata?.category === 'cat-exit')
+                ? (isSpectateSession ? useSpectateLiveRoomStore.getState().roomNum : liveRoom?.roomNum) || undefined : undefined,
             roomZone: isActuallyRoomName ? (precalculated?.xmlRoomArea || roomContext.roomZone || (isSpectateSession ? useSpectateRoomStore.getState().roomZone : useRoomStore.getState().roomZone) || undefined) : undefined,
             isRoomBlock: isActuallyRoomName,
             isRoomBlockStart: isActuallyRoomName,
             roomArrivalDirection,
+            suppressArrivalRoomText: Boolean(roomArrivalDirection && !providedIsSnoop && typeof document !== 'undefined'
+                && document.querySelector('.client-time-control[open]')),
             isNarrate,
             practiceSkill,
             practiceHeader,
@@ -871,16 +877,7 @@ export function useMessageLog(
             recoverRoomNpcSpeaker({ ...msg, textOnly: currentTextOnly });
         }
 
-        if (isCombat) {
-            // Throttled haptic feedback for combat to avoid browser API spam
-            try {
-                const now = Date.now();
-                if (window.navigator?.vibrate && now - lastVibrateTime > 150) {
-                    window.navigator.vibrate(15);
-                    lastVibrateTime = now;
-                }
-            } catch (e) { }
-        }
+        if (isCombat) pulseCombat();
 
         if (type === 'user') {
             // Keep command echoes in arrival order with received text while allowing

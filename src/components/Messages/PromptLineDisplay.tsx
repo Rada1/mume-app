@@ -12,8 +12,6 @@ import { getMissingFullVitalHints, getObservedVitalHints, parsePromptLayout } fr
 import { usePromptScoreReveal } from '../../hooks/usePromptScoreReveal';
 import { CompactPromptLine } from './CompactPromptLine';
 import { PromptVitalBar } from './PromptVitalBar';
-import { AsciiFrame } from '../AsciiFrame';
-import { useSettingsStore } from '../../stores/useSettingsStore';
 import { TokenRenderer } from './TokenRenderer';
 
 export interface PromptLineDisplayProps {
@@ -96,22 +94,9 @@ export const PromptLineDisplay: React.FC<PromptLineDisplayProps> = ({
     const hasEnhancements = layout.leadingSymbols.length > 0
         || layout.conditions.length > 0
         || layout.trailingStart < sourceText.trimEnd().length;
-    const reserveTargetSlots = useSettingsStore(state =>
-        compact && state.isRetroMode && state.isObsidianMode && state.theme === 'dark' && !state.isClassicMode);
     const hasVitals = layout.conditions.length > 0 || fullVitalHints.length > 0;
 
-    if (compact && frameFallback && !hasVitals && !reserveTargetSlots) {
-        return <span className="compact-prompt compact-prompt-roster">
-            <AsciiFrame />
-            <span className="compact-prompt-group">
-                <span className="compact-prompt-spectate-text">
-                    {tokens?.length || fallbackHtml ? <TokenRenderer tokens={tokens} fallbackHtml={fallbackHtml} /> : text}
-                </span>
-            </span>
-        </span>;
-    }
-
-    if (!hasEnhancements && fullVitalHints.length === 0 && !reserveTargetSlots) {
+    if (!hasEnhancements && fullVitalHints.length === 0 && !compact) {
         return (
             <TokenRenderer
                 tokens={tokens}
@@ -133,7 +118,7 @@ export const PromptLineDisplay: React.FC<PromptLineDisplayProps> = ({
     };
 
     const alignedCombat = !compact && alignCombatVitals && layout.combatSeparatorIndex !== null;
-    if ((compact || alignedCombat) && (hasVitals || reserveTargetSlots)) {
+    if (compact || (alignedCombat && hasVitals)) {
         return <CompactPromptLine
             layout={layout}
             hints={fullVitalHints}
@@ -141,8 +126,8 @@ export const PromptLineDisplay: React.FC<PromptLineDisplayProps> = ({
             alignedCombat={alignedCombat}
             inCombat={inCombat}
             spectated={frameFallback}
-            reserveTargetSlots={reserveTargetSlots}
-            fallbackPrompt={reserveTargetSlots && !hasVitals ? sourceText : undefined}
+            reserveTargetSlots={compact}
+            fallbackPrompt={compact && !hasVitals ? sourceText : undefined}
             details={frameFallback && hasVitals ? sourceText.match(/\b(?:XP|TP):\s*[\d.,]+[kKmM]?\b/g)?.join(' ') : undefined}
             renderName={(start, end, key) => {
                 const name = sourceText.slice(start, end);

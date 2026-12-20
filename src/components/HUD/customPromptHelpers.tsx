@@ -1,6 +1,6 @@
 /**
  * @file customPromptHelpers.tsx
- * @description Helper mappings, formatters, and icon resolvers for CustomPromptBar.
+ * @description Shared time, weather and lighting helpers for the client headers.
  */
 
 // --- Logic Section ---

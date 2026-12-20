@@ -59,6 +59,7 @@ import { useTerminalDeckEditorStore } from '../stores/useTerminalDeckEditorStore
 import { applyTerminalBinding, getEditableTerminalTiles, resolveTerminalDeckSlots } from '../utils/terminalDeckEditor';
 import { useScavengeLootSlotStore } from '../stores/useScavengeLootSlotStore';
 import { getMobileTakeAllCommands } from '../utils/mobileTakeAll';
+import { isDoorPresenceSpellCommand } from '../utils/doorCommandUtils';
 
 export interface MobileTerminalTile extends TerminalTileSpec {
     commands: CustomButton[];
@@ -271,6 +272,7 @@ export const useMobileTerminalDeck = (
     }, [controller.entries, controller.vitals.groupMembers]);
 
     const getValidTargetsForCommand = useCallback((tileId: TerminalTileId, button: CustomButton): CommandActionTargetEntry[] => {
+        if (isDoorPresenceSpellCommand(button.command)) return getTileTargets('doors');
         if (isRemotePlayerSpellCommand(button.command)) return getLocateLifeTargets(controller.game.whoList || []);
         if (/^(?:cast\s+['"]store['"]|store)(?:\s|$)/i.test(button.command.trim())) {
             const spellsTile = baseTiles.find(t => t.id === 'spells');

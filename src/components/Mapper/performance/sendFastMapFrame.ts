@@ -14,21 +14,42 @@ import { toSearchPoint } from './searchOverlayAdapter';
 import type { FastMapBackground } from './mapBackground';
 import type { FastMapFrame } from './protocol';
 
+interface CachedOverlayStyle {
+  px?: string;
+  py?: string;
+  tx?: string;
+  ty?: string;
+}
+
+const overlayStyleCache = new WeakMap<HTMLElement, CachedOverlayStyle>();
+
+function syncCssProp(parent: HTMLElement, cache: CachedOverlayStyle, key: keyof CachedOverlayStyle, prop: string, value: string | undefined): void {
+  if (cache[key] === value) return;
+  cache[key] = value;
+  if (value === undefined) parent.style.removeProperty(prop);
+  else parent.style.setProperty(prop, value);
+}
+
 function deathRoomPosition(mapProps: MapCanvasProps): { x: number; y: number; z: number } | null {
   const deathRoomId = mapProps.deathRoomId?.trim();
   if (!deathRoomId) return null;
   const id = deathRoomId.replace(/^(?:m_|r_)/i, '');
-  const room = mapProps.rooms[`m_${id}`]
+  const directRoom = mapProps.rooms[`m_${id}`]
     || mapProps.rooms[deathRoomId]
     || mapProps.stableRoomsRef.current[`m_${id}`]
-    || mapProps.stableRoomsRef.current[deathRoomId]
-    || Object.values(mapProps.rooms).find(candidate => String(candidate?.gmcpId ?? '') === id);
+    || mapProps.stableRoomsRef.current[deathRoomId];
+  if (directRoom && Number.isFinite(Number(directRoom.x)) && Number.isFinite(Number(directRoom.y))) {
+    return { x: Number(directRoom.x), y: -Number(directRoom.y), z: Number(directRoom.z) || 0 };
+  }
+  const tuple = mapProps.preloadedCoordsRef.current[id] ?? mapProps.preloadedCoordsRef.current[deathRoomId];
+  if (tuple && Number.isFinite(Number(tuple[0])) && Number.isFinite(Number(tuple[1]))) {
+    return { x: Number(tuple[0]), y: -Number(tuple[1]), z: Number(tuple[2]) || 0 };
+  }
+  const room = Object.values(mapProps.rooms).find(candidate => String(candidate?.gmcpId ?? '') === id);
   if (room && Number.isFinite(Number(room.x)) && Number.isFinite(Number(room.y))) {
     return { x: Number(room.x), y: -Number(room.y), z: Number(room.z) || 0 };
   }
-  const tuple = mapProps.preloadedCoordsRef.current[id] ?? mapProps.preloadedCoordsRef.current[deathRoomId];
-  if (!tuple || !Number.isFinite(Number(tuple[0])) || !Number.isFinite(Number(tuple[1]))) return null;
-  return { x: Number(tuple[0]), y: -Number(tuple[1]), z: Number(tuple[2]) || 0 };
+  return null;
 }
 
 export function sendFastMapFrame(
@@ -36,12 +57,17 @@ export function sendFastMapFrame(
   canvas: HTMLCanvasElement | null,
   client: FastMapWorkerClient | null,
   background: FastMapBackground,
+  size?: { width: number; height: number },
 ): void {
   if (!canvas || !client) return;
   const camera = mapProps.camera.current as Parameters<typeof snapPixelCamera>[0];
   snapPixelCamera(camera);
-  const width = Math.max(1, canvas.clientWidth || canvas.parentElement?.clientWidth || 1);
-  const height = Math.max(1, canvas.clientHeight || canvas.parentElement?.clientHeight || 1);
+  const width = size && size.width > 1
+    ? size.width
+    : Math.max(1, canvas.clientWidth || canvas.parentElement?.clientWidth || 1);
+  const height = size && size.height > 1
+    ? size.height
+    : Math.max(1, canvas.clientHeight || canvas.parentElement?.clientHeight || 1);
   const rawRoom = mapProps.currentRoomId
     ? mapProps.rooms[mapProps.currentRoomId] || mapProps.stableRoomsRef.current[mapProps.currentRoomId]
     : undefined;
@@ -73,18 +99,27 @@ export function sendFastMapFrame(
     prediction: createFastMapPrediction(mapProps.currentRoomId, predictions, mapProps.preMoveRef?.current ?? null, plannedTargetId),
     background,
     brightness: Math.max(50, Math.min(100, mapProps.mapBrightness ?? 50)) / 100,
+    tileset: mapProps.mapTileset ?? 'classic',
+    season: mapProps.mapSeason ?? 'summer',
   };
   client.update(frame);
 
   const parent = canvas.parentElement;
   if (parent) {
+    let cache = overlayStyleCache.get(parent);
+    if (!cache) {
+      cache = {};
+      overlayStyleCache.set(parent, cache);
+    }
     if (player) {
       const playerSx = (player.x * GRID_SIZE + GRID_SIZE / 2 - camera.x) * appZoom;
       const playerSy = (player.y * GRID_SIZE - GRID_SIZE / 2 - camera.y) * appZoom;
-      parent.style.setProperty('--player-cx', `${Math.round(playerSx)}px`);
-      parent.style.setProperty('--player-cy', `${Math.round(playerSy)}px`);
+      syncCssProp(parent, cache, 'px', '--player-cx', `${Math.round(playerSx)}px`);
+      syncCssProp(parent, cache, 'py', '--player-cy', `${Math.round(playerSy)}px`);
     }
     const targetRoomId = mapProps.closestRoomId;
+    let tx: string | undefined;
+    let ty: string | undefined;
     if (targetRoomId) {
       const targetPoint = toSearchPoint({
         rooms: mapProps.rooms,
@@ -94,16 +129,12 @@ export function sendFastMapFrame(
       if (targetPoint) {
         const targetSx = (targetPoint.x * GRID_SIZE - camera.x) * appZoom;
         const targetSy = (-targetPoint.y * GRID_SIZE - camera.y) * appZoom;
-        parent.style.setProperty('--filter-target-cx', `${Math.round(targetSx)}px`);
-        parent.style.setProperty('--filter-target-cy', `${Math.round(targetSy)}px`);
-      } else {
-        parent.style.removeProperty('--filter-target-cx');
-        parent.style.removeProperty('--filter-target-cy');
+        tx = `${Math.round(targetSx)}px`;
+        ty = `${Math.round(targetSy)}px`;
       }
-    } else {
-      parent.style.removeProperty('--filter-target-cx');
-      parent.style.removeProperty('--filter-target-cy');
     }
+    syncCssProp(parent, cache, 'tx', '--filter-target-cx', tx);
+    syncCssProp(parent, cache, 'ty', '--filter-target-cy', ty);
   }
 }
 

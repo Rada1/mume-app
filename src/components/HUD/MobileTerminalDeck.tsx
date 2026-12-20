@@ -3,7 +3,7 @@ import React from 'react';
 import type { CustomButton, SwipeDirection } from '../../types';
 import type { CommandActionTargetEntry } from '../../objects/commandActionTargetModel';
 import type { MobileTerminalTile } from '../../hooks/useMobileTerminalDeck';
-import type { TerminalSwipeState } from '../../hooks/useMobileTerminalGestures';
+import type { TerminalSwipeFeedback, TerminalSwipeState } from '../../hooks/useMobileTerminalGestures';
 import { getTerminalCommandShortLabel, type TerminalTileId } from '../../utils/mobileTerminalDeck';
 import { formatSuggestedCmdSubtitle, type SuggestedTerminalTile } from '../../utils/mobileTerminalSuggested';
 import { getTerminalAbilityGroup } from '../../utils/mobileTerminalVerbGroups';
@@ -14,13 +14,17 @@ import { isMobileCommandTargetless } from '../../utils/mobileCommandTiles';
 import { usePredictionTransitions } from '../../hooks/usePredictionTransitions';
 import { isCommandTreeOffensiveTargetAction } from '../../utils/commandTreeCurrentTarget';
 import { getMobileTileTargetToken } from '../../utils/mobileTileTargetToken';
+import { getMobileTerminalPreviewParts } from '../../utils/mobileTerminalPreviewLabel';
 import { useDesktopTargetWorkspaceStore } from '../../stores/useDesktopTargetWorkspaceStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { getInlineCategoryAxes } from '../../utils/inlineCategoryAxes';
 import { isCatalogInlineMenu } from '../../utils/popoverPanelUtils';
 import { CatalogInlineActions } from '../Popovers/CatalogInlineActions';
 import { useGame } from '../../context/GameContext';
-import { findSelectedCharacterTarget } from '../../hooks/commandDefaultTarget';
+import { findSelectedTerminalTarget } from '../../utils/mobileTerminalPointedTarget';
+import { MobileTerminalSwipeGrid, supportsDeckPreview } from './MobileTerminalSwipeGrid';
+import { useSettingsStore } from '../../stores/useSettingsStore';
+import { useTerminalTargetColor } from '../../hooks/useTerminalTargetColor';
 import './MobileTerminalDeck.css';
 
 type DeckTile = MobileTerminalTile | SuggestedTerminalTile;
@@ -32,13 +36,14 @@ interface MobileTerminalDeckGridProps {
     groupCount: number;
     pressingTileId: TerminalTileId | null;
     activeSwipe: TerminalSwipeState | null;
+    swipeFeedback?: TerminalSwipeFeedback | null;
     bindMode?: boolean;
     abilitySyncStatus?: string;
     onPickBindTile?: (tile: DeckTile, index: number) => void;
     getSwipeCommand: (tile: MobileTerminalTile, dir: SwipeDirection) => CustomButton | null;
     getFoodQuickTarget: (button: CustomButton) => CommandActionTargetEntry | undefined;
     getValidTargetsForCommand: (tileId: TerminalTileId, button: CustomButton) => CommandActionTargetEntry[];
-    handlers: (tile: DeckTile, options?: { scrollable?: boolean }) => {
+    handlers: (tile: DeckTile, options?: { scrollable?: boolean; deckGrid?: boolean }) => {
         onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => void;
     };
 }
@@ -50,13 +55,28 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = ({
     groupCount,
     pressingTileId,
     activeSwipe,
+    swipeFeedback,
     bindMode = false,
     abilitySyncStatus = 'ready',
     onPickBindTile,
     getValidTargetsForCommand,
+    getSwipeCommand,
     handlers,
 }) => {
     const selectedInline = useUIStore(state => state.selectedTarget);
+    const { colorFor } = useTerminalTargetColor();
+    const oneHanded = useSettingsStore(state => state.oneHandedMode);
+    const preview = !bindMode && activeSwipe?.previewGrid ? activeSwipe : null;
+    const previewRef = React.useRef<HTMLDivElement>(null);
+    React.useLayoutEffect(() => {
+        const pane = previewRef.current;
+        if (!pane || !oneHanded) return;
+        const active = pane.querySelector<HTMLElement>('[data-swipe-hovered]');
+        if (!active) return;
+        const offset = active.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+        if (offset < 0) pane.scrollTop += offset;
+        else if (offset + active.offsetHeight > pane.clientHeight) pane.scrollTop += offset + active.offsetHeight - pane.clientHeight;
+    }, [preview?.direction, oneHanded]);
     const gridModeClass = deckMode === 'suggested'
         ? (tiles.length > 9 ? ' is-suggested is-suggested-12'
             : tiles.length > 6 ? ' is-suggested is-suggested-9'
@@ -66,7 +86,13 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = ({
 
     return (
         <section className="command-tree-branch terminal-inline-popover command-tree-main-branch mobile-terminal-grid-branch" aria-label="Mobile terminal command deck">
-            <div className={`mobile-terminal-grid${gridModeClass}`} role="group" aria-label="Command tiles. Tap to execute, drag to swipe 8 directions, hold to open deck.">
+            {preview && <div className="terminal-swipe-preview" ref={previewRef} inert>
+                <MobileTerminalSwipeGrid tile={preview.tile} oneHanded={oneHanded} getSwipeCommand={getSwipeCommand}
+                    activeDirection={preview.command ? preview.direction : null}
+                    selectedCommand={preview.command} hasTarget={Boolean(selectedInline)}
+                    onSelect={() => {}} isDisabled={() => false} />
+            </div>}
+            <div hidden={Boolean(preview)} className={`mobile-terminal-grid${gridModeClass}`} role="group" aria-label="Command tiles. Tap to execute, drag to swipe 8 directions, hold to open deck.">
                 {tiles.map((tile, index) => {
                     const isSuggested = 'suggestedKey' in tile;
                     const needsSync = abilitySyncStatus !== 'ready' && (tile.id === 'skills' || tile.id === 'spells');
@@ -83,22 +109,36 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = ({
                     const displayCmd = isActiveTile && activeSwipe ? activeSwipe.command : primary;
                     const displayedTile = isActiveTile && activeSwipe ? activeSwipe.tile : tile;
                     const suggestedTarget = 'suggestedTarget' in displayedTile ? (displayedTile as SuggestedTerminalTile).suggestedTarget : undefined;
+                    const fixedControlTarget = isSuggested && tile.suggestedKey === 'fixed-control' && displayCmd
+                        && getTerminalAbilityGroup(displayCmd).id === 'control';
                     const matchingAbilityTarget = !isSwiping || !displayCmd || !['skills', 'spells'].includes(tile.id)
-                        || (suggestedTarget?.scope !== 'self' && (getTerminalAbilityGroup(displayCmd).id === 'damage' || (isSuggested && tile.suggestedKey === 'sug-control' && getTerminalAbilityGroup(displayCmd).id === 'control')));
+                        || (suggestedTarget?.scope !== 'self' && (getTerminalAbilityGroup(displayCmd).id === 'damage' || (isSuggested && ['sug-control', 'fixed-control'].includes(tile.suggestedKey) && getTerminalAbilityGroup(displayCmd).id === 'control')));
+                    const commandTargets = displayCmd ? getValidTargetsForCommand(tile.id, displayCmd) : [];
                     const selectedTarget = displayCmd && !isMobileCommandTargetless(displayCmd, tile.id)
                         && (['skills', 'spells'].includes(tile.id) || isCommandTreeOffensiveTargetAction(displayCmd))
-                        ? findSelectedCharacterTarget(getValidTargetsForCommand(tile.id, displayCmd), selectedInline) : null;
-                    const pointedTarget = selectedTarget || (isSuggested && (tile.suggestedKey.startsWith('sug-') || (['fixed-fight', 'fixed-damage'].includes(tile.suggestedKey) && displayCmd && isCommandTreeOffensiveTargetAction(displayCmd))) && matchingAbilityTarget && displayCmd
-                        && !isMobileCommandTargetless(displayCmd, tile.id) ? suggestedTarget : undefined);
+                        ? findSelectedTerminalTarget(commandTargets, selectedInline) : null;
+                    const validSuggestedTarget = suggestedTarget ? findSelectedTerminalTarget(commandTargets, suggestedTarget) : undefined;
+                    const pointedTarget = selectedTarget || (validSuggestedTarget && isSuggested && (tile.suggestedKey.startsWith('sug-') || (['fixed-fight', 'fixed-damage'].includes(tile.suggestedKey) && displayCmd && isCommandTreeOffensiveTargetAction(displayCmd)) || fixedControlTarget) && matchingAbilityTarget && displayCmd
+                        && !isMobileCommandTargetless(displayCmd, tile.id) ? validSuggestedTarget : undefined);
                     const cmdSubtitle = isSwiping && !displayCmd ? '' : isSuggested || Boolean(pointedTarget)
                         ? formatSuggestedCmdSubtitle(displayCmd, isSuggested && ['fixed-fight', 'fixed-damage'].includes(tile.suggestedKey) ? undefined : pointedTarget)
                         : (displayCmd ? getTerminalCommandShortLabel(displayCmd).toLowerCase() : '—');
+                    const pointedToken = pointedTarget ? getMobileTileTargetToken(pointedTarget) : undefined;
+                    const targetInPreview = pointedToken && ((isSuggested && ['fixed-fight', 'fixed-damage'].includes(tile.suggestedKey))
+                        || cmdSubtitle.toLowerCase().endsWith(` ${pointedToken.toLowerCase()}`)) ? pointedToken : undefined;
+                    const previewParts = getMobileTerminalPreviewParts(cmdSubtitle, targetInPreview);
+                    const previewTitle = targetInPreview && !cmdSubtitle.toLowerCase().endsWith(` ${targetInPreview.toLowerCase()}`)
+                        ? `${cmdSubtitle} ${targetInPreview}` : cmdSubtitle;
                     const hasAnyCommand = tile.commands.length > 0 || isSuggested;
                     const baseHeading = isSuggested ? tile.suggestedLabel : tile.label;
                     const heading = tile.id === 'group' && groupCount > 0 ? `${baseHeading} (${groupCount})` : baseHeading;
                     const labelColor = isSuggested ? tile.suggestedAccent : tile.accent;
                     const swipeColor = (cmd: CustomButton) => tile.id === 'skills' || tile.id === 'spells'
                         ? getTerminalAbilityGroup(cmd).color : getCommandTextColor(cmd.command, cmd.setId);
+                    const feedbackDirection = swipeFeedback?.tileKey === tileKey ? swipeFeedback.direction : null;
+                    const liveDirection = isSwiping && activeSwipe?.deckGrid ? activeSwipe.direction : null;
+                    const indicatorDirection = liveDirection || feedbackDirection;
+                    const indicatorColor = liveDirection && activeSwipe?.command ? swipeColor(activeSwipe.command) : labelColor;
 
                     return (
                         <button
@@ -106,17 +146,19 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = ({
                             type="button"
                             className={`mobile-terminal-tile${needsSync ? ' is-awaiting-sync' : ''}${isSwiping ? ' is-swiping' : ''}${isHoldingCenter ? ' is-holding-center' : ''}${bindMode ? ' is-bind-selectable' : ''}${hasAnyCommand ? '' : ' is-dim'}`}
                             aria-label={needsSync ? `${heading}: tap to load abilities` : bindMode ? `Edit ${heading} bindings` : `${heading}: ${cmdSubtitle}${pointedTarget && isSuggested && ['fixed-fight', 'fixed-damage'].includes(tile.suggestedKey) ? ` ${getMobileTileTargetToken(pointedTarget)}` : ''}. Tap to execute, drag to swipe, hold to open actions and targets.`}
-                            {...(bindMode ? { onClick: () => onPickBindTile?.(tile, index) } : handlers(tile))}
+                            {...(bindMode ? { onClick: () => onPickBindTile?.(tile, index) } : handlers(tile, { deckGrid: !needsSync && supportsDeckPreview(tile.id) }))}
                         >
-                            {!bindMode && isSwiping && activeSwipe && <span aria-hidden="true"
+                            {indicatorDirection && <span aria-hidden="true"
+                                className={`mobile-terminal-tick tick-${indicatorDirection} is-lit`}
+                                style={{ '--swipe-color': indicatorColor } as React.CSSProperties} />}
+                            {!bindMode && isSwiping && activeSwipe && !activeSwipe.deckGrid && <span aria-hidden="true"
                                 className={`mobile-terminal-dot dot-${activeSwipe.direction}`}
                                 style={{ '--swipe-dot-color': labelColor } as React.CSSProperties} />}
-                            <strong className="mobile-terminal-tile-label" style={{ color: needsSync ? undefined : labelColor }}>
+                            <strong className="mobile-terminal-tile-label" style={{ color: labelColor }}>
                                 {heading}
                             </strong>
-                            <span className="mobile-terminal-tile-cmd" style={isSwiping && displayCmd ? { color: swipeColor(displayCmd) } : undefined}>
-                                {needsSync ? 'tap to load' : cmdSubtitle}
-                                {!needsSync && pointedTarget && isSuggested && ['fixed-fight', 'fixed-damage'].includes(tile.suggestedKey) && <span style={{ color: '#f87171' }}> {getMobileTileTargetToken(pointedTarget)}</span>}
+                            <span className="mobile-terminal-tile-cmd" title={previewTitle}>
+                                {needsSync ? 'tap to load' : <>{previewParts.command}{previewParts.target && <>{previewParts.command ? ' ' : ''}<span className="mobile-terminal-preview-target" style={pointedTarget ? { color: colorFor(pointedTarget) } : undefined}>{previewParts.target}</span></>}</>}
                             </span>
                         </button>
                     );
@@ -127,9 +169,10 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = ({
 };
 
 // --- Prediction row ---
-export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, bindMode, handlers, getFoodQuickTarget }: Pick<MobileTerminalDeckGridProps, 'suggestions' | 'activeSwipe' | 'bindMode' | 'handlers' | 'getFoodQuickTarget'>) => {
+export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, swipeFeedback, bindMode, handlers, getFoodQuickTarget }: Pick<MobileTerminalDeckGridProps, 'suggestions' | 'activeSwipe' | 'swipeFeedback' | 'bindMode' | 'handlers' | 'getFoodQuickTarget'>) => {
     const predictions = usePredictionTransitions(suggestions || []);
     const selectedTarget = useUIStore(state => state.selectedTarget);
+    const { colorFor } = useTerminalTargetColor();
     const workspaceOpen = useDesktopTargetWorkspaceStore(state => Boolean(state.request));
     const catalogState = useUIStore(state => state.popoverState);
     const catalogOpen = isCatalogInlineMenu(catalogState);
@@ -140,13 +183,26 @@ export const MobileTerminalPredictionRow = ({ suggestions, activeSwipe, bindMode
             const command = active ? active.command : tile.suggestedCommand;
             const target = tile.id === 'food' && command ? getFoodQuickTarget(command) : tile.suggestedTarget;
             const subtitle = active && !command ? '' : formatSuggestedCmdSubtitle(command, target);
+            const targetToken = target ? getMobileTileTargetToken(target) : undefined;
+            const targetInPreview = targetToken && subtitle.toLowerCase().endsWith(` ${targetToken.toLowerCase()}`) ? targetToken : undefined;
+            const previewParts = getMobileTerminalPreviewParts(subtitle, targetInPreview);
+            const liveDirection = active && active.direction !== 'center' ? active.direction : null;
+            const feedbackDirection = swipeFeedback?.tileKey === tile.suggestedKey ? swipeFeedback.direction : null;
+            const indicatorDirection = liveDirection || feedbackDirection;
+            const indicatorColor = command ? getCommandTextColor(command.command, command.setId) : getPredictionCommandColor(tile.suggestedKey, '');
             return <button key={tile.suggestedKey} type="button" className={`mobile-terminal-suggestion prediction-animated${tile.suggestedKey === 'sug-mount' ? ' is-permanent-mount' : ''}${tile.suggestedKey === 'sug-take' ? ' is-hold-slide-loot' : ''}${leaving ? ' is-leaving' : ''}`}
-                disabled={bindMode || leaving} aria-hidden={leaving || undefined} aria-label={`${tile.suggestedLabel}: ${subtitle}`}
+                disabled={bindMode || leaving} aria-hidden={leaving || undefined} aria-label={`${tile.suggestedLabel}: ${subtitle}`} title={subtitle}
                 onClick={tile.suggestedKey === 'sug-reply' ? () => focusVisibleCommandInput() : undefined}
                 {...(!bindMode && !leaving ? handlers(tile, { scrollable: !['sug-mount', 'sug-take'].includes(tile.suggestedKey) }) : {})}>
-                {tile.suggestedKey === 'sug-mount' && active && active.direction !== 'center' && <span aria-hidden="true" className={`mobile-terminal-dot dot-${active.direction}`} style={{'--swipe-dot-color':'var(--ansi-bright-green, #44ff70)'} as React.CSSProperties} />}
-                <strong className="mobile-terminal-suggestion-label" style={{ color: getPredictionCommandColor(tile.suggestedKey, command?.command || '') }}>{tile.suggestedLabel}</strong>
-                <span className="mobile-terminal-suggestion-command" style={active && command && active.direction !== 'center' ? { color: getCommandTextColor(command.command, command.setId) } : undefined}>{subtitle}</span>
+                {indicatorDirection && <span aria-hidden="true"
+                    className={`mobile-terminal-tick tick-${indicatorDirection} is-lit`}
+                    style={{ '--swipe-color': indicatorColor } as React.CSSProperties} />}
+                <strong className="mobile-terminal-suggestion-label" style={{ color: getPredictionCommandColor(tile.suggestedKey, command?.command || '') }}>
+                    {tile.suggestedLabel}
+                </strong>
+                <span className="mobile-terminal-suggestion-command">
+                    {previewParts.command}{previewParts.target && <>{previewParts.command ? ' ' : ''}<span className="mobile-terminal-preview-target" style={target ? { color: colorFor(target) } : undefined}>{previewParts.target}</span></>}
+                </span>
             </button>;
     };
     const mount = predictions.find(entry => entry.tile.suggestedKey === 'sug-mount');

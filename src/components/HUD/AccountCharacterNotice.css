@@ -1,0 +1,21 @@
+/** @file AccountCharacterNotice.css — Account entry restrictions across guided and classic views. */
+
+/* --- Character entry feedback --- */
+.account-character-notice {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    flex: 0 0 auto; margin: 10px 12px 0; padding: 10px 12px;
+    border: 1px solid #bd853c; border-left: 4px solid #e3a23c;
+    background: #2d2012; color: #ffe1aa; font: 13px/1.45 var(--font-mono, monospace);
+}
+.account-character-notice strong { color: #ffc76c; }
+.account-character-notice p { margin: 4px 0 0; }
+.account-character-notice button {
+    flex: 0 0 auto; border: 0; padding: 0 4px; background: transparent;
+    color: inherit; font: inherit; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.account-character-notice.is-classic {
+    position: absolute; z-index: 41; top: 8px; left: 8px;
+    max-width: min(520px, calc(100% - 160px)); margin: 0;
+}
+.light-mode .account-character-notice { background: #fff4db; color: #633b0b; border-color: #9b650c; }
+.light-mode .account-character-notice strong { color: #754600; }

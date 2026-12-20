@@ -11,6 +11,7 @@ import type { AccountState, CharacterEntry } from '../../types';
 import { useInputStore } from '../../stores/useInputStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { MobileAccountExperience } from './MobileAccountExperience';
+import { accountCaptureQueue } from '../../services/command/accountCaptureQueue';
 
 const { mockUseGame, mockExecuteCommand } = vi.hoisted(() => ({
     mockUseGame: vi.fn(),
@@ -46,7 +47,16 @@ describe('MobileAccountExperience', () => {
         useSettingsStore.setState({ rememberLogin: true, loginName: '', loginPassword: '' });
     });
 
-    afterEach(() => cleanup());
+    afterEach(() => { cleanup(); accountCaptureQueue.reset(); });
+
+    it('shows character login restrictions above the account controls', () => {
+        renderAccount(makeAccountState({ characterLoginNotice: {
+            kind: 'wait', message: 'You must wait 22 mins before logging in this character!',
+        } }));
+        expect(screen.getByRole('alert').textContent).toContain('Character login delayed');
+        expect(screen.getByRole('alert').textContent).toContain('wait 22 mins');
+        expect(screen.getByRole('button', { name: 'Dismiss character login notice' })).toBeTruthy();
+    });
 
     it('fills the saved username and exposes account creation at the name prompt', () => {
         useSettingsStore.setState({ loginName: 'Ellessar' });
@@ -257,7 +267,7 @@ describe('MobileAccountExperience', () => {
         expect(screen.getByText('Waiting for creation prompt…')).toBeTruthy();
     });
 
-    it('keeps each character list line and offers Play with Info and Practice in More', () => {
+    it('keeps each character list line and offers Play, Info and Practice directly', () => {
         const rawLine = 'Ellessar Ainu Rider 104 now Valinor free';
         const character: CharacterEntry = {
             name: 'Ellessar', race: 'Ainu', sublevel: 'Rider', level: 104,
@@ -269,7 +279,8 @@ describe('MobileAccountExperience', () => {
         expect(screen.getByRole('option', { name: rawLine })).toBeTruthy();
         fireEvent.click(screen.getByRole('button', { name: 'Play' }));
         expect(mockExecuteCommand).toHaveBeenCalledWith('play Ellessar');
-        fireEvent.click(screen.getByRole('button', { name: /More/ }));
+        expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Info' })).toBeTruthy();
         fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
         expect(mockExecuteCommand).toHaveBeenCalledWith('practice Ellessar', true);
     });

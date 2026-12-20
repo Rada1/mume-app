@@ -16,6 +16,7 @@ import { ZONE_FILTERS } from '../components/Mapper/zoneFilters';
 import type { ZoneFilterConfig, ZoneVisualConfig } from '../components/Mapper/zoneFilters';
 import { DEFAULT_TERRAIN_COLORS, ROAD_COLOR_LIGHT, PATH_COLOR_LIGHT } from '../components/Mapper/mapperUtils';
 import type { ZoneBackgroundPosition } from '../types';
+import type { MapTileset } from '../components/Mapper/performance/protocol';
 
 // Immersion mode defaults on for desktop-sized viewports. Mirrors the helper in
 // useUIStore (kept local to avoid a store-to-store import cycle).
@@ -91,6 +92,10 @@ interface SettingsState {
     retroShowResourceGains: boolean;
     retroEquipmentColors: boolean;
     retroVanillaEntityColors: boolean;
+    messageColorOverrides: Record<string, string>;
+    combatActionColorOnly: boolean;
+    combatWordEmphasis: boolean;
+    neutralCommText: boolean;
     retroMatchCombatEntityColor: boolean;
     retroMobileTerminalDeck: boolean;
     isMumeTwoMode: boolean;
@@ -130,12 +135,15 @@ interface SettingsState {
     enemyColor: string;
     neutralColor: string;
     targetColor: string;
+    roomNameMatchesMap: boolean;
+    exitColorMatchesMap: boolean;
     roomColor: string;
     disableSmoothScroll: boolean;
     isTimestampEnabled: boolean;
     keepOnlyLatestPrompt: boolean;
     useEnhancedPrompt: boolean;
     collapseRoomDescriptions: boolean;
+    exitsBeforeRoomContents: boolean;
     collapseCombatDetails: boolean;
     keepLogTextOnOneLine: boolean;
     oneHandedMode: boolean;
@@ -185,6 +193,8 @@ interface SettingsState {
     mapBrightness: number;
     mapBrightnessDark: number;
     mapBrightnessLight: number;
+    mapTileset: MapTileset;
+    seasonalMapTiles: boolean;
     characterDrawerOpacity: number;
     bottomBarOpacity: number;
     mapTileVisuals: MapTileVisualAdjustments;
@@ -217,6 +227,10 @@ interface SettingsState {
     setRetroShowResourceGains: (val: boolean) => void;
     setRetroEquipmentColors: (val: boolean) => void;
     setRetroVanillaEntityColors: (val: boolean) => void;
+    setMessageColorOverride: (key: string, color: string | null) => void;
+    setCombatActionColorOnly: (val: boolean) => void;
+    setCombatWordEmphasis: (val: boolean) => void;
+    setNeutralCommText: (val: boolean) => void;
     setRetroMatchCombatEntityColor: (val: boolean) => void;
     setRetroMobileTerminalDeck: (val: boolean) => void;
     setDrawerZoom: (val: number) => void;
@@ -254,11 +268,14 @@ interface SettingsState {
     setEnemyColor: (val: string) => void;
     setNeutralColor: (val: string) => void;
     setTargetColor: (val: string) => void;
+    setRoomNameMatchesMap: (val: boolean) => void;
+    setExitColorMatchesMap: (val: boolean) => void;
     setRoomColor: (val: string) => void;
     setIsTimestampEnabled: (val: boolean) => void;
     setKeepOnlyLatestPrompt: (val: boolean) => void;
     setUseEnhancedPrompt: (val: boolean) => void;
     setCollapseRoomDescriptions: (val: boolean) => void;
+    setExitsBeforeRoomContents: (val: boolean) => void;
     setCollapseCombatDetails: (val: boolean) => void;
     setKeepLogTextOnOneLine: (val: boolean) => void;
     setOneHandedMode: (val: boolean) => void;
@@ -305,6 +322,8 @@ interface SettingsState {
     setShowMapSwipeDirectionLetters: (val: boolean) => void;
     setMapDrawerOpacity: (val: number) => void;
     setMapBrightness: (val: number) => void;
+    setMapTileset: (val: MapTileset) => void;
+    setSeasonalMapTiles: (val: boolean) => void;
     setMapTileVisuals: (val: Partial<MapTileVisualAdjustments>) => void;
     setMapBackgroundVisuals: (val: Partial<MapBackgroundVisualAdjustments>) => void;
     resetMapVisuals: () => void;
@@ -345,6 +364,8 @@ const splitInlineActionConfigs = (configs: InlineCategoryConfig[] = []): InlineA
                 id: categoryId || config.id,
                 kind: config.kind,
                 color: config.color,
+                bold: config.bold,
+                italic: config.italic,
                 defaultTraitIds
             });
             return;
@@ -374,6 +395,8 @@ const combineInlineActionConfigs = (
         kind: override.kind || getKindForCategory(override.id) || 'object',
         keywords: [],
         color: override.color,
+        bold: override.bold,
+        italic: override.italic,
         defaultTraitIds: override.defaultTraitIds
     })),
     ...customTraits.map(trait => ({
@@ -419,6 +442,10 @@ export const useSettingsStore = create<SettingsState>()(
             retroShowResourceGains: true,
             retroEquipmentColors: true,
             retroVanillaEntityColors: false,
+            messageColorOverrides: {},
+            combatActionColorOnly: false,
+            combatWordEmphasis: true,
+            neutralCommText: false,
             retroMatchCombatEntityColor: false,
             retroMobileTerminalDeck: true,
             isMumeTwoMode: false,
@@ -457,6 +484,8 @@ export const useSettingsStore = create<SettingsState>()(
             enemyColor: COLOR_ENEMY,
             neutralColor: COLOR_NEUTRAL,
             targetColor: '#facc15',
+            roomNameMatchesMap: false,
+            exitColorMatchesMap: false,
             roomColor: COLOR_ROOM,
             
             disableSmoothScroll: false,
@@ -464,9 +493,10 @@ export const useSettingsStore = create<SettingsState>()(
             keepOnlyLatestPrompt: false,
             useEnhancedPrompt: true,
             collapseRoomDescriptions: false,
+            exitsBeforeRoomContents: true,
             collapseCombatDetails: false,
             keepLogTextOnOneLine: false,
-            oneHandedMode: true,
+            oneHandedMode: false,
             showDebugEchoes: false,
             showLegacyButtons: false,
             showDeveloperTools: false,
@@ -516,6 +546,8 @@ export const useSettingsStore = create<SettingsState>()(
             mapBrightness: 50,
             mapBrightnessDark: 50,
             mapBrightnessLight: 100,
+            mapTileset: 'classic',
+            seasonalMapTiles: true,
             characterDrawerOpacity: 1.0,
             bottomBarOpacity: 1.0,
             mapTileVisuals: DEFAULT_MAP_TILE_VISUALS,
@@ -570,6 +602,15 @@ export const useSettingsStore = create<SettingsState>()(
             setRetroShowResourceGains: (retroShowResourceGains) => set({ retroShowResourceGains }),
             setRetroEquipmentColors: (retroEquipmentColors) => set({ retroEquipmentColors }),
             setRetroVanillaEntityColors: (retroVanillaEntityColors) => set({ retroVanillaEntityColors }),
+            setMessageColorOverride: (key, color) => set(state => {
+                const messageColorOverrides = { ...state.messageColorOverrides };
+                if (color === null) delete messageColorOverrides[key];
+                else messageColorOverrides[key] = color;
+                return { messageColorOverrides };
+            }),
+            setCombatActionColorOnly: (combatActionColorOnly) => set({ combatActionColorOnly }),
+            setCombatWordEmphasis: (combatWordEmphasis) => set({ combatWordEmphasis }),
+            setNeutralCommText: (neutralCommText) => set({ neutralCommText }),
             setRetroMatchCombatEntityColor: (retroMatchCombatEntityColor) => set({ retroMatchCombatEntityColor }),
             setRetroMobileTerminalDeck: (retroMobileTerminalDeck) => set({ retroMobileTerminalDeck }),
             setDrawerZoom: (drawerZoom) => set({ drawerZoom }),
@@ -609,12 +650,15 @@ export const useSettingsStore = create<SettingsState>()(
             setEnemyColor: (enemyColor) => set({ enemyColor }),
             setNeutralColor: (neutralColor) => set({ neutralColor }),
             setTargetColor: (targetColor) => set({ targetColor }),
+            setRoomNameMatchesMap: (roomNameMatchesMap) => set({ roomNameMatchesMap }),
+            setExitColorMatchesMap: (exitColorMatchesMap) => set({ exitColorMatchesMap }),
             setRoomColor: (roomColor) => set({ roomColor }),
             setDisableSmoothScroll: (disableSmoothScroll) => set({ disableSmoothScroll }),
             setIsTimestampEnabled: (isTimestampEnabled) => set({ isTimestampEnabled }),
             setKeepOnlyLatestPrompt: (keepOnlyLatestPrompt) => set({ keepOnlyLatestPrompt }),
             setUseEnhancedPrompt: (useEnhancedPrompt) => set({ useEnhancedPrompt }),
             setCollapseRoomDescriptions: (collapseRoomDescriptions) => set({ collapseRoomDescriptions }),
+            setExitsBeforeRoomContents: (exitsBeforeRoomContents) => set({ exitsBeforeRoomContents }),
             setCollapseCombatDetails: (collapseCombatDetails) => set({ collapseCombatDetails }),
             setKeepLogTextOnOneLine: (keepLogTextOnOneLine) => set({ keepLogTextOnOneLine }),
             setOneHandedMode: (oneHandedMode) => set({ oneHandedMode }),
@@ -703,6 +747,8 @@ export const useSettingsStore = create<SettingsState>()(
                 const mapBrightness = Math.max(50, Math.min(100, value));
                 return { mapBrightness, ...(state.theme === 'light' ? {mapBrightnessLight:mapBrightness} : {mapBrightnessDark:mapBrightness}) };
             }),
+            setMapTileset: (mapTileset) => set({ mapTileset }),
+            setSeasonalMapTiles: (seasonalMapTiles) => set({ seasonalMapTiles }),
             setCharacterDrawerOpacity: (characterDrawerOpacity) => set({ characterDrawerOpacity }),
             setBottomBarOpacity: (bottomBarOpacity) => set({ bottomBarOpacity }),
             setMapTileVisuals: (mapTileVisuals) => set((state) => ({
@@ -1137,6 +1183,8 @@ export const useSettingsStore = create<SettingsState>()(
                 merged.mapBrightnessLight = Math.max(50, Math.min(100, persistedState?.mapBrightnessLight
                     ?? (merged.theme === 'light' && merged.mapBrightness !== 50 ? merged.mapBrightness : 100)));
                 merged.mapBrightness = merged.theme === 'light' ? merged.mapBrightnessLight : merged.mapBrightnessDark;
+                merged.mapTileset = merged.mapTileset === 'retro' ? 'retro' : 'classic';
+                merged.seasonalMapTiles = merged.seasonalMapTiles ?? true;
                 merged.showBackgroundImage = merged.showBackgroundImage ?? true;
                 merged.useLegacyMapArt = merged.useLegacyMapArt ?? true;
                 merged.hideMapHeaderFooter = merged.hideMapHeaderFooter ?? false;

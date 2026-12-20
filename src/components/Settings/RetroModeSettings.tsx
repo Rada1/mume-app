@@ -35,10 +35,6 @@ export const RetroModeSettings: React.FC = () => {
     const setVanillaColors = useSettingsStore(state => state.setRetroVanillaEntityColors);
     const matchCombatEntityColor = useSettingsStore(state => state.retroMatchCombatEntityColor);
     const setMatchCombatEntityColor = useSettingsStore(state => state.setRetroMatchCombatEntityColor);
-    const mobileTerminalDeck = useSettingsStore(state => state.retroMobileTerminalDeck);
-    const setMobileTerminalDeck = useSettingsStore(state => state.setRetroMobileTerminalDeck);
-    const showCharacterStatus = useSettingsStore(state => state.retroShowCharacterStatus);
-    const setShowCharacterStatus = useSettingsStore(state => state.setRetroShowCharacterStatus);
 
     return (
         <section className="retro-settings-options" aria-label="Retro Mode options" style={{ margin: '12px 0 4px 14px', padding: '10px 12px', borderLeft: '2px solid var(--accent)', background: 'rgba(10, 13, 21, 0.35)' }}>
@@ -73,8 +69,6 @@ export const RetroModeSettings: React.FC = () => {
             <ToggleRow label="Equipment Colors" description="Color gear names, item tiers, and condition labels in panels and the log." value={equipmentColors} onToggle={() => setEquipmentColors(!equipmentColors)} />
             <ToggleRow label="Vanilla Colors" description="Use white for NPCs, objects, allies, and neutrals; enemies stay red." value={vanillaColors} onToggle={() => setVanillaColors(!vanillaColors)} />
             <ToggleRow label="Match Combat Entity Colors" description="Color entities inside your outgoing and incoming combat lines to match the combat color instead of button colors." value={matchCombatEntityColor} onToggle={() => setMatchCombatEntityColor(!matchCombatEntityColor)} />
-            <ToggleRow label="Mobile Terminal Deck" description="Use the 12-tile retro text grid with live 8-way swipe compass and zero-log-overlap two-way deck on mobile." value={mobileTerminalDeck} onToggle={() => setMobileTerminalDeck(!mobileTerminalDeck)} />
-            <ToggleRow label="Character Status Bar" description="Show OB/PB/DB/Armor and Stance/Mood/Cast/Alert controls above the command bar." value={showCharacterStatus} onToggle={() => setShowCharacterStatus(!showCharacterStatus)} />
         </section>
     );
 };

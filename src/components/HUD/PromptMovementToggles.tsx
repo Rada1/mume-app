@@ -15,11 +15,12 @@ export const PromptMovementToggles = ({
 }) => {
     const activeVitals = useActiveVitals();
     const enabled = controller.game.gameState === 'playing' && !controller.game.isSpectateMode;
+    const compactLandscape = Boolean(controller.game.viewport?.isMobile && controller.game.viewport?.isLandscape);
 
     const toggles = [
-        { id: 'sneak', label: 'Sneak', active: isActiveFlag(activeVitals.sneak) },
-        { id: 'climb', label: 'Climb', active: isActiveFlag(activeVitals.climb) },
-        { id: 'swim', label: 'Swim', active: Boolean(activeVitals.isSwimming) },
+        { id: 'sneak', label: compactLandscape ? 'Snk' : 'Sneak', fullLabel: 'Sneak', active: isActiveFlag(activeVitals.sneak) },
+        { id: 'climb', label: compactLandscape ? 'Clb' : 'Climb', fullLabel: 'Climb', active: isActiveFlag(activeVitals.climb) },
+        { id: 'swim', label: compactLandscape ? 'Swm' : 'Swim', fullLabel: 'Swim', active: Boolean(activeVitals.isSwimming) },
     ];
 
     const run = (command: string) => {
@@ -34,7 +35,8 @@ export const PromptMovementToggles = ({
             disabled={!enabled}
             data-tone={toggle.active ? 'active' : undefined}
             aria-pressed={toggle.active}
-            title={`${toggle.label}: ${toggle.active ? 'on' : 'off'}`}
+            aria-label={`${toggle.fullLabel}: ${toggle.active ? 'on' : 'off'}`}
+            title={`${toggle.fullLabel}: ${toggle.active ? 'on' : 'off'}`}
             onClick={() => run(toggle.id)}
         >
             <span>{toggle.label}</span>

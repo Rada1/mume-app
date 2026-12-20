@@ -962,6 +962,13 @@
     text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.45);
 }
 
+/* Selected action preparation notices stay fully visible in every display mode. */
+:root .app-container .message-log .message[data-full-opacity-notice="true"] .message-content,
+:root .app-container .message-log .message[data-full-opacity-notice="true"] .message-content * {
+    opacity: 1 !important;
+    filter: none !important;
+}
+
 /* Prevent spans nested inside a word token from double-dimming, without affecting display:contents wrappers. */
 .message-content .log-text-word span:not(.inline-btn):not(.inline-btn *) {
     opacity: 1;
@@ -1505,47 +1512,10 @@
     margin: 1px 0;
 }
 
-@keyframes combat-row-arrival {
-    0% {
-        background-color: color-mix(in srgb, var(--combat-wash-color, #94a3b8) 15%, transparent);
-    }
-    100% {
-        background-color: transparent;
-    }
-}
-
-.message.is-combat-line {
-    --combat-wash-color: #94a3b8;
-}
-
-.message.is-combat-line.combat-player {
-    --combat-wash-color: #22d3ee;
-}
-
-.message.is-combat-line.combat-opponent {
-    --combat-wash-color: #f87171;
-}
-
-.message.is-combat-line.combat-groupmate > .content-row {
-    background-image: none;
-    animation: none;
-}
-
-.message.is-combat-line > .content-row {
-    padding: 1px 6px;
-    margin-left: -6px;
-    border-radius: 2px;
-    background-image: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--combat-wash-color, #94a3b8) 10.5%, transparent) 0%,
-        color-mix(in srgb, var(--combat-wash-color, #94a3b8) 4%, transparent) 38%,
-        transparent 68%
-    );
-    animation: combat-row-arrival 0.65s ease-out;
-}
-
-.performance-mode .message.is-combat-line > .content-row {
-    animation: none;
+.message[data-inspection-row]:not([data-inspection-row="blank"]) > .content-row::before {
+    content: '|';
+    flex: none;
+    color: #9ca3af;
 }
 
 .comm-content {
@@ -1689,7 +1659,6 @@
 .combat-opponent .combat-bubble {
     border-left: none;
     /* Stronger red for opponent */
-    background: linear-gradient(90deg, rgba(248, 113, 113, 0.07), transparent);
     margin-left: 0;
 }
 
@@ -2222,14 +2191,13 @@
     width: 100%;
 }
 
-/* Incoming text lights up word-by-word, left to right. This acts on the
-   rendered glyphs directly, so it remains visible with nested token spans. */
+/* Incoming text lights up word-by-word, left to right using compositor-only opacity. */
 @keyframes incoming-text-ripple {
-    0%, 100% {
-        filter: brightness(1);
+    0% {
+        opacity: 0.62;
     }
-    38% {
-        filter: brightness(1.28);
+    45%, 100% {
+        opacity: 1;
     }
 }
 
@@ -2282,11 +2250,8 @@
     /* Animate the glint moving across the text with higher energy */
     animation: sheen-sweep 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     
-    /* Triple-layered "Ultra-Bloom" effect (slightly reduced) */
-    filter: 
-        drop-shadow(0 0 6px #22d3ee) 
-        drop-shadow(0 0 15px rgba(34, 211, 238, 0.7))
-        drop-shadow(0 0 30px rgba(34, 211, 238, 0.3));
+    /* Single lightweight glow filter to avoid 3x full-row raster passes */
+    filter: drop-shadow(0 0 6px #22d3ee);
 }
 
 /* Ensure tokens inside the overlay are also transparent to allow the background-clip to work */
@@ -2333,10 +2298,7 @@
     
     animation: sheen-sweep 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     
-    filter: 
-        drop-shadow(0 0 6px rgba(255, 0, 0, 0.9)) 
-        drop-shadow(0 0 15px rgba(255, 0, 0, 0.7))
-        drop-shadow(0 0 30px rgba(255, 0, 0, 0.3));
+    filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.85));
 }
 
 .damage-sheen-overlay * {
@@ -2375,10 +2337,7 @@
 
     animation: sheen-sweep 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 
-    filter:
-        drop-shadow(0 0 6px #ffffff)
-        drop-shadow(0 0 15px rgba(255, 255, 255, 0.7))
-        drop-shadow(0 0 30px rgba(255, 255, 255, 0.3));
+    filter: drop-shadow(0 0 6px #ffffff);
 }
 
 .rip-sheen-overlay * {
@@ -2966,6 +2925,14 @@ span.inline-btn {
     margin-top: 4px;
     display: block;
     width: 100%;
+}
+
+/* Match the room heading-to-description gap without depending on virtualized siblings. */
+.message.is-room-block:is([data-room-after-exits="true"], [data-exits-after-room-contents="true"]) {
+    padding-top: 4px !important;
+}
+:root .app-container.obsidian-mode:not(.light-mode) .message.is-room-block:is([data-room-after-exits="true"], [data-exits-after-room-contents="true"]) {
+    padding-top: 6px !important;
 }
 
 .room-desc-toggle {
@@ -3583,6 +3550,22 @@ a.mume-link:focus-visible {
     color: var(--glow-color, var(--room-color, var(--mume-wiki-link-color, #c9a84c))) !important;
 }
 
+/* Room titles with Match Map Tile enabled get a subtle terrain gradient underline and
+   undertone. Shared-ground terrains blend toward their feature icon color. */
+.message-content .room-name-inline.has-terrain-feature-accent {
+    background-image: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--glow-color) 70%, transparent) 0%,
+        color-mix(in srgb, var(--terrain-feature-accent, var(--glow-color)) 92%, transparent) 60%,
+        color-mix(in srgb, var(--terrain-feature-accent, var(--glow-color)) 25%, transparent) 100%
+    );
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 2px;
+    padding-bottom: 1px;
+    box-shadow: 0 6px 14px -9px color-mix(in srgb, var(--terrain-feature-accent, var(--glow-color)) 75%, transparent);
+}
+
 .light-mode .message-content .room-name-inline,
 .light-mode .message-content .room-name-inline span,
 .light-mode .message-content .room-name-inline *,
@@ -3596,18 +3579,10 @@ a.mume-link:focus-visible {
     color: var(--glow-color, var(--mume-wiki-link-color, #c9a84c)) !important;
 }
 
-/* Base word token wrapper with subtle vertical text gradient */
+/* Base word token wrapper (plain text rendering avoids per-word background-clip: text paint cost) */
 .log-text-word {
     display: inline-block;
     vertical-align: baseline;
-    background: linear-gradient(
-        180deg,
-        color-mix(in srgb, currentColor 82%, #ffffff) 0%,
-        currentColor 100%
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
 }
 
 /* Movement confirmations remain subdued, but should be easier to read than narrative text. */
@@ -3655,18 +3630,24 @@ a.mume-link:focus-visible {
     animation: low-vital-pulse 1.25s ease-in-out infinite;
 }
 
-.message-content .prompt-vital-value[data-vital-type="health"],
-.message-content .prompt-vital-value[data-vital-type="opponentHealth"],
+.message-content .prompt-vital-value[data-vital-type="health"] {
+    --prompt-vital-full-color: var(--ansi-bright-green, #55ff55);
+}
+
 .message-content .prompt-vital-value[data-vital-type="bufferHealth"] {
+    --prompt-vital-full-color: #34d399;
+}
+
+.message-content .prompt-vital-value[data-vital-type="opponentHealth"] {
     --prompt-vital-full-color: #ff6b6b;
 }
 
 .message-content .prompt-vital-value[data-vital-type="mana"] {
-    --prompt-vital-full-color: #d88aff;
+    --prompt-vital-full-color: #a78bfa;
 }
 
 .message-content .prompt-vital-value[data-vital-type="move"] {
-    --prompt-vital-full-color: #55ff55;
+    --prompt-vital-full-color: #38bdf8;
 }
 
 .message-content .prompt-vital-value[data-vital-type] {
@@ -3918,32 +3899,44 @@ a.mume-link:focus-visible {
     margin-left: 10px;
 }
 
-.message.prompt .message-content .prompt-cond-word[data-vital-kind="health"],
-.message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"],
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] {
+    color: var(--ansi-bright-green, #55ff55) !important;
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] {
+    color: #34d399 !important;
+}
+
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] {
     color: #ff7373 !important;
 }
 
-.message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled,
-.message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled,
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled {
+    background: var(--ansi-bright-green, #55ff55);
+}
+
+.message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled {
+    background: #34d399;
+}
+
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] .prompt-seg.is-filled {
     background: #ff5555;
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] {
-    color: #7aaaff !important;
+    color: #a78bfa !important;
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] .prompt-seg.is-filled {
-    background: #aa55ff;
+    background: #a78bfa;
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] {
-    color: #55ff55 !important;
+    color: #38bdf8 !important;
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] .prompt-seg.is-filled {
-    background: #55ff55;
+    background: #38bdf8;
 }
 
 .message.prompt .message-content .prompt-cond-word.is-low-vital {
@@ -3956,32 +3949,44 @@ a.mume-link:focus-visible {
     background: rgba(15, 23, 42, 0.14);
 }
 
-.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"],
-.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"],
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] {
+    color: var(--ansi-bright-green, #55ff55) !important;
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] {
+    color: #34d399 !important;
+}
+
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] {
     color: #dc2626 !important;
 }
 
-.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled,
-.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled,
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled {
+    background: var(--ansi-bright-green, #55ff55);
+}
+
+.light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled {
+    background: #34d399;
+}
+
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] .prompt-seg.is-filled {
     background: #dc2626;
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] {
-    color: #7e22ce !important;
+    color: #a78bfa !important;
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] .prompt-seg.is-filled {
-    background: #7e22ce;
+    background: #a78bfa;
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] {
-    color: #15803d !important;
+    color: #38bdf8 !important;
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] .prompt-seg.is-filled {
-    background: #15803d;
+    background: #38bdf8;
 }
 
 /* All weather messages must be rendered at 100% opacity. */
@@ -4293,4 +4298,221 @@ a.mume-link:focus-visible {
 :root .app-container.is-mobile .message-log-layout .mobile-log-map-slot .map-canvas {
     mask-image: none !important;
     -webkit-mask-image: none !important;
+}
+
+/* --- Living Prose Terminal Styling --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.immersion-mode) :is(
+    .desktop-center-column,
+    .command-dock-shell,
+    .log-docked-input,
+    .command-dock-input-main,
+    .docked-input-form,
+    .docked-input-wrapper,
+    #command-dock-bar,
+    .command-dock-bar,
+    .prompt-box,
+    #mud-input
+) {
+    background: var(--retro-bg, #000000) !important;
+    background-color: var(--retro-bg, #000000) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log-container {
+    --message-dim-opacity: 1;
+    --retro-text: #e4e4e7;
+    --text-primary: #e4e4e7;
+}
+
+:root .app-container:not(.light-mode) :is(
+    .message-log,
+    .message-log .message,
+    .message-log .message-content,
+    .message-log .message-content span,
+    #mud-input
+) {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace) !important;
+}
+
+:root .app-container:not(.light-mode) :is(.message-log .message, .message-log .message-content) {
+    line-height: 1.65 !important;
+}
+
+:root .app-container:not(.light-mode) .message-log .message:not(.is-room-name) .message-content {
+    color: #e4e4e7;
+}
+
+:root .app-container:not(.light-mode):not(.immersion-mode) .message-log-container {
+    background: #000000 !important;
+    background-color: #000000 !important;
+}
+
+:root .app-container:not(.light-mode) .message-log-layout {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+:root .app-container:not(.light-mode):not(.immersion-mode) .message-log-container .log-opaque-backdrop {
+    opacity: 1 !important;
+    backdrop-filter: none !important;
+    background: #000000 !important;
+}
+
+:root .app-container:not(.light-mode) .message-log-container::before {
+    display: none !important;
+}
+
+:root .app-container:not(.light-mode) .message.is-room-name {
+    border-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+    letter-spacing: 0.02em;
+}
+
+:root .app-container:not(.light-mode) :is(.room-description-merged, .room-description-preview) {
+    border-top: 0 !important;
+    padding-top: 0 !important;
+    margin-top: 6px !important;
+    margin-bottom: 10px !important;
+    width: 100%;
+}
+
+:root .app-container:not(.light-mode) :is(
+    .room-description-merged,
+    .room-description-merged *,
+    .room-description-preview,
+    .room-description-preview *,
+    .message.room-description,
+    .message.room-description *,
+    .message.is-room-block:not(.is-room-name):not(.room-contents-line)
+) {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace) !important;
+    font-style: normal !important;
+    font-size: 1em !important;
+    opacity: 1 !important;
+    line-height: 1.7 !important;
+    color: #d4d4d8 !important;
+}
+
+:root .app-container:not(.light-mode) :is(.message.is-combat, .message.is-combat-line, .message.combat, .message.combat-block-start, .message.combat-hit, .message[data-category="combat"]) {
+    padding: 0 !important;
+    margin: 0 !important;
+    border-left: 0 !important;
+    background: transparent !important;
+    color: #fca5a5 !important;
+}
+
+:root .app-container:not(.light-mode) :is(.message.is-combat, .message.is-combat-line, .message.combat, .message.combat-block-start, .message.combat-hit, .message[data-category="combat"]) .message-content {
+    color: #fca5a5 !important;
+}
+
+:root .app-container:not(.light-mode) .message[data-inspection-row]:not([data-inspection-row="blank"]):not(.is-room-name):not(.room-name) {
+    border-left: 0 !important;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+
+:root .app-container:not(.light-mode) .message[data-inspection-row][data-unlined-report] {
+    border-left: 0 !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+:root .app-container .message[data-unlined-report] > .content-row::before,
+:root .app-container .message[data-unlined-report] .message-content::before {
+    content: none !important;
+    display: none !important;
+}
+
+:root .app-container:not(.light-mode) .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) {
+    border-left: 0 !important;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+    margin-bottom: 4px !important;
+}
+
+/* Gear report headings are labels, not part of the inspection guide. */
+:root .app-container .message[data-gear-header],
+:root .app-container:not(.light-mode) .message[data-inspection-row][data-gear-header] {
+    border-left: 0 !important;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+:root .app-container .message[data-gear-header] > .content-row::before {
+    content: none !important;
+    display: none !important;
+}
+
+:root .app-container:not(.light-mode) .message:is([data-inspection-row]:not([data-inspection-row="blank"]), .is-room-name, .room-name) > .content-row::before {
+    content: none !important;
+    display: none !important;
+}
+
+:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) {
+    opacity: 1 !important;
+}
+
+:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) .message-content {
+    font-weight: 600;
+    opacity: 1 !important;
+    color: #ffffff !important;
+}
+
+/* Gear and container headings keep the normal log size when room names are enlarged. */
+:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:has(button):not([data-inspection-row="start"]):not([data-inspection-row="single"]) .message-content {
+    font-size: 1.45em !important;
+}
+:root .app-container.retro-mode.retro-large-room-names .message-log .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"]) .message-content .inline-btn {
+    font-size: inherit !important;
+}
+
+:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) .message-content :not(button):not(.inline-btn):not(.inline-btn *) {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message[data-gear-inspection] .inline-btn:is([data-category="cat-worn-object"], [data-category="cat-inventory-object"], [data-category="cat-container-item"]):not([class*="inline-item-tier-"]),
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message[data-gear-inspection] .inline-btn:is([data-category="cat-worn-object"], [data-category="cat-inventory-object"], [data-category="cat-container-item"]):not([class*="inline-item-tier-"]) * {
+    color: var(--glow-color, #eae6dc) !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not([data-target-kind="room"]) {
+    border-radius: 0 !important;
+    border-bottom: 0 !important;
+    text-decoration: none !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn:not(.comm-bubble):not(.reply-btn):not([data-target-kind="room"]):hover {
+    border-bottom: 0 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message.is-room-name .room-title-badge .inline-btn {
+    border-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    cursor: default !important;
+    pointer-events: none;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message.is-room-name .room-zone-name {
+    color: #71717a !important;
+    -webkit-text-fill-color: #71717a !important;
+    font-weight: 400 !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message:has(.inline-btn[data-category="cat-exit"]) .message-content {
+    color: #71717a !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn[data-category="cat-exit"],
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode) .message-log .message-content .inline-btn[data-category="cat-exit"] * {
+    color: var(--exit-custom-color, #71717a) !important;
+    -webkit-text-fill-color: var(--exit-custom-color, #71717a) !important;
+    font-weight: 400 !important;
 }

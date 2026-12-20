@@ -46,10 +46,6 @@ vi.mock('../Mapper/hooks/useMapperExportImport', () => ({
     })
 }));
 
-vi.mock('./MapVisualSettings', () => ({
-    default: () => <div data-testid="map-visual-settings" />
-}));
-
 vi.mock('./MapRegionLabelsSettings', () => ({
     default: () => <div data-testid="map-region-labels-settings" />
 }));
@@ -57,35 +53,35 @@ vi.mock('./MapRegionLabelsSettings', () => ({
 // --- Test Section ---
 describe('MapSettings Component', () => {
     beforeEach(() => {
-        useSettingsStore.setState({ hideMapHeaderFooter: false });
+        useSettingsStore.setState({ showMapSwipeDirectionLetters: false });
     });
 
     afterEach(() => {
         document.body.innerHTML = '';
     });
 
-    it('renders the Hide Map Header & Footer toggle option', () => {
+    it('renders the Show Swipe Direction Letters toggle option', () => {
         render(<MapSettings />);
 
-        expect(screen.getByText('Hide Map Header & Footer')).toBeTruthy();
-        expect(screen.getByText(/Hide the room telemetry header and exits\/details footer overlaying the map/i)).toBeTruthy();
+        expect(screen.getByText('Show Swipe Direction Letters')).toBeTruthy();
+        expect(screen.getByText(/Show command letters around map buttons for each swipe direction/i)).toBeTruthy();
 
-        const toggle = screen.getByRole('button', { name: 'Hide Map Header & Footer' });
+        const toggle = screen.getByRole('button', { name: 'Show Swipe Direction Letters' });
         expect(toggle).toBeTruthy();
         expect(toggle.getAttribute('aria-pressed')).toBe('false');
     });
 
-    it('toggles hideMapHeaderFooter setting when clicked', () => {
+    it('toggles showMapSwipeDirectionLetters setting when clicked', () => {
         render(<MapSettings />);
 
-        const toggle = screen.getByRole('button', { name: 'Hide Map Header & Footer' });
-        expect(useSettingsStore.getState().hideMapHeaderFooter).toBe(false);
+        const toggle = screen.getByRole('button', { name: 'Show Swipe Direction Letters' });
+        expect(useSettingsStore.getState().showMapSwipeDirectionLetters).toBe(false);
 
         fireEvent.click(toggle);
-        expect(useSettingsStore.getState().hideMapHeaderFooter).toBe(true);
+        expect(useSettingsStore.getState().showMapSwipeDirectionLetters).toBe(true);
 
         fireEvent.click(toggle);
-        expect(useSettingsStore.getState().hideMapHeaderFooter).toBe(false);
+        expect(useSettingsStore.getState().showMapSwipeDirectionLetters).toBe(false);
     });
 
     it('keeps immersion background controls out of Map settings', () => {

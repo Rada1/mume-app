@@ -1,41 +1,38 @@
-/** @file PromptConditionGroups.tsx - GMCP-only affect list for the retro character footer. */
-
-import React, { useMemo } from 'react';
-import { normalizeAffectName } from '../../utils/affectUtils';
+/** @file PromptConditionGroups.tsx — Compact affect readout and full list. */
+import { useId } from 'react';
+import { createPortal } from 'react-dom';
+import { useAffectSlot } from '../../hooks/useAffectSlot';
 import './PromptConditionGroups.css';
 
-// --- Types Section ---
-interface PromptConditionGroupsProps {
-    gmcpAffects?: string[];
-    isRiding?: boolean;
+// --- Character readout ---
+export function PromptConditionGroups() {
+    const id = useId();
+    const slot = useAffectSlot();
+    const { entries, inlineEntries, passiveCount, hasExpiring } = slot;
+    if (!entries.length) return null;
+    return <>
+        <button type="button" className="affect-slot"
+            aria-label="Show all affects"
+            title="Click to view all active affects"
+            aria-expanded={slot.open} popoverTarget={id}>
+            {inlineEntries.map(entry => (
+                <span key={entry.key} className="affect-pill" data-rank={entry.rank} data-riding={entry.key === 'riding' || undefined}>
+                    {entry.label}{entry.duration && entry.rank === 2 ? ` ${entry.duration}` : ''}
+                </span>
+            ))}
+            {passiveCount > 0 && (
+                <span className="affect-count" data-expiring={hasExpiring || undefined}>+{passiveCount}</span>
+            )}
+        </button>
+        {createPortal(<section id={id} popover="auto" className="affect-list" aria-label="Active affects"
+            onToggle={event => slot.setOpen(event.currentTarget.matches(':popover-open'))}>
+            <header>Active affects ({entries.length})
+                <button type="button" popoverTarget={id} popoverTargetAction="hide">[Close]</button>
+            </header>
+            <ul>{entries.map(entry => <li key={entry.key} data-rank={entry.rank}>
+                {entry.label} <time>{entry.duration}</time>
+            </li>)}</ul>
+            {entries.some(entry => entry.duration.startsWith('~')) && <small>~ estimated time remaining</small>}
+        </section>, document.body)}
+    </>;
 }
-
-// --- Logic Section ---
-const getAffectKind = (name: string): 'wounds' | 'needs' | 'affects' => {
-    const normalized = normalizeAffectName(name);
-    if (/\b(hunger|hungry|thirst|thirsty)\b/.test(normalized)) return 'needs';
-    if (/\b(wound(?:ed)?|injur(?:y|ies|ed)|fractur(?:e|ed)|broken)\b/.test(normalized)) return 'wounds';
-    return 'affects';
-};
-
-// --- Render Section ---
-export const PromptConditionGroups: React.FC<PromptConditionGroupsProps> = ({ gmcpAffects, isRiding = false }) => {
-    const affects = useMemo(() => {
-        const seen = new Set<string>();
-        return (gmcpAffects || []).flatMap(name => {
-            const label = name.trim().replace(/[-_]+/g, ' ');
-            const key = normalizeAffectName(label);
-            if (!key || key === 'waiting' || seen.has(key)) return [];
-            seen.add(key);
-            return [{ key, label, kind: getAffectKind(label) }];
-        });
-    }, [gmcpAffects]);
-
-    if (affects.length === 0 && !isRiding) return null;
-    return <div className="retro-condition-groups-row" role="group" aria-label="Conditions and riding status">
-        {affects.map(({ key, label, kind }) => <strong key={key} data-kind={kind} title={label}>{label}</strong>)}
-        {isRiding && <strong data-kind="riding">riding</strong>}
-    </div>;
-};
-
-export default React.memo(PromptConditionGroups);

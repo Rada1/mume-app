@@ -12,6 +12,8 @@ import { useUIStore } from '../../../stores/useUIStore';
 import { useClientPanelStackStore } from '../../../stores/useClientPanelStackStore';
 import { isGameplayPagerControl, useGameplayPagerStore } from '../../../stores/useGameplayPagerStore';
 import { usePinnedGearReportStore } from '../../../stores/usePinnedGearReportStore';
+import { useSettingsStore } from '../../../stores/useSettingsStore';
+import { typedPanel, useMumeTwoInspectionStore } from '../../../stores/useMumeTwoInspectionStore';
 
 const COMMAND_CAPTURE_TYPES: Record<string, import('../../../types/capture').CaptureType> = {
     eq: 'equipment',
@@ -53,12 +55,18 @@ export const CaptureMiddleware: CommandMiddleware = (cmd, context, { silent, isS
         setPendingFlags
     } = context;
     const lowerCmd = cmd.toLowerCase().trim();
+    const typedExamine = !silent && !isSystem && !fromDrawer && useSettingsStore.getState().isMumeTwoMode
+        && useMumeTwoInspectionStore.getState().mounted ? typedPanel(cmd) : undefined;
+    if (typedExamine) {
+        finalizeCapture?.();
+        useMumeTwoInspectionStore.getState().begin(cmd.trim(), typedExamine);
+    }
 
     // 1. Reactive Capture Machine - Pending Flags
     // This tells the parser that the NEXT output matching a trigger should be captured
     // using the specified silence and UI-origin flags.
     if (setPendingFlags) {
-        setPendingFlags(silent, fromDrawer, cmd);
+        setPendingFlags(silent || !!typedExamine, fromDrawer || !!typedExamine, cmd);
     }
 
 
@@ -226,7 +234,7 @@ export const CaptureMiddleware: CommandMiddleware = (cmd, context, { silent, isS
     if (!isSystem && !fromDrawer) {
         // Manual command cleanup: ensure we aren't "stuck" in a silent background capture 
         // if the user manually triggers a known list command.
-        if (finalizeCapture && !['who', 'where', 'whe', 'wher', 'wh'].includes(lowerCmd)) {
+        if (finalizeCapture && !typedExamine && !['who', 'where', 'whe', 'wher', 'wh'].includes(lowerCmd)) {
             finalizeCapture();
         }
         

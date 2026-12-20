@@ -44,12 +44,13 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
   const fallbackRef = useRef(props.onFallback);
   const mapPropsRef = useRef(props.mapProps);
   const backgroundRef = useRef(DEFAULT_MAP_BACKGROUND);
+  const canvasSizeRef = useRef({ width: 1, height: 1 });
   fallbackRef.current = props.onFallback;
   mapPropsRef.current = props.mapProps;
 
   const sendLatestFrame = useCallback(() => {
     const finish = uiPerformance.startWork("Map frame preparation");
-    try { sendFastMapFrame(mapPropsRef.current, canvasRef.current, clientRef.current, backgroundRef.current); }
+    try { sendFastMapFrame(mapPropsRef.current, canvasRef.current, clientRef.current, backgroundRef.current, canvasSizeRef.current); }
     finally { finish(); }
   }, []);
   // Coalesce geometry reads and frame construction, not just worker messages.
@@ -69,6 +70,7 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
     const measure = () => {
       const width = Math.max(1, Math.round(parent.clientWidth));
       const height = Math.max(1, Math.round(parent.clientHeight));
+      canvasSizeRef.current = { width, height };
       // One device pixel per CSS pixel is intentional in Performance Mode.
       const current = mapPropsRef.current;
       backgroundRef.current = readMapBackground(canvas);
@@ -138,7 +140,7 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
           clientRef.current?.setLabels([...labelsFrom(labels, { fontSizeScale: 2.2, markerStyle: true }), ...labelsFrom(regionLabels)]);
           labelSourceRef.current = { labels, regionLabels };
         }
-        sendLatestFrame();
+        scheduleCameraFrame();
         return true;
       }
       if (!canonical && Object.keys(source).length === 0) return false;
@@ -156,7 +158,7 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
         clientRef.current?.setLabels([...labelsFrom(labels, { fontSizeScale: 2.2, markerStyle: true }), ...labelsFrom(regionLabels)]);
         sourceRef.current = { tuples: source, canonical, revision, flags: flagEdits };
         labelSourceRef.current = { labels, regionLabels };
-        sendLatestFrame();
+        scheduleCameraFrame();
         return true;
       } catch (error) {
         fallbackRef.current(error instanceof Error ? error.message : String(error));
@@ -170,7 +172,7 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
       if (tryLoadMap() || attempts >= 40) window.clearInterval(timer);
     }, 250);
     return () => window.clearInterval(timer);
-  }, [flagEdits, props.mapProps.markers, props.mapProps.regionLabels, props.mapProps.renderVersion, props.mapProps.rooms, props.mapProps.preloadedCoordsRef, props.mapProps.performanceMapRef, props.mapProps.performanceMapRevision, props.mapProps.currentRoomId, sendLatestFrame]);
+  }, [flagEdits, props.mapProps.markers, props.mapProps.regionLabels, props.mapProps.renderVersion, props.mapProps.rooms, props.mapProps.preloadedCoordsRef, props.mapProps.performanceMapRef, props.mapProps.performanceMapRevision, props.mapProps.currentRoomId, scheduleCameraFrame]);
 
   useEffect(() => sendFastMapExploration(props.mapProps, clientRef.current), [props.mapProps.exploredVnums, props.mapProps.unveilMap, props.mapProps.treatMapAsExplored]);
 
@@ -222,14 +224,13 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
       const camera = props.mapProps.camera.current as CameraState;
       if ((changedRoom && (props.mapProps.autoCenter || props.mapProps.walkTargetId)) || !didInitialCenterRef.current) {
         snapPixelCamera(camera);
-        const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 1;
-        const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 1;
+        const { width, height } = canvasSizeRef.current;
         centerPixelCameraOnRoom(camera, position, width, height, mapWheelTarget(canvas, width, height));
       }
       didInitialCenterRef.current = true;
     }
-    sendLatestFrame();
-  }, [canvasRef, props.mapProps.currentRoomId, props.mapProps.renderVersion, sendLatestFrame]);
+    scheduleCameraFrame();
+  }, [canvasRef, props.mapProps.currentRoomId, props.mapProps.renderVersion, scheduleCameraFrame]);
 
   useEffect(() => {
     clientRef.current?.setSearchOverlay(buildSearchOverlay({
@@ -239,6 +240,7 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
       closestRoomId: props.mapProps.closestRoomId,
       selectedRoomId: props.mapProps.contextMenuRoomId,
       hoveredSearchRoomId: props.mapProps.hoveredSearchRoomId,
+      hoveredRoomId: props.mapProps.hoveredRoomId,
       filterPathIds: props.mapProps.filterPathIds,
       walkPath: props.mapProps.walkPath,
       walkTargetId: props.mapProps.walkTargetId,
@@ -246,7 +248,7 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
       preloaded: props.mapProps.preloadedCoordsRef.current,
       canonical: props.mapProps.performanceMapRef?.current ?? null,
     }));
-    sendLatestFrame();
+    scheduleCameraFrame();
   }, [
     props.mapProps.activeMapFilter,
     props.mapProps.mapSearchQuery,
@@ -254,6 +256,7 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
     props.mapProps.closestRoomId,
     props.mapProps.contextMenuRoomId,
     props.mapProps.hoveredSearchRoomId,
+    props.mapProps.hoveredRoomId,
     props.mapProps.filterPathIds,
     props.mapProps.walkPath,
     props.mapProps.walkTargetId,
@@ -261,11 +264,11 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
     props.mapProps.preloadedCoordsRef,
     props.mapProps.performanceMapRef,
     props.mapProps.performanceMapRevision,
-    sendLatestFrame,
+    scheduleCameraFrame,
   ]);
 
   const cameraState = props.mapProps.camera.current as CameraState;
-  useEffect(() => { sendLatestFrame(); }, [
+  useEffect(() => { scheduleCameraFrame(); }, [
     props.mapProps.renderVersion,
     props.mapProps.viewZ,
     props.mapProps.currentRoomId,
@@ -280,13 +283,15 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
     cameraState.zoom,
     cameraState.targetZoom,
     cameraState.zoomTransition?.endZoom,
-    sendLatestFrame,
+    scheduleCameraFrame,
   ]);
 
-  const callHandler = useCallback(<T extends React.MouseEvent | React.PointerEvent>(handler: ((event: T) => void) | undefined) => (event: T) => {
+  const callHandler = useCallback(<T extends React.MouseEvent | React.PointerEvent>(handler: ((event: T) => void) | undefined, onlyWhenActive = false) => (event: T) => {
     handler?.(event);
-    scheduleCameraFrame();
-  }, [scheduleCameraFrame]);
+    if (!onlyWhenActive || props.mapProps.isDragging || (event.buttons ?? 0) !== 0) {
+      scheduleCameraFrame();
+    }
+  }, [props.mapProps.isDragging, scheduleCameraFrame]);
   return (
     <>
       <FastMapGroupMemberSync mapProps={props.mapProps} clientRef={clientRef} workerReady={workerReady} />
@@ -296,12 +301,12 @@ export const FastMapCanvas = React.memo(forwardRef<HTMLCanvasElement, FastMapCan
       data-map-renderer={props.transparentBackground ? 'immersion-worker' : 'performance-worker'}
       data-worker-ready={workerReady ? 'true' : 'false'}
       data-map-loaded={mapLoaded ? 'true' : 'false'}
-      style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none', cursor: props.mapProps.isDragging ? 'grabbing' : props.mapProps.hoveredSearchRoomId ? 'pointer' : 'crosshair' }}
+      style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none', cursor: props.mapProps.isDragging ? 'grabbing' : (props.mapProps.hoveredSearchRoomId || props.mapProps.hoveredRoomId) ? 'pointer' : 'crosshair' }}
       onMouseDown={callHandler(props.mapProps.onMouseDown)}
-      onMouseMove={callHandler(props.mapProps.onMouseMove)}
+      onMouseMove={callHandler(props.mapProps.onMouseMove, true)}
       onMouseUp={callHandler(props.mapProps.onMouseUp)}
       onPointerDown={callHandler(props.mapProps.onPointerDown)}
-      onPointerMove={callHandler(props.mapProps.onPointerMove)}
+      onPointerMove={callHandler(props.mapProps.onPointerMove, true)}
       onPointerUp={callHandler(props.mapProps.onPointerUp)}
     />
     </>

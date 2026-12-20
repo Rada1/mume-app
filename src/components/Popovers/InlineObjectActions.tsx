@@ -11,6 +11,7 @@ import { createButton } from '../../utils/buttonFactory';
 import { getObjectTraits } from '../../objects/objectTargetModel';
 import { isItemContainer } from '../../utils/gameUtils';
 import { useUIStore } from '../../stores/useUIStore';
+import { recordPendingSelectionAction } from '../../hooks/GameParser/selectedObjectMovement';
 
 // --- Selected object actions ---
 export const InlineObjectActions = ({controller, targets, close}: {controller: ReturnType<typeof useCommandTreeController>; targets: CommandActionTargetEntry[]; close: () => void}) => {
@@ -37,23 +38,27 @@ export const InlineObjectActions = ({controller, targets, close}: {controller: R
   && !targets.some(target => target.id === entry.id)
   && (entry.gearRow?.line?.isContainer || isItemContainer(entry.gearRow?.line?.text || entry.label)
    || getObjectTraits(entry.gearRow?.line || entry.label).includes('trait-container')));
- const inventorySelection = targets.every(entry => entry.group === 'inventory' || entry.group === 'worn');
+ const inventorySelection = targets.every(entry => entry.group === 'inventory' && !entry.parentNoun && entry.category !== 'cat-container-item');
  const shopInventorySelection = Boolean(controller.shop?.atShop) && targets.length > 0
   && targets.every(entry => entry.group === 'inventory' && !entry.parentNoun && entry.category !== 'cat-container-item');
  const run = (template:string, destination?:string) => {
+  const actionVerb = template.trim().split(/\s+/)[0]?.toLowerCase() || '';
+  const shouldClose = /^(?:give|sell|mend|sacrifice|junk)\b/i.test(actionVerb);
   if (selectAll) {
    const effectiveTemplate = containerContents && /^get\s+%n\s*$/i.test(template) ? 'get %n %p' : template;
    const command = effectiveTemplate.replace(/%n(?:\|[^\s]+)?/g, 'all').replace(/%p/g, targets[0]?.parentNoun || '').trim();
+   targets.forEach(entry => recordPendingSelectionAction(entry.id, actionVerb, entry.context));
    executeCommandPanelInput(game, destination ? `${command} ${destination}` : command, false, false, false, false, {shouldFocus:false, fromUi:true});
-   setTransfer(null); if (/^give\b/i.test(template.trim())) close(); return;
+   setTransfer(null); if (shouldClose) close(); return;
   }
   targets.forEach(entry => {
+   recordPendingSelectionAction(entry.id, actionVerb, entry.context);
    const effectiveTemplate = entry.parentNoun && /^get\s+%n\s*$/i.test(template) ? 'get %n %p' : template;
    const command = effectiveTemplate.replace(/%n(?:\|[^\s]+)?/g, entry.context).replace(/%p/g, entry.parentNoun || '').trim();
    executeCommandPanelInput(game, destination ? `${command} ${destination}` : command, false, false, false, false, {shouldFocus:false, fromUi:true});
   });
   setTransfer(null);
-  if (/^give\b/i.test(template.trim())) close();
+  if (shouldClose) close();
  };
  if (!first) return null;
  if (transfer) return <div className="mobile-quick-target-actions" aria-label={transfer === 'give' ? 'Give to' : 'Put in'}>
@@ -71,7 +76,7 @@ export const InlineObjectActions = ({controller, targets, close}: {controller: R
    const verb = button.command.trim().toLowerCase().split(/\s+/)[0];
    if (shopInventorySelection && ['sell','mend','value'].includes(verb)) return false;
    if (inventorySelection && containers.length > 0 && verb === 'put') return false;
-   return verb === 'give' ? recipients.length > 0 : verb === 'put' ? containers.length > 0 : !['select-recipient', 'select-container'].includes(button.actionType || '');
+   return verb === 'give' ? recipients.length > 0 : verb === 'put' ? (inventorySelection && containers.length > 0) : !['select-recipient', 'select-container'].includes(button.actionType || '');
   }).map(button => <button type="button" key={button.id} style={{color:getCommandTextColor(button.command, button.setId)}} onClick={() => {
    const verb = button.command.trim().toLowerCase().split(/\s+/)[0];
    if (verb === 'give' || verb === 'put') setTransfer(verb); else run(button.command);

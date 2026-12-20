@@ -1,4 +1,5 @@
 /** @file useButtonClicks.ts — Handles command button execution and interaction feedback. */
+import { hasMovementFeedback } from './useHaptics';
 import React, { useCallback } from 'react';
 import { InteractionDeps } from '../useInteractionHandlers';
 import { CustomButton } from '../../types';
@@ -26,7 +27,7 @@ export const useButtonClicks = (deps: InteractionDeps) => {
         initAudio();
         e.stopPropagation();
         if (isSoundEnabled) playClickSound();
-        triggerHaptic(20);
+        if (!hasMovementFeedback(e.nativeEvent)) triggerHaptic(20);
 
         // Mark interaction as "fired" if we are currently holding another button (swipe combo)
         // This prevents the originating swipe button from firing its command on release.

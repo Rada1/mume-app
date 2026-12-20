@@ -6,7 +6,10 @@ import { getGameLogLine, LOG_HINT_HEADER, LOG_HINT_CONTINUATION, splitLogHintIns
 
 const HINT_ABBREVIATION = /^(This command can (?:also )?be abbreviated as:\s*['"])(.+?)(['"]\.?)$/i;
 
-export const isAudibleLogNotice = (message: Message): boolean => /^You hear\b/i.test(getGameLogLine(message) ?? '');
+export const isAudibleLogNotice = (message: Message): boolean => {
+    const line = getGameLogLine(message) ?? '';
+    return /^You (?:hear|smell blood)\b/i.test(line) && !/\bdeath cry\b/i.test(line);
+};
 
 export const splitLogHintCommand = (line: string): RegExpMatchArray | null =>
     splitLogHintInstruction(line) ?? line.match(HINT_ABBREVIATION);

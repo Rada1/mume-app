@@ -1,0 +1,16 @@
+/** @file ExpandedRoomDetails.css — Readable room information inside the expanded time chip. */
+
+/* --- Room content --- */
+.client-time-expanded .expanded-room-details { width: 100%; margin-top: 12px; text-align: left; }
+.expanded-room-heading { font-size: 14px; line-height: 1.4; }
+.expanded-room-name { font-weight: 700; }
+.expanded-room-zone { color: var(--retro-dim, #a79d89); }
+.expanded-room-description { margin: 1em 0 0; color: var(--retro-text, #d4cdb8); white-space: pre-wrap; line-height: 1.45; }
+.expanded-room-exits { margin-top: 1em; display: flex; flex-wrap: wrap; gap: .5ch; }
+.expanded-room-entities { margin-top: 1em; line-height: 1.5; }
+.expanded-room-entity { padding: 2px 0; overflow-wrap: anywhere; }
+.expanded-room-details :is(.expanded-room-exits, .expanded-room-entity) button {
+    border: 0; padding: 0; background: none; color: var(--ansi-bright-cyan, #80ccda);
+    font: inherit; text-align: left; cursor: pointer;
+}
+.expanded-room-details :is(.expanded-room-exits, .expanded-room-entity) button:hover { text-decoration: underline; }

@@ -209,7 +209,7 @@
 #root .classic-mode .message-log .classic-message-text .message-content,
 #root .classic-mode .message-log .classic-message-text .message-content * {
     font-size: var(--dynamic-log-size, 16px) !important;
-    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace !important;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace) !important;
 }
 
 #root .classic-mode .message-log,

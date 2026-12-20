@@ -18,6 +18,11 @@
     animation: none !important;
 }
 
+/* Additive blending is only needed while two scenes overlap. */
+.environment-vignette-layers > .environment-vignette-transition-layer:only-child {
+    mix-blend-mode: normal;
+}
+
 /* --- Mobile artificial-light origin --- */
 .is-mobile .environment-root.front .environment-vignette-layers {
     /* Anchor to the lower-right edge of the message output, above the command input. */

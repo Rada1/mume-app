@@ -66,35 +66,71 @@
 
 .mobile-account-character-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 
-.mobile-account-more-wrap {
-    position: relative;
+/* --- Mobile selection and action placement --- */
+:root .app-container.is-mobile.state-account .mobile-account-experience .mobile-account-character-row.is-selected {
+    background: var(--account-selection-background, #18181b) !important;
+    color: var(--account-text) !important;
+    box-shadow: none !important;
 }
 
-.mobile-account-more-wrap > .mobile-account-action {
-    width: 100%;
-    height: 100%;
+:root .app-container.is-mobile.state-account .mobile-account-character-row :is(.mobile-account-character-terminal, .mobile-account-character-cells > span:nth-child(2))::before {
+    content: '> ';
+    color: transparent;
+    font-weight: 700;
 }
 
-.mobile-account-more-menu {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 6px);
-    z-index: 20;
-    display: grid;
-    width: min(220px, 70vw);
-    gap: 5px;
-    padding: 7px;
-    border: 1px solid var(--account-border-strong);
-    border-radius: 6px;
-    background: var(--account-surface-raised);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+:root .app-container.is-mobile.state-account .mobile-account-character-row.is-selected :is(.mobile-account-character-terminal, .mobile-account-character-cells > span:nth-child(2))::before {
+    color: var(--ansi-bright-yellow, #e5a93c);
 }
 
-.mobile-account-more-menu .mobile-account-action {
-    min-height: 48px;
+.mobile-account-play-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
 }
 
+.app-container.is-mobile.light-mode {
+    --account-selection-background: #e5e5e5;
+}
+
+/* --- Mobile filter and sorting --- */
+.app-container.is-mobile .mobile-account-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.app-container.is-mobile .mobile-account-filter-input-wrap {
+    display: none;
+}
+
+.app-container.is-mobile .mobile-account-sort-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.app-container.is-mobile .mobile-account-sort-btn {
+    border: 0;
+    padding: 8px 3px;
+    background: transparent;
+    color: var(--account-text-muted);
+    font: inherit;
+}
+
+.app-container.is-mobile .mobile-account-sort-btn.is-active {
+    color: var(--ansi-bright-yellow, #e5a93c);
+}
+
+.app-container.is-mobile .mobile-account-char-count {
+    color: var(--account-text-muted);
+    white-space: nowrap;
+}

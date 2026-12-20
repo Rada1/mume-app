@@ -56,6 +56,10 @@ const MapSettings: React.FC = () => {
         setShowMapSwipeDirectionLetters,
         mapBrightness,
         setMapBrightness,
+        mapTileset,
+        setMapTileset,
+        seasonalMapTiles,
+        setSeasonalMapTiles,
     } = useSettingsStore();
     const {
         rooms, setRooms, markers, setMarkers, allowPersistence, setAllowPersistence,
@@ -103,6 +107,43 @@ const MapSettings: React.FC = () => {
                         />
                         <span style={{ minWidth: '42px', textAlign: 'right', color: 'var(--text-primary)', fontSize: '0.75rem' }}>{mapBrightness}%</span>
                     </div>
+                </div>
+
+                <div style={rowStyle}>
+                    <div>
+                        <label className="setting-label" style={{ margin: 0 }}>Map Tileset</label>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>Switch between classic MMapper art and simplified retro faceted tiles.</div>
+                    </div>
+                    <div style={{ display: 'flex', backgroundColor: 'var(--input-bg)', borderRadius: '20px', padding: '2px', border: '1px solid var(--border-modal)', flexShrink: 0 }}>
+                        <button
+                            type="button"
+                            aria-pressed={mapTileset === 'classic'}
+                            onClick={() => setMapTileset('classic')}
+                            style={{ padding: '4px 12px', borderRadius: '18px', border: 'none', cursor: 'pointer', backgroundColor: mapTileset === 'classic' ? 'var(--accent)' : 'transparent', color: mapTileset === 'classic' ? '#000' : 'var(--text-primary)', fontSize: '0.8rem', fontWeight: 'bold' }}
+                        >Classic</button>
+                        <button
+                            type="button"
+                            aria-pressed={mapTileset === 'retro'}
+                            onClick={() => setMapTileset('retro')}
+                            style={{ padding: '4px 12px', borderRadius: '18px', border: 'none', cursor: 'pointer', backgroundColor: mapTileset === 'retro' ? 'var(--accent)' : 'transparent', color: mapTileset === 'retro' ? '#000' : 'var(--text-primary)', fontSize: '0.8rem', fontWeight: 'bold' }}
+                        >Retro Faceted</button>
+                    </div>
+                </div>
+
+                <div style={rowStyle}>
+                    <div>
+                        <label className="setting-label" style={{ margin: 0 }}>Seasonal Map Tiles</label>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>Shift retro terrain colors with MUME&apos;s in-game season.</div>
+                    </div>
+                    <button
+                        className={`setting-toggle ${seasonalMapTiles ? 'active' : ''}`}
+                        aria-label="Seasonal Map Tiles"
+                        aria-pressed={seasonalMapTiles}
+                        onClick={() => setSeasonalMapTiles(!seasonalMapTiles)}
+                        style={toggleStyle(seasonalMapTiles)}
+                    >
+                        <div style={knobStyle(seasonalMapTiles)} />
+                    </button>
                 </div>
 
                 <div style={rowStyle}>

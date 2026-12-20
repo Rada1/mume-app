@@ -136,6 +136,7 @@ export interface InteractionDeps {
     matchedRoomIds?: Set<string>;
     closestRoomId?: string | null;
     setHoveredSearchResult?: (roomId: string | null) => void;
+    setHoveredRoom?: (roomId: string | null) => void;
     isTracingMode?: boolean;
     backgroundAlignMode?: boolean;
     calibration?: {
@@ -1353,18 +1354,22 @@ export const useMapperInteractions = (deps: InteractionDeps) => {
                 const world = screenToWorld(e.clientX, e.clientY);
                 depsRef.current.onTraceHover?.(world.x, world.y);
                 depsRef.current.setHoveredSearchResult?.(null);
+                depsRef.current.setHoveredRoom?.(null);
                 return;
             }
+
+            const { screenToWorld, getRoomAt } = hitTestRef.current;
+            const world = screenToWorld(e.clientX, e.clientY);
+            const roomId = e.pointerType === 'mouse' && !isDraggingInternalRef.current
+                ? getRoomAt(world.x, world.y, true)
+                : null;
+            depsRef.current.setHoveredRoom?.(roomId ?? null);
 
             const { matchedRoomIds, closestRoomId, setHoveredSearchResult } = depsRef.current;
             if (isDraggingInternalRef.current || (!depsRef.current.activeMapFilter && !depsRef.current.mapSearchQuery?.trim()) || !matchedRoomIds?.size || !setHoveredSearchResult) {
                 setHoveredSearchResult?.(null);
                 return;
             }
-
-            const { screenToWorld, getRoomAt } = hitTestRef.current;
-            const world = screenToWorld(e.clientX, e.clientY);
-            const roomId = getRoomAt(world.x, world.y, true);
             if (!roomId) {
                 setHoveredSearchResult(null);
                 return;
@@ -1396,6 +1401,7 @@ export const useMapperInteractions = (deps: InteractionDeps) => {
 
         const onPointerLeave = () => {
             depsRef.current.setHoveredSearchResult?.(null);
+            depsRef.current.setHoveredRoom?.(null);
         };
 
         const onContextMenu = (e: MouseEvent) => {

@@ -3157,7 +3157,7 @@
 
 .app-container.immersion-mode .right-panel-tabs,
 .app-container.immersion-mode .right-panel-navigation {
-    background: rgba(0, 0, 0, 0.18) !important;
+    background: transparent !important;
     border-color: rgba(255, 255, 255, 0.12) !important;
 }
 

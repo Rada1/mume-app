@@ -23,6 +23,7 @@ export interface CharacterEntry {
 export interface MobileAccountCharacterListProps {
     accountState: AccountState;
     onSelect: (entry: CharacterEntry) => void;
+    onPlay?: (entry: CharacterEntry) => void;
     onRefresh: () => void;
 }
 
@@ -51,6 +52,7 @@ export interface AccountState {
     currentPrompt?: string;
     promptSeq?: number;
     loginError?: string;
+    characterLoginNotice?: { kind: 'wait' | 'online'; message: string };
     isCreatingAccount?: boolean;
     isGathering?: boolean;
     stats?: Record<string, number>;

@@ -165,4 +165,18 @@ describe('buildLogInspectionDisplay', () => {
         ]);
         expect(display.gearRows.size).toBe(0);
     });
+
+    it('preserves merged row identity when new messages are appended', () => {
+        const messages = [
+            line('equipment', 'You are using:'),
+            line('arms', '<worn on arms> a shining pair of vambraces; it glows'),
+            line('wrapped', 'blue'),
+            line('speech', 'Goraak says: Hello', 'comm'),
+        ];
+        const first = buildLogInspectionDisplay(messages);
+        const second = buildLogInspectionDisplay([...messages, line('next', 'You nod.', 'game')]);
+        expect(second.visibleMessages.find(m => m.id === 'arms')).toBe(
+            first.visibleMessages.find(m => m.id === 'arms')
+        );
+    });
 });

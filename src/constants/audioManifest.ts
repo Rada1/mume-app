@@ -190,6 +190,7 @@ export const AUDIO_MANIFEST = {
         'oof': { path: '/assets/Sounds/SoundEffects/oof.mp3' },
         'pierce': { path: '/assets/Sounds/SoundEffects/pierce.mp3', defaultVolume: 0.5 },
         'practice': { path: '/assets/Sounds/SoundEffects/practice.mp3' },
+        'rescue': { path: '/assets/Sounds/SoundEffects/rescue.mp3', defaultVolume: 0.7 },
         'rest': { path: '/assets/Sounds/SoundEffects/rest.mp3', defaultVolume: 0.4 },
         'buy': { path: '/assets/Sounds/SoundEffects/sellandbuy.mp3', defaultVolume: 0.8 },
         'sell': { path: '/assets/Sounds/SoundEffects/sellandbuy.mp3', defaultVolume: 0.8 },

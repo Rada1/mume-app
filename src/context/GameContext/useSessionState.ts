@@ -123,7 +123,8 @@ export const useSessionState = (
             db: currentStore.db,
             pb: currentStore.pb,
             armour: currentStore.armour,
-            conditions: (currentStore as any).conditions ?? {}
+            gmcpAffects: currentStore.gmcpAffects ?? [],
+            conditions: currentStore.conditions ?? {}
         };
     }, [isSpectateSession]);
 

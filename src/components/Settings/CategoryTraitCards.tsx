@@ -7,6 +7,7 @@ import React from 'react';
 import { Plus, X } from 'lucide-react';
 import { CategoryOverride, CustomTraitConfig, EntityKind } from '../../types';
 import { useButtonStore } from '../../stores/useButtonStore';
+import { InlineCategoryTypography } from './InlineCategoryTypography';
 import {
     getAllTraits,
     getCategoryConfig,
@@ -115,6 +116,7 @@ const CategoryTraitCards: React.FC<CategoryTraitCardsProps> = ({
     // --- Render Section ---
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+            <InlineCategoryTypography categoryId={canonicalCategoryId} label={category?.label || categoryId} kind={kind} overrides={categoryOverrides} setOverrides={setCategoryOverrides} />
             {traits.map(trait => {
                 const isDefault = defaultTraitIds.has(trait.id);
                 const buttonLabels = getButtonLabels(trait, buttonLabelById);

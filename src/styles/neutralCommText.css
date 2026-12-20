@@ -1,0 +1,8 @@
+/** @file neutralCommText.css — Optional neutral communication channel phrases. */
+
+/* --- Use the log foreground for the channel phrase and its ANSI spans. --- */
+:root .app-container.neutral-comm-text:not(#neutral-comm-1):not(#neutral-comm-2):not(#neutral-comm-3):not(#neutral-comm-4):not(#neutral-comm-5) .comm-content :is(.comm-action, .comm-action *) {
+    color: var(--text-primary, #e4e4e7) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+

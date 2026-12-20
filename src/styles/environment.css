@@ -63,17 +63,23 @@
     z-index: 9;
     pointer-events: none;
     opacity: 0;
+    visibility: hidden;
     background:
         radial-gradient(ellipse 48% 32% at 50% 42%, rgba(12, 16, 35, 0.28) 0%, rgba(2, 4, 14, 0.75) 72%, rgba(0, 0, 8, 0.9) 100%),
         rgba(0, 0, 9, 0.6);
-    mix-blend-mode: multiply;
-    backdrop-filter: brightness(0.58) saturate(0.62);
-    -webkit-backdrop-filter: brightness(0.58) saturate(0.62);
-    transition: opacity 0.9s ease-in-out;
+    mix-blend-mode: normal;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: opacity 0.9s ease-in-out, visibility 0s linear 0.9s;
 }
 
 .environment-root.is-sleeping .client-sleep-overlay {
     opacity: 0.92;
+    visibility: visible;
+    mix-blend-mode: multiply;
+    backdrop-filter: brightness(0.58) saturate(0.62);
+    -webkit-backdrop-filter: brightness(0.58) saturate(0.62);
+    transition: opacity 0.9s ease-in-out, visibility 0s;
 }
 
 /* Weather/fog front effects and the lighting/terrain-wave effects inside
@@ -142,9 +148,13 @@
 
 .environment-root.front .environment-vignette-scene.lighting-state-sun .client-corner-light-overlay {
     opacity: 1;
-    background: rgba(168, 224, 255, 0.56);
-    mask-image: radial-gradient(ellipse 56% 58% at 100% 0%, var(--sunlight-fade-stops));
-    -webkit-mask-image: radial-gradient(ellipse 56% 58% at 100% 0%, var(--sunlight-fade-stops));
+    /* Bake the sky fade into the paint so moving textures cannot expose a solid fill. */
+    background: radial-gradient(ellipse 56% 58% at 100% 0%,
+        rgba(168, 224, 255, 0.56) 0%,
+        rgba(168, 224, 255, 0.504) 20%,
+        rgba(168, 224, 255, 0.336) 45%,
+        rgba(168, 224, 255, 0.14) 70%,
+        transparent 94%);
     mix-blend-mode: normal;
 }
 

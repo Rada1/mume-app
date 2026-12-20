@@ -34,13 +34,20 @@
 .command-tree-you-summary .command-tree-you-expanded[hidden],
 .command-tree-you-summary .command-tree-you-toggle small[hidden] { display:none !important; }
 
-/* --- Click-to-refresh vitals --- */
-.command-tree-v2 .command-tree-you-vitals { cursor:pointer; }
+/* --- Character readouts --- */
+.command-tree-v2 .command-tree-you-vitals { cursor:default; }
+.command-tree-you-expanded .command-tree-you-stat-refresh { grid-column:-2; grid-row:1 / span 2; }
+.command-tree-vitals-score-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; }
+.command-tree-you-score-refresh { align-self:center; padding:4px 8px; border:1px solid var(--command-tree-border,#40515b); color:var(--command-tree-text-muted,#b5c2ca); background:transparent; font:inherit; cursor:pointer; }
+.command-tree-you-score-refresh:hover:not(:disabled), .command-tree-you-score-refresh:focus-visible { color:var(--command-tree-accent,#4ade80); border-color:currentColor; }
+.command-tree-you-score-refresh:disabled { cursor:default; opacity:.6; }
+.command-tree-you-combat-stat { min-width:0; }
+.command-tree-you-stat-refresh { align-self:center; padding:4px 8px; border:1px solid var(--command-tree-border,#40515b); color:var(--command-tree-text-muted,#b5c2ca); background:transparent; font:inherit; cursor:pointer; }
+.command-tree-you-stat-refresh:hover:not(:disabled), .command-tree-you-stat-refresh:focus-visible { color:var(--command-tree-accent,#4ade80); border-color:currentColor; }
 .command-tree-v2 .command-tree-you-vitals > div { cursor:inherit; }
 .command-tree-v2 .command-tree-you-vitals:focus-visible { outline:1px solid #c9a84c; outline-offset:1px; }
 .command-tree-v2 .command-tree-you-vitals[aria-disabled="true"] { cursor:default; }
 .command-tree-v2 .command-tree-you-vital-value > span { transition:none; }
-.command-tree-v2 .command-tree-you-vitals:hover:not([aria-disabled="true"]) > div,
 .command-tree-v2 .command-tree-you-vitals.is-requesting > div { background:var(--command-tree-surface-hover); }
 .command-tree-you-vital-snapshot[data-vital-type="health"] { color:#ff5555; }
 .command-tree-you-vital-snapshot[data-vital-type="mana"] { color:#aa55ff; }

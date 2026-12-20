@@ -20,6 +20,7 @@ import {
     interpolateGlowColors,
     lerp
 } from './environmentGlowUtils';
+import { drawEnvironmentGlow } from './drawEnvironmentGlow';
 import './EnvironmentGlow.css';
 
 interface EnvironmentGlowProps {
@@ -39,7 +40,7 @@ export const EnvironmentGlow: React.FC<EnvironmentGlowProps> = ({
     const isImmersionMode = useSettingsStore(s => s.isImmersionMode);
     const isPerformanceMode = useSettingsStore(s => s.isPerformanceMode);
     const theme = useSettingsStore(s => s.theme);
-    const { viewport } = useGame() as any;
+    const { viewport } = useGame();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -77,12 +78,10 @@ export const EnvironmentGlow: React.FC<EnvironmentGlowProps> = ({
 
     const colorTransitionRef = useRef(beginGlowColorTransition(currentColors.current, performance.now()));
     const targetColorsRef = useRef(targetColors);
-    const lightingRef = useRef(lighting);
     useEffect(() => {
         colorTransitionRef.current = beginGlowColorTransition(currentColors.current, performance.now());
         targetColorsRef.current = targetColors;
     }, [targetColors]);
-    useEffect(() => { lightingRef.current = lighting; }, [lighting]);
 
     const phaseRef = useRef(0);
 
@@ -110,7 +109,7 @@ export const EnvironmentGlow: React.FC<EnvironmentGlowProps> = ({
         return () => window.removeEventListener('mume-command-sent', handleCommandSent);
     }, []);
 
-    // Canvas animation loop
+    // --- Canvas animation loop ---
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas || !isImmersionMode || isPerformanceMode) return;
@@ -118,6 +117,7 @@ export const EnvironmentGlow: React.FC<EnvironmentGlowProps> = ({
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
+        if ('filter' in ctx) canvas.style.filter = 'none';
         let frameId = 0;
         let lastFrameTime = 0;
         const FRAME_MS = 100; // 10fps for performance efficiency
@@ -125,8 +125,10 @@ export const EnvironmentGlow: React.FC<EnvironmentGlowProps> = ({
 
         const resize = () => {
             const rect = canvas.parentElement?.getBoundingClientRect();
-            canvas.width = (rect?.width || canvas.clientWidth) * CANVAS_SCALE;
-            canvas.height = (rect?.height || canvas.clientHeight) * CANVAS_SCALE;
+            const width = Math.floor((rect?.width || canvas.clientWidth) * CANVAS_SCALE);
+            const height = Math.floor((rect?.height || canvas.clientHeight) * CANVAS_SCALE);
+            if (width !== canvas.width) canvas.width = width;
+            if (height !== canvas.height) canvas.height = height;
         };
         resize();
 
@@ -139,6 +141,11 @@ export const EnvironmentGlow: React.FC<EnvironmentGlowProps> = ({
                 return;
             }
             lastFrameTime = timestamp;
+
+            if (document.visibilityState === 'hidden' || document.body.classList.contains('ui-scrolling')) {
+                frameId = requestAnimationFrame(render);
+                return;
+            }
 
             const w = canvas.width;
             const h = canvas.height;
@@ -169,96 +176,16 @@ export const EnvironmentGlow: React.FC<EnvironmentGlowProps> = ({
             typingActivityCurrent.current = lerp(typingActivityCurrent.current, typingActivityTarget.current, 0.045);
 
             const act = typingActivityCurrent.current;
-            const flicker = lightingRef.current === 'artificial' ? 1.0 + (Math.random() - 0.5) * 0.06 : 1.0;
 
             const finalSpeed = cur.speed * (1.0 + act * 0.35);
             const cssH = h / CANVAS_SCALE;
             const screenScale = Math.min(3.0, Math.max(0.6, cssH / 350));
-            const finalAmp = cur.amplitude * screenScale * LIGHT_WAVE_HEIGHT_MULTIPLIER * (1.0 + act * 0.45) * flicker;
-
-            const brightnessBoost = act * 6;
-            const saturationBoost = act * 8;
+            const finalAmp = cur.amplitude * screenScale * LIGHT_WAVE_HEIGHT_MULTIPLIER * (1.0 + act * 0.45);
 
             phaseRef.current += finalSpeed;
             const phase = phaseRef.current;
 
-            const drawWave = (
-                offsetPhase: number,
-                wavelengthMultiplier: number,
-                alpha: number,
-                leftYPercent: number,
-                rightYPercent: number,
-                color: HSLColor
-            ) => {
-                ctx.save();
-                ctx.globalAlpha = alpha;
-
-                const s = Math.min(100, color.s + saturationBoost);
-                const l = Math.min(100, color.l + brightnessBoost);
-
-                if (isMobile) {
-                    // Vertical wave along the right edge: right edge is "bottom" of the wave
-                    const leftXPercent = leftYPercent;
-                    const rightXPercent = rightYPercent;
-
-                    const grad = ctx.createLinearGradient(
-                        w * (leftXPercent - 0.15), 0,
-                        w, 0
-                    );
-                    grad.addColorStop(0, `hsla(${color.h}, ${s}%, ${l}%, 0)`);
-                    grad.addColorStop(0.5, `hsla(${color.h}, ${s}%, ${l}%, ${alpha})`);
-                    grad.addColorStop(1, `hsla(${color.h}, ${s}%, ${l}%, 1)`);
-
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.moveTo(w + 40, -40);
-                    for (let y = -40; y <= h + 40; y += 6) {
-                        const ratio = (y + 40) / (h + 80);
-                        const baseX = w * (leftXPercent + ratio * (rightXPercent - leftXPercent));
-                        const angle = ratio * Math.PI * 2 * wavelengthMultiplier + phase + offsetPhase;
-                        const x = baseX + Math.sin(angle) * finalAmp;
-                        ctx.lineTo(x, y);
-                    }
-                    ctx.lineTo(w + 40, h + 40);
-                    ctx.closePath();
-                    ctx.fill();
-                } else {
-                    // Horizontal wave at the bottom
-                    const leftCenterY = h * leftYPercent;
-                    const grad = ctx.createLinearGradient(
-                        0, leftCenterY - finalAmp * 2,
-                        0, h
-                    );
-                    grad.addColorStop(0, `hsla(${color.h}, ${s}%, ${l}%, 0)`);
-                    grad.addColorStop(0.5, `hsla(${color.h}, ${s}%, ${l}%, ${alpha})`);
-                    grad.addColorStop(1, `hsla(${color.h}, ${s}%, ${l}%, 1)`);
-
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.moveTo(-40, h + 40);
-                    for (let x = -40; x <= w + 40; x += 6) {
-                        const ratio = (x + 40) / (w + 80);
-                        const baseY = h * (leftYPercent + ratio * (rightYPercent - leftYPercent));
-                        const angle = ratio * Math.PI * 2 * wavelengthMultiplier + phase + offsetPhase;
-                        const y = baseY + Math.sin(angle) * finalAmp;
-                        ctx.lineTo(x, y);
-                    }
-                    ctx.lineTo(w + 40, h + 40);
-                    ctx.closePath();
-                    ctx.fill();
-                }
-                ctx.restore();
-            };
-
-            const leftY = 0.72;
-            const rightY = 0.88;
-
-            // 1. Lighting-colored wave (larger, behind)
-            drawWave(0, 0.9, 0.35, leftY - 0.08, rightY - 0.08, cur.cL);
-
-            // 2. Zone-colored wave (smaller, in front)
-            drawWave(Math.PI * 0.6, 1.4, 0.6, leftY, rightY, cur.c1);
-
+            drawEnvironmentGlow(ctx, Boolean(isMobile), phase, finalAmp, cur, act, 16 * CANVAS_SCALE);
             frameId = requestAnimationFrame(render);
         };
 

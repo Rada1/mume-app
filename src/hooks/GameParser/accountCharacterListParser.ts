@@ -4,6 +4,7 @@
  */
 
 import type { CharacterEntry } from '../../types';
+import { parseCharacterLoginNotice } from '../../utils/accountCharacterLoginNotice';
 
 // --- Logic Section: Account Character Rows ---
 
@@ -15,6 +16,13 @@ const commandNames = new Set([
     'play', 'create', 'new', 'time', 'list', 'move', 'password', 'add', 'info',
     'practice', 'link', 'lag', 'help', 'menu', 'quit', 'where'
 ]);
+
+// --- Logic Section: Default Character Selection ---
+
+export const isImmediatelyPlayableCharacter = (character: CharacterEntry): boolean => {
+    const logon = character.logon.trim().toLowerCase();
+    return logon === 'no link' || logon === 'playing';
+};
 
 const parseUnlinkedCharacterRow = (cleanLine: string, trimmedLine: string): CharacterEntry | null => {
     const match = trimmedLine.match(/^([a-zA-Z\u00C0-\u00FF-]{2,15})\s+.*?\bno\s+link\b\s+\S+(?:\s+.*)?$/i);
@@ -35,6 +43,7 @@ export function parseAccountCharacterRow(line: string): CharacterEntry | null {
     const cleanLine = line.replace(/\x1b\[[0-9;]*m/g, '');
     const trimmedLine = cleanLine.trim();
     if (!trimmedLine) return null;
+    if (parseCharacterLoginNotice(trimmedLine)) return null;
 
     const numberedMatch = trimmedLine.match(numberedCharacterRow);
     if (numberedMatch) {
@@ -61,19 +70,20 @@ export function parseAccountCharacterRow(line: string): CharacterEntry | null {
     const lowerName = name.toLowerCase();
     if (commandNames.has(lowerName)) return null;
 
-    // A character that is already online can have only its wizard level and
-    // "playing" status in the row (for example, "Ellessar Mw playing"). The
-    // compact spacing makes the level look like the race column, so retain the
-    // character instead of rejecting it as a row with no numeric level.
-    if (/^playing\b/i.test(rest)) {
+    // A character without Race/Sub columns (for example, wizard rows like
+    // "Ellessar Mw playing" or "Ellessar Mw 9 secs Valinor free never") puts
+    // the level in the race slot and the logon status right after it.
+    const directLogon = rest.match(knownLogon);
+    if (directLogon) {
+        const trailingColumns = rest.slice(directLogon[0].length).trim().split(/\s+/).filter(Boolean);
         return {
             name,
             race: '',
             sublevel: '',
-            level: race,
-            logon: 'playing',
-            area: '',
-            rent: '',
+            level: /^\d+$/.test(race) ? Number.parseInt(race, 10) : race,
+            logon: directLogon[1],
+            area: trailingColumns[0] || '',
+            rent: trailingColumns[1] || '',
             rawLine: cleanLine
         };
     }

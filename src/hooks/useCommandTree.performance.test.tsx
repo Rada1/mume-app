@@ -10,6 +10,7 @@ import { getEligibleActionButtonIds, isButtonValidForEntity } from '../utils/act
 import { deduplicateCommandTreeButtons } from '../utils/commandTreeIdentity';
 import { getPracticeClassKey } from '../utils/practiceClassCatalog';
 // --- Mock Section ---
+vi.mock('./useCommandTreeAutomaticTarget', () => ({ useCommandTreeAutomaticTarget: () => null }));
 vi.mock('./useRoomDrinkWater', () => ({ useRoomDrinkWater: () => false }));
 vi.mock('./useGearPanelData', () => ({ useGearPanelData: () => ({status:{skills:'ready'}}) }));
 vi.mock('../utils/commandTreeIdentity', async importOriginal => {
@@ -33,7 +34,7 @@ vi.mock('../utils/inlineActionModel', async importOriginal => ({
 it('reuses target eligibility when opening branches and on unrelated renders', async () => {
  const controller = {
   game:{characterName:'Ellessar',inlineCategories:[],roomNpcs:[],entities:{},currentTerrain:'field'},
-  ui:{},vitals:{characterInfo:{}},entries:[
+  ui:{displayInventoryLines:[{isItem:true,text:'a coat'}],displayEqLines:[{isItem:true,text:'boots'}]},vitals:{characterInfo:{}},entries:[
    {id:'room-npc',label:'Guard',context:'guard',keyword:'guard',category:'cat-npc',group:'npcs',scope:'room'},
    {id:'boots',label:'Boots',context:'boots',keyword:'boots',category:'cat-worn-object',group:'worn',scope:'self'},
    {id:'coat',label:'Coat',context:'coat',keyword:'coat',category:'cat-inventory-object',group:'inventory',scope:'self'},
@@ -41,6 +42,9 @@ it('reuses target eligibility when opening branches and on unrelated renders', a
    {id:'ally',label:'Ally',context:'ally',keyword:'ally',category:'cat-ally-remote',group:'players',scope:'remote'}
   ],
   menuButtons:[createButton({id:'test-hit',label:'Hit',command:'hit %n',setId:'trait-offense'}),createButton({id:'old-hit',label:'Hit',command:'hit',setId:'warriorskilllist'}),createButton({id:'test-cast',label:'Bless',command:'cast bless %n',setId:'trait-buffs'}),createButton({id:'old-bless',label:'bless',command:'bless',setId:'clericspelllist'}),createButton({id:'quoted-bless',label:'Bless',command:"cast 'bless'",setId:'clericspelllist'}),createButton({id:'class-cleric',label:'Cleric',command:'cleric',setId:'spellbook'}),
+   createButton({id:'btn-worn-remove',label:'Remove',command:'remove %n',setId:'trait-worn-object'}),
+   createButton({id:'btn-inv-wear',label:'Wear',command:'wear %n',setId:'trait-inventory-object'}),
+   createButton({id:'btn-inv-drop',label:'Drop',command:'drop %n',setId:'trait-inventory-object'}),
    createButton({id:'old-tell',label:'Tell',command:'tell',setId:'communicate'}),createButton({id:'test-tell',label:'Tell',command:'tell %n',setId:'trait-communication'}),
    createButton({id:'old-whisper',label:'Whisper',command:'whisper',setId:'communicate'}),createButton({id:'test-whisper',label:'Whisper',command:'whisper %n',setId:'trait-communication'}),
    createButton({id:'old-follow',label:'Follow $1',command:'follow $1',setId:'inline-ally'}),createButton({id:'test-follow',label:'Follow',command:'follow %n',setId:'inline-ally'})],
@@ -61,7 +65,7 @@ it('reuses target eligibility when opening branches and on unrelated renders', a
   expect(tree.grouped[0].buttons.find(button=>button.label==='Hit')?.command).toBe('hit %n');
   expect(tree.grouped[0].buttons.filter(button=>button.label.toLowerCase()==='bless')).toHaveLength(1);
   expect(tree.grouped[0].buttons.some(button=>button.label==='Cleric')).toBe(false);
-  expect(tree.commandSections.map(section => section.label)).toEqual(['Combat action','Warrior','Thief','Mage','Cleric','Ranger','Training']);
+  expect(tree.commandSections.map(section => section.label)).toEqual(['Combat action','Cleric']);
   expect(tree.commandSections.flatMap(section => section.buttons.map(button => button.id))).toEqual(expect.arrayContaining(['test-hit','test-cast']));
   await act(async () => tree.chooseCommand(tree.grouped[0].buttons.find(button=>button.id==='test-cast')!));
   expect(tree.targets.map(entry=>entry.id)).toContain('ally');
@@ -69,7 +73,7 @@ it('reuses target eligibility when opening branches and on unrelated renders', a
   await act(async () => root.render(<Harness/>));
   expect(vi.mocked(isButtonValidForEntity).mock.calls.length).toBe(first);
   await act(async () => tree.chooseGroup(3));
-  expect(tree.grouped.map(group=>group.label)).toEqual(['Abilities','Movement','Observation','Objects','Social','Info']);
+  expect(tree.grouped.map(group=>group.label)).toEqual(['Abilities','Movement','Info','Objects','Social']);
   expect(tree.commandSections.map(section=>section.label)).toEqual(expect.arrayContaining(['Move']));
   const itemCommands=tree.commandSections.flatMap(section=>section.buttons);
   expect(itemCommands.map(button=>button.label)).toEqual(expect.arrayContaining(['Remove','Wear','Drop','Get']));
@@ -82,21 +86,23 @@ it('reuses target eligibility when opening branches and on unrelated renders', a
   controller.shop.available=true;
   await act(async()=>root.render(<Harness/>));
   const shopSection=tree.commandSections.find(section=>section.label==='Shop');
-  expect(shopSection?.buttons.map(button=>button.label)).toEqual(['Buy','Sell','Value','Compare','Show']);
+  expect(shopSection?.buttons.map(button=>button.label)).toEqual(['Buy','Sell','Value','Compare','Show','List','Mend']);
   await act(async()=>tree.chooseGroup(4));
   const communication=tree.commandSections.flatMap(section=>section.buttons);
-  const laugh=communication.find(button=>button.label==='Laugh')!;
-  expect(laugh.command).toBe('laugh %n');
-  await act(async()=>tree.chooseCommand(laugh));
+  const social=communication.find(button=>button.label==='Social')!;
+  expect(social.command).toBe('social %n');
+  await act(async()=>tree.chooseCommand(social));
   expect(tree.targets.map(entry=>entry.id)).toEqual(['command-panel-self','room-npc']);
-  for(const label of ['Tell','Whisper','Follow']) {
+  for(const label of ['Tell','Whisper']) {
    const matching=communication.filter(button=>button.label===label);
-   expect(matching).toHaveLength(1);
+   expect(matching, label).toHaveLength(1);
    expect(matching[0].command).toBe(`${label.toLowerCase()} %n`);
    await act(async()=>tree.chooseCommand(matching[0]));
    if (label === 'Tell') expect(tree.targets).toEqual([]); // Tell uses the separate online-player cascade.
    else expect(tree.targets.length).toBeGreaterThan(0);
   }
+  const follow=controller.menuButtons.find(button=>button.id==='test-follow')!;
+  expect(tree.targetsFor(follow).map(entry=>entry.id)).toEqual(['command-panel-self','room-npc']);
   expect(communication.some(button=>button.label.includes('$1'))).toBe(false);
   const beforeCharacterChange=vi.mocked(isButtonValidForEntity).mock.calls.length;
   controller.vitals.characterInfo={...controller.vitals.characterInfo,race:'elf'};
@@ -121,12 +127,12 @@ it('reuses target eligibility when opening branches and on unrelated renders', a
   expect(vi.mocked(getPracticeClassKey)).toHaveBeenCalledTimes(sectionLookups);
   controller.practice.guild={...controller.practice.guild,hasGuildmaster:true};
   await act(async()=>root.render(<Harness/>));
-  await act(async()=>tree.chooseGroup(0));
-  const training=tree.commandSections.filter(section=>section.label==='Training');
+  await act(async()=>tree.chooseGroup(2));
+  const training=tree.commandSections.filter(section=>section.label==='Character');
   expect(training).toHaveLength(1);
-  expect(training[0].buttons.map(button=>button.command)).toEqual(['practice %n']);
+  expect(training[0].buttons.filter(button=>button.command.startsWith('practice')).map(button=>button.command)).toEqual(['practice %n']);
   expect(controller.practice.setOpen).toHaveBeenLastCalledWith(false);
-  await act(async()=>tree.chooseCommand(training[0].buttons[0]));
+  await act(async()=>tree.chooseCommand(training[0].buttons.find(button=>button.command==='practice %n')!));
   expect(controller.practice.setOpen).toHaveBeenLastCalledWith(true);
 
 
@@ -146,8 +152,8 @@ it('does no hidden-group eligibility work during Info and Observation replies, b
  function Harness(){tree=useCommandTree(controller);return null;}
  try {
   await act(async()=>root.render(<Harness/>));
-  for(const group of [5,2]) {
-   await act(async()=>tree.chooseGroup(group));
+  {
+   await act(async()=>tree.chooseGroup(2));
    controller.entries = [...controller.entries];
    await act(async()=>root.render(<Harness/>));
    expect(getEligibleActionButtonIds).not.toHaveBeenCalled();
@@ -157,7 +163,7 @@ it('does no hidden-group eligibility work during Info and Observation replies, b
   expect(isButtonValidForEntity).toHaveBeenCalled();
   expect(tree.targetsFor(hit).some(entry=>entry.id==='guard')).toBe(true);
   const checks = vi.mocked(isButtonValidForEntity).mock.calls.length;
-  await act(async()=>tree.chooseGroup(5));
+  await act(async()=>tree.chooseGroup(2));
   controller.entries = [];
   await act(async()=>root.render(<Harness/>));
   expect(isButtonValidForEntity).toHaveBeenCalledTimes(checks);
@@ -187,11 +193,11 @@ it('keeps training navigation stable under StrictMode and external open requests
   }
   await act(async()=>tree.chooseGroup(0));
   await act(async()=>setRequest(1));
-  expect(tree.group).toBe(0);
-  await act(async()=>tree.chooseGroup(0));
+  expect(tree.group).toBe(2);
+  await act(async()=>tree.chooseGroup(2));
   expect(tree.group).toBe(null);
-  await act(async()=>tree.chooseGroup(0));
-  expect(tree.group).toBe(0);
+  await act(async()=>tree.chooseGroup(2));
+  expect(tree.group).toBe(2);
   expect(renders).toBeLessThan(100);
  }finally{await act(async()=>root.unmount());}
 });

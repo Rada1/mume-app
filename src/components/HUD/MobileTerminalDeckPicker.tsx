@@ -25,12 +25,11 @@ import { useSecondaryTerminalFilterTouch } from '../../hooks/useSecondaryTermina
 import { getTwoArgKind, MobileTerminalStagedTargets } from './MobileTerminalStagedTargets';
 import { ChatTranscriptContent } from '../Messages/ChatTranscriptContent';
 import { getChatMessageDetails, getChatReplyDetails } from '../../utils/chatWindowUtils';
-import { gearTargetLabel } from '../../utils/gearTargetLabel';
+import { TerminalTargetRow } from './TerminalTargetLane';
 import { useWhoListRefresh } from '../../hooks/useWhoListRefresh';
 import { isRemotePlayerSpellCommand } from '../../utils/locateLifeTargets';
 import { useSettingsStore } from '../../stores/useSettingsStore';
-import { MobileTerminalSwipeGrid } from './MobileTerminalSwipeGrid';
-import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
+import { MobileTerminalSwipeGrid, supportsDeckPreview } from './MobileTerminalSwipeGrid';
 import { useUIStore } from '../../stores/useUIStore';
 import { getMobileTerminalPointedTarget } from '../../utils/mobileTerminalPointedTarget';
 import './MobileTerminalPickerCompact.css';
@@ -77,8 +76,10 @@ interface MobileTerminalDeckPickerProps {
     haptic?: (duration: number) => void;
     onClose: () => void;
     getSwipeCommand?: (tile: MobileTerminalTile, direction: SwipeDirection) => CustomButton | null;
+    activeSwipeDirection?: SwipeDirection | 'center' | null;
     deckMode?: 'suggested' | 'all';
     forceList?: boolean;
+    fullHeightLandscape?: boolean;
 }
 
 // --- Two-Way Terminal Picker ---
@@ -113,8 +114,10 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     haptic,
     onClose,
     getSwipeCommand,
+    activeSwipeDirection,
     deckMode = 'suggested',
     forceList = false,
+    fullHeightLandscape = false,
 }) => {
     const oneHandedMode = useSettingsStore(state => state.oneHandedMode);
     const inlineSelection = useUIStore(state => state.selectedTarget);
@@ -125,7 +128,9 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     const selectedTarget = manuallySelectedTarget || automaticTarget || null;
     const [cargoOpen, setCargoOpen] = useState(false);
     useEffect(() => setCargoOpen(false), [tile.id, controller.game.roomNum]);
-    const showSwipeGrid = !desktop && (!tile.pickerFromPrediction || tile.id === 'mount') && (!oneHandedMode || tile.id === 'mount') && !forceList && !isSocial && !peopleFinder && Boolean(getSwipeCommand);
+    const sharedDeck = !desktop && !panelTabs && !forceList && !isSocial && !peopleFinder
+        && !tile.pickerFromPrediction && 'suggestedKey' in tile && supportsDeckPreview(tile.id);
+    const showSwipeGrid = !desktop && (!tile.pickerFromPrediction || tile.id === 'mount') && (!oneHandedMode || sharedDeck || tile.id === 'mount') && !forceList && !isSocial && !peopleFinder && Boolean(getSwipeCommand);
     const filterTouch = useSecondaryTerminalFilterTouch();
     const commandFirst = !desktop && (tile.id === 'skills' || tile.id === 'spells');
     const twoArgKind = getTwoArgKind(selectedCommand);
@@ -214,7 +219,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
     const swipeCommands = useMemo(() => {
         if (!showSwipeGrid || !getSwipeCommand) return new Set<string>();
         const directions: SwipeDirection[] = ['nw', 'up', 'ne', 'left', 'right', 'sw', 'down', 'se'];
-        return new Set(directions.map(direction => getSwipeCommand(tile, direction)?.command).filter(Boolean));
+        return new Set([tile.button.command, ...directions.map(direction => getSwipeCommand(tile, direction)?.command)].filter(Boolean));
     }, [showSwipeGrid, getSwipeCommand, tile]);
 
     const showChatHistory = tile.id === 'chat' && !isSocial
@@ -372,39 +377,16 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
         );
     };
 
-    const renderTargetRow = (entry: CommandActionTargetEntry) => {
-        const isSelected = selectedTarget?.id === entry.id || hoverTargetId === entry.id;
-        const isFired = firedTargetId === entry.id;
-        const rowCls = `mobile-terminal-row${isSelected ? ' is-selected' : ''}${isFired ? ' is-fired' : ''}`;
-        const gear = entry.gearRow;
-        if (tile.id === 'equipped' && gear) {
-            const slotText = entry.group === 'worn' ? (gear.slotLabel || gear.slot || 'worn') : '';
-            const itemLabel = gearTargetLabel(gear.name);
-            return (
-                <button key={entry.id} type="button" data-terminal-target={entry.id} className={rowCls} onClick={event => handleTargetClick(entry, event)}>
-                    <span className="mobile-terminal-row-equip">
-                        {slotText && <span className="mobile-terminal-slot">&lt;{slotText}&gt;</span>}
-                        <span className={`mobile-terminal-item-name${entry.group === 'inventory' ? ' is-inv' : ''}`} style={{ color: controller.targetSelection.colorFor(entry.category) }}>
-                            {isFired || isSelected ? '› ' : ''}{formatNumberedTargetLabel(itemLabel, entry.context)}
-                        </span>
-                    </span>
-                </button>
-            );
-        }
-
-        const doorMeta = entry.hasDoor ? (entry.isLocked ? 'locked' : entry.isClosed ? 'closed' : 'open') : '';
-        const baseLabel = tile.id === 'inventory' || tile.id === 'equipped' ? gearTargetLabel(entry.label) : entry.label;
-        return (
-            <button key={entry.id} type="button" data-terminal-target={entry.id} className={rowCls} onClick={event => handleTargetClick(entry, event)}>
-                <span className="mobile-terminal-row-main" style={{ color: controller.targetSelection.colorFor(entry.category) }}>{isFired || isSelected ? '› ' : ''}{formatNumberedTargetLabel(baseLabel, entry.context)}</span>
-                {doorMeta && <span className="mobile-terminal-row-meta">{doorMeta}</span>}
-            </button>
-        );
-    };
+    const renderTargetRow = (entry: CommandActionTargetEntry) => (
+        <TerminalTargetRow key={entry.id} entry={entry} tileId={tile.id}
+            selected={selectedTarget?.id === entry.id || hoverTargetId === entry.id}
+            fired={firedTargetId === entry.id} color={controller.targetSelection.colorFor(entry.category)}
+            showSource={showSwipeGrid} onClick={event => handleTargetClick(entry, event)} />
+    );
 
     const hasFilterTabs = !showSwipeGrid && !hideAbilityFilters && (verbGroups.length > 1 || availableClassTags.length > 1);
     const pickerTitle = !showSwipeGrid && hideAbilityFilters ? (verbGroups.find(group => group.id === activeGroupId)?.label || tile.label) : tile.label;
-    const predictionPickerClass = tile.pickerFromPrediction ? ' is-prediction-picker' : '';
+    const predictionPickerClass = `${tile.pickerFromPrediction ? ' is-prediction-picker' : ''}${fullHeightLandscape ? ' is-landscape-full-height' : ''}`;
 
     if (!desktop && tile.id === 'take') return <section className={`command-tree-branch mobile-terminal-picker${predictionPickerClass}`} aria-label="Take terminal picker"><MobileTakeCart
         controller={controller}
@@ -482,7 +464,7 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
                         )}
                     </div>
                 ) : (
-                    <strong className="mobile-terminal-focal-title" style={{ color: tile.accent }}>{pickerTitle}</strong>
+                    <strong className="mobile-terminal-focal-title" style={{ color: 'suggestedAccent' in tile ? tile.suggestedAccent : tile.accent }}>{pickerTitle}</strong>
                 )}
                 <button
                     type="button"
@@ -500,14 +482,15 @@ export const MobileTerminalDeckPicker: React.FC<MobileTerminalDeckPickerProps> =
                 <div className="mobile-terminal-col mobile-terminal-col-actions">
                     <div ref={actionsBodyRef} className="mobile-terminal-col-body" data-terminal-scroll="true" {...actionsDragScroll}>
                         {!showSwipeGrid && !desktop && tile.id === 'mount' && <button type="button" className="mobile-terminal-row" onClick={() => setCargoOpen(true)}>Cargo</button>}
-                        {showSwipeGrid && getSwipeCommand && <MobileTerminalSwipeGrid tile={tile} getSwipeCommand={getSwipeCommand}
+                        {showSwipeGrid && getSwipeCommand && <MobileTerminalSwipeGrid tile={tile} oneHanded={sharedDeck && oneHandedMode} getSwipeCommand={getSwipeCommand}
                             hasTarget={Boolean(controller.vitals.target)}
+                            activeDirection={activeSwipeDirection === null ? undefined : activeSwipeDirection}
                             selectedCommand={selectedCommand} onSelect={handleCommandClick}
                             onCargo={tile.id === 'mount' ? () => setCargoOpen(true) : undefined}
                             hoveredCommand={cargoOpen && !hoveredCommand ? '__mount_cargo__' : hoveredCommand}
                             isDisabled={cmd => !commandFirst && validCommandsForTarget !== null && !validCommandsForTarget.has(cmd.command)} />}
                         {verbGroups.length > 0 ? (
-                            (activeGroupId === 'all' ? verbGroups : verbGroups.filter(g => g.id === activeGroupId))
+                            (sharedDeck || activeGroupId === 'all' ? verbGroups : verbGroups.filter(g => g.id === activeGroupId))
                                 .map(group => ({
                                     ...group,
                                     commands: group.commands.filter(c => !swipeCommands.has(c.command)

@@ -6,6 +6,7 @@ import { useActiveEffectTimers } from '../../hooks/useActiveEffectTimers';
 import { useActiveVitals } from '../../stores/useActiveGameState';
 import { stripAnsiCodes } from '../../utils/ansi';
 import { calculateRegen } from '../../utils/regenUtils';
+import { colorScoreVitalsHtml } from '../../utils/scoreVitalRanges';
 import { TokenRenderer } from './TokenRenderer';
 
 // --- Logic Section ---
@@ -89,13 +90,13 @@ export const ScoreVitalsRegenLine = ({
         [tokens, hpStr, manaStr, moveStr]
     );
     const augmentedHtml = React.useMemo(
-        () => (tokens?.length ? fallbackHtml : injectRegenIntoHtml(fallbackHtml, hpStr, manaStr, moveStr)),
+        () => (tokens?.length ? fallbackHtml : colorScoreVitalsHtml(injectRegenIntoHtml(fallbackHtml, hpStr, manaStr, moveStr))),
         [tokens, fallbackHtml, hpStr, manaStr, moveStr]
     );
 
     return (
         <span className="message-content">
-            <TokenRenderer tokens={augmentedTokens} fallbackHtml={augmentedHtml} />
+            <TokenRenderer tokens={augmentedTokens} fallbackHtml={augmentedHtml} highlightScoreVitals />
         </span>
     );
 };

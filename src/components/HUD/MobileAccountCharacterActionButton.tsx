@@ -16,10 +16,12 @@ interface MobileAccountCharacterActionButtonProps {
     label: string;
     disabled?: boolean;
     primary?: boolean;
+    active?: boolean;
+    className?: string;
     onClick: () => void;
 }
 
-export const MobileAccountCharacterActionButton: FC<MobileAccountCharacterActionButtonProps> = ({ command, label, disabled, primary, onClick }) => {
+export const MobileAccountCharacterActionButton: FC<MobileAccountCharacterActionButtonProps> = ({ command, label, disabled, primary, active, className, onClick }) => {
     const { triggerHaptic } = useGame();
     const timerRef = useRef<number | null>(null);
     const longPressFiredRef = useRef(false);
@@ -32,7 +34,7 @@ export const MobileAccountCharacterActionButton: FC<MobileAccountCharacterAction
     return (
         <button
             type="button"
-            className={`mobile-account-action${primary ? ' is-primary' : ''}`}
+            className={`mobile-account-action${primary ? ' is-primary' : ''}${active ? ' is-active' : ''}${className ? ` ${className}` : ''}`}
             disabled={disabled}
             onPointerDown={() => {
                 if (disabled) return;

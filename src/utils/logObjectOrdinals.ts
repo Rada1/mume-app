@@ -3,50 +3,107 @@ import type { EntityToken, Message } from '../types';
 import { getInlineCategoryAxes } from './inlineCategoryAxes';
 import { formatMumeTarget } from './keywordUtils';
 
-interface Occurrence { messageIndex: number; tokenIndex: number; token: EntityToken; keyword: string }
+interface ExtractedObject { tokenIndex: number; token: EntityToken; keyword: string; scope: string }
+interface Occurrence extends ExtractedObject { messageIndex: number }
+
+const extractedObjectsCache = new WeakMap<Message, ExtractedObject[]>();
+const numberedMessageCache = new WeakMap<Message, Map<string, Message>>();
+
+function getMessageObjects(message: Message): ExtractedObject[] {
+    const cached = extractedObjectsCache.get(message);
+    if (cached) return cached;
+
+    const tokens = message.tokens;
+    if (!tokens?.length) {
+        const empty: ExtractedObject[] = [];
+        extractedObjectsCache.set(message, empty);
+        return empty;
+    }
+
+    const objects: ExtractedObject[] = [];
+    for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex++) {
+        const token = tokens[tokenIndex];
+        if (token.type !== 'entity' || (!token.metadata?.category && token.metadata?.kind !== 'object')) continue;
+        const axes = getInlineCategoryAxes(token.metadata?.category);
+        if ((!axes.isObject && !(axes.isCharacter && message.isRoomContentsLine))
+            || token.metadata?.category === 'cat-shop-stock') continue;
+        const keyword = formatMumeTarget(token.metadata?.context || token.content)?.replace(/^\d+\./, '');
+        if (!keyword) continue;
+        const scope = `${axes.family}:${axes.location}:${token.metadata?.parent || ''}`;
+        objects.push({ tokenIndex, token, keyword, scope });
+    }
+    extractedObjectsCache.set(message, objects);
+    return objects;
+}
+
+function getNumberedMessage(message: Message, updates: Array<{ tokenIndex: number; token: EntityToken; keyword: string; ordinal: number }>): Message {
+    const signature = updates.map(u => `${u.tokenIndex}:${u.ordinal}`).join(',');
+    let bySignature = numberedMessageCache.get(message);
+    if (bySignature) {
+        const existing = bySignature.get(signature);
+        if (existing) return existing;
+    } else {
+        bySignature = new Map();
+        numberedMessageCache.set(message, bySignature);
+    }
+
+    const tokens = [...(message.tokens || [])];
+    for (const update of updates) {
+        tokens[update.tokenIndex] = {
+            ...update.token,
+            entityId: `log-object@${message.id}@${update.tokenIndex}`,
+            metadata: { ...update.token.metadata, context: `${update.ordinal}.${update.keyword}`, displayOrdinal: update.ordinal },
+        };
+    }
+    const cloned: Message = { ...message, tokens };
+    bySignature.set(signature, cloned);
+    return cloned;
+}
 
 // --- Listing projection ---
 export function numberLogObjects(messages: Message[]): Message[] {
     const result = messages.slice();
+    const updatesByMessage = new Map<number, Array<{ tokenIndex: number; token: EntityToken; keyword: string; ordinal: number }>>();
     let groups = new Map<string, Occurrence[]>();
     const flush = () => {
         for (const items of groups.values()) {
             if (items.length < 2) continue;
             items.forEach((item, index) => {
-                const message = result[item.messageIndex];
-                const tokens = [...(message.tokens || [])];
-                tokens[item.tokenIndex] = { ...item.token, entityId: `log-object@${message.id}@${item.tokenIndex}`,
-                    metadata: { ...item.token.metadata, context: `${index + 1}.${item.keyword}`, displayOrdinal: index + 1 } };
-                result[item.messageIndex] = { ...message, tokens };
+                let list = updatesByMessage.get(item.messageIndex);
+                if (!list) {
+                    list = [];
+                    updatesByMessage.set(item.messageIndex, list);
+                }
+                list.push({ tokenIndex: item.tokenIndex, token: item.token, keyword: item.keyword, ordinal: index + 1 });
             });
         }
         groups = new Map();
     };
     let currentScope = '';
-    messages.forEach((message, messageIndex) => {
+    for (let messageIndex = 0; messageIndex < messages.length; messageIndex++) {
+        const message = messages[messageIndex];
         if (message.isRoomName || message.type === 'user' || message.type === 'prompt' || message.isComm || message.isCombat) {
-            flush(); currentScope = ''; return;
+            flush(); currentScope = ''; continue;
         }
-        const objects = (message.tokens || []).flatMap((token, tokenIndex) => {
-            if (token.type !== 'entity' || (!token.metadata?.category && token.metadata?.kind !== 'object')) return [];
-            const axes = getInlineCategoryAxes(token.metadata?.category);
-            if ((!axes.isObject && !(axes.isCharacter && message.isRoomContentsLine))
-                || token.metadata?.category === 'cat-shop-stock') return [];
-            const keyword = formatMumeTarget(token.metadata?.context || token.content)?.replace(/^\d+\./, '');
-            if (!keyword) return [];
-            const scope = `${axes.family}:${axes.location}:${token.metadata?.parent || ''}`;
-            return [{ messageIndex, tokenIndex, token, keyword, scope }];
-        });
-        if (!objects.length) { flush(); currentScope = ''; return; }
+        const objects = getMessageObjects(message);
+        if (!objects.length) { flush(); currentScope = ''; continue; }
         const scope = objects[0].scope;
         if (currentScope && currentScope !== scope) flush();
         currentScope = scope;
         for (const item of objects) {
             const key = `${item.scope}\0${item.keyword.toLowerCase()}`;
-            const group = groups.get(key) || [];
-            group.push(item); groups.set(key, group);
+            let group = groups.get(key);
+            if (!group) {
+                group = [];
+                groups.set(key, group);
+            }
+            group.push({ ...item, messageIndex });
         }
-    });
+    }
     flush();
+
+    for (const [messageIndex, updates] of updatesByMessage) {
+        result[messageIndex] = getNumberedMessage(messages[messageIndex], updates);
+    }
     return result;
 }

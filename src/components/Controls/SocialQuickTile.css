@@ -51,13 +51,14 @@
 .social-quick-targets-list.is-point button:not(.is-direction) { grid-column: 1 / -1; }
 @keyframes social-palette-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .social-quick-picker { animation: none; } .social-quick-picker button { transition: none; } }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-picker {
-    top: 76px !important;
-    right: 0 !important;
-    bottom: var(--landscape-command-input-clearance, 52px) !important;
-    left: 0 !important;
-    width: 100% !important;
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-picker {
+    top: var(--landscape-safe-top, env(safe-area-inset-top, 0px)) !important;
+    right: var(--landscape-safe-right, 0px) !important;
+    bottom: calc(var(--landscape-bottom-inset, 0px) + var(--landscape-app-bottom-gap, 0px)) !important;
+    left: var(--landscape-safe-left, 0px) !important;
+    width: auto !important;
     height: auto !important;
+    z-index: 2147483012 !important;
     padding: 0;
     background: transparent;
     border: 0;
@@ -66,8 +67,12 @@ body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-
     display: grid;
     grid-template-columns: var(--landscape-command-grid-columns, 23vw minmax(0, 1fr) 23vw);
 }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-body { display: contents; }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-main {
+body:has(.social-quick-picker) .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .landscape-character-summary-overlay {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-body { display: contents; }
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-main {
     grid-column: 1;
     min-width: 0;
     min-height: 0;
@@ -76,11 +81,12 @@ body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-
     border-right: 1px solid var(--retro-frame, #38332d);
     pointer-events: auto;
 }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-main .social-quick-header { order: 0; }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-main .social-quick-filter-row { order: 1; }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-main .social-quick-filter-row { margin-top: 0; }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-main :is(.social-quick-grid, .social-quick-list) { order: 2; }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-targets {
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-main .social-quick-header { order: 0; }
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-main .social-quick-filter-row { order: 1; }
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-main .social-quick-filter-row { margin-top: 0; }
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-main :is(.social-quick-grid, .social-quick-list) { order: 2; }
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-main .social-quick-extra-actions { order: 3; }
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-targets {
     grid-column: 3;
     min-width: 0;
     min-height: 0;
@@ -91,4 +97,4 @@ body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-
     border-left: 1px solid var(--retro-frame, #38332d);
     pointer-events: auto;
 }
-body:has(.app-container.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck) .social-quick-targets[aria-hidden="true"] { display: none; }
+body:has(.app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck) .social-quick-targets[aria-hidden="true"] { display: none; }

@@ -2,21 +2,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { useCommandTree } from '../../hooks/useCommandTree';
 import type { useCommandTreeController } from '../../hooks/useCommandTreeController';
-import { useObsidianQuickSettings } from '../../hooks/useObsidianQuickSettings';
+import { terminalPostureCommand, useObsidianQuickSettings } from '../../hooks/useObsidianQuickSettings';
 import { getObsidianStateTone } from '../../utils/obsidianStateTone';
 import { CommandTreeAction } from './CommandTreeAction';
 import { executeCommandPanelInput } from '../../hooks/executeCommandPanelInput';
 import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useVitalsStore } from '../../stores/useVitalsStore';
-import { useActiveVitals } from '../../stores/useActiveGameState';
 import { AsciiFrame } from '../AsciiFrame';
 import { PromptMovementToggles } from './PromptMovementToggles';
 import { PromptConditionGroups } from './PromptConditionGroups';
+import './TerminalStatGrid.css';
 
 const WIMPY_PERCENTS = [0, 10, 25, 50, 75, 100];
 const WIMPY_FALLBACK_HP = [0, 10, 20, 30, 50, 75, 100];
 const POSITION_LABELS: Record<string, string> = { standing: 'stand', sitting: 'sit', sleeping: 'sleep', resting: 'rest', fighting: 'fight', riding: 'stand', mounted: 'stand' };
+const LANDSCAPE_STATE_VALUES: Record<string, Record<string, string>> = {
+    Position: { standing: 'stand', sitting: 'sit', sleeping: 'sleep', resting: 'rest', fighting: 'fight', riding: 'stand', mounted: 'stand' },
+    Mood: { aggressive: 'aggro', wimpy: 'wimpy' },
+    'Cast Speed': { normal: 'norm', quick: 'quick' },
+    Alertness: { normal: 'norm', paranoid: 'para', vigilant: 'vigil', attentive: 'attn', careful: 'care' },
+};
 const STATE_TOGGLES: Record<string, { primary: string; primaryCmd: string; secondaryCmd: string }> = {
     Position: { primary: 'standing', primaryCmd: 'stand', secondaryCmd: 'sleep' },
     'Cast Speed': { primary: 'normal', primaryCmd: 'change spell normal', secondaryCmd: 'change spell quick' },
@@ -33,26 +39,66 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
 }) {
     const { game } = controller;
     const retro = useSettingsStore(state => state.isRetroMode);
-    const activeVitals = useActiveVitals();
-    const wimpy = useVitalsStore(state => state.stats?.wimpy ?? state.wimpy);
+    const wimpy = useVitalsStore(state => state.wimpy);
     const maxHp = useVitalsStore(state => state.gmcpVitals.maxHp);
     const [wimpyDraft, setWimpyDraft] = useState('');
     const [hoveredOptionEl, setHoveredOptionEl] = useState<HTMLButtonElement | null>(null);
+    const stripRef = useRef<HTMLDivElement | null>(null);
+    const dragScrollRef = useRef<{ cleanup: (() => void) | null; suppressClickUntil: number }>({ cleanup: null, suppressClickUntil: 0 });
     const holdRef = useRef<{ timer: ReturnType<typeof setTimeout> | null; cleanup: (() => void) | null; suppressClickUntil: number }>({ timer: null, cleanup: null, suppressClickUntil: 0 });
     useEffect(() => () => {
         if (holdRef.current.timer) clearTimeout(holdRef.current.timer);
         holdRef.current.cleanup?.();
+        dragScrollRef.current.cleanup?.();
     }, []);
+    const startStripDragScroll = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+        const el = stripRef.current;
+        if (!el || el.scrollWidth <= el.clientWidth) return;
+        dragScrollRef.current.cleanup?.();
+        const pointerId = event.pointerId;
+        const isMouse = event.pointerType === 'mouse';
+        const startX = event.clientX;
+        const startScrollLeft = el.scrollLeft;
+        let didDrag = false;
+        const onMove = (moveEvent: PointerEvent) => {
+            if (moveEvent.pointerId !== pointerId) return;
+            const dx = moveEvent.clientX - startX;
+            if (!didDrag && Math.abs(dx) > 6) didDrag = true;
+            if (didDrag && isMouse) el.scrollLeft = startScrollLeft - dx;
+        };
+        const cleanup = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onEnd);
+            window.removeEventListener('pointercancel', onEnd);
+            dragScrollRef.current.cleanup = null;
+        };
+        const onEnd = (endEvent: PointerEvent) => {
+            if (endEvent.pointerId !== pointerId) return;
+            if (didDrag) dragScrollRef.current.suppressClickUntil = Date.now() + 400;
+            cleanup();
+        };
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+        dragScrollRef.current.cleanup = cleanup;
+    };
     const startStateHold = (key: string, event: React.PointerEvent<HTMLButtonElement>, onBeforeOpen?: () => void) => {
         if (event.button !== 0 || (game.isSpectateMode && !embedded)) return;
         const button = event.currentTarget;
         const pointerId = event.pointerId;
+        const startX = event.clientX;
+        const startY = event.clientY;
         if (holdRef.current.timer) clearTimeout(holdRef.current.timer);
         holdRef.current.cleanup?.();
         let holding = false;
         let lastHovered: HTMLButtonElement | null = null;
         const onMove = (moveEvent: PointerEvent) => {
-            if (moveEvent.pointerId !== pointerId || !holding) return;
+            if (moveEvent.pointerId !== pointerId) return;
+            if (!holding) {
+                if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 6) cleanup();
+                return;
+            }
             const hit = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY)?.closest<HTMLButtonElement>('.retro-tui-option:not(:disabled)') || null;
             if (hit !== lastHovered) {
                 lastHovered?.classList.remove('is-hovered');
@@ -98,21 +144,22 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
     };
     void hoveredOptionEl;
     const tutorialCommand = useTutorialHintCommand();
-    const { menuRef, menuId, position, close, open } = useObsidianQuickSettings(tree.quick, tree.setQuick);
+    const isMobileLandscape = Boolean(game.viewport?.isMobile && game.viewport?.isLandscape);
+    const { menuRef, menuId, position, close, open } = useObsidianQuickSettings(tree.quick, tree.setQuick, isMobileLandscape);
     const wimpyOptions = maxHp > 0
         ? WIMPY_PERCENTS.map(pct => {
             const value = Math.round((maxHp * pct) / 100);
             return { value, label: pct === 0 ? '0% (off)' : `${pct}% (${value})` };
         })
         : WIMPY_FALLBACK_HP.map(value => ({ value, label: value === 0 ? '0 (off)' : String(value) }));
-    const isMobileLandscape = Boolean(game.viewport?.isMobile && game.viewport?.isLandscape && !embedded);
     const baseControls = [
         ['Position', isMobileLandscape ? 'P' : game.viewport?.isMobile ? 'Pos' : 'Position', stance],
         ['Mood', isMobileLandscape ? 'M' : 'Mood', game.mood],
         ['Cast Speed', isMobileLandscape ? 'C' : 'Cast', game.spellSpeed],
         ['Alertness', isMobileLandscape ? 'A' : 'Alert', game.alertness],
     ] as const;
-    const controls = game.viewport?.isMobile ? [...baseControls].reverse() : baseControls;
+    const terminalGrid = embedded && (retro || game.viewport?.isMobile);
+    const controls = game.viewport?.isMobile && !terminalGrid ? [...baseControls].reverse() : baseControls;
     const wimpyControl = ['Wimpy', 'Wimpy', String(wimpy ?? 0)] as const;
     const applyWimpy = (value: number) => {
         game.triggerHaptic(20);
@@ -120,7 +167,15 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
         executeCommandPanelInput(game, `change wimpy ${clamped}`);
         close(true);
     };
-    return <div className="obsidian-quick-settings" role="group" aria-label="Quick settings" onKeyDown={event => {
+    return <div ref={stripRef} className="obsidian-quick-settings" data-terminal-grid={terminalGrid || undefined} role="group" aria-label="Quick settings"
+        onPointerDown={startStripDragScroll}
+        onClickCapture={event => {
+            if (Date.now() < dragScrollRef.current.suppressClickUntil) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }}
+        onKeyDown={event => {
         if (event.key !== 'Escape' || !tree.quick) return;
         event.preventDefault();
         close(true);
@@ -129,11 +184,16 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
         <div className="obsidian-quick-settings-row obsidian-quick-settings-state-row">
             {controls.map(([key, label, value]) => {
                 const tone = getObsidianStateTone(key, value);
+                const fullValue = key === 'Position' && value ? POSITION_LABELS[value.toLowerCase()] || value : value || '-';
+                const compactValue = isMobileLandscape
+                    ? LANDSCAPE_STATE_VALUES[key]?.[String(value || '').toLowerCase()] || fullValue
+                    : fullValue;
                 return <button key={key} type="button" disabled={game.isSpectateMode && !embedded}
+                    data-state-key={key}
                     data-tutorial-highlight={!game.isSpectateMode && key === 'Position' && tree.quick !== key && (tutorialCommand === 'rest' || tutorialCommand === 'stand') || undefined}
                     data-tone={tone || undefined}
                     aria-expanded={tree.quick === key} aria-controls={tree.quick === key ? menuId : undefined}
-                    title={`${label}: ${key === 'Position' && value ? POSITION_LABELS[value.toLowerCase()] || value : value || '-'}${game.isSpectateMode ? ' (spectating)' : ''}`}
+                    title={`${label}: ${fullValue}${game.isSpectateMode ? ' (spectating)' : ''}`}
                     onPointerDown={event => startStateHold(key, event)}
                     onClick={event => {
                         if (Date.now() < holdRef.current.suppressClickUntil) { event.preventDefault(); return; }
@@ -142,6 +202,7 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
                         const toggleSpec = STATE_TOGGLES[key];
                         if (toggleSpec && !game.isSpectateMode) {
                             const isPrimary = (value || '').trim().toLowerCase() === toggleSpec.primary;
+                            if (terminalGrid && key === 'Position') return executeCommandPanelInput(game, terminalPostureCommand(stance));
                             if (key === 'Position' && !isPrimary && (stance || '').toLowerCase() === 'sleeping') {
                                 executeCommandPanelInput(game, 'wake');
                             }
@@ -151,19 +212,22 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
                         open(key, event.currentTarget);
                     }}>
                     <span>{label}</span>
-                    <strong>{tone && <i className="obsidian-state-dot" aria-hidden="true" />}<span className="obsidian-state-value">{key === 'Position' && value ? POSITION_LABELS[value.toLowerCase()] || value : value || '-'}</span></strong>
+                    <strong>{tone && <i className="obsidian-state-dot" aria-hidden="true" />}<span className="obsidian-state-value">{compactValue}</span></strong>
                 </button>;
             })}
         </div>
         <div className="obsidian-quick-settings-row obsidian-quick-settings-movement-row">
             <PromptMovementToggles controller={controller} inline />
             {(() => {
-                const [key, label, value] = wimpyControl;
+                const [key, defaultLabel, value] = wimpyControl;
+                const label = isMobileLandscape ? 'Wmpy' : defaultLabel;
                 const tone = getObsidianStateTone(key, value);
                 return <button key={key} type="button" disabled={game.isSpectateMode && !embedded}
+                    data-state-key={key}
                     data-tone={tone || undefined}
                     aria-expanded={tree.quick === key} aria-controls={tree.quick === key ? menuId : undefined}
-                    title={`${label}: ${value || '—'}${game.isSpectateMode ? ' (spectating)' : ''}`}
+                    title={`Wimpy: ${value || '—'}${game.isSpectateMode ? ' (spectating)' : ''}`}
+                    aria-label={`Wimpy: ${value || '—'}`}
                     onPointerDown={event => startStateHold(key, event, () => setWimpyDraft(String(wimpy ?? 0)))}
                     onClick={event => {
                         if (Date.now() < holdRef.current.suppressClickUntil) { event.preventDefault(); return; }
@@ -179,8 +243,8 @@ export function ObsidianQuickSettings({ controller, tree, stance, embedded = fal
                 </button>;
             })()}
         </div>
-        <PromptConditionGroups gmcpAffects={activeVitals.gmcpAffects} isRiding={activeVitals.isRiding || ['riding', 'mounted'].includes(activeVitals.position.toLowerCase())} />
-        {tree.quick && retro ? (
+        {!embedded && <PromptConditionGroups />}
+        {tree.quick && (embedded || retro) ? (
             <section
                 key={tree.quick}
                 id={menuId}

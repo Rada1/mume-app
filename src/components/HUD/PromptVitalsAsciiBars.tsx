@@ -1,4 +1,4 @@
-/** @file PromptVitalsAsciiBars.tsx - Compact clickable HP, mana, and movement meters. */
+/** @file PromptVitalsAsciiBars.tsx - Read-only HP, mana, and movement meters. */
 import { useActiveVitals } from '../../stores/useActiveGameState';
 
 // --- Logic Section ---
@@ -24,11 +24,12 @@ const fallbackStatus = (key: string, fraction: number): string => {
 };
 
 // --- Render Section ---
-export const PromptVitalsAsciiBars = ({ onRefresh, disabled }: { onRefresh?: () => void; disabled?: boolean }) => {
+export const PromptVitalsAsciiBars = () => {
     const vitals = useActiveVitals();
+    const hasMana = vitals.maxMana > 0 || Boolean(vitals.manaStatus?.trim());
     const entries = [
         { key: 'HP', value: vitals.hp, max: vitals.maxHp, status: vitals.hpStatus },
-        { key: 'MN', value: vitals.mana, max: vitals.maxMana, status: vitals.manaStatus },
+        ...(hasMana ? [{ key: 'MN', value: vitals.mana, max: vitals.maxMana, status: vitals.manaStatus }] : []),
         { key: 'MV', value: vitals.move, max: vitals.maxMove, status: vitals.moveStatus },
     ].map(entry => {
         const fraction = getFraction(entry.value, entry.max, entry.status);
@@ -40,17 +41,25 @@ export const PromptVitalsAsciiBars = ({ onRefresh, disabled }: { onRefresh?: () 
     });
 
     return <div className="retro-vitals-bars-line" role="group" aria-label="Vital conditions">
-        {entries.map(entry => (
-            <button key={entry.key} type="button" disabled={disabled}
-                data-vital-kind={entry.key === 'HP' ? 'health' : entry.key === 'MN' ? 'mana' : 'move'}
-                aria-label={`${entry.key}: ${entry.label}`}
-                title={entry.max > 0 ? `${entry.key}: ${entry.value}/${entry.max}` : `${entry.key}: ${entry.label}`}
-                onClick={onRefresh}>
-                <span>{entry.key}</span>
-                <span className="retro-vital-meter" data-known={entry.fraction !== null} aria-hidden="true">
-                    <span style={{ width: `${Math.round((entry.fraction ?? 0) * 100)}%` }} />
+        {entries.map(entry => {
+            const pct = entry.fraction !== null ? Math.round(entry.fraction * 100) : null;
+            const isLow = entry.key === 'HP' && entry.fraction !== null && entry.fraction < 0.65;
+            return (
+                <span key={entry.key} className="vital-readout" role="img"
+                    data-vital-kind={entry.key === 'HP' ? 'health' : entry.key === 'MN' ? 'mana' : 'move'}
+                    data-vital-low={isLow ? 'true' : undefined}
+                    aria-label={`${entry.key}: ${entry.label}`}
+                    title={entry.max > 0 ? `${entry.key}: ${entry.value}/${entry.max}` : `${entry.key}: ${entry.label}`}
+                >
+                    <span className="retro-vital-head">
+                        <span className="retro-vital-label">{entry.key}</span>
+                        <span className="retro-vital-pct">{pct !== null ? `${pct}%` : '—'}</span>
+                    </span>
+                    <span className="retro-vital-meter" data-known={entry.fraction !== null} aria-hidden="true">
+                        <span style={{ width: `${pct ?? 0}%` }} />
+                    </span>
                 </span>
-            </button>
-        ))}
+            );
+        })}
     </div>;
 };

@@ -49,6 +49,12 @@ Use clear, visual separators for logical blocks within a file. This helps AI age
 - **Components (`src/components/`):** Pure "Presentational" layers. They should be "thin" and only handle rendering.
 - **Shaper (`src/shaper/`):** Privileged builder workspace. Domain model, validation, and future collaboration/deploy logic stay headless under `model/`, `hooks/`, `collaboration/`, or `deployment/`; components only render the builder UI.
 
+## Shared gameplay controls
+
+The terminal deck defines gameplay interactions across visual styles. Desktop and mobile share command families, target resolution and execution. Choose controls by gameplay state, screen size and explicit control preferences. Keep colors, fonts, panel decoration and atmospheric effects in the presentation layer. A visual style change must preserve access to movement, commands, chat and character actions.
+
+Run `node scripts/verify_terminal_styles.mjs` to compare command labels and hit areas across styles in an offline desktop and mobile session.
+
 ## 6. Type Safety (Zero-Any)
 - **Rule:** The use of `any` is strictly prohibited.
 - **Process:** If a complex object (like a GMCP packet) arrives, define its interface in `src/types/index.ts` first.

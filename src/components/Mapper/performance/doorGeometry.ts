@@ -4,9 +4,10 @@
 // --- Logic Section ---
 
 import { rgb, type RGBA } from './vendor/palette';
+import { FAST_MAP_DOOR_COLOR_HEX } from './fastMapStyle';
 
 export const DOOR_VERTEX_COUNT = 24;
-const DOOR_COLOR = rgb(0xf97316);
+const DOOR_COLOR = rgb(Number.parseInt(FAST_MAP_DOOR_COLOR_HEX.slice(1), 16));
 const REMOTE_DOOR_COLOR = rgb(0x000000);
 const POST_COLOR = rgb(0x000000);
 const DOOR_LINE_WIDTH = 0.07;

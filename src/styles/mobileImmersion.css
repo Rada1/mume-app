@@ -1,0 +1,53 @@
+/** @file mobileImmersion.css — Let the environment show through mobile gameplay. */
+
+/* --- Mobile gameplay surfaces override the orientation and palette defaults. --- */
+/* Landscape paints two extra panels behind the control columns. */
+#root .app-container.is-mobile.terminal-controls.immersion-mode .mobile-log-command-split::before,
+#root .app-container.is-mobile.terminal-controls.immersion-mode .mobile-log-command-split::after,
+#root .app-container.is-mobile.terminal-controls.immersion-mode :is(
+    /* Log, prompt and split pane. Keep the resize grip on ::after. */
+    .content-layer, .message-log-wrapper, .mobile-log-command-split,
+    .desktop-center-column, .message-log-container, .message-log-layout,
+    .log-opaque-backdrop, .log-background-layer, .message-log, .latest-log-prompt,
+    .mobile-log-command-resize-handle, .mobile-command-column,
+    .command-dock-shell-mobile, .message-log-docked-input, .command-dock-input-main,
+    .docked-input-form, .docked-input-wrap, .docked-input-field,
+    .command-dock-actions, .command-dock-controls, .command-dock-bar, .command-dock-menu,
+
+    /* Map canvas already clears to transparent in Immersion. */
+    .mobile-log-map-widget, .mobile-log-map-info, .mobile-log-map-slot,
+    .mobile-map-info-controls, .mobile-map-info-controls > button:not(:active),
+    .mobile-map-edge-vignette, .mobile-map-command-overlay,
+    .client-mobile-people-toggles, #landscape-panel-toggles, #portrait-panel-toggles,
+    .mobile-map-time-control:not([open]), .mobile-map-time-control .client-time-chip,
+    .mobile-map-panel, .mobile-map-panel .drawer-content, .mobile-mapper-touch-surface,
+    .mapper-container.mobile, .mapper-container.mobile .map-canvas,
+    .command-tree-movement-map-slot,
+
+    /* Character card in the portrait footer and landscape overlay. */
+    .command-dock-summary, .landscape-character-summary-overlay,
+    #portrait-character-footer, #retro-character-footer, .command-tree-you-summary,
+    .command-tree-you-header, .command-tree-you-vitals, .retro-character-status,
+    .retro-character-footer-controls, .retro-combat-actions-row, .retro-character-overview,
+    .retro-character-identity, .retro-vitals-score-row, .retro-vitals-bars-line,
+    .retro-vitals-bars-line .vital-readout, .retro-character-section,
+    .retro-combat-stats-line, .retro-progression-toggle-line, .retro-status-actions-row,
+
+    /* Persistent command surfaces. Leave transient menus and pickers readable. */
+    .command-tree-mobile-readability-popup, .command-tree-mobile-readability-popup .unified-command-workspace,
+    .command-tree-mobile-readability-popup .command-tree-branches,
+    .mobile-terminal-deck, .mobile-terminal-grid-branch, .mobile-terminal-grid,
+    .mobile-terminal-top-rows, .mobile-terminal-prediction-row, .mobile-terminal-prediction-scroll,
+    .mobile-terminal-strip, .mobile-terminal-strip-scroll, .mobile-terminal-strip-tools,
+    .mobile-terminal-quick-chip, .mobile-command-deck-persistent,
+    .mobile-terminal-footer-bar, .mobile-terminal-bottom-bar, .mobile-terminal-mode-switch,
+    .is-movement-branch, .movement-pad, .movement-pad-map-item,
+    :is(.mobile-terminal-tile, .mobile-terminal-suggestion, .mobile-terminal-strip-btn,
+        .mobile-terminal-strip-tool, .mobile-command-tile, .movement-pad-cell,
+        .movement-pad-wimpy):not(:active, .is-active, .is-selected, .is-fired,
+        .is-key-pressed, .is-gesture-held, .is-grid-swiping, .is-swiping, .is-holding-center)
+) {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}

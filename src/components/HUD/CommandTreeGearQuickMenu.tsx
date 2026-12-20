@@ -39,8 +39,8 @@ export const CommandTreeGearQuickMenu = ({kind, controller, tree, mobileReadabil
  const menuRef = React.useRef<HTMLDivElement>(null);
  useUpwardCommandBranches(menuRef, !mobileReadabilitySplit && !workspace && !docked, 'gear');
  const section = items.objectSections.find(entry=>entry.label===kind);
- const useDesktopGearPopover = isRetro && docked && !controller.game.viewport?.isMobile && (kind === 'Equipment' || kind === 'Inventory');
- const useRetroInline = isRetro && docked && !useDesktopGearPopover;
+ const useDesktopGearPopover = docked && !controller.game.viewport?.isMobile && (kind === 'Equipment' || kind === 'Inventory');
+ const useRetroInline = docked && !useDesktopGearPopover;
  const openGearPopover = (entry: CommandActionTargetEntry, event: React.MouseEvent<HTMLButtonElement>) => {
   event.stopPropagation();
   const rect = event.currentTarget.getBoundingClientRect();

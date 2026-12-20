@@ -1,6 +1,6 @@
 /** @file entityCountPrompt.test.ts — Entity-count prompt recognition. */
 import { describe, expect, it } from 'vitest';
-import { parseEntityCountPrompt } from './entityCountPrompt';
+import { parseEntityCountPrompt } from '../../utils/entityCountPrompt';
 
 // --- Logic Section ---
 describe('parseEntityCountPrompt', () => {

@@ -241,12 +241,12 @@ export const buildSuggestedTerminalTiles = ({
     const self = { id: 'command-panel-self', label: 'Self', keyword: 'self', context: 'self', category: 'cat-ally', group: 'players', scope: 'self' } as CommandActionTargetEntry;
     if (heal) pushTile(spells, { key: 'sug-heal', label: 'Heal', cmd: heal, target: hurt ? self : groupHealTarget });
     const brisk = tired || groupMovesNeeded ? named(spells, ['breath of briskness']) : undefined;
-    if (brisk) pushTile(spells, { key: 'sug-moves', label: 'Buff', cmd: brisk, target: tired ? self : groupMovesTarget });
+    if (brisk) pushTile(spells, { key: 'sug-moves', label: 'Buff', accent: '#7dd3fc', cmd: brisk, target: tired ? self : groupMovesTarget });
     const armour = armourExpired ? named(spells, ['armour', 'armor']) : undefined;
-    if (armour) pushTile(spells, { key: 'sug-armour', label: 'Buff', cmd: armour });
+    if (armour) pushTile(spells, { key: 'sug-armour', label: 'Buff', accent: '#7dd3fc', cmd: armour });
     if (inCombat) {
         const damage = spells?.commands.find(command => command.command === spells.button.command && getTerminalAbilityGroup(command).id === 'damage');
-        if (damage) pushTile(spells, { key: 'sug-damage', label: 'Damage', accent: 'var(--ansi-bright-red, #f87171)', cmd: damage, target: activeEnemy });
+        if (damage) pushTile(spells, { key: 'sug-damage', label: 'Damage', accent: '#f87171', cmd: damage, target: activeEnemy });
     } else {
         const bandage = wounded ? named(skills, ['bandage']) : undefined;
         const conditionText = conditions.join(' ').toLowerCase();
@@ -267,7 +267,7 @@ export const buildSuggestedTerminalTiles = ({
         const preferDrink = (hasRoomDrink || isThirsty) && !hasGroundFood && (!isHungry || !hasFood);
         const eat = foodTile?.commands.find(command => /^eat(?:\s|$)/i.test(command.command.trim())) || EAT_BUTTON;
         const drink = foodTile?.commands.find(command => /^drink(?:\s|$)/i.test(command.command.trim())) || DRINK_BUTTON;
-        if (foodTile) pushTile({ ...foodTile, commands: [eat, drink] }, { key: 'sug-food', label: 'Consume', cmd: preferDrink ? drink : eat });
+        if (foodTile) pushTile({ ...foodTile, commands: [eat, drink] }, { key: 'sug-food', label: 'Food', cmd: preferDrink ? drink : eat });
     }
     const cookable = entries.find(e => e.group === 'inventory'
         && /\braw\b.*\b(meat|dough)\b|\b(meat|dough)\b.*\braw\b/i.test(`${e.label} ${e.keyword}`));
@@ -308,7 +308,7 @@ export const buildSuggestedTerminalTiles = ({
         const target = doors.find(entry => entry.isClosed) || doors[0];
         const action = target.isLocked ? 'unlock' : target.isClosed ? 'open' : 'close';
         const command = tile?.commands.find(entry => new RegExp(`^${action}(?:\\s|$)`, 'i').test(entry.command.trim()));
-        if (command) pushTile(tile, { key: 'sug-doors', label: `${action[0].toUpperCase()}${action.slice(1)} door`, cmd: command, target });
+        if (command) pushTile(tile, { key: 'sug-doors', label: 'Door', cmd: command, target });
     }
     const scavenge = byId.get('loot');
     const forage = scavenge?.commands.find(command => /^forage\b/i.test(command.command));
@@ -326,10 +326,7 @@ export const buildSuggestedTerminalTiles = ({
         const tile = mountTile.commands.some(command => command.command === center.command) ? mountTile : {...mountTile, commands:[...mountTile.commands, center]};
         pushTile(tile, {key:'sug-mount', label:'Mount', accent:'#44ff70', cmd:center});
     }
-    if (inCombat) return out;
-
-    // --- Other room opportunities ---
-    if (activeEnemy) {
+    if (!inCombat && activeEnemy) {
         pushTile(byId.get('fight'), { key: 'sug-fight', target: activeEnemy });
     }
     const takeCommands = getMobileTakeAllCommands(entries).join('; ') || MOBILE_TERMINAL_TAKE_ALL.command;
@@ -339,6 +336,9 @@ export const buildSuggestedTerminalTiles = ({
         command: takeCommands,
     };
     pushTile(byId.get('take'), { key: 'sug-take', label: 'Loot', cmd: takeSweep });
+    if (inCombat) return out;
+
+    // --- Other room opportunities ---
     if (canCamp) {
         pushTile(byId.get('use') || byId.get('room'), { key: 'sug-camp', label: 'Camp', accent: '#f59e0b', cmd: CAMP_BUTTON });
     }

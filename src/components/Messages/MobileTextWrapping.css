@@ -1,0 +1,68 @@
+/** @file MobileTextWrapping.css - Reflow log and inspection prose in narrow mobile layouts. */
+
+/* --- Logic Section --- */
+
+    .app-container.is-mobile .message-log:not(.keep-text-on-one-line) .message-content {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .app-container.is-mobile :is(.message-log:not(.keep-text-on-one-line) .message-content, .mume-two-live-lines) .inline-btn {
+        display: inline;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    /* Collapse server alignment spaces in ordinary prose on narrow screens. */
+    .app-container.is-mobile:not(.state-account) .message-log:not(.keep-text-on-one-line) .message.game:not([data-inspection-row]) .message-content:not(:has([data-category="cat-ally-remote"])) {
+        white-space: normal;
+    }
+
+    .app-container.is-mobile :is(.mume-two-inspection-panel, .mume-two-target-actions) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .app-container.is-mobile :is(.mume-two-inspection-panel, .mume-two-target-actions) :is(p, li, dd) {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .app-container.is-mobile .popover-inspection-panel :is(.captured-look-copy p, .captured-assessment-text, .captured-equipment-list li) {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+.app-container.is-mobile :is(.mume-two-inspection-panel > p, .standard-menu-popover .captured-look-copy > p, .popover-inspection-panel .captured-look-copy > p)::before {
+    content: '|';
+    margin-inline-end: 0.45em;
+    color: #9ca3af;
+}
+
+.app-container.is-mobile .captured-who-copy .captured-who-line {
+    display: block;
+}
+
+.app-container.is-mobile .captured-who-copy .captured-line-prefix {
+    margin-inline-end: 0.45em;
+    color: #9ca3af;
+}
+
+
+
+.app-container.is-mobile .message.room-description .message-content::before {
+    content: '| ';
+    color: #9ca3af;
+}
+
+/* Gear headings can be classified as room descriptions; they have no prefix. */
+.app-container.is-mobile .message:is([data-gear-header], [data-gear-inspection][data-inspection-row="start"], [data-gear-inspection][data-inspection-row="single"]).room-description .message-content::before {
+    content: none !important;
+    display: none !important;
+}

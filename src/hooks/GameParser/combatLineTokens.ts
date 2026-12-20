@@ -1,7 +1,7 @@
 /**
  * @file combatLineTokens.ts
  * @description Formats combat line tokens for high-speed skimmability.
- * Emphasizes action verbs (bold), targets, anatomy, and damage outcomes (regular),
+ * Emphasizes action verbs (bold), targets, and damage outcomes (regular),
  * while dimming syntactic filler to minimize cognitive clutter during combat.
  */
 
@@ -104,6 +104,13 @@ export function formatCombatLineTokens(tokens: Token[], isHitOrDamage?: boolean)
         isIncomingDamage = true;
     }
 
+    const hitVerbClasses = ['combat-verb'];
+    if (isPlayerAttack) {
+        hitVerbClasses.push('combat-verb-player');
+    } else if (isIncomingDamage) {
+        hitVerbClasses.push('combat-verb-incoming');
+    }
+
     for (const token of tokens) {
         if (token.type === 'entity') {
             // If entity begins with leading article (e.g. "a Morgundul orc-guard"),
@@ -128,8 +135,6 @@ export function formatCombatLineTokens(tokens: Token[], isHitOrDamage?: boolean)
         }
 
         if (token.type === 'text' || token.type === 'ansi') {
-            // Split into alphanumeric words vs non-alphanumeric separators
-            const pieces = token.content.split(/([a-zA-Z0-9]+|[^a-zA-Z0-9]+)/).filter(Boolean);
             let currentDimmed = '';
             const dimmedClasses = [...(token.classes || []), 'combat-dimmed'];
             const dimmedStyle = token.style;
@@ -146,63 +151,65 @@ export function formatCombatLineTokens(tokens: Token[], isHitOrDamage?: boolean)
                 }
             };
 
-            for (const piece of pieces) {
-                const lower = piece.toLowerCase();
-                const isWord = /^[a-zA-Z0-9]+$/.test(piece);
+            const processTextSegment = (segment: string) => {
+                if (!segment) return;
+                // Split into alphanumeric words vs non-alphanumeric separators
+                const pieces = segment.split(/([a-zA-Z0-9]+|[^a-zA-Z0-9]+)/).filter(Boolean);
 
-                if (!isWord) {
-                    currentDimmed += piece;
-                    continue;
-                }
+                for (const piece of pieces) {
+                    const lower = piece.toLowerCase();
+                    const isWord = /^[a-zA-Z0-9]+$/.test(piece);
 
-                if (effectiveIsHitOrDamage) {
-                    // For hit and damage messages: ONLY strike verbs ("slash, pierce", etc.) are 100% opacity (red/cyan)
-                    if (COMBAT_VERBS.has(lower)) {
-                        flushDimmed();
-                        const verbClasses = ['combat-verb'];
-                        if (isPlayerAttack) {
-                            verbClasses.push('combat-verb-player');
-                        } else if (isIncomingDamage) {
-                            verbClasses.push('combat-verb-incoming');
+                    if (!isWord) {
+                        currentDimmed += piece;
+                        continue;
+                    }
+
+                    if (effectiveIsHitOrDamage) {
+                        // For hit and damage messages: emphasize strike verbs
+                        if (COMBAT_VERBS.has(lower)) {
+                            flushDimmed();
+                            rawResult.push({
+                                type: 'text',
+                                content: piece,
+                                classes: [...hitVerbClasses]
+                            } as TextToken);
+                        } else if (COMBAT_ADVERBS.has(lower)) {
+                            flushDimmed();
+                            rawResult.push({
+                                type: 'text',
+                                content: piece,
+                                classes: [...dimmedClasses, 'combat-adverb'],
+                                ...(dimmedStyle ? { style: dimmedStyle } : {})
+                            } as TextToken);
+                        } else {
+                            currentDimmed += piece;
                         }
-                        rawResult.push({
-                            type: 'text',
-                            content: piece,
-                            classes: verbClasses
-                        } as TextToken);
-                    } else if (COMBAT_ADVERBS.has(lower)) {
-                        flushDimmed();
-                        rawResult.push({
-                            type: 'text',
-                            content: piece,
-                            classes: [...dimmedClasses, 'combat-adverb'],
-                            ...(dimmedStyle ? { style: dimmedStyle } : {})
-                        } as TextToken);
                     } else {
-                        currentDimmed += piece;
-                    }
-                } else {
-                    // For miss and avoid messages: ONLY defense/miss words ("parry, fail, avoid", etc.) are 100% opacity (regular color)
-                    if (AVOID_DEFENSE_WORDS.has(lower)) {
-                        flushDimmed();
-                        rawResult.push({
-                            type: 'text',
-                            content: piece,
-                            classes: ['combat-verb']
-                        } as TextToken);
-                    } else if (COMBAT_ADVERBS.has(lower)) {
-                        flushDimmed();
-                        rawResult.push({
-                            type: 'text',
-                            content: piece,
-                            classes: [...dimmedClasses, 'combat-adverb'],
-                            ...(dimmedStyle ? { style: dimmedStyle } : {})
-                        } as TextToken);
-                    } else {
-                        currentDimmed += piece;
+                        // For miss and avoid messages: ONLY defense/miss words ("parry, fail, avoid", etc.) are 100% opacity (regular color)
+                        if (AVOID_DEFENSE_WORDS.has(lower)) {
+                            flushDimmed();
+                            rawResult.push({
+                                type: 'text',
+                                content: piece,
+                                classes: ['combat-verb']
+                            } as TextToken);
+                        } else if (COMBAT_ADVERBS.has(lower)) {
+                            flushDimmed();
+                            rawResult.push({
+                                type: 'text',
+                                content: piece,
+                                classes: [...dimmedClasses, 'combat-adverb'],
+                                ...(dimmedStyle ? { style: dimmedStyle } : {})
+                            } as TextToken);
+                        } else {
+                            currentDimmed += piece;
+                        }
                     }
                 }
-            }
+            };
+
+            processTextSegment(token.content);
             flushDimmed();
         } else {
             rawResult.push(token);

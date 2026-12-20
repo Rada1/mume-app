@@ -75,6 +75,7 @@ export interface Message {
     isRoomName?: boolean; // True if this line is a room title/name
     isXmlRoomName?: boolean; // True only when this title came from an XML <name> tag
     terrain?: string | null; // The terrain of the room if this is a room name line
+    exitSourceRoomNum?: number; // GMCP room identity when this exit line was received
     isRoomBlock?: boolean; // True if this line is a room name (with embedded description)
     isRoomBlockStart?: boolean;
     isRoomBlockEnd?: boolean;
@@ -82,9 +83,12 @@ export interface Message {
     roomSection?: 'objects' | 'mobs' | 'players' | 'exits'; // Which room-contents group this line belongs to
     isRoomSectionStart?: boolean; // First line of a contents section — render a labelled divider above it
     isRoomContentsLine?: boolean; // Contents line (or trailing blank) — gets the solid panel background
+    isRoomContentsAfterExits?: boolean; // First room-content line following a reordered exit section
+    isRoomExitAfterContents?: boolean; // First exit line following the room contents
     roomZone?: string | null; // Zone/area of the room at the time of entry
     roomArrivalDirection?: Direction; // Direction used to enter this freshly rendered room block
     isRoomArrival?: boolean; // True if this line arrived as part of a fresh room arrival
+    suppressArrivalRoomText?: boolean; // Arrival room details were shown in the expanded map panel.
 
     isCombatBlockStart?: boolean;
     isCommBlockStart?: boolean;
@@ -144,6 +148,7 @@ export interface MumeTime {
     minute: number;
     day: number;
     month: string;
+    season?: string;
     year: number;
     weekday: string;
     era: string;

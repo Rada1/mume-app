@@ -13,10 +13,11 @@ import { classifyAccountLoginPrompt } from '../../utils/accountLoginPrompt';
 import './MobileAccountLoginPanel.css';
 
 export const MobileAccountLoginPanel: FC = () => {
-    const { accountState, setAccountState, isPasswordMode, status, executeCommand, triggerHaptic, telnet } = useGame() as GameContextType;
+    const { accountState, setAccountState, isPasswordMode, status, executeCommand, triggerHaptic, telnet, viewport } = useGame() as GameContextType;
     const [input, setInput] = useState('');
     const rememberLogin = useSettingsStore(state => state.rememberLogin);
     const setRememberLogin = useSettingsStore(state => state.setRememberLogin);
+    const setUseMobileAccountPanels = useSettingsStore(state => state.setUseMobileAccountPanels);
     const loginName = useSettingsStore(state => state.loginName);
     const loginPassword = useSettingsStore(state => state.loginPassword);
     const setLoginName = useSettingsStore(state => state.setLoginName);
@@ -72,6 +73,12 @@ export const MobileAccountLoginPanel: FC = () => {
         }, 6000);
         return () => window.clearTimeout(timer);
     }, [isSubmitting]);
+
+    useEffect(() => {
+        if (!viewport?.isMobile && isLoginReady) {
+            inputRef.current?.focus();
+        }
+    }, [viewport?.isMobile, isLoginReady, promptKey]);
 
     const submitLogin = (event: FormEvent) => {
         event.preventDefault();
@@ -177,6 +184,13 @@ export const MobileAccountLoginPanel: FC = () => {
                         </button>
                     )}
                 </form>
+                <button
+                    type="button"
+                    className="mobile-account-mode-switch"
+                    onClick={() => setUseMobileAccountPanels(false)}
+                >
+                    Switch to classic terminal
+                </button>
             </div>
         </main>
     );

@@ -1,0 +1,9 @@
+/** @file MobilePromptSurface.css - Match the mobile portrait prompt to the dark log. */
+
+/* --- Prompt surface --- */
+@media (orientation: portrait) {
+    :root .app-container.is-mobile:not(.light-mode) .message-log-layout > .latest-log-prompt,
+    :root .app-container.is-mobile.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .message-log-layout > .latest-log-prompt {
+        background: #000 !important;
+    }
+}

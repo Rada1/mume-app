@@ -220,29 +220,29 @@
 :root .app-container.retro-mode.obsidian-mode.is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .command-dock-input-main .docked-input-form {
     min-height: 38px !important;
     box-sizing: border-box !important;
-    padding: 4px 10px !important;
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 3px !important;
+    padding: 4px 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
 }
 :root .app-container.retro-mode.obsidian-mode.is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .command-dock-input-main .docked-input-form:focus-within {
-    border-color: rgba(228, 195, 108, 0.5) !important;
-    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: transparent !important;
+    background: transparent !important;
 }
 :root .app-container.retro-mode.obsidian-mode.is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .command-dock-input-main.has-parley .docked-input-form,
 :root .app-container.retro-mode.obsidian-mode.is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .command-dock-input-main.has-parley .docked-input-form:focus-within {
     border-color: var(--parley-channel-color) !important;
 }
 :root .app-container.obsidian-mode.is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .mobile-log-command-resize-handle {
-    background: #161618 !important;
+    background: #000000 !important;
 }
 :root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate).is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .message-log-container > .log-opaque-backdrop {
-    background-color: var(--retro-surface) !important;
+    background-color: var(--retro-bg) !important;
 }
 :root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate).is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .command-dock-input-main {
-    background: var(--retro-surface) !important;
+    background: var(--retro-bg) !important;
 }
 :root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate).is-mobile:not(.is-landscape):not(.light-mode):not(.immersion-mode):not(.state-account) .mobile-log-command-resize-handle {
-    background: var(--retro-surface) !important;
+    background: var(--retro-bg) !important;
 }
 

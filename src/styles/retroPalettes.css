@@ -90,8 +90,17 @@
     border-color: #d97706 !important;
 }
 
-:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode) .message-log-container {
-    background-color: var(--retro-bg) !important;
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode):not(.immersion-mode):not(.state-account) :is(.message-log-container, .message-log-container > .log-opaque-backdrop, .message-log) {
+    background: var(--retro-bg) !important;
+}
+
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode):not(.immersion-mode):not(.state-account) :is(.message-log-docked-input, .command-dock-shell, .command-dock-input-main) {
+    background: var(--retro-bg) !important;
+}
+
+/* The desktop shell also supplies padding around the input row. */
+:root .app-container.retro-mode.obsidian-mode:is(.retro-palette-parchment, .retro-palette-slate):not(.light-mode):not(.immersion-mode):not(.state-account) .command-tree-v2.command-dock-shell {
+    background: var(--retro-bg) !important;
 }
 
 /* --- Terminal deck, pickers, and direction/look sheets --- */

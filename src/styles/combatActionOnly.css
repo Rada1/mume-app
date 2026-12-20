@@ -1,0 +1,55 @@
+/** @file combatActionOnly.css — Keep combat prose neutral while highlighting its action. */
+
+/* --- Logic Section: combat action colors --- */
+:root .app-container.combat-action-only:not(#combat-color-override):not(#combat-color-override-2):not(#combat-color-override-3) .message-log .message:is(.is-combat-line, .combat-player, .combat-opponent):not(.is-comm):has(.combat-verb) .message-content,
+:root .app-container.combat-action-only:not(#combat-color-override):not(#combat-color-override-2):not(#combat-color-override-3) .message-log .message:is(.is-combat-line, .combat-player, .combat-opponent):not(.is-comm):has(.combat-verb) .message-content *:not(:is(.inline-btn, .inline-btn *, .combat-verb, .combat-verb *)) {
+    color: var(--text-primary, #e4e4e7) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+:root .app-container.combat-action-only:not(#combat-color-override):not(#combat-color-override-2):not(#combat-color-override-3) .message-log .message:is(.is-combat-line, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content :is(.combat-verb, .combat-verb *) {
+    color: #22d3ee !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+:root .app-container.combat-action-only:not(#combat-color-override):not(#combat-color-override-2):not(#combat-color-override-3) .message-log .message:is(.combat-opponent, .is-combat-damage-tag, .is-combat-avoid-damage):not(.is-comm):not(.combat-groupmate) .message-content :is(.combat-verb, .combat-verb *) {
+    color: #f87171 !important;
+}
+:root .app-container.combat-action-only:not(#combat-color-override):not(#combat-color-override-2):not(#combat-color-override-3) .message-log .message.is-combat-miss:not(.is-comm):not(.combat-groupmate) .message-content :is(.combat-verb, .combat-verb *) {
+    color: var(--miss-color, #7ba8af) !important;
+}
+
+/* Dark log narrative uses the shared log foreground. */
+:root .app-container.combat-action-only:not(.light-mode):not(#combat-color-override):not(#combat-color-override-2):not(#combat-color-override-3) .message-log .message:is(.is-combat-line, .combat-player, .combat-opponent):not(.is-comm):has(.combat-verb) .message-content,
+:root .app-container.combat-action-only:not(.light-mode):not(#combat-color-override):not(#combat-color-override-2):not(#combat-color-override-3) .message-log .message:is(.is-combat-line, .combat-player, .combat-opponent):not(.is-comm):has(.combat-verb) .message-content *:not(:is(.inline-btn, .inline-btn *, .combat-verb, .combat-verb *)) { color: #e4e4e7 !important; }
+
+/* Combat prose is subdued; action words and interactive entities stay bright. */
+:root .app-container.combat-action-only:not(#combat-opacity-1):not(#combat-opacity-2):not(#combat-opacity-3):not(#combat-opacity-4) .message-log .message:is(.combat, .is-combat-line, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm):not([data-full-opacity-notice]) .message-content .combat-dimmed,
+:root .app-container.combat-action-only:not(#combat-opacity-1):not(#combat-opacity-2):not(#combat-opacity-3):not(#combat-opacity-4) .message-log .message:is(.combat, .is-combat-line, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm):not([data-full-opacity-notice]) .message-content span:not(:has(span)):not(:is(.combat-dimmed *, .inline-btn, .inline-btn *, .combat-verb, .combat-verb *, .combat-verb-player, .combat-verb-player *, .combat-verb-incoming, .combat-verb-incoming *, .combat-verb-outgoing, .combat-verb-outgoing *)) {
+    opacity: 0.5 !important;
+}
+
+/* Selected action words remain visible while surrounding prose is dimmed. */
+:root .app-container:not(#senses-1):not(#senses-2):not(#senses-3):not(#senses-4):not(#senses-5) .message-log .message-content .track-prose {
+    opacity: 0.5 !important;
+}
+:root .app-container:not(#senses-1):not(#senses-2):not(#senses-3):not(#senses-4):not(#senses-5) .message-log .message-content .log-emphasis-word,
+:root .app-container:not(#senses-1):not(#senses-2):not(#senses-3):not(#senses-4):not(#senses-5) .message-log .message-content .log-emphasis-word * {
+    opacity: 1 !important;
+}
+
+/* Starred track subjects share the enemy inline color, including in Retro. */
+:root .app-container:not(#track-enemy-1):not(#track-enemy-2):not(#track-enemy-3):not(#track-enemy-4):not(#track-enemy-5) .message-log .message-content .track-enemy-word,
+:root .app-container:not(#track-enemy-1):not(#track-enemy-2):not(#track-enemy-3):not(#track-enemy-4):not(#track-enemy-5) .message-log .message-content .track-enemy-word * {
+    color: var(--track-enemy-color, #e85d5d) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(#track-enemy-1):not(#track-enemy-2):not(#track-enemy-3):not(#track-enemy-4):not(#track-enemy-5) .message-log .message-content .track-enemy-word,
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(#track-enemy-1):not(#track-enemy-2):not(#track-enemy-3):not(#track-enemy-4):not(#track-enemy-5) .message-log .message-content .track-enemy-word * {
+    color: #e85d5d !important;
+}
+
+/* Senses recovery has the same neutral emphasis as an uncolored hit word. */
+:root .app-container:not(#senses-1):not(#senses-2):not(#senses-3):not(#senses-4):not(#senses-5) .message-log .message-content .senses-recovery-word {
+    color: var(--text-primary, #e4e4e7) !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-weight: 700;
+}

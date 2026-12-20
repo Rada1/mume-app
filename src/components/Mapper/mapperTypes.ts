@@ -97,7 +97,7 @@ export interface RegionLabel {
 // MMapper-style "prespammed path": the queue stores only the direction of each
 // move the user has sent but the server hasn't confirmed yet. The prediction line
 // is recomputed every frame by walking the live map graph from the confirmed
-// current room (see drawEntities), so it can never gap or point at a stale tile.
+// current room, so it can never gap or point at a stale tile.
 export interface MapperPrediction {
     dir: string;
 }

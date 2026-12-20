@@ -1,0 +1,56 @@
+/** @file MumeTwoLayout.css - Map and room beside the persistent event log. */
+
+/* --- Logic Section: Room and log columns --- */
+.app-container .mume-two-shell .mume-two-spread:not(.showing-transcript) {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-rows: minmax(0, 43%) minmax(0, 1fr);
+    gap: .75rem 1rem;
+    overflow: visible;
+    padding: 2.25rem .25rem .5rem;
+}
+.app-container .mume-two-shell .mume-two-spread.log-hidden:not(.showing-transcript) {
+    grid-template-columns: minmax(0, 1fr);
+}
+.mume-two-spread:not(.showing-transcript) .mume-two-map {
+    grid-area: 1 / 1; display: flex; flex-direction: column;
+}
+.mume-two-spread:not(.showing-transcript) .mume-two-map-canvas { flex: 1 1 0; min-height: 0; height: auto; }
+.mume-two-spread:not(.showing-transcript) .mume-two-scene { grid-area: 2 / 1; padding: 0 .4rem; }
+.app-container .mume-two-shell .mume-two-room-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, .55fr); gap: 1rem;
+}
+.mume-two-spread:not(.showing-transcript) .mume-two-panel-dock {
+    position: absolute; inset: .15rem .5rem auto auto; z-index: 100;
+    width: min(24rem, 85%); height: auto; max-height: min(70vh, 30rem); align-items: flex-end;
+    pointer-events: none;
+}
+.mume-two-spread:not(.showing-transcript) .mume-two-panel-switcher,
+.mume-two-spread:not(.showing-transcript) .mume-two-popover-surface { pointer-events: auto; }
+.mume-two-spread:not(.showing-transcript) .mume-two-popover-surface { width: 100%; max-height: 22rem; }
+.mume-two-event-area {
+    grid-area: 1 / 2 / 3 / 3; min-width: 0; min-height: 0;
+    border-left: 1px solid var(--scene-rule); padding-left: .75rem;
+}
+.mume-two-event-area .mume-two-live-log {
+    box-sizing: border-box; display: flex; flex-direction: column; height: 100%; max-height: none;
+    margin: 0; padding: .45rem .25rem; border: 0;
+}
+.mume-two-event-area .mume-two-live-lines { flex-shrink: 0; margin: auto 0 0; }
+.mume-two-event-area .mume-two-live-lines li[data-impact="hit"] { color: #89e5ff; }
+.mume-two-event-area .mume-two-live-lines li[data-impact="damage"] { color: var(--scene-danger); }
+
+/* --- Logic Section: Compact viewport layout --- */
+@media (max-width: 800px) {
+    .app-container .mume-two-shell .mume-two-spread:not(.showing-transcript) {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: .4rem;
+        padding: 2.3rem 0 .4rem;
+    }
+    .app-container .mume-two-shell .mume-two-spread.log-hidden:not(.showing-transcript) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .app-container .mume-two-shell .mume-two-room-body { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+    .mume-two-room-roster { grid-template-columns: minmax(0, 1fr); }
+    .mume-two-player { grid-row: auto; }
+    .mume-two-event-area { padding-left: .4rem; }
+}

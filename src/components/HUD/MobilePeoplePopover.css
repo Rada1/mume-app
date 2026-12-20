@@ -1,5 +1,6 @@
 /* --- Full-width people lists and contextual actions --- */
 .mobile-people-popover { position: relative; display: flex; flex-direction: column; height: auto; max-height: 100%; min-height: 0; background: var(--retro-bg, #080807); color: var(--retro-text, #ddd); font: var(--dynamic-log-size, 16px) var(--font-mono, monospace); }
+.app-container.immersion-mode .mobile-people-popover { background: transparent !important; }
 .mobile-people-popover .mobile-people-list { flex: 0 1 auto; padding: 4px 6px; }
 .mobile-people-tabs { display: flex; flex: none; padding: 4px; background: var(--retro-palette-panel, #12100d); }
 .mobile-people-tabs button, .mobile-people-row, .mobile-people-actions button { min-height: 36px; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
@@ -39,3 +40,297 @@
 /* --- Selected person actions --- */
 .mobile-people-selection-actions { display: flex; flex: none; gap: 4px; overflow-x: auto; border-top: 1px solid var(--retro-palette-edge, #334451); }
 .mobile-people-selection-actions button { min-height: 40px; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+
+/* --- Retro TUI Who Panel --- */
+.who-meta-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    color: #71717a;
+    font-size: 11px;
+}
+
+.who-tui-row {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 8px 3px 18px !important;
+    margin: 0 -6px;
+    cursor: pointer;
+    transition: background-color 120ms ease, opacity 140ms ease;
+}
+
+.who-tui-row::before {
+    content: '>';
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    color: #e5c04b;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 100ms ease;
+    pointer-events: none;
+}
+
+.who-tui-row.is-dim {
+    opacity: 0.52;
+}
+
+.who-tui-row:hover,
+.who-tui-row.is-selected {
+    background: rgba(229, 192, 75, 0.09) !important;
+    opacity: 1 !important;
+}
+
+.who-tui-row:hover::before,
+.who-tui-row.is-selected::before {
+    opacity: 1;
+}
+
+.who-tui-left {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.who-tui-prefix {
+    width: 44px;
+    flex: none;
+    text-align: right;
+    font-size: 10.5px;
+    color: #71717a;
+    white-space: nowrap;
+}
+
+.who-tui-prefix.is-imm {
+    color: rgba(229, 192, 75, 0.78);
+}
+
+.who-tui-name {
+    color: #60a5fa;
+    font-weight: 600;
+    flex: none;
+    white-space: nowrap;
+}
+
+.who-tui-title {
+    color: #71717a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.who-tui-tags {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    flex: none;
+    margin-left: auto;
+    font-size: 10.5px;
+    color: #71717a;
+    white-space: nowrap;
+}
+
+.who-tui-tag[data-tag="newbie"] {
+    color: rgba(74, 222, 128, 0.85);
+}
+
+.who-tui-tag[data-tag^="im"] {
+    color: rgba(229, 192, 75, 0.78);
+}
+
+.mobile-people-selection-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px;
+    padding: 6px 8px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.who-selection-name {
+    color: #eae6dc;
+    font-weight: 600;
+    font-size: 11.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.who-selection-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.who-selection-buttons button {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 2px 4px !important;
+    font-size: 11px !important;
+    cursor: pointer;
+}
+
+.who-selection-buttons button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.who-selection-clear {
+    color: #71717a !important;
+}
+
+/* --- Retro TUI Group Panel --- */
+.group-tui-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.group-meta-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    color: #71717a;
+    font-size: 11px;
+}
+
+.group-add-link {
+    border: 0 !important;
+    background: transparent !important;
+    color: #e5c04b !important;
+    font: inherit;
+    font-size: 11px !important;
+    padding: 2px 0 !important;
+    cursor: pointer;
+}
+
+.group-add-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.group-tui-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 8px 6px 18px !important;
+    margin: 0 -6px;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.group-tui-row::before {
+    content: '>';
+    position: absolute;
+    left: 4px;
+    top: 6px;
+    color: #e5c04b;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 100ms ease;
+    pointer-events: none;
+}
+
+.group-tui-row:hover,
+.group-tui-row.is-selected {
+    background: rgba(229, 192, 75, 0.09) !important;
+}
+
+.group-tui-row:hover::before,
+.group-tui-row.is-selected::before {
+    opacity: 1;
+}
+
+.group-tui-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.group-tui-identity {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.group-tui-name {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    color: #60a5fa !important;
+    font: inherit;
+    font-weight: 600 !important;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.group-tui-name.is-self {
+    color: #eae6dc !important;
+}
+
+.group-tui-state {
+    font-size: 10.5px;
+    color: #e5c04b;
+    white-space: nowrap;
+}
+
+.group-tui-state[data-state*="fight"] {
+    color: #f87171;
+}
+
+.group-tui-room {
+    color: #71717a;
+    font-size: 10.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.group-tui-vitals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 11px;
+    color: #71717a;
+    font-variant-numeric: tabular-nums;
+}
+
+.group-tui-vitals strong {
+    color: #d4d4d8;
+    font-weight: 500;
+}
+
+.group-tui-vitals > span:nth-child(1) strong {
+    color: #ff7373;
+}
+
+.group-tui-vitals > span:nth-child(2) strong {
+    color: #cc88ff;
+}
+
+.group-tui-vitals > span:nth-child(3) strong {
+    color: #55ff55;
+}
+
+.group-tui-vitals strong.is-low {
+    color: #f87171;
+    font-weight: 600;
+}

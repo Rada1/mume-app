@@ -4,13 +4,17 @@
  */
 
 import React, { useMemo } from 'react';
-import { useGame } from '../../context/GameContext';
+import type { LightingType } from '../../types';
+import { useSettingsStore } from '../../stores/useSettingsStore';
 import { getZoneEmberColor } from '../../utils/zoneAlignment';
+import { getImmersionActivity, subscribeImmersionActivity } from '../../utils/immersionActivity';
 import '../../styles/environment.css';
 
 interface EmbersProps {
     count?: number;
     zone?: string | null;
+    lighting?: LightingType;
+    isMobile?: boolean;
 }
 
 // --- Embers Component ---
@@ -19,10 +23,8 @@ interface EmbersProps {
  * Creates glowing, floating particles that drift in random directions.
  * Speed is dynamically linked to message activity in the game.
  */
-export const Embers: React.FC<EmbersProps> = ({ count, zone }) => {
-    const { messageActivity, isImmersionMode, env, viewport } = useGame() as any;
-    const { lighting } = env;
-    const isMobile = viewport?.isMobile;
+export const Embers: React.FC<EmbersProps> = React.memo(({ count, zone, lighting = 'none', isMobile = false }) => {
+    const isImmersionMode = useSettingsStore(s => s.isImmersionMode);
 
     // Use prop count or determine from lighting and viewport.
     // Desktop gets slightly fewer, larger embers (4 / 8 for torch), mobile stays at the original counts (6 / 12 for torch).
@@ -34,7 +36,6 @@ export const Embers: React.FC<EmbersProps> = ({ count, zone }) => {
         ? defaultCount
         : Math.max(0, Math.min(Math.floor(count), isMobile ? 30 : 60));
 
-    const activityMultiplier = 1 + (messageActivity * 2.2); // 1x to 3.2x speed
     const containerRef = React.useRef<HTMLDivElement>(null);
     const animationsRef = React.useRef<Animation[]>([]);
     const colorProfile = useMemo(() => getZoneEmberColor(zone), [zone]);
@@ -66,6 +67,7 @@ export const Embers: React.FC<EmbersProps> = ({ count, zone }) => {
 
         const particles = containerRef.current.querySelectorAll('.ember-particle');
         const animations: Animation[] = [];
+        const initialRate = 1 + getImmersionActivity() * 2.2;
 
         particles.forEach((el, index) => {
             const ember = embers[index];
@@ -90,23 +92,22 @@ export const Embers: React.FC<EmbersProps> = ({ count, zone }) => {
                 easing: 'linear'
             });
 
-            anim.playbackRate = activityMultiplier;
+            anim.playbackRate = initialRate;
             animations.push(anim);
         });
 
         animationsRef.current = animations;
+        const unsubscribe = subscribeImmersionActivity((activity) => {
+            const rate = 1 + activity * 2.2;
+            for (const anim of animations) anim.playbackRate = rate;
+        });
 
         return () => {
+            unsubscribe();
             animations.forEach(a => a.cancel());
             animationsRef.current = [];
         };
-    }, [embers]);
-
-    React.useEffect(() => {
-        animationsRef.current.forEach((anim) => {
-            anim.playbackRate = activityMultiplier;
-        });
-    }, [activityMultiplier]);
+    }, [embers, isImmersionMode]);
 
     if (!isImmersionMode) return null;
 
@@ -129,6 +130,8 @@ export const Embers: React.FC<EmbersProps> = ({ count, zone }) => {
             ))}
         </div>
     );
-};
+});
+
+Embers.displayName = 'Embers';
 
 export default Embers;

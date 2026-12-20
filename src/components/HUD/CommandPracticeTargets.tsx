@@ -2,7 +2,6 @@
 import React from 'react';
 import { ChevronRight, GraduationCap } from 'lucide-react';
 import type { CommandPracticeProps } from '../../types';
-import { useSettingsStore } from '../../stores/useSettingsStore';
 import './CommandPractice.css';
 
 const KNOWLEDGE_WORDS: Record<string, number> = {
@@ -27,10 +26,9 @@ interface CommandPracticeTargetsProps {
 }
 
 export const CommandPracticeTargets: React.FC<CommandPracticeTargetsProps> = ({ practice, embedded = false }) => {
-    const isRetro = useSettingsStore(s => s.isRetroMode && s.theme === 'dark' && !s.isClassicMode);
     const [activeClass, setActiveClass] = React.useState('All');
     const resolvedClass = activeClass === 'All' || practice.groups.some(g => g.label === activeClass) ? activeClass : 'All';
-    if (isRetro && embedded) {
+    if (embedded) {
         const visibleGroups = resolvedClass === 'All' ? practice.groups : practice.groups.filter(g => g.label === resolvedClass);
         const flatSkills = visibleGroups.flatMap(g => g.skills);
         const hasSessions = flatSkills.some(s => Boolean(s.sessions));

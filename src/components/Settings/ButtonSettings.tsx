@@ -2,7 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Settings2, Plus, Grid, Layout, Tag, Layers, Check, ChevronDown } from 'lucide-react';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { CategoryOverride, EntityKind } from '../../types';
+import { ToggleRow } from './SettingHelpers';
 import CategoryTraitCards from './CategoryTraitCards';
+import { ExitCategorySettings } from './ExitCategorySettings';
 import TraitSettings from './TraitSettings';
 import { getCategoryColorWithOverrides, getKindForCategory, toCategoryId } from '../../utils/inlineActionModel';
 import { fromThemeLinkedColorInput, LinkedColorTheme, toColorInputHex, toThemeLinkedColor } from '../../utils/themeLinkedColors';
@@ -64,7 +66,7 @@ const ButtonSettings: React.FC<ButtonSettingsProps> = ({
         objectColor,
         enemyColor, setEnemyColor,
         neutralColor, setNeutralColor,
-        roomColor, setRoomColor,
+        roomColor, setRoomColor, roomNameMatchesMap, setRoomNameMatchesMap,
         theme,
         categoryOverrides, setCategoryOverrides,
         customTraits, setCustomTraits,
@@ -294,12 +296,14 @@ const ButtonSettings: React.FC<ButtonSettingsProps> = ({
                         <div style={{ fontSize: '0.65rem', opacity: 0.6, marginBottom: '4px' }}>Container items</div>
                         <CategoryTraitCards categoryId="cat-container-item" kind="object" categoryOverrides={categoryOverrides} setCategoryOverrides={setCategoryOverrides} customTraits={customTraits} setCustomTraits={setCustomTraits} />
                     </div>
+                    <ExitCategorySettings />
                     <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                             <input type="color" value={displayColor(roomColor)} onChange={(e) => setRoomColor(storeInputColor(e.target.value))} style={{ width: '20px', height: '20px', flexShrink: 0, border: 'none', background: 'none', cursor: 'pointer', padding: 0 }} />
                             <div style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>Room Names</div>
                         </div>
                         <div style={{ fontSize: '0.65rem', opacity: 0.6, marginBottom: '4px' }}>Watch/camp actions, never tactical targets</div>
+                        <ToggleRow label="Match map tile" description="Use the map terrain color for room names." value={roomNameMatchesMap} onToggle={() => setRoomNameMatchesMap(!roomNameMatchesMap)} />
                         <CategoryTraitCards categoryId="cat-room" kind="room" categoryOverrides={categoryOverrides} setCategoryOverrides={setCategoryOverrides} customTraits={customTraits} setCustomTraits={setCustomTraits} />
                     </div>
                 </div>

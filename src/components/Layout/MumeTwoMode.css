@@ -25,6 +25,22 @@
     color: var(--scene-ink);
 }
 
+/* Keep the shared client menu reachable while MUME 2.0 replaces the normal HUD. */
+.app-container > .mume-two-shell > .client-chrome {
+    position: fixed !important;
+    inset: calc(env(safe-area-inset-top, 0px) + 4px) calc(env(safe-area-inset-right, 0px) + 4px) auto auto !important;
+    z-index: 71000 !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.app-container > .mume-two-shell > .client-chrome .client-menu-trigger {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
 .mume-two-footer {
     flex: 0 0 auto;
     border-top: 1px solid var(--scene-rule);
@@ -43,13 +59,14 @@
 
 .mume-two-toolbar { margin-bottom: .45rem; }
 .mume-two-tools { justify-content: flex-end; margin-inline-start: auto; }
-
 .mume-two-spread {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, min(60%, 48rem)) minmax(0, 1fr);
-    gap: clamp(1rem, 2vw, 2rem);
+    grid-template-columns: minmax(0, .72fr) minmax(0, 1.45fr) minmax(0, .83fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(.65rem, 1.5vw, 1.35rem);
     align-content: start;
-    align-items: start;
+    align-items: stretch;
     flex: 1 1 0;
     min-height: 0;
     overflow: auto;
@@ -57,8 +74,10 @@
     padding: 2.75rem clamp(.25rem, 1.2vw, 1.25rem) 1rem;
 }
 
-.mume-two-spread.showing-transcript { align-content: stretch; }
-.mume-two-spread > :is(.mume-two-scene, .mume-two-transcript) { grid-area: 1 / 2; min-width: 0; }
+.mume-two-spread.showing-transcript { grid-template-columns: minmax(0, .55fr) minmax(0, 1.45fr); }
+.mume-two-spread > :is(.mume-two-scene, .mume-two-transcript) { grid-area: 1 / 2; min-width: 0; min-height: 0; }
+.mume-two-scene { overflow-y: auto; }
+.mume-two-map { grid-area: 1 / 1; min-width: 0; min-height: 0; overflow: hidden; }
 .mume-two-shell .mume-two-transcript { height: 100%; border: 0; background: transparent; box-shadow: none; }
 .mume-two-shell .mume-two-transcript .message-log { padding-top: 0; }
 
@@ -117,10 +136,18 @@
 .mume-two-map-canvas { height: clamp(200px, 36vh, 370px); }
 
 @media (max-width: 800px) {
-    .mume-two-spread { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .mume-two-spread > :is(.mume-two-scene, .mume-two-transcript, .mume-two-map) { grid-area: auto; }
-    .mume-two-spread.showing-transcript { grid-template-rows: minmax(180px, 1fr) auto; }
-    .mume-two-map-canvas { height: clamp(150px, 24vh, 230px); }
+    .mume-two-spread {
+        grid-template-columns: minmax(0, .72fr) minmax(0, 1.55fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: .55rem;
+        padding: 2.6rem .5rem .55rem;
+    }
+    .mume-two-spread > :is(.mume-two-scene, .mume-two-transcript) { grid-area: 1 / 2; }
+    .mume-two-map { grid-area: 1 / 1; }
+    .mume-two-spread.showing-transcript {
+        grid-template-columns: minmax(0, .45fr) minmax(0, 1.55fr);
+    }
+    .mume-two-map-canvas { height: clamp(120px, 24vh, 220px); }
     .mume-two-map-caption { justify-content: flex-start; }
 }
 
@@ -198,6 +225,8 @@
 .mume-two-activity li + li { margin-top: .3rem; }
 .mume-two-activity li[data-speech] { color: var(--scene-ink); }
 
+/* --- Recent room log --- */
+
 /* --- Player condition --- */
 .mume-two-vitals {
     display: flex;
@@ -223,42 +252,3 @@
     overflow: auto;
     background: var(--scene-shade);
 }
-
-/* --- Target actions and inspection --- */
-.mume-two-target-actions {
-    position: fixed;
-    inset: 0 0 0 auto;
-    z-index: 70010;
-    margin: 0;
-    width: min(32rem, calc(100vw - 24px));
-    max-height: 100dvh;
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    color: var(--scene-ink);
-    border: 1px solid var(--scene-rule);
-    box-shadow: 0 8px 32px #000b;
-    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) 1rem;
-    background: var(--scene-shade);
-}
-.mume-two-target-header { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
-.mume-two-player-list { list-style: none; margin: 0; padding: 0; }
-.mume-two-player-list li + li { margin-top: .3rem; }
-.mume-two-target-actions .mobile-quick-target-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
-.app-container .mume-two-target-actions button {
-    display: inline-flex;
-    align-items: center;
-    width: auto;
-    gap: .3rem;
-    padding: .3rem .55rem;
-    border: 1px solid var(--scene-rule);
-    border-radius: 999px;
-    color: var(--scene-ink) !important;
-    background: transparent;
-    font: inherit;
-}
-.mume-two-target-actions button:disabled { opacity: .55; cursor: default; }
-.mume-two-target-actions button svg { width: .9rem; height: .9rem; }
-.mume-two-inspection { clear: both; margin-top: .55rem; padding-top: .45rem; border-top: 1px solid var(--scene-rule); }
-.mume-two-inspection-caption { color: var(--scene-muted); font-size: .8em; text-transform: uppercase; }
-.mume-two-inspection .mobile-quick-target-details { margin-block: .25rem; }

@@ -18,6 +18,8 @@ it('places the center and directional assignments in their matching cells', () =
     const cells = screen.getByRole('group', { name: 'Swipe direction commands' }).children;
     expect(cells[2].getAttribute('aria-label')).toBe('ne: Wave');
     expect(cells[4].getAttribute('aria-label')).toBe('center: Nod');
+    expect(cells[4].textContent).toBe('Nod');
+    expect(cells[2].textContent).toBe('↗Wave');
     fireEvent.click(cells[2]);
     expect(select).toHaveBeenCalledWith(wave, expect.anything());
 });

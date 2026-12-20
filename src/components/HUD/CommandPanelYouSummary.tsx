@@ -106,7 +106,7 @@ export const CommandPanelYouSummary = ({
     };
     const refreshCombatStats = React.useCallback(() => {
         if (!canRefreshCombatStats) return;
-        executeCommand('info %O %D %k %A', true, true, true, true);
+        executeCommand('stat');
     }, [canRefreshCombatStats, executeCommand]);
     const regen = calculateRegen({
         equipped: displayEqLines.filter(line => line.isItem).map(line => line.rawText || line.text),
@@ -155,24 +155,14 @@ export const CommandPanelYouSummary = ({
         XP +{sessionXp.toLocaleString()} · TP +{sessionTp.toLocaleString()}
     </span>;
     const details = <>
-        <div className={`command-tree-you-vitals${isRequestingVitalsScore ? ' is-requesting' : ''}`}
-            role="button" aria-label="Refresh vitals with score command" aria-disabled={!canRefreshCombatStats}
-            aria-busy={isRequestingVitalsScore} tabIndex={canRefreshCombatStats ? 0 : -1}
-            onClick={() => { if (canRefreshCombatStats) refreshVitals(); }}
-            onKeyDown={event => {
-                if (event.key === ' ' && canRefreshCombatStats) event.preventDefault();
-                if (!canRefreshCombatStats || event.repeat || event.key !== 'Enter') return;
-                event.preventDefault();
-                refreshVitals();
-            }}
-            onKeyUp={event => {
-                if (!canRefreshCombatStats || event.key !== ' ') return;
-                event.preventDefault();
-                refreshVitals();
-            }}>
+        <div className="command-tree-vitals-score-row">
+        <div className={`command-tree-you-vitals${isRequestingVitalsScore ? ' is-requesting' : ''}`}>
             {renderVital('Health', vitals.hpStatus, vitalsSnapshot.hp, vitalsSnapshot.maxHp, regen.hp)}
             {renderVital('Mana', vitals.manaStatus, vitalsSnapshot.mana, vitalsSnapshot.maxMana, regen.mana)}
             {renderVital('Move', vitals.moveStatus, vitalsSnapshot.move, vitalsSnapshot.maxMove, regen.move)}
+        </div>
+        <button type="button" className="command-tree-you-score-refresh" disabled={!canRefreshCombatStats || isRequestingVitalsScore}
+            aria-busy={isRequestingVitalsScore} onClick={refreshVitals} title="Run score and refresh health, mana and movement">score</button>
         </div>
         <div className="command-tree-you-combat-stats" aria-label="Combat stats">
             {[
@@ -180,11 +170,11 @@ export const CommandPanelYouSummary = ({
                 { label: 'Parry', value: vitals.pb },
                 { label: 'Dodge', value: vitals.db },
                 { label: 'Armor', value: vitals.armour },
-            ].map(({ label, value }) => <button key={label} type="button"
-                disabled={!canRefreshCombatStats} onClick={refreshCombatStats}
-                title="Click to refresh combat stats">
+            ].map(({ label, value }) => <div key={label} className="command-tree-you-combat-stat">
                 <small>{label}</small><span>{value ?? '\u2014'}</span>
-            </button>)}
+            </div>)}
+            <button type="button" className="command-tree-you-stat-refresh" disabled={!canRefreshCombatStats}
+                onClick={refreshCombatStats} title="Run stat and refresh combat values">stat</button>
         </div>
         <div className="command-tree-you-details">
             <div><small>Flags</small><span className="command-tree-you-flag-list" title={flags.join(', ')}>

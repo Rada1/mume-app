@@ -99,7 +99,11 @@ const renderCapturedReport = (title: string, lines: string[] | undefined, isCapt
                             <span>{loadingLabel}</span>
                         </div>
                     ) : safeLines.length > 0 ? (
-                        <pre className="captured-report-copy" dangerouslySetInnerHTML={{ __html: safeLines.map(line => line || '&nbsp;').join('\n') }} />
+                        <pre className={`captured-report-copy${title === 'Who' ? ' captured-who-copy' : ''}`} dangerouslySetInnerHTML={{
+                            __html: title === 'Who'
+                                ? safeLines.map(line => `<span class="captured-who-line"><span class="captured-line-prefix">|</span> ${line || '&nbsp;'}</span>`).join('')
+                                : safeLines.map(line => line || '&nbsp;').join('\n')
+                        }} />
                     ) : (
                         <div className="captured-detail-empty">{emptyLabel}</div>
                     )}

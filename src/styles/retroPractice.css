@@ -11,6 +11,9 @@
     font-family: var(--font-mono, var(--font-main)) !important;
     font-size: var(--dynamic-log-size, 13px) !important; line-height: 1.35 !important;
 }
+:root .app-container.retro-mode.obsidian-mode.immersion-mode:not(.light-mode):not(.classic-mode) .command-tree-branch.is-retro-practice {
+    background: transparent !important;
+}
 :root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.classic-mode) .is-retro-practice .retro-practice-header {
     display: flex; align-items: baseline; justify-content: space-between; gap: 1ch; flex: none;
     padding: 5px 10px; border-bottom: 1px solid var(--retro-palette-edge, #1f1f1f); font-size: 0.92em;

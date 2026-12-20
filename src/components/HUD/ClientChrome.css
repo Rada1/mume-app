@@ -265,7 +265,12 @@
 .desktop-map-time-control:not([open]) .header-environment-strip--room-terrain .header-env-item .prompt-env-icon {
     display: none;
 }
-.desktop-map-time-control[open] {
+.desktop-map-time-control.client-time-control[open] {
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    transform: none;
     border: 1px solid #383838 !important;
     outline: 0 !important;
     box-shadow: none !important;
@@ -278,6 +283,23 @@
 .client-time-control[open] .client-time-chip .mobile-header-time-current { font-size: 22px; line-height: 1.25; }
 .client-time-control[open] .client-time-chip .mobile-header-time-solar { display: none; }
 .client-time-control[open] .client-time-chip .mobile-header-time-weather { display: none; }
+.client-time-control[open] .client-time-chip .header-environment-strip { display: none; }
+.client-time-expanded-clock, .client-time-control[open] .client-time-chip > .mobile-header-time { display: none; }
+.client-time-control[open] .client-time-expanded-clock { display: block; min-width: 0; max-width: 100%; overflow-x: auto; }
+.client-time-control[open] .client-time-expanded-clock .mobile-header-time {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow: visible;
+    white-space: nowrap;
+}
+.client-time-control[open] .client-time-expanded-clock :is(.client-time-calendar, .client-time-weekday, .mobile-header-time-solar) {
+    display: inline;
+    flex: 0 0 auto;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.client-time-control[open] .client-time-expanded-clock .mobile-header-time-current { flex: 0 0 auto; font-size: 16px; }
 .client-time-chip { list-style: none; justify-content: flex-start; }
 .client-time-chip::-webkit-details-marker { display: none; }
 .client-time-chevron { flex: 0 0 12px; align-self: center; margin-left: 6px; color: #a99c86; }
@@ -323,6 +345,7 @@
 .client-time-expanded .header-env-items { gap: 6px; justify-content: center; }
 .client-time-expanded .header-room-info { justify-content: center; flex-wrap: wrap; }
 .client-time-expanded .header-env-divider { display: none; }
+.client-time-expanded .header-room-info { display: none; }
 .client-menu-heading { position: sticky; top: -8px; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding-left: 8px; background: #211b16; }
 .client-menu-heading button { min-width: 36px; min-height: 36px; font-size: 22px; }
 .client-menu-popover button {

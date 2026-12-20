@@ -89,6 +89,7 @@ export interface PopoverState {
     sceneInlineTarget?: string; // Room key for the target popover owned by the MUME 2.0 scene
     sceneSelfState?: 'stance' | 'sleep' | 'casting' | 'sneak';
     sceneInspectionCommand?: string;
+    sceneTypedId?: number;
     hasDoor?: boolean; // Door metadata for a selected room exit
     isClosed?: boolean; // Closed door metadata for a selected room exit
     isLocked?: boolean; // Locked door metadata for a selected room exit

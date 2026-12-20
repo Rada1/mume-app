@@ -10,13 +10,15 @@ import { getCompactCombatAction } from './compactCombatActions';
 
 // --- Patterns ---
 
-const BODY_PART_PATTERN =
+export const BODY_PART_PATTERN =
     '(?:(?:left|right|front|back|rear|hind|fore|upper|lower)\\s+)?' +
-    '(?:head|body|chest|torso|neck|back|belly|abdomen|throat|face|skull|ribcage|' +
-    'shoulders?|arms?|hands?|legs?|feet|foot|wings?|tail|claws?|paws?|' +
-    'forelegs?|hindlegs?|forepaws?|hindpaws?|forefeet|forefoot|hindfeet|hindfoot|' +
-    'talons?|horns?|hooves|hoof|tentacles?|hips?|flanks?|sides?|eyes?|ears?|' +
-    'beak|snout|jaw|mouth|muzzle|shell|carapace|branch(?:es)?|trunk|roots?|leaves|leaf|crown|vines?|stems?)';
+    '(?:head|body|chest|torso|neck|back|belly|abdomen|thorax|throat|face|skull|ribcage|ribs?|' +
+    'shoulders?|arms?|forearms?|elbows?|wrists?|hands?|limbs?|legs?|thighs?|knees?|shins?|calves|calf|ankles?|feet|foot|' +
+    'wings?|tail|claws?|paws?|forelegs?|hindlegs?|forepaws?|hindpaws?|forefeet|forefoot|hindfeet|hindfoot|' +
+    'talons?|horns?|antlers?|tusks?|hooves|hoof|tentacles?|appendages?|coils?|' +
+    'hips?|flanks?|sides?|eyes?|ears?|antennae?|mandibles?|pincers?|fangs?|stingers?|' +
+    'beak|snout|jaw|mouth|muzzle|mane|crest|feathers?|fins?|scales?|shell|carapace|chitin|' +
+    'branch(?:es)?|boughs?|trunk|bark|roots?|leaves|leaf|crown|fronds?|vines?|stems?|stalks?|gills?|caps?)';
 
 const TAIL_CONTINUATION_PATTERN = '(?:\\b(?:[\\s,][\\s\\S]*|[.!]?))';
 

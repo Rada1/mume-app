@@ -1,0 +1,132 @@
+/** @file MumeTwoPanels.css — Right-side MUME 2.0 popovers and log typography. */
+
+/* --- Logic Section: Right-side popover dock --- */
+.mume-two-panel-dock {
+    grid-area: 1 / 3;
+    position: sticky;
+    top: 2.75rem;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: .55rem;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+}
+.mume-two-panel-dock[hidden], .mume-two-popover-surface[hidden], .mume-two-popover-surface > div[hidden] { display: none; }
+.mume-two-panel-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-width: 0; }
+.mume-two-panel-switcher button {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--scene-rule);
+    border-radius: 999px;
+    padding: .3rem .65rem;
+    color: var(--scene-link);
+    background: #0b0b0b;
+    font: 600 .88rem/1.3 Georgia, 'Times New Roman', serif;
+    cursor: pointer;
+}
+.mume-two-panel-switcher button[aria-expanded='true'] { border-color: var(--scene-link); background: var(--scene-hover); }
+.mume-two-panel-switcher button:hover { background: var(--scene-hover); }
+.mume-two-panel-switcher button:focus-visible { outline: 2px solid var(--scene-focus); }
+.mume-two-chat-control { flex: 1 1 7rem; }
+.mume-two-comm-notification {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--scene-muted);
+    font: .82rem/1.3 Georgia, 'Times New Roman', serif;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: mume-two-comm-notification-fade 6.5s ease both;
+}
+
+.mume-two-popover-surface {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--scene-rule);
+    border-radius: .45rem;
+    background: #0b0b0b;
+    box-shadow: 0 8px 28px #0008;
+}
+.mume-two-popover-surface > div:not([hidden]) { height: 100%; min-height: 0; animation: mume-two-popover-in .28s cubic-bezier(.2,.75,.25,1) both; }
+
+/* --- Logic Section: Shared room log and panel type --- */
+.mume-two-live-log {
+    max-height: min(42vh, 30rem);
+    margin-block: .75rem 1rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--scene-rule);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font: 1rem/1.55 Georgia, 'Times New Roman', serif;
+}
+.mume-two-live-log h2, .mume-two-panel-dock h2 {
+    margin: 0 0 .45rem;
+    color: var(--scene-muted);
+    font: 600 .95rem/1.35 Georgia, 'Times New Roman', serif;
+}
+.mume-two-panel-dock { font: 1rem/1.5 Georgia, 'Times New Roman', serif; }
+.mume-two-live-log *, .mume-two-panel-dock * { font-family: Georgia, 'Times New Roman', serif !important; }
+.mume-two-panel-dock .mume-two-inspection-panel,
+.mume-two-panel-dock .mume-two-communication-panel {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .7rem;
+}
+.mume-two-inspection-panel h3 { margin: 0 0 .5rem; color: var(--scene-link); font: 1rem/1.4 Georgia, 'Times New Roman', serif; }
+.mume-two-inspection-panel p { margin: .45rem 0; }
+.mume-two-inspection-tabs { display: flex; gap: .35rem; margin-block: .4rem .65rem; }
+.mume-two-inspection-tabs button { font: 600 .88rem/1.4 Georgia, 'Times New Roman', serif; }
+.mume-two-inspection-empty { color: var(--scene-muted); font-size: .88rem; font-style: italic; }
+.mume-two-live-lines { display: flex; flex-direction: column; gap: .25rem; margin: .35rem 0 0; padding: 0; list-style: none; }
+.mume-two-live-lines li { min-width: 0; overflow-wrap: anywhere; color: var(--scene-ink); }
+
+.mume-two-log-empty { margin: .35rem 0 0; color: var(--scene-muted); font-size: .88rem; }
+
+/* --- Logic Section: Mobile popovers and motion --- */
+@media (max-width: 800px) {
+    .mume-two-panel-dock {
+        position: absolute;
+        inset: 2.6rem .5rem .55rem auto;
+        z-index: 100;
+        align-items: flex-end;
+        width: min(88vw, 25rem);
+        height: auto;
+        pointer-events: none;
+    }
+    .mume-two-panel-switcher { justify-content: flex-end; pointer-events: auto; }
+    .mume-two-popover-surface { width: 100%; max-height: calc(100% - 2.8rem); pointer-events: auto; }
+    .mume-two-chat-control { flex: 0 1 auto; }
+}
+
+@keyframes mume-two-popover-in { from { opacity: 0; transform: translateX(-.7rem); } to { opacity: 1; transform: translateX(0); } }
+@keyframes mume-two-comm-notification-fade { 0%, 6% { opacity: 0; } 14%, 68% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .mume-two-popover-surface > div:not([hidden]),
+    .mume-two-comm-notification { animation: none; }
+}
+
+/* --- Logic Section: Chronological room events --- */
+.mume-two-events { min-width: 0; }
+.mume-two-events .mume-two-live-log { display: flex; flex-direction: column; height: min(42vh, 30rem); margin-top: 0; padding: 0; border: 0; }
+.mume-two-events .mume-two-live-lines { flex-shrink: 0; margin: auto 0 0; }
+.mume-two-events .mume-two-live-lines li[data-expiring] {
+    animation: room-event-expire .45s ease-in forwards;
+}
+.mume-two-events .mume-two-live-lines li[data-impact="hit"] { color: #89e5ff; }
+.mume-two-events .mume-two-live-lines li[data-impact="damage"] { color: var(--scene-danger); }
+@keyframes room-event-expire { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .mume-two-events .mume-two-live-lines li[data-expiring] { animation: none; }
+}
+@media (max-width: 800px) { .mume-two-panel-dock { top: .15rem; } }
+

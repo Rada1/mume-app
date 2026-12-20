@@ -207,7 +207,7 @@
     border-inline-end: 1px solid var(--retro-readout-border);
 }
 :is(#retro-character-footer, #portrait-character-footer) .retro-character-identity strong {
-    color: var(--retro-accent, #42ff61);
+    color: var(--text-primary, #ffffff);
     font-size: 1.08em;
 }
 :is(#retro-character-footer, #portrait-character-footer) .retro-character-info-action {
@@ -366,15 +366,26 @@
     padding: 0;
     border: 0 !important;
     background: transparent !important;
+    position: relative;
 }
+:is(#retro-character-footer, #portrait-character-footer) .retro-combat-stat-value { display:inline-flex; flex:0 0 auto; align-items:baseline; gap:.35ch; white-space:nowrap; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-combat-stat-value > span { color:var(--retro-dim); }
+:is(#retro-character-footer, #portrait-character-footer) .retro-combat-stat-value > strong { color:var(--ansi-bright-green, #4ade80); font-weight:400; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-stat-command { padding:1px .6ch !important; border:1px solid var(--retro-readout-border, #45454a) !important; color:var(--ansi-bright-cyan, #80ccda) !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-stat-command:focus-visible { outline:1px solid currentColor; outline-offset:2px; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-score-row { display:flex; align-items:center; gap:1ch; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-score-row .retro-vitals-bars-line { flex:1 1 auto; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-score-row .retro-vitals-bars-line > button { pointer-events:none; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-score-command { padding:1px .6ch !important; border:1px solid var(--retro-readout-border, #45454a) !important; color:var(--ansi-bright-cyan, #80ccda) !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-score-command:focus-visible { outline:1px solid currentColor; outline-offset:2px; }
 :is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button > strong {
     color: var(--retro-text, #d6d3cd) !important;
     font: inherit;
     font-weight: 400;
 }
-:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="health"] > strong { color: #ff7373 !important; }
-:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="mana"] > strong { color: #cc88ff !important; }
-:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="move"] > strong { color: #55ff55 !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="health"] > strong { color: var(--ansi-bright-green, #55ff55) !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="mana"] > strong { color: #a78bfa !important; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="move"] > strong { color: #38bdf8 !important; }
 :is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter {
     display: inline-block;
     width: 4ch;
@@ -389,9 +400,9 @@
     height: 100%;
     background: var(--retro-vital-color, #55ff55);
 }
-:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="health"] { --retro-vital-color: #ff7373; }
-:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="mana"] { --retro-vital-color: #cc88ff; }
-:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="move"] { --retro-vital-color: #55ff55; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="health"] { --retro-vital-color: var(--ansi-bright-green, #55ff55); }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="mana"] { --retro-vital-color: #a78bfa; }
+:is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line > button[data-vital-kind="move"] { --retro-vital-color: #38bdf8; }
 :is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter[data-known="false"] > span { background: #777 !important; }
 
 :is(#retro-character-footer, #portrait-character-footer) :is(.obsidian-quick-settings, .obsidian-character-tabs, .obsidian-character-top-row, .retro-combat-stats-line) > button > :is(span, strong, small) {
@@ -575,6 +586,15 @@
     border: 0 !important;
     white-space: nowrap;
     touch-action: none;
+}
+
+.app-container.is-mobile.is-landscape :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    flex-wrap: initial !important;
+    justify-content: stretch !important;
+    align-items: center !important;
+    gap: 0 !important;
 }
 
 .retro-tui-option.is-hovered {
@@ -850,4 +870,277 @@
 :is(#retro-character-footer, #portrait-character-footer) .retro-condition-commands-row > button:is(:hover, :focus-visible):not(:disabled) {
     color: var(--retro-accent, #e4c774) !important;
     text-decoration: underline;
+}
+
+/* --- Desktop Living Prose Vital Bars --- */
+@media (min-width: 769px) {
+    :root body #retro-character-footer .retro-vitals-score-row {
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    :root body #retro-character-footer .retro-vitals-bars-line {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 4px 0 !important;
+    }
+
+    :root body #retro-character-footer .retro-vitals-bars-line > .vital-readout {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 5px !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        min-width: 0 !important;
+    }
+
+    :root body #retro-character-footer .retro-vital-head {
+        display: flex !important;
+        align-items: baseline !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        gap: 4px !important;
+        font-size: 11px !important;
+        line-height: 1.1 !important;
+    }
+
+    :root body #retro-character-footer .retro-vital-label {
+        color: #71717a !important;
+    }
+
+    :root body #retro-character-footer .retro-vital-pct {
+        color: #a1a1aa !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    :root body #retro-character-footer .vital-readout[data-vital-kind="health"] .retro-vital-pct {
+        color: var(--ansi-bright-green, #55ff55) !important;
+    }
+
+    :root body #retro-character-footer .vital-readout[data-vital-kind="mana"] .retro-vital-pct {
+        color: #a78bfa !important;
+    }
+
+    :root body #retro-character-footer .vital-readout[data-vital-kind="move"] .retro-vital-pct {
+        color: #38bdf8 !important;
+    }
+
+    :root body #retro-character-footer .retro-vital-meter {
+        display: block !important;
+        flex: none !important;
+        width: 100% !important;
+        height: 4px !important;
+        min-height: 4px !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 0 !important;
+        overflow: hidden;
+    }
+
+    :root body #retro-character-footer .retro-vital-meter > span {
+        display: block !important;
+        height: 4px !important;
+        min-height: 4px !important;
+        background: #71717a !important;
+        transition: width 180ms ease;
+    }
+
+    :root body #retro-character-footer .vital-readout[data-vital-kind="health"] .retro-vital-meter > span {
+        background: var(--ansi-bright-green, #55ff55) !important;
+    }
+
+    :root body #retro-character-footer .vital-readout[data-vital-kind="mana"] .retro-vital-meter > span {
+        background: #a78bfa !important;
+    }
+
+    :root body #retro-character-footer .vital-readout[data-vital-kind="move"] .retro-vital-meter > span {
+        background: #38bdf8 !important;
+    }
+
+    /* Quiet combat stats & borderless controls */
+    :root body #retro-character-footer .retro-combat-stats-line {
+        font-size: 11px !important;
+        padding: 4px 0 6px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+
+    :root body #retro-character-footer .retro-combat-stats-line :is(span, small, strong) {
+        color: #d4d4d8 !important;
+    }
+
+    :root body #retro-character-footer .retro-combat-stats-line > :is(span, button) > span {
+        color: #71717a !important;
+    }
+
+    /* Un-box score, stat, and Side - links */
+    :root body #retro-character-footer :is(.retro-score-command, .retro-stat-command),
+    :root body .desktop-right-panel-toggle {
+        border: 0 !important;
+        background: transparent !important;
+        color: #a1a1aa !important;
+        font-size: 11.5px !important;
+        padding: 2px 4px !important;
+        box-shadow: none !important;
+    }
+
+    :root body #retro-character-footer :is(.retro-score-command, .retro-stat-command):is(:hover, :focus-visible),
+    :root body .desktop-right-panel-toggle:is(:hover, :focus-visible) {
+        color: #ffffff !important;
+        background: transparent !important;
+    }
+
+    /* Inline status token strips instead of 4x2 grid */
+    :root body #retro-character-footer .obsidian-quick-settings {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        border: 0 !important;
+        padding: 4px 0 0 !important;
+        width: 100% !important;
+    }
+
+    :root body #retro-character-footer .obsidian-quick-settings-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: baseline !important;
+        justify-content: flex-start !important;
+        border: 0 !important;
+        gap: 2px 12px !important;
+        padding: 1px 0 !important;
+        width: 100% !important;
+    }
+
+    :root body #retro-character-footer .obsidian-quick-settings-row > button {
+        display: inline-flex !important;
+        flex-direction: row !important;
+        align-items: baseline !important;
+        gap: 4px !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        font-size: 11px !important;
+        padding: 2px 0 !important;
+    }
+
+    :root body #retro-character-footer .obsidian-quick-settings-row > button:hover {
+        background: transparent !important;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    :root body #retro-character-footer .obsidian-quick-settings-row :is(span, small) {
+        color: #71717a !important;
+    }
+
+    :root body #retro-character-footer .obsidian-quick-settings-row strong,
+    :root body #retro-character-footer .obsidian-quick-settings-row .obsidian-state-value {
+        color: #d4d4d8 !important;
+        font-weight: 500 !important;
+    }
+
+    :root body #retro-character-footer .obsidian-quick-settings-row > button:is([aria-pressed="true"], .is-active, .active) :is(span, strong) {
+        color: #4ade80 !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .retro-vital-pct {
+        display: none;
+    }
+}
+
+/* --- Mobile Compact 2-Row Stat Box --- */
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .mobile-stats-chevron {
+    color: #71717a;
+    font-size: 10px;
+    margin-left: 2px;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-vitals-bars-line {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .vital-readout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 3px !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-vital-head {
+    display: none !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter {
+    display: block !important;
+    width: 100% !important;
+    height: 4px !important;
+    min-height: 4px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 0 !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .retro-vital-meter > span {
+    display: block !important;
+    height: 4px !important;
+    background: #71717a !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .vital-readout[data-vital-kind="health"] .retro-vital-meter > span {
+    background: var(--ansi-bright-green, #55ff55) !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .vital-readout[data-vital-kind="mana"] .retro-vital-meter > span {
+    background: #a78bfa !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .vital-readout[data-vital-kind="move"] .retro-vital-meter > span {
+    background: #38bdf8 !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    gap: 12px !important;
+    padding: 4px 0 2px !important;
+    border: 0 !important;
+    width: 100% !important;
+    scrollbar-width: none;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings::-webkit-scrollbar {
+    display: none;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row {
+    display: contents !important;
+}
+
+.app-container.is-mobile :is(#retro-character-footer, #portrait-character-footer) .obsidian-quick-settings-row > button {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    gap: 3px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    padding: 2px 0 !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
 }

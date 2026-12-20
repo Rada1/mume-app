@@ -103,12 +103,14 @@ precision highp float;
 precision highp sampler2DArray;
 uniform sampler2DArray uTex;
 uniform vec4 uColor;
+uniform bool uGrayNoRide;
 in vec3 vTc;
 flat in float vRoomState;
 out vec4 oColor;
 void main() {
   if (vRoomState < 0.5) discard;
   oColor = texture(uTex, vTc);
+  if (uGrayNoRide && abs(vTc.z - 75.0) < 0.5) oColor.rgb = vec3(max(oColor.r, max(oColor.g, oColor.b)));
   if (vRoomState > 2.5) return;
   oColor *= uColor;
   if (vRoomState > 1.5) oColor.rgb = vec3(dot(oColor.rgb, vec3(0.299, 0.587, 0.114)));

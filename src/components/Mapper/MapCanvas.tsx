@@ -62,6 +62,8 @@ export interface MapCanvasProps {
     objectColor?: string;
     targetColor?: string;
     mapBrightness?: number;
+    mapTileset?: import('./performance/protocol').MapTileset;
+    mapSeason?: import('./performance/protocol').MapSeason;
     activeInlineEntityId?: string | null;
     selectedObjectIds?: Set<string>;
     deathRoomId?: string | null;
@@ -84,10 +86,12 @@ export interface MapCanvasProps {
     filterPathDistance?: number;
     matchedRoomIds?: Set<string>;
     hoveredSearchRoomId?: string | null;
+    hoveredRoomId?: string | null;
 }
 
 export const MapCanvas = React.memo(forwardRef<HTMLCanvasElement, MapCanvasProps>((props, ref) => {
     return <FastMapCanvas
+        key={props.isImmersionMode ? 'transparent' : 'opaque'}
         ref={ref}
         mapProps={props}
         transparentBackground={props.isImmersionMode === true}

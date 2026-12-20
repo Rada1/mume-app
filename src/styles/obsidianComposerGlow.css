@@ -12,11 +12,6 @@
         inset 0 14px 26px -18px color-mix(in srgb, var(--obsidian-glow-color) 38%, transparent);
 }
 
-:root .app-container.obsidian-mode.in-combat:not(.light-mode):not(.classic-mode) {
-    --obsidian-glow-color: #ef4444;
-    --obsidian-glow-rim: #fca5a5;
-}
-
 /* --- Command composer: backlit aura only when hovered or focused --- */
 :root .app-container.obsidian-mode:not(.light-mode):not(.classic-mode) .command-dock-input-main {
     position: relative;
@@ -179,36 +174,6 @@
     box-shadow:
         0 0 20px -6px color-mix(in srgb, var(--obsidian-glow-color) 44%, transparent),
         inset 0 1px 0 color-mix(in srgb, var(--obsidian-glow-rim) 36%, transparent) !important;
-}
-
-/* --- Ambient HUD dimming: peripheral zones stay legible at rest, wake to full brightness on hover/focus --- */
-:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
-    .command-tree-desktop-category-actions,
-    .desktop-movement-pad-slot,
-    .command-tree-you-summary.obsidian-character-dock,
-    .obsidian-quick-settings,
-    .client-time-control,
-    .client-menu-trigger
-) {
-    opacity: 0.78;
-    transition: opacity 0.22s ease, box-shadow 0.24s ease, border-color 0.2s ease;
-}
-
-:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) :is(
-    .command-tree-desktop-category-actions,
-    .desktop-movement-pad-slot,
-    .command-tree-you-summary.obsidian-character-dock,
-    .obsidian-quick-settings,
-    .client-time-control,
-    .client-menu-trigger
-):is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) {
-    opacity: 1;
-}
-
-/* Keep vitals / combat state visibly awake when low, critical, or actively fighting */
-:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-tree-you-summary.obsidian-character-dock:has([data-low="true"], [data-critical="true"]),
-:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .obsidian-quick-settings:has([data-tone="combat"]) {
-    opacity: 0.92;
 }
 
 :root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode) .command-dock-input-main {

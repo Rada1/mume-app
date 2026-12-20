@@ -256,15 +256,15 @@
 }
 
 .this-is-you-cell-header .label.hp {
-    color: #f87171;
+    color: #34d399;
 }
 
 .this-is-you-cell-header .label.mana {
-    color: #38bdf8;
+    color: #a78bfa;
 }
 
 .this-is-you-cell-header .label.move {
-    color: #4ade80;
+    color: #38bdf8;
 }
 
 .this-is-you-cell-header .regen {

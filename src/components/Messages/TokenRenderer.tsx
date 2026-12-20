@@ -1,3 +1,6 @@
+import { toThemeLinkedColor } from '../../utils/themeLinkedColors';
+import { formatRoomFightingTokens } from '../../utils/roomFightingTokens';
+import { formatEmphasizedLogTokens } from '../../utils/sensesRecoveryTokens';
 /** @file TokenRenderer.tsx — Renders parsed game text and inline entity highlights. */
 
 import React, { useMemo } from 'react';
@@ -15,6 +18,7 @@ import { isObjectSelected } from '../../utils/selectionUtils';
 import { Box, DoorOpen, UserRound } from 'lucide-react';
 import { NpcEntityIcon } from './EntityTypeIcons';
 import { getPromptVitalValueRanges, PromptTextRange, PromptVitalPercentages } from '../../utils/promptVitalText';
+import { getScoreVitalRanges } from '../../utils/scoreVitalRanges';
 import { isVitalLow } from '../../utils/vitalStatus';
 import { useLogTargetMatch } from '../../hooks/useLogTargetMatch';
 import { ItemConditionText } from './ItemConditionText';
@@ -65,7 +69,11 @@ export interface TokenRendererProps {
     isRoomContentsLine?: boolean;
     preferSettingsEntityColor?: boolean;
     highlightPromptVitals?: boolean;
+    highlightScoreVitals?: boolean;
     promptVitalPercentages?: PromptVitalPercentages;
+    exitTerrainColors?: Readonly<Record<string, string>>;
+    exitMarkerColors?: Readonly<Record<string, string>>;
+    highlightLogEmphasis?: boolean;
     metadata?: {
         id?: string;
         context?: string;
@@ -77,7 +85,7 @@ export interface TokenRendererProps {
 }
 
 export const TokenRenderer: React.FC<TokenRendererProps> = ({
-    tokens,
+    tokens: originalTokens,
     fallbackHtml,
     type,
     forceBoldEntities = false,
@@ -88,7 +96,11 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
     isRoomContentsLine = false,
     preferSettingsEntityColor = false,
     highlightPromptVitals = false,
+    highlightScoreVitals = false,
     promptVitalPercentages,
+    exitTerrainColors,
+    exitMarkerColors,
+    highlightLogEmphasis = false,
     metadata: propMetadata
 }) => {
     const {
@@ -114,6 +126,12 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         isImmersionMode: s.isImmersionMode,
         isImmersionTextAnimationsEnabled: s.isImmersionTextAnimationsEnabled,
     })));
+    const tokens = useMemo(() => {
+        if (!originalTokens) return originalTokens;
+        const roomTokens = isRoomContentsLine ? formatRoomFightingTokens(originalTokens) : originalTokens;
+        const enemyColor = getInlineGlowColor('cat-enemy', inlineCategories, { enemy: settings.enemyColor }, settings.theme) || settings.enemyColor;
+        return highlightLogEmphasis ? formatEmphasizedLogTokens(roomTokens, enemyColor) : roomTokens;
+    }, [isRoomContentsLine, originalTokens, highlightLogEmphasis, inlineCategories, settings.enemyColor, settings.theme]);
     const popoverEntityId = useUIStore(state => state.popoverState?.entityId ?? null);
     const selectedTargetCategory = useUIStore(state => state.selectedTarget?.category ?? null);
     const selectedTargetKind = selectedTargetCategory ? getEntityHighlightKind(selectedTargetCategory) : undefined;
@@ -122,16 +140,15 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         : null, [popoverEntityId]);
 
     const resolvedRoomColor = useMemo(() => {
-        return getInlineGlowColor('cat-room', inlineCategories, {
-            room: settings.roomColor || undefined,
-        }, settings.theme) || settings.roomColor || '#22c55e';
-    }, [inlineCategories, settings.roomColor, settings.theme]);
+        return toThemeLinkedColor(settings.roomColor, settings.theme) || '#22c55e';
+    }, [settings.roomColor, settings.theme]);
 
     const promptVitalRangesByToken = useMemo(() => {
         const byToken = new Map<number, PromptTextRange[]>();
-        if (!highlightPromptVitals || !tokens?.length) return byToken;
+        if ((!highlightPromptVitals && !highlightScoreVitals) || !tokens?.length) return byToken;
 
-        const ranges = getPromptVitalValueRanges(tokens.map(token => token.content).join(''));
+        const text = tokens.map(token => token.content).join('');
+        const ranges = highlightScoreVitals ? getScoreVitalRanges(text) : getPromptVitalValueRanges(text);
         let tokenStart = 0;
         tokens.forEach((token, tokenIndex) => {
             const tokenEnd = tokenStart + token.content.length;
@@ -145,7 +162,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
             tokenStart = tokenEnd;
         });
         return byToken;
-    }, [highlightPromptVitals, promptVitalPercentages, tokens]);
+    }, [highlightPromptVitals, highlightScoreVitals, promptVitalPercentages, tokens]);
 
     const targetMatcher = useMemo(() => buildTargetMatcher(target), [target]);
     const currentTarget = targetMatcher?.value || null;
@@ -344,7 +361,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
         tokenIndex: number | string,
         textOffset = 0,
         source = text
-    ): React.ReactNode => highlightPromptVitals
+    ): React.ReactNode => highlightPromptVitals || highlightScoreVitals
         ? renderPromptVitalText(text, Number(tokenIndex), textOffset)
         : <ItemConditionText content={text} source={source} offset={textOffset} />;
 
@@ -410,6 +427,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
             props['data-cmd'] = propMetadata?.cmd || e.metadata?.cmd || propMetadata?.category || e.metadata?.category || (isAuto ? (e.metadata?.kind || content) : content);
             props['data-context'] = propMetadata?.context || defaultContext;
             props['data-category'] = tokenCategoryId;
+            props['data-inline-category'] = isRoom ? 'cat-room' : !tokenCategoryId && isNpc ? 'cat-npc' : !tokenCategoryId && e.metadata?.kind === 'object' ? 'cat-room-object' : categoryAxes.categoryId;
             props['data-target-kind'] = getEntityHighlightKind(tokenCategoryId);
             if (isNpc) {
                 props['data-kind'] = 'npc';
@@ -475,7 +493,7 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
             // The selected category or kind color takes priority over parser hints.
             let style: React.CSSProperties = { ...(e.metadata?.style || {}) };
 
-            const categoryColor: string | null = getInlineGlowColor(tokenCategoryId ? categoryAxes.categoryId : isNpc ? 'cat-npc' : tokenCategoryId, inlineCategories, {
+            const categoryColor: string | null = getInlineGlowColor(tokenCategoryId ? categoryAxes.categoryId : isNpc ? 'cat-npc' : e.metadata?.kind === 'object' ? 'cat-room-object' : tokenCategoryId, inlineCategories, {
                     player:  settings.playerColor  || undefined,
                     ally:    settings.playerColor  || undefined,
                     all:     settings.playerColor  || undefined,
@@ -492,11 +510,14 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
                         : categoryAxes.categoryId === 'cat-npc' || (!tokenCategoryId && isNpc) ? categoryColor
                             : categoryAxes.isCharacter ? categoryColor : settings.playerColor
                 : null;
-            const entityColor = senderSettingsColor || ((isRoom || categoryAxes.family === 'exit') && e.metadata?.style?.color
+            const terrainColor = categoryAxes.family === 'exit' ? exitTerrainColors?.[e.metadata?.context || ''] : undefined;
+            const exitColorOverride = categoryAxes.family === 'exit' && (Boolean(terrainColor) || inlineCategories.some(config => config.id === 'cat-exit' && 'color' in config && config.color));
+            const entityColor = isRoom ? resolvedRoomColor : senderSettingsColor || ((categoryAxes.family === 'exit') && !exitColorOverride && e.metadata?.style?.color
                 ? e.metadata.style.color
-                : categoryColor);
+                : terrainColor || categoryColor);
             if (entityColor) {
                 style['--glow-color'] = entityColor;
+                if (exitColorOverride) style['--exit-custom-color'] = entityColor;
             }
 
             const tokenWordIdx = typeof idx === 'number' ? idx : 0;
@@ -507,12 +528,14 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
                 style.fontWeight = 'bold';
             }
 
+            const marker = categoryAxes.family === 'exit' && /^(?:-[a-z]+-|=[a-z]+=|~[a-z]+~|\([a-z]+\)|\[[a-z]+\])$/i.test(content) ? content[0] : '';
+            const markerColor = marker && exitMarkerColors?.[marker];
             const button = (
                 <span 
                     {...props} 
                     style={Object.keys(style).length > 0 ? style : undefined}
                 >
-                    <ItemConditionText content={e.metadata?.displayOrdinal ? formatNumberedTargetLabel(content, e.metadata.context) : content} />
+                    {markerColor ? <><span className="exit-route-marker" style={{ '--exit-marker-color': markerColor } as React.CSSProperties}>{marker}</span><ItemConditionText content={content.slice(1, -1)} /><span className="exit-route-marker" style={{ '--exit-marker-color': markerColor } as React.CSSProperties}>{content.at(-1)}</span></> : <ItemConditionText content={e.metadata?.displayOrdinal ? formatNumberedTargetLabel(content, e.metadata.context) : content} />}
                 </span>
             );
 
@@ -652,15 +675,14 @@ export const TokenRenderer: React.FC<TokenRendererProps> = ({
 
     if (propCategoryAxes?.family === 'room' && !disableRoomInline) {
         const context = propMetadata?.context || tokens.map(token => token.content).join('').trim();
-        const categoryColor = getInlineGlowColor(propCategoryAxes.categoryId, inlineCategories, {
-            room: settings.roomColor || undefined,
-        }, settings.theme) || settings.roomColor || undefined;
+        const categoryColor = resolvedRoomColor;
         const wrapperProps: any = {
             className: 'inline-btn room-name-inline',
             'data-id': propMetadata?.id || `room:${context.toLowerCase()}`,
             'data-cmd': propMetadata?.cmd || propCategoryAxes.categoryId,
             'data-context': context,
             'data-category': propCategoryAxes.categoryId,
+            'data-inline-category': propCategoryAxes.categoryId,
             'data-action': propMetadata?.action || 'menu',
             'data-targetable': 'false',
             style: {

@@ -13,7 +13,6 @@ import { EXIT_BUTTONS } from '../../constants/buttons/doors';
 import { COMMAND_TREE_OBSERVATION_BUTTONS } from '../../utils/commandTreeObservation';
 import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
 import { matchesTutorialCommand } from '../../utils/tutorialHintCommands';
-import { useSettingsStore } from '../../stores/useSettingsStore';
 import { MobileTerminalDirectionSheet } from './MobileTerminalDirectionSheet';
 import './CommandIntentHeader.css';
 
@@ -29,9 +28,7 @@ export const CommandTreeHeldDirectionActions = (props: {
     direction: string;
     onCommandExecuted?: () => void;
 }) => {
-    const retroDesktop = useSettingsStore(state => state.isRetroMode && state.theme === 'dark' && !state.isClassicMode)
-        && props.controller.game.viewport?.isMobile === false;
-    if (retroDesktop) {
+    if (props.controller.game.viewport?.isMobile === false) {
         return <MobileTerminalDirectionSheet controller={props.controller} tree={props.tree} direction={props.direction}
             onExecuted={() => props.onCommandExecuted?.()}/>;
     }

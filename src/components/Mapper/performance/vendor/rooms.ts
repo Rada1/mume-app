@@ -14,6 +14,9 @@
 // of one layer's instance array, drawn in the order of LayerMeshes::render.
 
 import { DIR_COUNT, EXIT_FLAG, ROOM_LIGHT, ROOM_SUNDEATH, type FastMapData, TERRAIN_ROAD } from '../model';
+
+const TERRAIN_TUNNEL = 13;
+const TERRAIN_CAVERN = 14;
 import type { FastMapView } from '../protocol';
 import { NC } from './palette';
 import { ARRAY_FILES, LDOTTED, L128, L256, TEX, type TexArray } from './textures';
@@ -100,7 +103,11 @@ export function visitRoom(map: FastMapData, r: number, out: RoomLists, state = 0
     const isExit = (flags & EXIT_FLAG.EXIT) !== 0;
     const hasDoor = (flags & EXIT_FLAG.DOOR) !== 0;
     const flagColor = exitFlagColor(flags);
-    if (!isExit && !hasDoor) add('walls', L128.wall(dir), NC.WALL_REGULAR_EXIT);
+    if (!isExit && !hasDoor) {
+      if (terrain === TERRAIN_TUNNEL) add('terrain', L128.tunnelWall(dir), roomTint);
+      else if (terrain === TERRAIN_CAVERN) add('terrain', L128.cavernWall(dir), roomTint);
+      add('walls', L128.wall(dir), NC.WALL_REGULAR_EXIT);
+    }
     if (isExit && flagColor !== null) add('dottedWalls', LDOTTED.wall(dir), flagColor);
   }
 

@@ -9,6 +9,8 @@ import { getCommandGearActionTargets } from '../../objects/commandActionTargetMo
 import { usePinnedGearReportStore } from '../../stores/usePinnedGearReportStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { LineItem } from '../Drawers/LineItem';
+import { isItemContainer } from '../../utils/gameUtils';
+import { classifyItemTier } from '../../utils/itemTier';
 import { useCommandTreeController } from '../../hooks/useCommandTreeController';
 import { isButtonValidForEntity } from '../../utils/actionUtils';
 import type { CommandActionTargetEntry } from '../../objects/commandActionTargetModel';
@@ -17,6 +19,35 @@ import { buildSelectedGearCommands, hasInventorySnapshot } from '../../utils/sel
 import { COMMAND_TREE_SHOP_BUTTONS } from '../../utils/commandTreeShop';
 import { getCommandTextColor } from '../../utils/swipeCommandColors';
 import './PinnedGearReport.css';
+
+const GEAR_CONDITIONS = new Set([
+    'flawless', 'well-maintained', 'satisfactory', 'worn',
+    'marred', 'neglected', 'unavailing', 'damaged', 'broken'
+]);
+
+const parseGearSideRow = (rawText: string, rawPrefix?: string) => {
+    let text = rawText.replace(/<\/?object[^>]*>/gi, '').replace(/^\|?\s*/, '').trim();
+    let slot = '';
+    const prefixText = (rawPrefix || '').replace(/<\/?[^>]+>/g, m => m).trim();
+    const prefixMatch = prefixText.match(/<([^>]+)>/);
+    if (prefixMatch) {
+        slot = prefixMatch[1].replace(/^worn\s+(?:as|on|about|around)\s+/i, '').trim();
+    } else {
+        const slotMatch = text.match(/^<([^>]+)>\s*/);
+        if (slotMatch) {
+            slot = slotMatch[1].replace(/^worn\s+(?:as|on|about|around)\s+/i, '').trim();
+            text = text.slice(slotMatch[0].length).trim();
+        }
+    }
+    let condition = '';
+    const condMatch = text.match(/\s*\(([^)]+)\)\s*$/);
+    if (condMatch && GEAR_CONDITIONS.has(condMatch[1].trim().toLowerCase())) {
+        condition = condMatch[1].trim().toLowerCase();
+        text = text.slice(0, condMatch.index).trim();
+    }
+    const name = text.replace(/^(?:a|an)\s+/i, '');
+    return { slot, name, condition };
+};
 
 // --- Report display ---
 export const PinnedGearReport = ({ onLogClick }: { onLogClick: React.MouseEventHandler<HTMLDivElement> }) => {
@@ -83,15 +114,62 @@ export const PinnedGearReport = ({ onLogClick }: { onLogClick: React.MouseEventH
     } : null;
     const displayLines = allLine ? [allLine, ...lines] : lines;
     const portraitHost = document.querySelector<HTMLElement>('.app-container.is-mobile.retro-mobile-terminal-deck:has(:is(#portrait-panel-toggles, #landscape-panel-toggles))');
+    const desktopTuiMode = !current;
+    const itemCount = selectableEntries.length;
     const content = <section className="pinned-gear-report" data-gear-inspection="true" aria-label={`Pinned ${report}`}>
         {loading && <div className="pinned-gear-loading" role="status">Loading…</div>}
         <div className="pinned-gear-report-lines" onClick={onLogClick}>
-            {useSelectAll && !equipment && <div className="pinned-gear-top-controls">
-                <button type="button" className={`pinned-gear-money-row${moneySelected ? ' is-selected' : ''}`} aria-pressed={moneySelected} onClick={event => {
-                    event.stopPropagation();
-                    setSelection([]); controller.previewEntity(null); setMoneySelected(prev => !prev);
-                }}>Money</button>
-            </div>}
+            {desktopTuiMode ? (
+                lines.length > 0 && (
+                    <div className="pinned-gear-meta-bar">
+                        <span>
+                            {itemCount} {equipment ? 'worn' : 'items'}
+                            {useSelectAll && (
+                                <>
+                                    {' · '}
+                                    <button
+                                        type="button"
+                                        className="pinned-gear-inline-select-all"
+                                        aria-pressed={allSelected}
+                                        onClick={event => {
+                                            event.stopPropagation();
+                                            const next = allSelected ? [] : selectableEntries;
+                                            setAllMode(!allSelected);
+                                            setMoneySelected(false);
+                                            setSelection(next);
+                                            controller.previewEntity(next[0] || null);
+                                        }}
+                                    >
+                                        (all)
+                                    </button>
+                                </>
+                            )}
+                        </span>
+                        {useSelectAll && !equipment && (
+                            <button
+                                type="button"
+                                className={`pinned-gear-money-row${moneySelected ? ' is-selected' : ''}`}
+                                aria-pressed={moneySelected}
+                                onClick={event => {
+                                    event.stopPropagation();
+                                    setSelection([]);
+                                    controller.previewEntity(null);
+                                    setMoneySelected(prev => !prev);
+                                }}
+                            >
+                                Money
+                            </button>
+                        )}
+                    </div>
+                )
+            ) : (
+                useSelectAll && !equipment && <div className="pinned-gear-top-controls">
+                    <button type="button" className={`pinned-gear-money-row${moneySelected ? ' is-selected' : ''}`} aria-pressed={moneySelected} onClick={event => {
+                        event.stopPropagation();
+                        setSelection([]); controller.previewEntity(null); setMoneySelected(prev => !prev);
+                    }}>Money</button>
+                </div>
+            )}
             {current && <button type="button" className="pinned-gear-back" onClick={() => setPath(previous => previous.slice(0, -1))}>‹ Back</button>}
             {current && !gear.containerContents[current.line.id] ? <p>Loading.</p> : data.status[report] === 'loading' && !lines.length && !current ? <p>Loading…</p> : displayLines.length ? displayLines.map(line => {
                 if (current && /^\s*when you look (?:in|inside)\b/i.test(line.text)) return null;
@@ -99,7 +177,61 @@ export const PinnedGearReport = ({ onLogClick }: { onLogClick: React.MouseEventH
                 const rowEntityId = entry?.id || line.entityId || line.stableId || line.id;
                 const rowContext = entry?.context || line.context;
                 const isSelected = selection.some(item => item.id === rowEntityId) || Boolean(!selection.length && line.isItem && ((activeEntityId && rowEntityId === activeEntityId) || (!activeEntityId && activeContext && rowContext === activeContext)));
-                const isLocationHeader = !current && /^(?:you are (?:carrying|using)|you have):?\s*$/i.test(line.text.trim());
+                const isLocationHeader = !current && /^(?:you are (?:carrying|using)|you have)(?:\s*(?::|\.\.\.))?\s*$/i.test(line.text.trim());
+                if (desktopTuiMode && isLocationHeader) return null;
+                if (desktopTuiMode && line.isItem) {
+                    const parsed = parseGearSideRow(line.text, line.prefix);
+                    const tier = classifyItemTier(line.text);
+                    const isSpecial = Boolean(tier?.tier);
+                    const isContainer = isItemContainer(line.text);
+                    return (
+                        <div
+                            key={line.stableId || line.id}
+                            className={`pinned-gear-item-row is-tui-row${isSelected ? ' is-selected' : ''}`}
+                            onClick={event => {
+                                if (entry && !(event.target as Element).closest('button, a')) {
+                                    event.stopPropagation();
+                                    const next = selection.some(item => item.id === entry.id)
+                                        ? selection.filter(item => item.id !== entry.id)
+                                        : [...selection, entry];
+                                    setAllMode(false);
+                                    setMoneySelected(false);
+                                    setSelection(next);
+                                    controller.previewEntity(next[0] || null);
+                                }
+                            }}
+                        >
+                            <div className="pinned-gear-tui-left">
+                                {parsed.slot && <span className="pinned-gear-slot">{parsed.slot}</span>}
+                                <span className={`pinned-gear-name${isSpecial ? ' is-special' : ''}`}>{parsed.name}</span>
+                            </div>
+                            <div className="pinned-gear-tui-right">
+                                {parsed.condition && (
+                                    <span className="pinned-gear-cond" data-cond={parsed.condition}>
+                                        {parsed.condition}
+                                    </span>
+                                )}
+                                {isContainer && (
+                                    <button
+                                        type="button"
+                                        className="pinned-gear-chevron"
+                                        aria-label="Open container"
+                                        title={`Open ${parsed.name}`}
+                                        onClick={event => {
+                                            event.stopPropagation();
+                                            if (loading) return;
+                                            setLoading({ line, selector: entry?.context || line.context || '', previous: gear.containerContents[line.id] });
+                                            if (gear.expandedContainers.has(line.id)) gear.refreshContainer(line.id);
+                                            else gear.toggleContainer(line, lines);
+                                        }}
+                                    >
+                                        &rsaquo;
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    );
+                }
                 return <div key={line.stableId || line.id} className={`${line.isItem ? `pinned-gear-item-row${isSelected ? ' is-selected' : ''}` : ''}${isLocationHeader ? ' pinned-gear-location-header' : ''}`} onClick={event => {
                     if (entry && line.isItem && !current && !(event.target as Element).closest('button, a')) {
                         event.stopPropagation();
@@ -111,7 +243,7 @@ export const PinnedGearReport = ({ onLogClick }: { onLogClick: React.MouseEventH
                     if (!target) return;
                     event.stopPropagation();
                     target.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: event.clientX, clientY: event.clientY }));
-                }}><LineItem line={entry ? { ...line, context: entry.context, entityId: entry.id } : line} category={category} parentNoun={current?.selector} onToggleExpand={() => {
+                }}><LineItem line={isLocationHeader ? { ...line, prefix: undefined } : entry ? { ...line, context: entry.context, entityId: entry.id } : line} category={category} parentNoun={current?.selector} onToggleExpand={() => {
                     if (loading) return;
                     setLoading({ line, selector: entry?.context || line.context || '', previous: gear.containerContents[line.id] });
                     if (gear.expandedContainers.has(line.id)) gear.refreshContainer(line.id);

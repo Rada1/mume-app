@@ -5,31 +5,33 @@
 
 // --- Logic Section ---
 import React, { FC, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import type { GameContextType } from '../../context/GameContext/types';
 import type { AccountState, CharacterEntry } from '../../types';
 import { useInputStore } from '../../stores/useInputStore';
+import { useSettingsStore } from '../../stores/useSettingsStore';
 import { AccountAnsiLine } from '../Drawers/AccountAnsiLine';
 import { MobileAccountCharacterActionButton } from './MobileAccountCharacterActionButton';
 import { MobileAccountCharacterList } from './MobileAccountCharacterList';
 import { MobileAccountCreationView } from './MobileAccountCreationView';
 import { MobileAccountLoginPanel } from './MobileAccountLoginPanel';
+import { AccountCharacterNotice } from './AccountCharacterNotice';
+import { accountCaptureQueue } from '../../services/command/accountCaptureQueue';
 import './MobileAccountExperience.css';
 import './MobileAccountExperienceCreation.css';
 import './MobileAccountExperienceLandscape.css';
 import './MobileAccountCreationLandscape.css';
 import './MobileAccountLoginLandscape.css';
+import './MobileAccountDesktopLayout.css';
 
 type AccountTab = 'account' | 'characters' | 'create';
 type AccountAction = 'time' | 'link' | 'lag' | 'password' | null;
 
-const accountActions: { command: Exclude<AccountAction, null> | 'logout'; label: string }[] = [
+const menuActions: { command: Exclude<AccountAction, null>; label: string }[] = [
     { command: 'time', label: 'Time' },
     { command: 'link', label: 'Link' },
     { command: 'lag', label: 'Lag' },
     { command: 'password', label: 'Password' },
-    { command: 'logout', label: 'Log out' },
 ];
 
 const lineForAction = (state: AccountState, action: AccountAction): string[] => {
@@ -43,11 +45,12 @@ export const MobileAccountExperience: FC = () => {
     const {
         gameState, accountState, setAccountState, executeCommand, triggerHaptic
     } = useGame() as GameContextType;
+    const setUseMobileAccountPanels = useSettingsStore(state => state.setUseMobileAccountPanels);
     const isCreationStage = accountState.stage === 'character-creation' || accountState.stage === 'stat-editing';
     const isAccountConfirmation = accountState.stage === 'account-confirmation';
     const [activeTab, setActiveTab] = useState<AccountTab>(isCreationStage || isAccountConfirmation ? 'create' : 'characters');
     const [accountAction, setAccountAction] = useState<AccountAction>(null);
-    const [isMoreOpen, setIsMoreOpen] = useState(false);
+    const [quickCommand, setQuickCommand] = useState('');
     const listRequestedRef = useRef(false);
     const previousStageRef = useRef(accountState.stage);
     const requestedTabRef = useRef<AccountTab | null>(null);
@@ -97,17 +100,16 @@ export const MobileAccountExperience: FC = () => {
             triggerHaptic?.(12);
             requestedTabRef.current = tab;
             setAccountAction(null);
-            setIsMoreOpen(false);
             executeCommand('');
-            setTimeout(() => executeCommand(''), 150);
-            setTimeout(() => executeCommand('menu'), 300);
+            setTimeout(() => {
+                if (['character-creation', 'stat-editing'].includes(previousStageRef.current)) executeCommand('');
+            }, 150);
             return;
         }
         if (tab === 'create' && activeTab === 'create') return;
         triggerHaptic?.(12);
         setActiveTab(tab);
         setAccountAction(null);
-        setIsMoreOpen(false);
         if (tab === 'characters') requestCharacters();
         if (tab === 'create') {
             setAccountState((prev: AccountState) => ({ ...prev, creationPrompt: undefined }));
@@ -126,12 +128,8 @@ export const MobileAccountExperience: FC = () => {
             executeCommand('quit');
             return;
         }
-        setAccountState((prev: AccountState) => command === 'time'
-            ? { ...prev, charCapture: { type: 'time' }, timeLines: [] }
-            : command === 'link'
-                ? { ...prev, charCapture: { type: 'link' }, linkLines: [] }
-                : { ...prev, charCapture: { type: 'lag' }, lagLines: [] });
-        executeCommand(command);
+        setAccountState((prev: AccountState) => ({ ...prev, charCapture: null, [`${command}Lines`]: [] }));
+        accountCaptureQueue.request(command, undefined, setAccountState, executeCommand);
     };
 
     const input = useInputStore(state => state.input);
@@ -146,26 +144,44 @@ export const MobileAccountExperience: FC = () => {
         setInput('');
     };
 
+    const submitQuickCommand = (event: FormEvent) => {
+        event.preventDefault();
+        const trimmed = quickCommand.trim();
+        if (!trimmed) return;
+        if (/^(?:play\s+|\d+$)/i.test(trimmed)) {
+            setAccountState(prev => ({ ...prev, characterLoginNotice: undefined }));
+        }
+        if (/^\d+$/.test(trimmed)) {
+            const match = accountState.characters[Number(trimmed) - 1];
+            if (match) {
+                executeCommand(`play ${match.name}`);
+                setQuickCommand('');
+                return;
+            }
+        }
+        executeCommand(trimmed);
+        setQuickCommand('');
+    };
+
     const selectCharacter = (entry: CharacterEntry) => {
         triggerHaptic?.(12);
-        setIsMoreOpen(false);
         setAccountState((prev: AccountState) => ({
-            ...prev, selectedCharacter: entry, charSelectTab: null, charInfoLines: [], charPracticeLines: []
+            ...prev, selectedCharacter: entry, charSelectTab: 'info', charCapture: null, charInfoLines: [], charPracticeLines: [], characterLoginNotice: undefined
         }));
+        accountCaptureQueue.request('info', entry.name, setAccountState, executeCommand);
     };
 
     const requestCharacterData = (mode: 'info' | 'practice') => {
         const selected = accountState.selectedCharacter;
         if (!selected) return;
         triggerHaptic?.(15);
-        setIsMoreOpen(false);
         setAccountState((prev: AccountState) => ({
             ...prev,
             charSelectTab: mode,
-            charCapture: { type: mode },
+            charCapture: null,
             ...(mode === 'info' ? { charInfoLines: [] } : { charPracticeLines: [] })
         }));
-        executeCommand(`${mode} ${selected.name}`, true);
+        accountCaptureQueue.request(mode, selected.name, setAccountState, executeCommand);
     };
 
     if (gameState !== 'account') return null;
@@ -193,7 +209,16 @@ export const MobileAccountExperience: FC = () => {
                         ))}
                     </nav>
                 )}
+                <button
+                    type="button"
+                    className="mobile-account-terminal-toggle"
+                    onClick={() => setUseMobileAccountPanels(false)}
+                >
+                    [Classic terminal]
+                </button>
             </header>
+
+            {!showCreation && <AccountCharacterNotice />}
 
             <section className="mobile-account-body">
                 {showCreation ? (
@@ -206,69 +231,128 @@ export const MobileAccountExperience: FC = () => {
                         waitingForPrompt={accountState.stage === 'account-menu' && activeTab === 'create'}
                     />
                 ) : activeTab === 'characters' ? (
-                    <div className="mobile-account-characters">
-                        <MobileAccountCharacterList accountState={accountState} onSelect={selectCharacter} onRefresh={() => requestCharacters(true)} />
-                        {selected && (
-                            <div className="mobile-account-character-actions">
-                                <MobileAccountCharacterActionButton command="play" label="Play" primary onClick={() => executeCommand(`play ${selected.name}`)} />
-                                <div className="mobile-account-more-wrap">
-                                    <button className="mobile-account-action" type="button" aria-expanded={isMoreOpen} onClick={() => setIsMoreOpen(open => !open)}>
-                                        More <ChevronDown size={17} />
-                                    </button>
-                                    {isMoreOpen && (
-                                        <div className="mobile-account-more-menu">
-                                            <MobileAccountCharacterActionButton command="info" label="Info" onClick={() => requestCharacterData('info')} />
-                                            <MobileAccountCharacterActionButton command="practice" label="Practice" onClick={() => requestCharacterData('practice')} />
-                                        </div>
-                                    )}
+                    <>
+                        <div className="mobile-account-characters">
+                        <MobileAccountCharacterList
+                            accountState={accountState}
+                            onSelect={selectCharacter}
+                            onPlay={(entry) => {
+                                setAccountState(prev => ({ ...prev, characterLoginNotice: undefined }));
+                                executeCommand(`play ${entry.name}`);
+                            }}
+                            onRefresh={() => requestCharacters(true)}
+                        />
+                        {selected ? (
+                            <div className="mobile-account-character-detail">
+                                <div className="mobile-account-inspector-title">
+                                    <strong>{selected.name}</strong>
+                                    <span className="mobile-account-inspector-meta">
+                                        {[selected.race, selected.level ? `Lvl ${selected.level}` : '', selected.area, selected.rent, selected.logon].filter(Boolean).join(' · ')}
+                                    </span>
+                                </div>
+                                <div className="mobile-account-character-actions">
+                                    <MobileAccountCharacterActionButton
+                                        command="info"
+                                        label="Info"
+                                        active={accountState.charSelectTab === 'info'}
+                                        className="mobile-account-desktop-action"
+                                        onClick={() => requestCharacterData('info')}
+                                    />
+                                    <MobileAccountCharacterActionButton
+                                        command="practice"
+                                        label="Practice"
+                                        active={accountState.charSelectTab === 'practice'}
+                                        className="mobile-account-desktop-action"
+                                        onClick={() => requestCharacterData('practice')}
+                                    />
+                                </div>
+                                <div className="mobile-account-character-summary" aria-label={`${selected.name} character details`}>
+                                    <strong>{selected.name}</strong>
+                                    <div className="mobile-account-character-summary-grid">
+                                        <span><small>Race</small>{selected.race}</span>
+                                        <span><small>Level</small>{selected.level}{selected.sublevel ? ` · ${selected.sublevel}` : ''}</span>
+                                        <span><small>Logon</small>{selected.logon}</span>
+                                        <span><small>Area</small>{selected.area}</span>
+                                        <span><small>Rent</small>{selected.rent}</span>
+                                    </div>
+                                </div>
+                                {accountState.charSelectTab && (
+                                    <div className="mobile-account-character-data" aria-live="polite">
+                                        {characterInfoLines.length
+                                            ? characterInfoLines.map((line, index) => <AccountAnsiLine key={`${index}-${line}`} line={line} className="mobile-account-data-line" />)
+                                            : <div className="mobile-account-empty">Loading…</div>}
+                                    </div>
+                                )}
+                                <div className="mobile-account-play-footer">
+                                    <MobileAccountCharacterActionButton command="play" label={selected.logon.trim().toLowerCase() === 'no link' ? 'Reconnect' : 'Play'} primary className="mobile-account-character-play" onClick={() => {
+                                        setAccountState(prev => ({ ...prev, characterLoginNotice: undefined }));
+                                        executeCommand(`play ${selected.name}`);
+                                    }} />
                                 </div>
                             </div>
-                        )}
-                        {selected && (
-                            <div className="mobile-account-character-summary" aria-label={`${selected.name} character details`}>
-                                <strong>{selected.name}</strong>
-                                <div className="mobile-account-character-summary-grid">
-                                    <span><small>Race</small>{selected.race}</span>
-                                    <span><small>Level</small>{selected.level}{selected.sublevel ? ` · ${selected.sublevel}` : ''}</span>
-                                    <span><small>Logon</small>{selected.logon}</span>
-                                    <span><small>Area</small>{selected.area}</span>
-                                    <span><small>Rent</small>{selected.rent}</span>
-                                </div>
+                        ) : accountState.characters.length > 0 ? (
+                            <div className="mobile-account-character-detail is-empty">
+                                <div className="mobile-account-empty">Select a character to view info &amp; practice</div>
                             </div>
-                        )}
-                        {selected && accountState.charSelectTab && (
-                            <div className="mobile-account-character-data" aria-live="polite">
-                                {characterInfoLines.length
-                                    ? characterInfoLines.map((line, index) => <AccountAnsiLine key={`${index}-${line}`} line={line} className="mobile-account-data-line" />)
-                                    : <div className="mobile-account-empty">Loading…</div>}
-                            </div>
-                        )}
-                    </div>
+                        ) : null}
+                        </div>
+                    </>
                 ) : (
-                    <div className="mobile-account-menu">
-                        {accountAction === 'password' ? (
-                            <form className="mobile-account-password-form" onSubmit={submitPassword}>
-                                <input className="mobile-account-input" type="password" value={input} onChange={event => setInput(event.target.value)} placeholder="New password" autoComplete="new-password" />
-                                <button className="mobile-account-action is-primary" type="submit">Change password</button>
-                            </form>
-                        ) : accountAction ? (
-                            <div className="mobile-account-data" aria-live="polite">
-                                {activeLines.length
-                                    ? activeLines.map((line, index) => <AccountAnsiLine key={`${index}-${line}`} line={line} className="mobile-account-data-line" />)
-                                    : <div className="mobile-account-empty">Loading…</div>}
-                            </div>
-                        ) : (
+                    <div className={`mobile-account-menu${accountAction ? ' has-action' : ''}`}>
+                        <div className="mobile-account-menu-nav">
+                            <div className="mobile-account-menu-heading">Account</div>
                             <div className="mobile-account-menu-grid">
-                                {accountActions.map(action => (
-                                    <button key={action.command} type="button" className="mobile-account-action" onClick={() => runAccountAction(action.command)}>
+                                {menuActions.map(action => (
+                                    <button
+                                        key={action.command}
+                                        type="button"
+                                        className={`mobile-account-action${accountAction === action.command ? ' is-active' : ''}`}
+                                        onClick={() => runAccountAction(action.command)}
+                                    >
                                         {action.label}
                                     </button>
                                 ))}
                             </div>
-                        )}
+                            <div className="mobile-account-menu-logout">
+                                <button type="button" className="mobile-account-action" onClick={() => runAccountAction('logout')}>
+                                    Log out
+                                </button>
+                            </div>
+                        </div>
+                        <div className="mobile-account-menu-content">
+                            {accountAction === 'password' ? (
+                                <form className="mobile-account-password-form" onSubmit={submitPassword}>
+                                    <input className="mobile-account-input" type="password" value={input} onChange={event => setInput(event.target.value)} placeholder="New password" autoComplete="new-password" />
+                                    <button className="mobile-account-action is-primary" type="submit">Change password</button>
+                                </form>
+                            ) : accountAction ? (
+                                <div className="mobile-account-data" aria-live="polite">
+                                    {activeLines.length
+                                        ? activeLines.map((line, index) => <AccountAnsiLine key={`${index}-${line}`} line={line} className="mobile-account-data-line" />)
+                                        : <div className="mobile-account-empty">Loading…</div>}
+                                </div>
+                            ) : (
+                                <div className="mobile-account-menu-placeholder">Select an option to view account details.</div>
+                            )}
+                        </div>
                     </div>
                 )}
             </section>
+            {accountState.stage === 'account-menu' && !showCreation && accountAction !== 'password' && (
+                <form className="mobile-account-command-bar" onSubmit={submitQuickCommand}>
+                    <input
+                        type="text"
+                        aria-label="Account command"
+                        value={quickCommand}
+                        onChange={event => setQuickCommand(event.target.value)}
+                        placeholder="Type command (1-N to play, create, list, quit)..."
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                    />
+                </form>
+            )}
         </main>
     );
 };

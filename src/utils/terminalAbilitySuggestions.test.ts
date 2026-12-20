@@ -30,7 +30,7 @@ describe('contextual control and healing', () => {
         });
         const empty = buildFixedTerminalTiles(tiles, [], []);
         const active = buildFixedTerminalTiles(tiles, suggestions([npc('orc')]), [npc('orc')]);
-        expect(empty.map(entry => entry.suggestedLabel)).toEqual(['Heal', 'Attack', 'CC', 'Blink', 'Use', 'Protect']);
+        expect(empty.map(entry => entry.suggestedLabel)).toEqual(['Attack', 'Damage', 'Control', 'Use', 'Health', 'Portkeys', 'Protect']);
         expect(active.map(entry => entry.suggestedKey)).toEqual(empty.map(entry => entry.suggestedKey));
         expect(empty.find(entry => entry.suggestedKey === 'fixed-control')?.commands.some(command => command.command === 'order followers')).toBe(true);
         const combat = buildFixedTerminalTiles(tiles, [], [npc('orc')]);

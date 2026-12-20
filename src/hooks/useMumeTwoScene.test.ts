@@ -80,7 +80,7 @@ describe('MUME 2.0 recent output', () => {
         const output = projectSceneOutput([speech, social], [orc], 11000);
         expect(output.speech.get(orc.id)?.text).toBe(speech.textRaw);
         expect(output.actions.get(orc.id)?.text).toBe(social.textRaw);
-        expect(output.nextExpiry).toBe(13200);
+        expect(output.nextExpiry).toBe(19000);
         const expired = projectSceneOutput([speech, social], [orc], 19001);
         expect(expired.speech.size + expired.actions.size + expired.activity.length).toBe(0);
         expect(projectSceneOutput([{ ...speech, commRoomKey: '#1' }], [orc], 11000, '#2').speech.size).toBe(0);

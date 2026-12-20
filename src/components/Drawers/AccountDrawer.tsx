@@ -10,6 +10,7 @@ import type { GameContextType } from '../../context/GameContext/types';
 import type { AccountState, CharacterEntry } from '../../types';
 import { AccountAnsiLine } from './AccountAnsiLine';
 import { AccountCreationPanel } from './AccountCreationPanel';
+import { accountCaptureQueue } from '../../services/command/accountCaptureQueue';
 import './AccountDrawer.css';
 
 // --- Logic Section ---
@@ -54,6 +55,12 @@ export const AccountDrawer: React.FC = () => {
     const [passwordInput, setPasswordInput] = React.useState('');
     const selectedMenuCommand = accountState.selectedMenuCommand ?? null;
     const isCreationStage = ['character-creation', 'stat-editing'].includes(accountState.stage);
+
+    React.useEffect(() => {
+        if (accountState.selectedCharacter && !playNameInput.trim()) {
+            setPlayNameInput(accountState.selectedCharacter.name);
+        }
+    }, [accountState.selectedCharacter?.name, playNameInput]);
 
     const goBack = React.useCallback(() => {
         triggerHaptic(10);
@@ -111,10 +118,10 @@ export const AccountDrawer: React.FC = () => {
             setAccountState((prev: AccountState) => ({
                 ...prev,
                 selectedMenuCommand: command,
-                charCapture: { type: command },
+                charCapture: null,
                 [captureKey]: [],
             }));
-            executeCommand(command);
+            accountCaptureQueue.request(command, undefined, setAccountState, executeCommand);
             return;
         }
         setAccountState((prev: AccountState) => ({ ...prev, selectedMenuCommand: command }));
@@ -143,10 +150,10 @@ export const AccountDrawer: React.FC = () => {
             ...prev,
             selectedCharacter: character,
             charSelectTab: mode,
-            charCapture: { type: mode },
+            charCapture: null,
             ...(mode === 'info' ? { charInfoLines: [] } : { charPracticeLines: [] }),
         }));
-        executeCommand(`${mode === 'info' ? 'info' : 'practice'} ${name}`, true);
+        accountCaptureQueue.request(mode, name, setAccountState, executeCommand);
     };
 
     const renderDataPanel = (command: 'time' | 'link' | 'lag') => {
@@ -179,8 +186,8 @@ export const AccountDrawer: React.FC = () => {
             <div className="char-detail-panel">
                 <AccountHeader title={selected.name} onBack={() => setAccountState((prev: AccountState) => ({ ...prev, selectedCharacter: null }))} />
                 <div className="char-detail-tabs">
-                    <button className={`char-tab-btn${accountState.charSelectTab === 'info' ? ' active' : ''}`} onClick={() => { setAccountState((prev: AccountState) => ({ ...prev, charSelectTab: 'info', charCapture: { type: 'info' }, charInfoLines: [] })); executeCommand(`info ${selected.name}`, true); }}><Info size={16} /><span>Info</span></button>
-                    <button className={`char-tab-btn${accountState.charSelectTab === 'practice' ? ' active' : ''}`} onClick={() => { setAccountState((prev: AccountState) => ({ ...prev, charSelectTab: 'practice', charCapture: { type: 'practice' }, charPracticeLines: [] })); executeCommand(`practice ${selected.name}`, true); }}><BookOpen size={16} /><span>Skills</span></button>
+                    <button className={`char-tab-btn${accountState.charSelectTab === 'info' ? ' active' : ''}`} onClick={() => { setAccountState((prev: AccountState) => ({ ...prev, charSelectTab: 'info', charCapture: null, charInfoLines: [] })); accountCaptureQueue.request('info', selected.name, setAccountState, executeCommand); }}><Info size={16} /><span>Info</span></button>
+                    <button className={`char-tab-btn${accountState.charSelectTab === 'practice' ? ' active' : ''}`} onClick={() => { setAccountState((prev: AccountState) => ({ ...prev, charSelectTab: 'practice', charCapture: null, charPracticeLines: [] })); accountCaptureQueue.request('practice', selected.name, setAccountState, executeCommand); }}><BookOpen size={16} /><span>Skills</span></button>
                 </div>
                 <div className="char-detail-content">
                     {accountState.charSelectTab

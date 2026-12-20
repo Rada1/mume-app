@@ -179,18 +179,24 @@ describe('LogDockedInput', () => {
         }
     });
 
-    it('opens chat with Say selected and focuses the command input', () => {
-        const { isRetroMode, retroMobileTerminalDeck, theme, isClassicMode } = useSettingsStore.getState();
-        useSettingsStore.setState({ isRetroMode: true, retroMobileTerminalDeck: true, theme: 'dark', isClassicMode: false });
+    it.each([
+        ['Retro', true, true, 'dark', false, true],
+        ['Regular', false, false, 'dark', false, true],
+        ['Obsidian', false, true, 'dark', false, false],
+        ['Light', false, false, 'light', false, false],
+        ['Classic', false, false, 'dark', true, true],
+    ] as const)('opens chat with Say and focuses the command input in %s', (_, retro, obsidian, palette, classic, mobile) => {
+        const { isRetroMode, isObsidianMode, retroMobileTerminalDeck, theme, isClassicMode } = useSettingsStore.getState();
+        useSettingsStore.setState({ isRetroMode: retro, isObsidianMode: obsidian, retroMobileTerminalDeck: true, theme: palette, isClassicMode: classic });
         const setParley = vi.fn();
         try {
-            mockUseGame.mockReturnValue({ ...mockUseGame(), viewport: { isMobile: true, isLandscape: false }, setParley, whoList: [] });
+            mockUseGame.mockReturnValue({ ...mockUseGame(), viewport: { isMobile: mobile, isLandscape: false }, setParley, whoList: [] });
             render(<LogDockedInput handleSend={vi.fn()} />);
             fireEvent.click(screen.getByRole('button', { name: 'chat' }));
             expect(setParley.mock.calls[0][0]({ active: false, command: 'none', target: 'someone' }))
                 .toMatchObject({ active: true, mode: 'parley', command: 'say', target: null });
             expect(document.activeElement).toBe(document.getElementById('mud-input'));
-        } finally { useSettingsStore.setState({ isRetroMode, retroMobileTerminalDeck, theme, isClassicMode }); }
+        } finally { useSettingsStore.setState({ isRetroMode, isObsidianMode, retroMobileTerminalDeck, theme, isClassicMode }); }
     });
 
     it('clears active parley mode when the mobile keyboard closes', () => {

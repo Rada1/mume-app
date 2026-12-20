@@ -6,7 +6,6 @@ import { ConnectionStatusNotice } from '../HUD/ConnectionStatusNotice';
 import MessageLog from '../Messages/MessageLog';
 import GearPanel from '../GearPanel';
 import { LogDockedInput } from '../HUD/LogDockedInput';
-import { useDesktopObsidianDock } from '../../hooks/useObsidianCharacterDock';
 import InputArea from '../Controls/InputArea';
 import { RightActionPanel } from '../HUD/RightActionPanel';
 import { CommandGuidePanel } from '../HUD/CommandGuidePanel';
@@ -34,6 +33,7 @@ import { QuickButtonBar } from '../HUD/QuickButtonBar';
 import { AccountTargetBar } from '../HUD/AccountTargetBar';
 import { MobileAccountCommandGrid } from '../HUD/MobileAccountCommandGrid';
 import { MobileAccountExperience } from '../HUD/MobileAccountExperience';
+import { AccountCharacterNotice } from '../HUD/AccountCharacterNotice';
 import { ClientPanelStack } from '../Messages/ClientPanelStack';
 import ChatWindow from '../Messages/ChatTranscriptWindow';
 import GroupStatusWindow from '../Messages/GroupStatusWindow';
@@ -125,9 +125,10 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
     const useTacticalPanelBlur = useSettingsStore(s => s.useTacticalPanelBlur);
 
     const useMobileAccountPanels = useSettingsStore(s => s.useMobileAccountPanels ?? true);
+    const setUseMobileAccountPanels = useSettingsStore(s => s.setUseMobileAccountPanels);
     const manualBgImage = useSettingsStore(s => s.bgImage);
     const isCommandPanelOpen = useCommandPanelStore(s => viewport.isMobile ? s.isMobileGuideOpen : s.isOpen);
-    const useObsidianCommandDock = useDesktopObsidianDock(viewport.isMobile) && gameState === 'playing';
+    const desktopGameplayDock = !viewport.isMobile && gameState === 'playing';
     const isSkillsPanelOpen = useCommandPanelStore(s => viewport.isMobile ? s.isMobileOpen : s.isSkillsOpen);
     const setIsCommandPanelOpen = useCommandPanelStore(s => s.setIsOpen);
     const setIsMobileGuideOpen = useCommandPanelStore(s => s.setIsMobileGuideOpen);
@@ -155,10 +156,6 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
     );
     const hasDockedPanels = activeDockedPanels.length > 0;
     const shouldBlurDockedPanels = hasDockedPanels && useTacticalPanelBlur;
-
-    React.useEffect(() => {
-        if (isAccountScreen && !viewport.isMobile) setIsCommandPanelOpen(true);
-    }, [isAccountScreen, accountState.stage, viewport.isMobile, setIsCommandPanelOpen]);
 
     React.useEffect(() => {
         if (!isAccountScreen && viewport.isMobile && isReadabilityMode) setIsMobileGuideOpen(true);
@@ -349,14 +346,14 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
 
     const { getWeatherIcon } = env;
     const { isMobile, isLandscape } = viewport;
-    const showMobileAccountExperience = isMobile && isAccountScreen && useMobileAccountPanels;
+    const showMobileAccountExperience = isAccountScreen && useMobileAccountPanels;
     const shouldShowAccountInput = isAccountScreen;
 
     const isLandscapeCommandLayout = viewport.isMobile && viewport.isLandscape && !isAccountScreen;
     const mobileDetailsLayout = viewport.isMobile && !viewport.isLandscape && !isAccountScreen;
     const shouldRenderDockedInput = !(isReplaying && gameState === 'account');
     const useMobileLogCommandSplit = viewport.isMobile && !isAccountScreen && shouldRenderDockedInput;
-    const useCommandDockToolbar = isLandscapeCommandLayout || (!viewport.isRotatedLandscape && !isAccountScreen && (isCommandPanelOpen || useObsidianCommandDock || (!viewport.isMobile && isSkillsPanelOpen)));
+    const useCommandDockToolbar = isLandscapeCommandLayout || (!viewport.isRotatedLandscape && !isAccountScreen && (isCommandPanelOpen || desktopGameplayDock || (!viewport.isMobile && isSkillsPanelOpen)));
     const dockedInput = shouldRenderDockedInput ? (
         useCommandDockToolbar ? (
             <div className={`command-tree-v2 command-dock-shell${viewport.isMobile ? ' command-dock-shell-mobile' : ''}`}>
@@ -377,7 +374,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
             {viewport.isMobile && !viewport.isRotatedLandscape && !isAccountScreen && !isReadabilityMode && <MobileStateControls />}
         </>)
     ) : null;
-    const shouldShowCommandPanel = !showMobileAccountExperience && (isCommandPanelOpen || useObsidianCommandDock || isSkillsPanelOpen || isLandscapeCommandLayout);
+    const shouldShowCommandPanel = !isAccountScreen && !showMobileAccountExperience && (isCommandPanelOpen || desktopGameplayDock || isSkillsPanelOpen || isLandscapeCommandLayout);
     const commandPanel = shouldShowCommandPanel && (
         <aside className="docked-panel command-docked-panel" style={getPanelStyle('commands')} aria-label={viewport.isMobile ? (isSkillsPanelOpen ? 'Skills and Practice panel' : isReadabilityMode ? 'Command panel' : 'Command Guide panel') : 'Action panel'}>
             {!viewport.isMobile && isAccountScreen && <DrawerResizeHandle handleType="left" widthVar="--desktop-character-width" minWidth={14} maxWidth={50} />}
@@ -519,6 +516,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                     ) : <>
                     <div
                         className={`message-log-container${isImmersionMode ? ` log-terrain-${getRoomTerrainVisualKey(roomCardTerrain)} log-lighting-${lighting} log-weather-${weather} log-zone-${zoneKey} log-lore-${zoneVisualKey}` : ''}`}
+                        data-lighting={lighting || 'artificial'}
                         ref={logContainerRef}
                         onPointerDown={event => {
                             handleLogPointerDown(event);
@@ -544,6 +542,28 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                         } as React.CSSProperties}
                     >
                         <div className="log-opaque-backdrop" />
+                        {isAccountScreen && <AccountCharacterNotice classic />}
+                        {isAccountScreen && !showMobileAccountExperience && (
+                            <button
+                                type="button"
+                                onClick={() => setUseMobileAccountPanels(true)}
+                                style={{
+                                    position: 'absolute',
+                                    top: '10px',
+                                    right: '14px',
+                                    zIndex: 40,
+                                    padding: '4px 10px',
+                                    fontSize: '0.75rem',
+                                    fontFamily: 'var(--font-mono, ui-monospace, monospace)',
+                                    color: '#d2b75f',
+                                    background: 'rgba(16, 13, 10, 0.85)',
+                                    border: '1px solid rgba(195, 165, 87, 0.45)',
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                [Guided UI]
+                            </button>
+                        )}
                         {showLogBackgroundImage && resolvedBgImage && <div className="log-background-layer" style={{ backgroundImage: `url(${resolvedBgImage})` }} />}
                         <CounterRotatedContent active={viewport.isRotatedLandscape} className="rotated-log-display">
                         {!viewport.isMobile && <DrawerResizeHandle handleType="log-right" widthVar="--desktop-log-width" label="Resize log right edge" />}
@@ -568,7 +588,7 @@ export const MainContentLayer: FC<MainContentLayerProps> = ({
                             onPointerUp={handleLogPointerUp}
                         />
                         <TimerExpiryToast />
-                        {!isAccountScreen && <UiProfiler id="Quick buttons"><QuickButtonBar /></UiProfiler>}
+                        {!isAccountScreen && gameState !== 'playing' && <UiProfiler id="Quick buttons"><QuickButtonBar /></UiProfiler>}
                         {!useMobileLogCommandSplit && !isLandscapeCommandLayout && dockedInput}
                         </CounterRotatedContent>
                     </div>

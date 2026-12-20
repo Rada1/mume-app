@@ -70,11 +70,11 @@ export const getChatChannelColor = (channel?: string, commColor?: string): strin
     const norm = normalizeChatChannel(channel);
     const colorMap: Record<string, string> = {
         tell: '#44ff70',
-        say: '#78BDE8',
-        ask: '#78BDE8',
-        whisper: '#78BDE8',
-        act: '#78BDE8',
-        emote: '#78BDE8',
+        say: '#b8b6f2',
+        ask: '#b8b6f2',
+        whisper: '#b8b6f2',
+        act: '#b8b6f2',
+        emote: '#b8b6f2',
         yell: '#C6A0F6',
         shout: '#C6A0F6',
         narrate: '#f5f749',

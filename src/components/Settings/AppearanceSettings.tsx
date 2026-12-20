@@ -10,6 +10,7 @@ import { useSettingsStore } from '../../stores/useSettingsStore';
 import { AliasSyncControl } from '../Controls/AliasSyncControl';
 import { FullscreenSetting } from './FullscreenSetting';
 import ImmersionBackgroundSettings from './ImmersionBackgroundSettings';
+import { MessageColorSettings } from './MessageColorSettings';
 
 interface AppearanceSettingsProps {
     fontFamily: string;
@@ -36,6 +37,10 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
 }) => {
     const uiMode = useSettingsStore(s => s.uiMode);
     const setUiMode = useSettingsStore(s => s.setUiMode);
+    const showCharacterStatus = useSettingsStore(state => state.retroShowCharacterStatus);
+    const setShowCharacterStatus = useSettingsStore(state => state.setRetroShowCharacterStatus);
+    const mobileDeck = useSettingsStore(s => s.retroMobileTerminalDeck);
+    const setMobileDeck = useSettingsStore(s => s.setRetroMobileTerminalDeck);
     const isObsidianMode = useSettingsStore(s => s.isObsidianMode);
     const setIsObsidianMode = useSettingsStore(s => s.setIsObsidianMode);
     const keepScreenAwake = useSettingsStore(s => s.keepScreenAwake);
@@ -69,6 +74,8 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     const setUseEnhancedPrompt = useSettingsStore(s => s.setUseEnhancedPrompt);
     const collapseRoomDescriptions = useSettingsStore(s => s.collapseRoomDescriptions);
     const setCollapseRoomDescriptions = useSettingsStore(s => s.setCollapseRoomDescriptions);
+    const exitsBeforeRoomContents = useSettingsStore(s => s.exitsBeforeRoomContents);
+    const setExitsBeforeRoomContents = useSettingsStore(s => s.setExitsBeforeRoomContents);
     const collapseCombatDetails = useSettingsStore(s => s.collapseCombatDetails);
     const setCollapseCombatDetails = useSettingsStore(s => s.setCollapseCombatDetails);
     const isRetroMode = useSettingsStore(s => s.isRetroMode);
@@ -87,6 +94,7 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
 
     return (
         <>
+            <MessageColorSettings />
             <div className="setting-group" style={{ border: '1px solid var(--border-modal)', background: 'var(--bg-panel)', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                     <div>
@@ -116,6 +124,11 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
             <div className="setting-group" style={{ border: '1px solid var(--border-modal)', background: 'var(--bg-panel)', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
                 <label className="setting-label" style={{ color: 'var(--accent)', fontWeight: 'bold', margin: 0 }}>Appearance</label>
                 <FullscreenSetting />
+
+                <ToggleRow label="Character Status Bar" description="Show OB/PB/DB/Armor and Stance/Mood/Cast/Alert controls above the command bar." value={showCharacterStatus} onToggle={() => setShowCharacterStatus(!showCharacterStatus)} />
+                <ToggleRow label="Mobile Terminal Deck"
+                    description="Use command tiles and swipe gestures on mobile with any visual style."
+                    value={mobileDeck} onToggle={() => setMobileDeck(!mobileDeck)} />
 
                 {/* Obsidian Focus Mode */}
                 <ToggleRow
@@ -230,6 +243,8 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                     onToggle={() => setIsTimestampEnabled(!isTimestampEnabled)}
                 />
 
+                <ToggleRow label="Show Exits Before Room Contents" description="Place exits after the room description, ahead of creatures and objects." value={exitsBeforeRoomContents} onToggle={() => setExitsBeforeRoomContents(!exitsBeforeRoomContents)} />
+
                 {!isRetroMode && <>
                     <ToggleRow
                         label="Enhanced Game Prompt"
@@ -283,6 +298,7 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                         <option value="'Courier Prime', monospace">Courier Prime</option>
                         <option value="'IBM Plex Mono', monospace">IBM Plex Mono</option>
                         <option value="'Anonymous Pro', monospace">Anonymous Pro</option>
+                        <option value="Georgia, 'Times New Roman', serif">Georgia (MUME 2.0)</option>
                         <option value="'Aniron', serif">Aniron (Elven)</option>
                         <option value="'Google Sans', sans-serif">Google Sans</option>
                         <option value="'Roboto', sans-serif">Roboto</option>

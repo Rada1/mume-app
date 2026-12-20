@@ -1,4 +1,4 @@
-/** @file mobileTerminalDeck.test.ts — Verifies 12-tile classification, 8-way bindings, and Skills/Spells grouping. */
+/** @file mobileTerminalDeck.test.ts — Verifies tile classification, 8-way bindings, and Skills/Spells grouping. */
 import { describe, expect, it } from 'vitest';
 import {
     MOBILE_TERMINAL_TILES, MOBILE_TERMINAL_CONTEXT_TILES, MOBILE_TERMINAL_ALL_FAMILIES, MOBILE_TERMINAL_LOOT_ALL, MOBILE_TERMINAL_TAKE_ALL, MOBILE_TERMINAL_RENT_COMMANDS, MOBILE_TERMINAL_GET_FROM_BUTTON,
@@ -15,11 +15,11 @@ const btn = (command: string, label = command, setId = 'abilities') =>
     createButton({ id: `test-${command}`, label, command, setId });
 
 describe('mobileTerminalDeck', () => {
-    it('defines the 12 finalized retro terminal tiles', () => {
+    it('defines the ordered retro terminal tiles', () => {
         expect(MOBILE_TERMINAL_TILES.map(t => t.id)).toEqual([
-            'fight', 'skills', 'spells',
+            'fight', 'protect', 'skills', 'spells',
             'equipped', 'inventory', 'room',
-            'doors', 'food', 'mount',
+            'doors', 'food', 'use', 'mount',
             'group', 'chat', 'info',
         ]);
     });
@@ -113,35 +113,33 @@ describe('mobileTerminalDeck', () => {
             makeTile('group', [btn('assist %n', 'Assist'), btn('follow %n', 'Follow'), btn('rescue %n', 'Rescue')]),
             makeTile('info', [btn('score', 'Score')]),
         ];
-        // Empty room: always-available Skills & Spells (Look lives on the center movement pad)
+        // --- Room opportunities and invitations ---
         const empty = buildSuggestedTerminalTiles({ tiles, entries: [], inCombat: false, atShop: false, atPractice: false, groupCount: 0 });
-        expect(empty.map(t => t.suggestedLabel)).toEqual(['Skills', 'Spells']);
+        expect(empty.map(t => t.suggestedLabel)).toEqual(['Mount', 'Loot']);
         const inn = buildSuggestedTerminalTiles({ tiles, entries: [], inCombat: false, atShop: false, atPractice: false, atInn: true, groupCount: 0 });
-        expect(inn[2].suggestedLabel).toBe('Log off');
-        expect(inn[2].suggestedCommand.command).toBe('rent');
-        expect(inn[2].button.swipeCommands?.up).toBe('offer');
-
-        // Ally in room: Skills, Spells (top) + Group (follow <ally>)
+        expect(inn[0].suggestedLabel).toBe('Log off');
+        expect(inn[0].suggestedCommand.command).toBe('rent');
+        expect(inn[0].button.swipeCommands?.up).toBe('offer');
         const allyEntries: CommandActionTargetEntry[] = [
             { id: 'player-legolas', label: 'Legolas', context: 'legolas', keyword: 'legolas', category: 'cat-ally', group: 'players', scope: 'room' },
         ];
-        const withAlly = buildSuggestedTerminalTiles({ tiles, entries: allyEntries, inCombat: false, atShop: false, atPractice: false, groupCount: 0 });
-        expect(withAlly.map(t => t.suggestedLabel)).toEqual(['Skills', 'Spells', 'Group']);
-        expect(formatSuggestedCmdSubtitle(withAlly[2].suggestedCommand, withAlly[2].suggestedTarget)).toBe('follow legolas');
+        const withAlly = buildSuggestedTerminalTiles({ tiles, entries: allyEntries, followInvitation: 'Legolas',
+            inCombat: false, atShop: false, atPractice: false, groupCount: 0 });
+        expect(withAlly[0].suggestedLabel).toBe('Follow');
+        expect(formatSuggestedCmdSubtitle(withAlly[0].suggestedCommand, withAlly[0].suggestedTarget)).toBe('follow legolas');
 
-        // Stable with a horse + hungry + sign/boots: Skills, Spells (top) + Fight (horse) + Mount + Take + Food
         const stableEntries: CommandActionTargetEntry[] = [
             { id: 'npc-horse', label: 'a chestnut horse', context: 'horse', keyword: 'horse', category: 'cat-mount', group: 'npcs', scope: 'room' },
             { id: 'obj-sign', label: 'a sign about rules', context: 'sign', keyword: 'sign', category: 'cat-room-object', group: 'objects', scope: 'room' },
             { id: 'obj-boots', label: 'a pair of rigid leather boots', context: 'boots', keyword: 'boots', category: 'cat-room-object', group: 'objects', scope: 'room' },
         ];
-        const stable = buildSuggestedTerminalTiles({ tiles, entries: stableEntries, inCombat: false, atShop: false, atPractice: false, groupCount: 0, isHungry: true });
-        expect(stable.map(t => t.suggestedLabel)).toEqual(['Skills', 'Spells', 'Fight', 'Mount', 'Take', 'Food']);
-        expect(formatSuggestedCmdSubtitle(stable[2].suggestedCommand, stable[2].suggestedTarget)).toBe('hit horse');
-        expect(formatSuggestedCmdSubtitle(stable[3].suggestedCommand, stable[3].suggestedTarget)).toBe('ride horse');
-        expect(formatSuggestedCmdSubtitle(stable[4].suggestedCommand, stable[4].suggestedTarget)).toBe('get boots');
-        expect(stable[4].id).toBe('take');
-        expect(stableEntries.filter(e => isTerminalLootTarget(e, 'take')).map(e => e.id)).toEqual(['obj-boots']);
+        const stable = buildSuggestedTerminalTiles({ tiles, entries: stableEntries, isHungry: true,
+            inCombat: false, atShop: false, atPractice: false, groupCount: 0 });
+        expect(stable.map(t => t.suggestedLabel)).toEqual(['Control', 'Food', 'Mount', 'Attack', 'Loot']);
+        expect(stable[1].suggestedCommand.command).toBe('eat %n');
+        expect(stable[2].suggestedCommand.command).toBe('ride %n');
+        expect(stable[3].suggestedTarget?.keyword).toBe('horse');
+        expect(stableEntries.filter(e => isTerminalLootTarget(e, 'take')).map(e => e.id)).toEqual(['obj-sign', 'obj-boots']);
 
         const entries: CommandActionTargetEntry[] = [
             { id: 'npc-orc', label: 'a snarling orc', context: 'orc', keyword: 'orc', category: 'cat-npc', group: 'npcs', scope: 'room' },
@@ -150,24 +148,24 @@ describe('mobileTerminalDeck', () => {
         ];
 
         const explore = buildSuggestedTerminalTiles({ tiles, entries, inCombat: false, atShop: false, atPractice: false, groupCount: 0 });
-        expect(explore.map(t => t.suggestedLabel)).toEqual(['Skills', 'Spells', 'Scavenge', 'Fight', 'Take']);
-        expect(formatSuggestedCmdSubtitle(explore[2].suggestedCommand, explore[2].suggestedTarget)).toBe('get all corpse');
-        expect(explore[2].id).toBe('loot');
-        expect(entries.filter(e => isTerminalLootTarget(e, 'loot')).map(e => e.id)).toEqual(['obj-corpse']);
+        expect(explore.map(t => t.suggestedLabel)).toEqual(['Control', 'Door', 'Corpse', 'Mount', 'Attack', 'Loot']);
+        expect(explore[1].suggestedTarget?.context).toBe('down');
+        expect(explore[2].suggestedTarget?.keyword).toBe('corpse');
+        expect(explore[5].suggestedCommand.command).toBe('get all.coins all.corpse');
 
         expect(entries.filter(e => isTerminalLootTarget(e, 'take')).map(e => e.id)).toEqual(['obj-corpse']);
-        expect(formatSuggestedCmdSubtitle(explore[4].suggestedCommand, explore[4].suggestedTarget)).toBe('get corpse');
-        expect(formatSuggestedCmdSubtitle(explore[3].suggestedCommand, explore[3].suggestedTarget)).toBe('hit orc');
 
+        // --- Combat and explicit target precedence ---
         const combat = buildSuggestedTerminalTiles({ tiles, entries, inCombat: true, currentTarget: 'orc', atShop: false, atPractice: false, groupCount: 2 });
-        expect(combat.map(t => t.suggestedLabel)).toEqual(['Skills', 'Spells', 'Fight', 'Group']);
-        expect(combat[0].suggestedTarget?.keyword).toBe('orc');
-
+        expect(combat.map(t => t.suggestedLabel)).toEqual(['Control', 'Damage', 'Attack', 'Door', 'Corpse', 'Mount', 'Loot']);
+        expect(combat.find(t => t.suggestedKey === 'sug-take')?.suggestedCommand.command).toBe('get all.coins all.corpse');
+        const offensiveTargets = (items: typeof combat) => items
+            .filter(t => ['sug-damage', 'sug-fight'].includes(t.suggestedKey))
+            .map(t => t.suggestedTarget?.context);
+        expect(offensiveTargets(combat)).toEqual(['orc', 'orc']);
         const selectedPlayer = buildSuggestedTerminalTiles({ tiles, entries: [...entries, ...allyEntries], inCombat: true, currentTarget: 'legolas', atShop: false, atPractice: false, groupCount: 0 });
-        expect(selectedPlayer.slice(0, 3).map(t => t.suggestedTarget?.context)).toEqual(['legolas', 'legolas', 'legolas']);
-
+        expect(offensiveTargets(selectedPlayer)).toEqual(['legolas', 'legolas']);
         const numberedTarget = buildSuggestedTerminalTiles({ tiles, entries, inCombat: false, currentTarget: '2.orc', atShop: false, atPractice: false, groupCount: 0 });
-        expect(numberedTarget[0].suggestedTarget?.context).toBe('2.orc');
-        expect(numberedTarget[1].suggestedTarget?.context).toBe('2.orc');
+        expect(offensiveTargets(numberedTarget)).toEqual(['2.orc']);
     });
 });

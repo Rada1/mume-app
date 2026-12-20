@@ -245,7 +245,7 @@ export const EnvironmentEffects: React.FC<EnvironmentEffectsProps> = ({
             {/* --- EMBER LAYER: Full-client particles above the map/drawer surface --- */}
             {showEmbers && !isPerformanceMode && (
                 <div className={`embers-client-layer${lighting === 'dark' || (lighting === 'artificial' && showStars) ? ' avoids-top-right-vignette' : ''}`}>
-                    <Embers count={immersionEmberCount} zone={zone} />
+                    <Embers count={immersionEmberCount} zone={zone} lighting={lighting} isMobile={isMobile} />
                 </div>
             )}
 

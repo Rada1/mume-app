@@ -3,16 +3,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { CustomButton } from '../../types';
 import type { CommandActionTargetEntry } from '../../objects/commandActionTargetModel';
 import type { MobileTerminalTile } from '../../hooks/useMobileTerminalDeck';
-import { gearTargetLabel } from '../../utils/gearTargetLabel';
+import { TerminalTargetHeading, TerminalTargetRow } from './TerminalTargetLane';
 import type { useCommandTreeController } from '../../hooks/useCommandTreeController';
 import { getTerminalCommandShortLabel, type TerminalTileId } from '../../utils/mobileTerminalDeck';
 import { isMobileCommandTargetless } from '../../utils/mobileCommandTiles';
 import { useMultiTouchDragScroll } from '../../hooks/useMobileTerminalScroll';
-import { getCommandTextColor } from '../../utils/swipeCommandColors';
 import { isCommandTreeSearchAction } from '../../utils/commandTreeSearch';
 import { useScavengeLootSlotStore } from '../../stores/useScavengeLootSlotStore';
 import { getTwoArgKind, MobileTerminalStagedTargets } from './MobileTerminalStagedTargets';
-import { formatNumberedTargetLabel } from '../../utils/numberedTargetLabel';
 import { useUIStore } from '../../stores/useUIStore';
 import { getMobileTerminalPointedTarget } from '../../utils/mobileTerminalPointedTarget';
 
@@ -26,13 +24,6 @@ interface MobileTerminalSwipeTargetsProps {
     haptic?: (duration: number) => void;
 }
 
-const getConditionColor = (condition: string): string => {
-    const lower = condition.toLowerCase();
-    if (/bad|poor|awful|ruined|broken|frayed|tattered|empty/.test(lower)) return '#f87171';
-    if (/worn|used|fair|scratched|dented|half/.test(lower)) return '#f59e0b';
-    if (/new|pristine|mint|full/.test(lower)) return '#67e8f9';
-    return '#4ade80';
-};
 
 // --- Right-Pane Live Two-Handed Target List ---
 export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProps> = ({
@@ -55,7 +46,6 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
     );
     const shortLabel = getTerminalCommandShortLabel(command);
     const pointedTarget = targetless || twoArgKind ? undefined : getMobileTerminalPointedTarget(tile, command, targets, selectedTarget);
-    const cmdColor = getCommandTextColor(command.command, command.setId);
     const [pressedId, setPressedId] = useState<string | null>(null);
     const [firedFeedback, setFiredFeedback] = useState<{ id: string; label: string } | null>(null);
     const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -87,13 +77,10 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
             className="command-tree-branch terminal-inline-popover is-ability-side-branch mobile-terminal-targets-branch"
             aria-label={`Targets for ${shortLabel}`}
         >
-            <header className="mobile-terminal-targets-header">
-                <span className="mobile-terminal-targets-cmd" style={{ color: cmdColor }}>
-                    {shortLabel}{targetless ? '' : ' →'}
-                </span>
+            <TerminalTargetHeading command={command} targetless={targetless} showCommand={false}>
                 {tile.id === 'loot' ? <button type="button" role="switch" aria-label="Loot to mount" aria-checked={toMount} onClick={() => setToMount(!toMount)}>Mount: {toMount ? 'On' : 'Off'}</button>
                     : <small>{twoArgKind ? '2-step' : targetless ? 'release' : 'tap target'}</small>}
-            </header>
+            </TerminalTargetHeading>
 
             {twoArgKind && tile.id !== 'loot' ? (
                 <MobileTerminalStagedTargets
@@ -134,67 +121,10 @@ export const MobileTerminalSwipeTargets: React.FC<MobileTerminalSwipeTargetsProp
                 ) : targets.length === 0 ? (
                     <p className="mobile-terminal-empty">No targets available.</p>
                 ) : (
-                    targets.map(entry => {
-                        const gear = entry.gearRow;
-                        const isPressed = pressedId === entry.id;
-                        const isFired = firedFeedback?.id === entry.id;
-                        const isPointed = pointedTarget?.id === entry.id;
-                        const rowCls = `mobile-terminal-row${isPressed || isPointed ? ' is-selected' : ''}${isFired ? ' is-fired' : ''}`;
-                        if (tile.id === 'equipped' && gear) {
-                            const slotText = entry.group === 'worn' ? (gear.slotLabel || gear.slot || 'worn') : 'inv';
-                            return (
-                                <button
-                                    key={entry.id}
-                                    type="button"
-                                    data-terminal-target={entry.id}
-                                    aria-pressed={isPointed}
-                                    className={rowCls}
-                                    onClick={event => {
-                                        event.stopPropagation();
-                                        triggerTarget(entry, event);
-                                    }}
-                                >
-                                    <span className="mobile-terminal-row-equip">
-                                        <span className="mobile-terminal-slot">&lt;{slotText}&gt;</span>
-                                        <span className={`mobile-terminal-item-name${entry.group === 'inventory' ? ' is-inv' : ''}`} style={{ color: controller.targetSelection.colorFor(entry.category) }}>
-                                            {isPressed || isFired ? '› ' : ''}{formatNumberedTargetLabel(gearTargetLabel(gear.name), entry.context)}
-                                        </span>
-                                    </span>
-                                    {tile.id !== 'equipped' && tile.id !== 'inventory' && gear.condition && (
-                                        <span className="mobile-terminal-cond" style={{ color: getConditionColor(gear.condition) }}>
-                                            {gear.condition}
-                                        </span>
-                                    )}
-                                </button>
-                            );
-                        }
-
-                        const meta = entry.hasDoor
-                            ? (entry.isLocked ? 'locked' : entry.isClosed ? 'closed' : 'open')
-                            : entry.group === 'inventory' ? 'inv'
-                            : entry.group === 'worn' ? 'worn'
-                            : entry.group === 'objects' && entry.id !== 'command-panel-room' ? 'ground'
-                            : entry.group === 'npcs' ? 'npc'
-                            : entry.group === 'players' && entry.id !== 'command-panel-self' ? 'pc'
-                            : '';
-
-                        return (
-                            <button
-                                key={entry.id}
-                                type="button"
-                                data-terminal-target={entry.id}
-                                aria-pressed={isPointed}
-                                className={rowCls}
-                                onClick={event => {
-                                    event.stopPropagation();
-                                    triggerTarget(entry, event);
-                                }}
-                            >
-                                <span className="mobile-terminal-row-main" style={{ color: controller.targetSelection.colorFor(entry.category) }}>{isPressed || isFired ? '› ' : ''}{formatNumberedTargetLabel(tile.id === 'inventory' || tile.id === 'equipped' ? gearTargetLabel(entry.label) : entry.label, entry.context)}</span>
-                                {meta && <span className="mobile-terminal-row-meta">{meta}</span>}
-                            </button>
-                        );
-                    })
+                    targets.map(entry => <TerminalTargetRow key={entry.id} entry={entry} tileId={tile.id}
+                        selected={pressedId === entry.id || pointedTarget?.id === entry.id} fired={firedFeedback?.id === entry.id}
+                        color={controller.targetSelection.colorFor(entry.category)} showSource
+                        onClick={event => { event.stopPropagation(); triggerTarget(entry, event); }} />)
                 )}
             </div>
             )}

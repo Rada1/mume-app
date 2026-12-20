@@ -33,10 +33,44 @@ export function getLogResponses(visibleMessages: readonly Message[], sourceMessa
 }
 
 export function getRecentLogColors(visibleMessages: readonly Message[], sourceMessages: readonly Message[]): ReadonlyMap<string, number> {
-    const responses = getLogResponses(visibleMessages, sourceMessages);
     const colors = new Map<string, number>();
-    for (const id of responses.at(-2) ?? []) colors.set(id, 0);
-    for (const id of responses.at(-1) ?? []) colors.set(id, 0);
+    if (!visibleMessages.length || !sourceMessages.length) return colors;
+
+    const displayed = new Set<string>();
+    for (let i = 0; i < visibleMessages.length; i++) {
+        const message = visibleMessages[i];
+        if (isLogOutput(message)) displayed.add(message.id);
+    }
+    if (displayed.size === 0) return colors;
+
+    let hasResponseBoundary = false;
+    for (let i = sourceMessages.length - 1; i >= 0; i--) {
+        if (isResponseBoundary(sourceMessages[i])) {
+            hasResponseBoundary = true;
+            break;
+        }
+    }
+
+    let responseCount = 0;
+    let inResponse = false;
+    let activeBatchId: Message['batchId'];
+    for (let i = sourceMessages.length - 1; i >= 0; i--) {
+        const message = sourceMessages[i];
+        if (hasResponseBoundary && isResponseBoundary(message)) {
+            inResponse = false;
+            continue;
+        }
+        if (!displayed.has(message.id)) continue;
+
+        const startsNewGroup = !inResponse || (!hasResponseBoundary && (message.batchId === undefined || message.batchId !== activeBatchId));
+        if (startsNewGroup) {
+            responseCount++;
+            if (responseCount > 2) break;
+            inResponse = true;
+        }
+        activeBatchId = message.batchId;
+        colors.set(message.id, 0);
+    }
     return colors;
 }
 

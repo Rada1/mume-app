@@ -206,6 +206,37 @@
     font: inherit;
 }
 
+.mobile-account-command-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border-top: 1px solid var(--account-border);
+    background: var(--account-surface-deep);
+}
+
+.mobile-account-command-prompt {
+    color: var(--account-gold-bright);
+    font-weight: 700;
+}
+
+.mobile-account-command-bar input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--account-text);
+    font: inherit;
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.mobile-account-command-bar input::placeholder {
+    color: var(--account-text-muted);
+    opacity: 0.7;
+}
+
 .mobile-account-experience button,
 .mobile-account-experience [role="button"] {
     border-radius: 0 !important;
@@ -215,4 +246,120 @@
     .mobile-account-tabs button { font-size: 0.68rem; }
     .mobile-account-character-head,
     .mobile-account-character-row { font-size: 0.74rem; }
+}
+
+.mobile-account-terminal-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border: 1px solid var(--account-border);
+    background: transparent;
+    color: var(--account-text-muted);
+    font: inherit;
+    font-size: 0.74rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mobile-account-terminal-toggle:hover {
+    border-color: var(--account-border-strong);
+    color: var(--account-gold-bright);
+    background: var(--account-gold-wash);
+}
+
+.mobile-account-mode-switch {
+    display: block;
+    margin: 14px auto 0;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--account-text-muted);
+    font: inherit;
+    font-size: 0.76rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.mobile-account-mode-switch:hover {
+    color: var(--account-gold-bright);
+}
+
+.mobile-account-character-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .mobile-account-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 16px;
+    }
+
+    .mobile-account-brand {
+        padding: 0;
+    }
+
+    .mobile-account-tabs {
+        padding: 0;
+        gap: 6px;
+    }
+
+    .mobile-account-tabs button {
+        min-height: 34px;
+        padding: 6px 14px;
+    }
+
+    .mobile-account-characters {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+        gap: 16px;
+        align-items: start;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .mobile-account-character-detail {
+        padding: 12px;
+        border: 1px solid var(--account-border);
+        background: var(--account-surface);
+    }
+
+    .mobile-account-character-summary {
+        display: block;
+    }
+
+    .mobile-account-character-summary strong {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--account-gold-bright);
+        font-size: 0.95rem;
+    }
+
+    .mobile-account-character-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+        font-size: 0.78rem;
+    }
+
+    .mobile-account-character-summary-grid span {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        color: var(--account-text);
+    }
+
+    .mobile-account-character-summary-grid small {
+        color: var(--account-text-muted);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
 }

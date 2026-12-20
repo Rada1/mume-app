@@ -21,6 +21,8 @@ import { ansiConvert } from '../../utils/ansi';
 import { sanitizeMumeHtml } from '../../utils/securityUtils';
 import { buildMumeLinkTitle, extractMumeHelpTopicFromUrl, sanitizeMumeLinkHref } from '../../utils/mumeLinkXml';
 import { TokenRenderer } from './TokenRenderer';
+import { isFullOpacityNotice } from '../../utils/logEmphasis';
+import { classifyEventLineColor, classifyGroupmateCombatLine } from '../../utils/eventLineColor';
 import { hasInlinePromptModes, PromptInlineControls } from './PromptInlineControls';
 import { PromptLineDisplay } from './PromptLineDisplay';
 import { useVirtualizer, defaultRangeExtractor, measureElement } from '@tanstack/react-virtual';
@@ -28,7 +30,7 @@ import PracticeSkillCard from '../Practice/PracticeSkillCard';
 import PracticeHeaderCard from '../Practice/PracticeHeaderCard';
 import PracticeClassHeaderCard from '../Practice/PracticeClassHeaderCard';
 import PracticeColumnHeaderCard from '../Practice/PracticeColumnHeaderCard';
-import { useMessageLogPlayback, useMessageLogRender, useMessageLogShell } from '../../context/GameContext';
+import { useMessageLogPlayback, useMessageLogRender, useMessageLogShell, useTokenHighlight } from '../../context/GameContext';
 import { useMessageStore } from '../../stores/useMessageStore';
 import { useModeStore } from '../../stores/useModeStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
@@ -54,7 +56,7 @@ import { MobileMapInfoControls } from './MobileMapInfoControls';
 import { PinnedGearReport } from './PinnedGearReport';
 import { ContainerSelectAllInline, GearSelectAllInline } from './GearSelectAllInline';
 import { useCurrentMapRoomNote } from '../../hooks/useCurrentMapRoomNote';
-import { parseEntityCountPrompt } from './entityCountPrompt';
+import { parseEntityCountPrompt } from '../../utils/entityCountPrompt';
 import { getCollapsedCombatTokens } from '../../utils/combatMessageCollapse';
 import { groupObsidianLogHints, isAudibleLogNotice } from '../../utils/obsidianLogHints';
 import { getLogGrayscale, getRecentLogColors } from '../../utils/logRecency';
@@ -533,11 +535,23 @@ const MessageItem = React.memo(({
         });
     };
 
+    const { groupMemberNames } = useTokenHighlight();
+    const eventLineColor = !msg.isComm && !msg.isSocial && !msg.isEmpty
+        && msg.type !== 'prompt' && msg.type !== 'user' && msg.type !== 'system'
+        && !msg.isRoomName && !msg.isRoomBlock
+        ? classifyEventLineColor(msg.textOnly || msg.textRaw || '')
+        : null;
+    const groupmateCombatColor = !eventLineColor && msg.combatSide === 'groupmate'
+        && !msg.isMissImpact && !msg.isAvoidDamageImpact
+        ? classifyGroupmateCombatLine(msg.textOnly || msg.textRaw || '', msg.tokens, groupMemberNames)
+        : null;
+
     return (
         <div
             ref={messageRootRef}
             data-subdued-action={msg.isSubduedAction || undefined}
             data-audible-notice={isAudibleLogNotice(msg) || undefined}
+            data-full-opacity-notice={isFullOpacityNotice(msg) || undefined}
             data-social-action={msg.isSocial || undefined}
             data-movement-event={msg.movementEvent || undefined}
             data-inspection-row={inspectionRow}
@@ -546,7 +560,7 @@ const MessageItem = React.memo(({
             data-follows-room-name={followsRoomName || undefined}
             data-follows-user={followsUserCommand || undefined}
             data-follows-empty={followsEmptyLine || undefined}
-            className={`message ${msg.type}${msg.isSnoop ? ' is-snoop' : ''}${entityCountPrompt ? ' entity-prompt' : ''}${msg.isRoomName ? ' is-room-name' : ''}${msg.isRoomBlock ? ' is-room-block' : ''}${msg.isRoomBlockStart ? ' room-block-start' : ''}${msg.isRoomBlockEnd ? ' room-block-end' : ''}${msg.isRoomContentsLine ? ' room-contents-line' : ''}${msg.isRoomContentsStart ? ' room-contents-start' : ''}${msg.isRoomBlockStart && msg.terrain ? ` room-terrain-${getRoomTerrainVisualKey(msg.terrain)}` : ''}${msg.isCombatBlockStart ? ' combat-block-start' : ''}${msg.isCommBlockStart ? ' comm-block-start' : ''}${msg.isSocialBlockStart ? ' social-block-start' : ''}${msg.isWeatherBlockStart ? ' weather-block-start' : ''}${msg.isMovementBlockStart ? ' movement-block-start' : ''}${msg.isStatusBlockStart ? ' status-block-start' : ''}${msg.isCombat && inCombat ? ' is-combat' : ''}${msg.isCombat || msg.isHitImpact || msg.isDamageImpact || msg.isMissImpact || msg.isAvoidDamageImpact ? ' is-combat-line' : ''}${msg.isMissImpact || msg.isAvoidDamageImpact ? ' is-combat-miss' : ''}${msg.isHitImpact ? ' is-combat-hit-tag' : ''}${msg.isDamageImpact ? ' is-combat-damage-tag' : ''}${msg.isMissImpact ? ' is-combat-player-miss' : ''}${msg.isAvoidDamageImpact ? ' is-combat-avoid-damage' : ''}${msg.isComm ? ' is-comm' : ''}${msg.isNarrate ? ' is-narrate' : ''}${msg.isEmpty ? ' is-empty' : ''}${msg.isSpacer ? ' is-spacer' : ''}${msg.isBatchEnd ? ' batch-end' : ''}${msg.combatSide ? ` combat-${msg.combatSide}` : ''}${showTimestamp ? ' has-timestamp' : ' no-timestamp'}${msg.isWelcomeBlock ? ' welcome-block' : ''}${msg.isWelcomeTitle ? ' welcome-title' : ''}${isLoginNamePrompt ? ' login-name-prompt' : ''}${isStatAffectLine ? ' stat-affect-line' : ''}${regenSlowTooltip ? ' regen-slow-notice' : ''}${!isPerformanceMode && isImmersionMode && msg.audioSheen && Date.now() - msg.timestamp < 1000 ? ' audio-sheen-active' : ''}${!isPerformanceMode && isMagicRippleActive ? ' magic-ripple-active' : ''}${!isPerformanceMode && isRedWeatherRippleActive ? ' red-weather-ripple-active' : ''}${!isPerformanceMode && isItemActionActive && itemActionAnimation ? ` item-action-${itemActionAnimation}` : ''}`}
+            className={`message ${msg.type}${msg.isSnoop ? ' is-snoop' : ''}${entityCountPrompt ? ' entity-prompt' : ''}${msg.isRoomName ? ' is-room-name' : ''}${msg.isRoomBlock ? ' is-room-block' : ''}${msg.isRoomBlockStart ? ' room-block-start' : ''}${msg.isRoomBlockEnd ? ' room-block-end' : ''}${msg.isRoomContentsLine ? ' room-contents-line' : ''}${msg.isRoomContentsStart ? ' room-contents-start' : ''}${msg.isRoomBlockStart && msg.terrain ? ` room-terrain-${getRoomTerrainVisualKey(msg.terrain)}` : ''}${msg.isCombatBlockStart ? ' combat-block-start' : ''}${msg.isCommBlockStart ? ' comm-block-start' : ''}${msg.isSocialBlockStart ? ' social-block-start' : ''}${msg.isWeatherBlockStart ? ' weather-block-start' : ''}${msg.isMovementBlockStart ? ' movement-block-start' : ''}${msg.isStatusBlockStart ? ' status-block-start' : ''}${msg.isCombat && inCombat ? ' is-combat' : ''}${msg.isCombat || msg.isHitImpact || msg.isDamageImpact || msg.isMissImpact || msg.isAvoidDamageImpact ? ' is-combat-line' : ''}${msg.isMissImpact || msg.isAvoidDamageImpact ? ' is-combat-miss' : ''}${msg.isHitImpact ? ' is-combat-hit-tag' : ''}${msg.isDamageImpact ? ' is-combat-damage-tag' : ''}${msg.isMissImpact ? ' is-combat-player-miss' : ''}${msg.isAvoidDamageImpact ? ' is-combat-avoid-damage' : ''}${msg.isComm ? ' is-comm' : ''}${msg.isNarrate ? ' is-narrate' : ''}${msg.isEmpty ? ' is-empty' : ''}${msg.isSpacer ? ' is-spacer' : ''}${msg.isBatchEnd ? ' batch-end' : ''}${msg.combatSide ? ` combat-${msg.combatSide}` : ''}${showTimestamp ? ' has-timestamp' : ' no-timestamp'}${msg.isWelcomeBlock ? ' welcome-block' : ''}${msg.isWelcomeTitle ? ' welcome-title' : ''}${isLoginNamePrompt ? ' login-name-prompt' : ''}${isStatAffectLine ? ' stat-affect-line' : ''}${regenSlowTooltip ? ' regen-slow-notice' : ''}${eventLineColor ? ` event-line-${eventLineColor}` : ''}${groupmateCombatColor ? ` event-line-${groupmateCombatColor}` : ''}${!isPerformanceMode && isImmersionMode && msg.audioSheen && Date.now() - msg.timestamp < 1000 ? ' audio-sheen-active' : ''}${!isPerformanceMode && isMagicRippleActive ? ' magic-ripple-active' : ''}${!isPerformanceMode && isRedWeatherRippleActive ? ' red-weather-ripple-active' : ''}${!isPerformanceMode && isItemActionActive && itemActionAnimation ? ` item-action-${itemActionAnimation}` : ''}`}
             data-regeneration-tooltip={regenSlowTooltip}
             title={regenSlowTooltip}
             style={{ 
@@ -676,6 +690,7 @@ const MessageItem = React.memo(({
                                     fallbackHtml={sanitizedContent}
                                     splitFirstWord={true}
                                     disableWordWrap={viewport.isMobile}
+                                    highlightLogEmphasis={!msg.isRoomName && !msg.isRoomBlock && !msg.isComm && !msg.isSocial}
                                 />
         
                                 {showCombatDetailsToggle && collapsedCombat.isCollapsible && !msg.isRoomName && !statusCondition && (
@@ -745,6 +760,7 @@ const MessageItem = React.memo(({
                                         disableWordWrap={viewport.isMobile}
                                         disableRoomInline={false}
                                         isRoomContentsLine={msg.isRoomContentsLine}
+                                        highlightLogEmphasis={!msg.isRoomName && !msg.isRoomBlock && !msg.isComm && !msg.isSocial}
                                     />
                                     {gearHeaderLocation && <GearSelectAllInline location={gearHeaderLocation} />}
                                     <ContainerSelectAllInline header={(msg.textOnly || msg.textRaw || '').replace(/[\u001b\x1b]\[[0-9;]*[a-zA-Z]/g, '').trim()} id={String(msg.id)} />
@@ -786,6 +802,7 @@ const MessageItem = React.memo(({
                                             splitFirstWord={msg.isRoomName ? false : true}
                                             disableRoomInline={msg.isRoomName}
                                             isRoomContentsLine={msg.isRoomContentsLine}
+                                        highlightLogEmphasis={!msg.isRoomName && !msg.isRoomBlock && !msg.isComm && !msg.isSocial}
                                     />
                 
                                     </div>

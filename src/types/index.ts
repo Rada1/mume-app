@@ -45,3 +45,4 @@ export * from './mapperLocation';
 
 // --- Desktop character dock ---
 export type ObsidianCharacterView = 'Character' | 'Equipment' | 'Inventory' | 'Group';
+export type { DesktopCombatRosterRow } from './desktopCombatRoster';

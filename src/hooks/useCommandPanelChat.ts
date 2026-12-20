@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PopoverState } from '../types';
 import { useGame } from '../context/GameContext';
 import { useChatPanel } from './useChatPanel';
-import { useSettingsStore } from '../stores/useSettingsStore';
 import { useChatComposerRequestStore } from '../stores/useChatComposerRequestStore';
 import { useInputStore } from '../stores/useInputStore';
 import { getInlineCategoryAxes } from '../utils/inlineCategoryAxes';
@@ -47,10 +46,6 @@ export const useCommandPanelChat = (activeState: PopoverState) => {
             return;
         }
         useChatComposerRequestStore.getState().requestComposer(command, target, text);
-        const settings = useSettingsStore.getState();
-        if (!(settings.isRetroMode && settings.theme === 'dark' && !settings.isClassicMode)) {
-            settings.setShowChatWindow(true);
-        }
     };
     useEffect(() => {
         if (!focusRequest) return;

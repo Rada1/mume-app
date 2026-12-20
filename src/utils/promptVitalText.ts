@@ -80,10 +80,11 @@ export const getPromptVitalValueRanges = (text: string): PromptTextRange[] => {
     }
 
     // Target names precede their health condition directly in the original prompt.
+    let targetIndex = 0;
     for (const match of text.matchAll(/:\s*(healthy|fine|hurt|wounded|bad|awful|dying|stunned|none)(?=\s|>|$)/gi)) {
         const start = (match.index ?? 0) + match[0].lastIndexOf(match[1]);
         if (ranges.some(range => range.start === start)) continue;
-        ranges.push({ start, end: start + match[1].length, percent: PROMPT_HEALTH_STATUS_PERCENT[match[1].toLowerCase()], vitalType: 'opponentHealth' });
+        ranges.push({ start, end: start + match[1].length, percent: PROMPT_HEALTH_STATUS_PERCENT[match[1].toLowerCase()], vitalType: targetIndex++ === 0 ? 'opponentHealth' : 'bufferHealth' });
     }
 
     ranges.sort ( ( a, b ) => a.start - b.start );

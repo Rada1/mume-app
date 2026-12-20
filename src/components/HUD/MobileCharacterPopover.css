@@ -13,12 +13,12 @@
 }
 .app-container.is-mobile .command-tree-you-expanded :is(.command-tree-you-combat-stats,.command-tree-you-details) { margin-top:14px; }
 .app-container.is-mobile .command-tree-you-expanded .command-tree-you-combat-stats {
- grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px;
+ grid-template-columns:repeat(2,minmax(0,1fr)) auto; gap:4px 12px;
 }
 .app-container.is-mobile.is-landscape:not(.state-account) .landscape-character-summary-overlay .command-tree-you-expanded .command-tree-you-combat-stats {
  grid-template-columns:repeat(2,minmax(0,1fr));
 }
-.app-container.is-mobile .command-tree-you-expanded .command-tree-you-combat-stats > button {
+.app-container.is-mobile .command-tree-you-expanded .command-tree-you-combat-stat {
  min-height:36px; align-items:center; padding:4px 2px; background:transparent; border-bottom:1px solid #463b30;
 }
 .app-container.is-mobile .command-tree-you-expanded .command-tree-you-details > div {

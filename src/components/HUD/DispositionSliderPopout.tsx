@@ -5,9 +5,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
-// CustomPromptBar owns the desktop prompt indicators. Import the shared
-// popover styles here so they are present whenever an indicator opens one,
-// rather than relying on the legacy PromptBox component being mounted.
+// Prompt indicators can open this popover even when PromptBox is unmounted.
 import './PromptBox.css';
 
 export interface DispositionSliderConfig {

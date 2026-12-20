@@ -1,8 +1,7 @@
 /** @file DesktopTerminalLayout.css - Desktop map, deck, status, and utility-rail placement. */
 
 /* --- Reserve the map's bottom row for the contextual deck --- */
-:root .app-container:not(.is-mobile):has(.desktop-terminal-deck) .left-drawer-stack,
-:root .app-container.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):has(.command-dock-shell:not(.command-dock-shell-mobile)):has(.desktop-terminal-deck) .left-drawer-stack {
+:root .app-container.terminal-controls:not(.is-mobile):has(.desktop-terminal-deck #desktop-movement-pad-slot) .left-drawer-stack {
     bottom: var(--desktop-terminal-deck-reserve, 316px) !important;
 }
 
@@ -11,7 +10,7 @@
     left: var(--desktop-right-column-left, auto) !important;
     width: var(--desktop-right-column-width, 320px) !important;
     max-width: var(--desktop-right-column-width, 320px) !important;
-    border: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 
 /* --- Keep the deck visibility control with the relocated deck --- */
@@ -22,3 +21,44 @@
     left: calc(var(--desktop-left-column-left, 12px) + var(--desktop-left-column-width, 240px) - 64px) !important;
 }
 .desktop-terminal-predictions { padding-right: 64px; }
+
+/* --- Keep desktop controls unframed while preserving individual buttons --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):not(.immersion-mode):has(.desktop-terminal-deck) :is(.left-drawer-stack, .map-drawer-desktop, .map-drawer-desktop .mapper-container, .desktop-terminal-deck) {
+    background: var(--retro-bg, #000) !important;
+}
+
+:root .app-container:not(.is-mobile) .desktop-terminal-deck {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:root .app-container:not(.is-mobile) .desktop-terminal-movement-zone {
+    border: 0;
+    padding-left: 0;
+}
+
+:root .app-container:not(.is-mobile) .desktop-terminal-predictions {
+    border-bottom: 0;
+}
+
+:root .app-container:not(.is-mobile) .desktop-terminal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+}
+
+:root .app-container:not(.is-mobile) .desktop-terminal-grid .desktop-terminal-tile,
+:root .app-container:not(.is-mobile) .desktop-terminal-movement-slot .movement-pad-menu .movement-pad-cell {
+    border-radius: 0 !important;
+}
+
+:root .app-container.terminal-controls:not(.is-mobile):has(.desktop-terminal-deck) .desktop-terminal-movement-slot .desktop-map-movement-pad.is-docked .movement-pad-menu .movement-pad-cell.movement-pad-cell.movement-pad-cell svg {
+    display: none !important;
+}
+
+:root .app-container:not(.is-mobile):not(.state-account):has(.desktop-terminal-deck) .desktop-map-time-control.desktop-map-time-control:not([open]),
+:root .app-container:not(.is-mobile):not(.state-account):has(.desktop-terminal-deck) .desktop-map-time-control.desktop-map-time-control:not([open]) .client-time-chip {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}

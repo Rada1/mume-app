@@ -3,6 +3,7 @@
  * @description Directional controls for map overlays and the mobile command guide.
  */
 
+import { useMovementFeedback } from '../../hooks/interactions/useHaptics';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { AsciiFrame } from '../AsciiFrame';
@@ -22,6 +23,8 @@ import { useMovementPadExits } from '../../hooks/useMovementPadExits';
 import { useTutorialHintCommand } from '../../hooks/useTutorialHintCommand';
 import { matchesTutorialCommand } from '../../utils/tutorialHintCommands';
 import { applyTacticalCommandPrefix } from '../../stores/useTacticalCommandPrefixStore';
+import { useTerminalTargetColor } from '../../hooks/useTerminalTargetColor';
+import { getMobileTerminalPreviewParts } from '../../utils/mobileTerminalPreviewLabel';
 import './MovementPad.css';
 import './MovementPadMap.css';
 
@@ -88,6 +91,14 @@ export const MovementPad: FC<{
 }> = ({ layout = 'panel', onCommand, onPreviewDirection, onDirectionHover, onFollowHover, doorNamesByDirection, disabled = false, hideFlee = false, doorSelectionOnly = false, ariaLabel = 'Movement controls', onDirectionHold, onDirectionRelease, heldDirection, onFollowClick, onFollowHold, onFollowRelease, followTargetsOpen = false, onLookClick, onLookBrowse, onDirectionBrowse, onLookHold, onLookRelease, lookTargetsOpen = false, onFleeHold, onFleeRelease, fleeTargetsOpen = false, onGridSwipe, resolveGridSwipe, onGridSwipeHold, onGridSwipeHoldRelease }) => {
     const retro = useSettingsStore(state => state.isRetroMode);
     const selectedTarget = useUIStore(state => state.selectedTarget);
+    const { selectedToken, selectedColor } = useTerminalTargetColor();
+    const renderSwipeCommand = (command: string | null | undefined) => {
+        if (!command) return '—';
+        if (!selectedToken || !selectedColor) return command;
+        const parts = getMobileTerminalPreviewParts(command, selectedToken);
+        if (!parts.target) return command;
+        return <>{parts.command}{parts.command ? ' ' : ''}<span className="movement-pad-preview-target" style={{ color: selectedColor }}>{parts.target}</span></>;
+    };
     const lookTarget = selectedTarget?.context || selectedTarget?.keyword;
     const lookCommand = lookTarget ? `look ${lookTarget}` : 'look';
     const { executeCommand, triggerHaptic } = useGame() as { executeCommand: (cmd: string) => void; triggerHaptic?: (ms: number) => void; };
@@ -147,9 +158,10 @@ export const MovementPad: FC<{
         };
     }, [flashPressed, layout]);
 
+    const movementFeedback = useMovementFeedback(padRef, triggerHaptic);
     const fire = (cmd: string, event?: React.MouseEvent<HTMLButtonElement>) => {
         flashPressed(cmd);
-        triggerHaptic?.(15);
+        movementFeedback.onActivate(event);
         if (onCommand && event) onCommand(cmd, event);
         else executeCommand(applyTacticalCommandPrefix(cmd));
     };
@@ -231,7 +243,7 @@ export const MovementPad: FC<{
                 >
                     {layout === 'panel' && cell.hotkey && <span className="movement-pad-key">{cell.hotkey}</span>}
                     <Icon size={layout === 'map' ? 28 : 16} strokeWidth={2.2} />
-                    <span className="movement-pad-label">{activeSwipe?.cell === cell.cmd ? activeSwipe.command || '—' : label}</span>
+                    <span className="movement-pad-label">{activeSwipe?.cell === cell.cmd ? renderSwipeCommand(activeSwipe.command) : label}</span>
                 </button>;
 
                 if (layout !== 'map') return <React.Fragment key={cell.cmd}>{directionButton}
@@ -267,7 +279,7 @@ export const MovementPad: FC<{
                 onClick={event => {
                     if (event.currentTarget.dataset.mapGesture === 'true' && event.detail !== 0) { delete event.currentTarget.dataset.mapGesture; event.preventDefault(); event.stopPropagation(); return; }
                     if (followHold.shouldSuppressClick('follow')) { event.preventDefault(); event.stopPropagation(); return; }
-                    flashPressed('follow');
+                    movementFeedback.onActivate(event); flashPressed('follow');
                     onFollowClick(event);
                 }}
                 title="Follow a room entity. Hold to choose."
@@ -278,7 +290,7 @@ export const MovementPad: FC<{
                 disabled={disabled}
             >
                 <UserRound size={16} strokeWidth={2.2} />
-                <span className="movement-pad-label">{activeSwipe?.cell === 'follow' ? activeSwipe.command || '—' : 'Follow'}</span>
+                <span className="movement-pad-label">{activeSwipe?.cell === 'follow' ? renderSwipeCommand(activeSwipe.command) : 'Follow'}</span>
             </button>}
             {layout === 'menu' && onFollowClick && onDirectionBrowse && <button type="button" className="desktop-terminal-direction-browse pad-follow"
                 aria-label="Browse Follow targets" title="Browse Follow targets" disabled={disabled} onClick={event => onDirectionBrowse('follow', event.currentTarget)}>›</button>}
@@ -289,10 +301,10 @@ export const MovementPad: FC<{
                 onClick={e => {
                     if (e.currentTarget.dataset.mapGesture === 'true' && e.detail !== 0) { delete e.currentTarget.dataset.mapGesture; e.preventDefault(); e.stopPropagation(); return; }
                     if (lookHold.shouldSuppressClick('look')) { e.preventDefault(); e.stopPropagation(); return; }
-                    flashPressed('look'); onLookClick(e);
+                    movementFeedback.onActivate(e); flashPressed('look'); onLookClick(e);
                 }}
                 title={lookCommand} aria-label={`${lookCommand}. Hold to choose a target.`} aria-pressed={lookTargetsOpen} disabled={disabled}>
-                <Eye size={16} strokeWidth={2.2} /><span className="movement-pad-label" data-look-command={lookCommand}>{activeSwipe?.cell === 'look' ? activeSwipe.command || '-' : 'Look'}</span>
+                <Eye size={16} strokeWidth={2.2} /><span className="movement-pad-label" data-look-command={lookCommand}>{activeSwipe?.cell === 'look' ? (activeSwipe.command ? renderSwipeCommand(activeSwipe.command) : '-') : 'Look'}</span>
             </button>}
             {layout === 'menu' && onLookBrowse && <button type="button" className="desktop-terminal-view-browse" title="Browse View actions" aria-label="Browse View actions" onClick={onLookBrowse}>›</button>}
             {layout === 'map' && <div className="movement-pad-flee-group">

@@ -1,0 +1,57 @@
+/** @file DesktopCombatRoster.css — Compact desktop group and opponent health. */
+
+/* --- Status rows --- */
+.desktop-combat-roster-root { display: contents; }
+.desktop-combat-opponent-card {
+    position: absolute; top: 0; right: calc(100% + 12px); width: 220px; max-width: 36vw; z-index: 20;
+    display: grid; gap: 6px; padding: 8px 10px; box-sizing: border-box;
+    background: var(--retro-bg, #0c0c0f); border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); transition: top 160ms ease;
+}
+.desktop-combat-opposed {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center; gap: 8px; min-width: 0;
+}
+.desktop-combat-opposed-side { display: grid; gap: 4px; min-width: 0; }
+.desktop-combat-opposed-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; font-size: 11px; line-height: 1.2; }
+.desktop-combat-opposed-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-combat-opposed-val { font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; font-size: 10.5px; }
+.desktop-combat-opposed-side.is-opponent .desktop-combat-opposed-name,
+.desktop-combat-opposed-side.is-opponent .desktop-combat-opposed-val { color: #ef4444; }
+.desktop-combat-opposed-side.is-opponent .desktop-combat-roster-meter > span { background: #ef4444; margin-left: auto; }
+.desktop-combat-opposed-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 999px;
+    color: #ef4444; background: rgba(239, 68, 68, 0.14);
+}
+.desktop-combat-opposed[data-buffered="true"] .desktop-combat-opposed-icon {
+    color: #34d399; background: rgba(52, 211, 153, 0.14);
+}
+.desktop-combat-opponent-label {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #f87171; padding-bottom: 3px; border-bottom: 1px solid rgba(248, 113, 113, 0.22);
+}
+.desktop-combat-roster { display: grid; align-self: stretch; box-sizing: border-box; width: 100%; gap: 7px; margin-top: 8px; padding: 7px 8px; border: 1px solid rgba(255,255,255,.12); max-height: 28vh; overflow-y: auto; }
+.desktop-combat-roster-section-label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--retro-muted, #aaa); padding-bottom: 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.desktop-combat-roster-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 4px; min-width: 0; font: inherit; font-size: 11px; line-height: 1.25; color: var(--retro-text, var(--text-primary)); transition: opacity 160ms ease; }
+.desktop-combat-roster .desktop-combat-roster-row:not([data-buffer="true"]) { opacity: 0.5; }
+.desktop-combat-roster .desktop-combat-roster-row:hover { opacity: 1; }
+.desktop-combat-roster-vitals { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; min-width: 0; }
+.desktop-combat-roster-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.desktop-combat-roster-details { display: flex; flex-wrap: wrap; gap: 2px 9px; min-width: 0; color: var(--retro-text, var(--text-primary)); }
+.desktop-combat-roster-detail { overflow-wrap: anywhere; }
+.desktop-combat-roster-detail > span { color: var(--retro-muted, #aaa); }
+.desktop-combat-roster-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.desktop-combat-roster-row[data-kind="opponent"] .desktop-combat-roster-name { font-size: 14px; line-height: 1.2; font-weight: 700; color: var(--opponent-name-color, var(--retro-text, var(--text-primary))); }
+.desktop-combat-roster-row[data-kind="group"] .desktop-combat-roster-name { font-size: 14px; line-height: 1.2; font-weight: 700; color: var(--groupmate-name-color, var(--retro-text, var(--text-primary))); }
+.desktop-combat-roster-row[data-npc="true"] .desktop-combat-roster-name { color: var(--npc-name-color, var(--retro-text, var(--text-primary))); }
+.desktop-combat-roster-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.desktop-combat-roster-vital { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; min-width: 0; }
+.desktop-combat-roster-vital-label { color: var(--retro-muted, #aaa); }
+.desktop-combat-roster-health { color: var(--retro-muted, #aaa); text-align: right; white-space: nowrap; }
+.desktop-combat-roster-meter { grid-column: 1 / -1; display: block; height: 4px; background: rgba(255,255,255,.12); }
+.desktop-combat-roster-meter > span { display: block; height: 100%; background: #9ca3af; }
+.desktop-combat-roster-row[data-kind="opponent"] .desktop-combat-roster-meter > span { background: #ef4444; }
+.desktop-combat-roster-vital[data-vital="health"] .desktop-combat-roster-meter > span { background: #34d399; }
+.desktop-combat-roster-vital[data-vital="mana"] .desktop-combat-roster-meter > span { background: #a78bfa; }
+.desktop-combat-roster-vital[data-vital="move"] .desktop-combat-roster-meter > span { background: #38bdf8; }

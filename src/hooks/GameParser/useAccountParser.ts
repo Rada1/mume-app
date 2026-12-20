@@ -12,8 +12,10 @@ import { escapeHtml, sanitizeMumeHtml } from '../../utils/securityUtils';
 import { ansiConvert } from '../../utils/ansi';
 import { appendCreationContextAnsiLine, appendCreationContextLine } from '../../utils/accountCreationContext';
 import { isAccountLoginErrorLine } from '../../utils/accountLoginPrompt';
-import { parseAccountCharacterRow } from './accountCharacterListParser';
+import { isImmediatelyPlayableCharacter, parseAccountCharacterRow } from './accountCharacterListParser';
 import { buildAccountCharacterLineHtml } from './accountCharacterListHtml';
+import { parseCharacterLoginNotice } from '../../utils/accountCharacterLoginNotice';
+import { accountCaptureQueue } from '../../services/command/accountCaptureQueue';
 
 // --- Logic Section: Types ---
 
@@ -107,6 +109,21 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
             return accountStageRef.current === 'stat-editing';
         }
 
+        // Entry restrictions are feedback, not rows in a character listing.
+        const characterLoginNotice = accountStageRef.current === 'account-menu'
+            ? parseCharacterLoginNotice(trimmedLine) : undefined;
+        if (characterLoginNotice) {
+            setAccountState(prev => ({ ...prev, characterLoginNotice,
+                characters: prev.characters.filter(character => !parseCharacterLoginNotice(character.rawLine || '')) }));
+            addMessage?.('error', trimmedLine, false, undefined, false,
+                { textOnly: trimmedLine, lower: trimmedLine.toLowerCase() });
+            return true;
+        }
+
+        const isGameEntryNotice = trimmedLine.includes('Welcome to the land of Middle-earth')
+            || trimmedLine.toLowerCase().includes('reconnecting');
+        if (!isGameEntryNotice && accountStageRef.current === 'account-menu' && accountCaptureQueue.consume(line, sendCommand)) return true;
+
         // Capture the initial allegiance rows even when an earlier prompt was missed
         // or a React render has temporarily synchronized a stale account stage.
         const numberedCreationOption = trimmedLine.match(/^\s*\((\d{1,3})\)\s+(.+)$/);
@@ -161,8 +178,6 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         }
 
         // --- Silent Listing Mode Fast-Path ---
-        const isGameEntryNotice = trimmedLine.includes('Welcome to the land of Middle-earth')
-            || trimmedLine.toLowerCase().includes('reconnecting');
         if (isSilentListingRef.current && !isGameEntryNotice) {
             // 1. Detect Paginator (needs auto-advance)
             const isPaginator = trimmedLine.includes('Return: continue') ||
@@ -198,12 +213,22 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
             const character = isSelectStage ? parseAccountCharacterRow(cleanLine) : null;
             if (character) {
                 setAccountState(prev => {
-                    const isNewlyCreated = Boolean(prev.lastCreatedCharacterName) && character.name.toLowerCase() === prev.lastCreatedCharacterName!.toLowerCase();
+                    const charKey = character.name.toLowerCase();
+                    const isNewlyCreated = Boolean(prev.lastCreatedCharacterName) && charKey === prev.lastCreatedCharacterName!.toLowerCase();
+                    const shouldSelect = isNewlyCreated || (!prev.selectedCharacter && isImmediatelyPlayableCharacter(character));
+                    const isSelectedUpdate = !shouldSelect && prev.selectedCharacter?.name.toLowerCase() === charKey;
+                    const exists = prev.characters.some(c => c.name.toLowerCase() === charKey);
                     return {
                         ...prev,
-                        characters: prev.characters.some(c => c.name.toLowerCase() === character.name.toLowerCase())
-                            ? prev.characters : [...prev.characters, character],
-                        ...(isNewlyCreated ? { selectedCharacter: character, charSelectTab: null, charInfoLines: [], charPracticeLines: [], lastCreatedCharacterName: undefined } : {})
+                        characters: exists
+                            ? prev.characters.map(c => c.name.toLowerCase() === charKey ? character : c)
+                            : [...prev.characters, character],
+                        ...(shouldSelect
+                            ? { selectedCharacter: character, charSelectTab: null, charInfoLines: [], charPracticeLines: [] }
+                            : isSelectedUpdate
+                                ? { selectedCharacter: character }
+                                : {}),
+                        ...(isNewlyCreated ? { lastCreatedCharacterName: undefined } : {})
                     };
                 });
                 return true;
@@ -280,6 +305,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
 
         // Fire login setup commands regardless of current game state (handles reconnects too)
         if (isGameEntryNotice) {
+            accountCaptureQueue.reset();
             console.log('[AccountParser] Login detected via welcome line');
             pendingCreatedCharacterNameRef.current = null;
             isSilentListingRef.current = false;
@@ -294,6 +320,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
                 stage: 'none',
                 currentPrompt: undefined,
                 loginError: undefined,
+                characterLoginNotice: undefined,
                 isCreatingAccount: false,
                 creationPrompt: undefined,
                 selectedMenuCommand: null,
@@ -354,6 +381,7 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
             const activePassPrompt = isPasswordPrompt || (isPrompt && (lowerLine.includes('password') || lowerLine.includes('passphrase') || lowerLine.includes('verify')));
 
             if (activePrompt || activePassPrompt) {
+                if (activePrompt) accountCaptureQueue.reset();
                 if (activePrompt || gameStateRef.current !== 'playing') {
                     console.log(`[AccountParser] Detected prompt: ${activePrompt ? 'Name' : 'Password'}. Switching to account state.`);
                     setGameState('account');
@@ -799,12 +827,22 @@ export function useAccountParser({ accountState, setAccountState, accountStageRe
         const character = isSelectStage ? parseAccountCharacterRow(cleanLine) : null;
         if (character) {
             setAccountState(prev => {
-                const isNewlyCreated = Boolean(prev.lastCreatedCharacterName) && character.name.toLowerCase() === prev.lastCreatedCharacterName!.toLowerCase();
+                const charKey = character.name.toLowerCase();
+                const isNewlyCreated = Boolean(prev.lastCreatedCharacterName) && charKey === prev.lastCreatedCharacterName!.toLowerCase();
+                const shouldSelect = isNewlyCreated || (!prev.selectedCharacter && isImmediatelyPlayableCharacter(character));
+                const isSelectedUpdate = !shouldSelect && prev.selectedCharacter?.name.toLowerCase() === charKey;
+                const exists = prev.characters.some(c => c.name.toLowerCase() === charKey);
                 return {
                     ...prev,
-                    characters: prev.characters.some(c => c.name.toLowerCase() === character.name.toLowerCase())
-                        ? prev.characters : [...prev.characters, character],
-                    ...(isNewlyCreated ? { selectedCharacter: character, charSelectTab: null, charInfoLines: [], charPracticeLines: [], lastCreatedCharacterName: undefined } : {})
+                    characters: exists
+                        ? prev.characters.map(c => c.name.toLowerCase() === charKey ? character : c)
+                        : [...prev.characters, character],
+                    ...(shouldSelect
+                        ? { selectedCharacter: character, charSelectTab: null, charInfoLines: [], charPracticeLines: [] }
+                        : isSelectedUpdate
+                            ? { selectedCharacter: character }
+                            : {}),
+                    ...(isNewlyCreated ? { lastCreatedCharacterName: undefined } : {})
                 };
             });
             setGameState('account');

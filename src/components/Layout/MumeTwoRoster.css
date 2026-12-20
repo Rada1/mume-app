@@ -1,0 +1,167 @@
+/** @file MumeTwoRoster.css - Room sidebar and linked inspection. */
+/* --- Room occupants and local activity --- */
+.mume-two-room-body {
+    display: grid;
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+.mume-two-room-roster { display: grid; gap: 1rem; min-width: 0; }
+.mume-two-roster-label {
+    display: block;
+    margin-bottom: .3rem;
+    color: var(--scene-muted);
+    font: 600 .7rem/1.5 system-ui, sans-serif;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+.mume-two-roster-items { display: grid; gap: .2rem; }
+.mume-two-roster-items:empty::after { content: 'None'; color: var(--scene-muted); font-style: italic; }
+.mume-two-scene .mume-two-roster-items button {
+    padding: .15rem 0;
+    font-size: .95rem;
+    line-height: 1.25;
+    text-align: start;
+    overflow-wrap: anywhere;
+    border-radius: .2rem;
+}
+.mume-two-roster-items button[data-opponent] { color: #89e5ff; }
+.mume-two-roster-items button[aria-expanded=true] { background: var(--scene-hover); color: var(--scene-focus); }
+.mume-two-roster-items small { display: inline; font-size: inherit; color: var(--scene-muted); }
+@media (prefers-reduced-motion: no-preference) {
+    .mume-two-roster-items button[data-arrived] { animation: roster-enter 1.6s ease-out; }
+}
+@keyframes roster-enter { from { background: var(--scene-hover); color: var(--scene-focus); } }
+@media (min-width: 801px) {
+    .mume-two-spread:not(.showing-transcript) { grid-template-columns: minmax(0, 25fr) minmax(0, 55fr) minmax(0, 20fr); }
+}
+@media (max-width: 800px) {
+    .mume-two-room-body { grid-template-columns: minmax(0, 1fr); }
+    .mume-two-room-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* --- Target actions and inspection --- */
+.mume-two-target-actions {
+    position: fixed;
+    inset: auto;
+    background: var(--scene-shade);
+    box-sizing: border-box;
+    z-index: 70010;
+    margin: 0;
+    width: min(32rem, calc(100vw - 24px));
+    overflow: visible;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    color: var(--scene-ink);
+    border: 1px solid var(--scene-rule);
+    box-shadow: 0 8px 32px #000b;
+    padding: 0;
+    border-radius: .55rem;
+    border-color: var(--scene-link);
+}
+.mume-two-target-actions .mume-two-inspection-panel {
+    padding: .85rem;
+    box-sizing: border-box; max-height: var(--inspection-height, 68dvh);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    font: 1rem/1.5 Georgia, serif;
+}
+.mume-two-target-actions[data-linked]::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: clamp(14px, var(--tip), 100% - 14px);
+    width: .85rem;
+    height: .85rem;
+    transform: translate(50%,-50%) rotate(45deg);
+    border-top: inherit;
+    border-right: inherit;
+    background: var(--scene-shade);
+}
+.mume-two-target-header { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.mume-two-player-list { list-style: none; margin: 0; padding: 0; }
+.mume-two-player-list li + li { margin-top: .3rem; }
+.mume-two-target-actions .mobile-quick-target-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.app-container .mume-two-target-actions button {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    gap: .3rem;
+    padding: .3rem .55rem;
+    border: 1px solid var(--scene-rule);
+    border-radius: 999px;
+    color: var(--scene-ink) !important;
+    background: transparent;
+    font: inherit;
+}
+.mume-two-target-actions button:disabled { opacity: .55; cursor: default; }
+.mume-two-target-actions button svg { width: .9rem; height: .9rem; }
+.mume-two-inspection { clear: both; margin-top: .55rem; padding-top: .45rem; border-top: 1px solid var(--scene-rule); }
+.mume-two-inspection-caption { color: var(--scene-muted); font-size: .8em; text-transform: uppercase; }
+.mume-two-inspection .mobile-quick-target-details { margin-block: .25rem; }
+
+/* --- Logic Section: Player opposite the roster --- */
+@media (min-width: 801px) {
+    .mume-two-spread:not(.showing-transcript) { grid-template-columns: minmax(0, 19fr) minmax(0, 58fr) minmax(0, 23fr); }
+    .mume-two-room-body { grid-template-columns: minmax(0, 30%) minmax(0, 1fr) minmax(0, 30%); gap: clamp(.5rem, 1vw, 1rem); }
+    .mume-two-events { grid-column: 2; }
+}
+.mume-two-player { min-width: 0; color: var(--scene-muted); }
+.mume-two-scene .mume-two-player > button {
+    display: grid;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.mume-two-player > button[aria-expanded=true] { background: var(--scene-hover); }
+.mume-two-player small { color: var(--scene-muted); }
+.mume-two-player .mume-two-effects { color: var(--scene-danger); }
+.mume-two-player-vitals { display: flex; flex-wrap: wrap; gap: 0 .45rem; color: var(--scene-danger); font-size: .9rem; }
+.mume-two-player-vitals span:nth-child(2) { color: #e5afe9; }
+.mume-two-player-vitals span:last-child { color: #98dba6; }
+.mume-two-player p { margin: .55rem 0; font: .95rem/1.4 Georgia, serif; }
+.mume-two-target-actions[data-self][data-linked]::after {
+    left: -1px;
+    right: auto;
+    transform: translate(-50%,-50%) rotate(225deg);
+}
+.mume-two-target-actions[data-self] button[aria-pressed=true] { border-color: var(--scene-link); }
+@media (max-width: 800px) {
+    .mume-two-player { grid-row: 2; }
+    .mume-two-player > button { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; }
+}
+/* --- Logic Section: Keep the pointer attached when the side margin is narrow --- */
+.mume-two-target-actions:is([data-placement="above"], [data-placement="below"])::after {
+    content: '';
+    position: absolute;
+    left: clamp(14px, var(--tip-x), 100% - 14px);
+    width: .85rem;
+    height: .85rem;
+    background: var(--scene-shade);
+    border-top: inherit;
+    border-right: inherit;
+}
+.mume-two-target-actions[data-placement="above"]::after {
+    bottom: -1px;
+    transform: translate(-50%, 50%) rotate(135deg);
+}
+.mume-two-target-actions[data-placement="below"]::after {
+    top: -1px;
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* --- Logic Section: Briefly retain departed occupants in place --- */
+.mume-two-actor[data-departed] {
+    pointer-events: none;
+    filter: grayscale(1);
+    opacity: .72;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .mume-two-actor[data-departed] { animation: roster-leave .65s ease-out 1.55s forwards; }
+}
+@keyframes roster-leave { to { opacity: 0; } }
+@media (min-width: 801px) {
+    .mume-two-room-body[data-log-hidden] { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+}

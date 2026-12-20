@@ -1,0 +1,64 @@
+/** @file terminalControls.css — Theme the shared gameplay controls outside Retro. */
+@import './mobileImmersion.css';
+
+/* --- Mobile feedback and frame cost ---
+   Interpolating inherited room colors on the shell restyles every descendant
+   for five seconds. The atmosphere layers already animate their own fades. */
+.app-container.is-mobile.terminal-controls {
+    transition-property: background-color;
+}
+
+.app-container.is-mobile.terminal-controls .docked-target-badge {
+    transition-property: color, background-color, border-color, box-shadow;
+}
+
+:root .app-container.is-mobile.terminal-controls :is(.movement-pad-cell, .mobile-terminal-tile, .mobile-terminal-suggestion) {
+    transition: none !important;
+}
+
+:root .app-container.is-mobile.terminal-controls :is(.movement-pad-cell, .mobile-terminal-tile, .mobile-terminal-suggestion):active {
+    outline: 2px solid currentColor !important;
+    outline-offset: -2px;
+}
+
+/* --- Inherit the active surface, text and accent palette --- */
+.app-container.terminal-controls:not(.retro-mode) {
+    --retro-bg: var(--bg-panel);
+    --retro-palette-panel: var(--bg-panel);
+    --retro-palette-edge: var(--border-modal);
+    --retro-deck-bg: var(--bg-panel);
+    --retro-deck-border: var(--border-modal);
+    --retro-deck-border-strong: var(--accent);
+    --retro-deck-tile-hover: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+    --retro-deck-accent: var(--accent);
+    --retro-deck-text: var(--text-primary);
+    --retro-deck-dim: var(--text-dim);
+    --retro-accent: var(--accent);
+    --retro-text: var(--text-primary);
+    --retro-muted: var(--text-dim);
+    --retro-dim: var(--text-dim);
+    --retro-mono: var(--font-mono, monospace);
+}
+
+/* --- Shared action layouts without the Retro frame or glyphs --- */
+.terminal-controls:not(.retro-mode) :is(.retro-practice-header, .retro-practice-buttons,
+    .retro-practice-tabs, .retro-group-footer-acts, .retro-loot-dest, .retro-loot-corpse-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+.terminal-controls:not(.retro-mode) :is(.retro-practice-header, .retro-loot-corpse-head) {
+    justify-content: space-between;
+}
+.terminal-controls:not(.retro-mode) :is(.retro-practice-act, .retro-loot-act, .retro-grp-act,
+    .retro-practice-close, .retro-loot-close, .retro-loot-back, .retro-practice-tabs button) {
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+.terminal-controls:not(.retro-mode) :is(.retro-practice-act, .retro-loot-act, .retro-grp-act):disabled {
+    color: var(--text-dim);
+    cursor: default;
+}

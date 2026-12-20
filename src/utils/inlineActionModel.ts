@@ -34,6 +34,7 @@ export const CATEGORY_KIND_MAP: Readonly<Record<string, EntityKind>> = {
     'cat-room-object':      'object',
     'cat-inventory-object': 'object',
     'cat-worn-object':      'object',
+    'cat-container-item':    'object',
     'cat-object':           'object',
     'cat-room':             'room',
     'cat-exit':             'exit',

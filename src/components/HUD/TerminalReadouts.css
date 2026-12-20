@@ -1,0 +1,85 @@
+/** @file TerminalReadouts.css — Align score and stat beside their readouts. */
+@layer terminalStatGrid {
+    /* --- Character header and shared command column --- */
+    .app-container :is(#retro-character-footer, #portrait-character-footer) {
+        & .retro-combat-actions-row, & .retro-character-overview {
+            width: 100% !important;
+            min-width: 0;
+        }
+        & .retro-character-overview:has(.retro-vitals-score-row) {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 2px !important;
+        }
+        & :is(.retro-vitals-score-row, .retro-character-section) {
+            display: grid !important;
+            width: 100% !important;
+            grid-template-columns: minmax(0, 1fr) 7ch !important;
+            gap: 1ch !important;
+            align-items: center !important;
+        }
+        & .retro-combat-stats-line {
+            grid-column: 1 !important;
+            grid-row: 1 !important;
+            min-width: 0;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 1px .55ch !important;
+        }
+        & :is(.retro-score-command, .retro-stat-command) {
+            appearance: none;
+            box-sizing: border-box;
+            width: 7ch !important;
+            min-height: 24px !important;
+            display: grid !important;
+            place-items: center !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            color: #a1a1aa !important;
+            font: inherit !important;
+            font-size: 11.5px !important;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        & :is(.retro-vitals-score-row, .retro-character-section) > button {
+            grid-column: 2 !important;
+            grid-row: 1 !important;
+        }
+        & :is(.retro-score-command, .retro-stat-command):is(:hover, :focus-visible, :active):enabled {
+            background: transparent !important;
+            border-color: transparent !important;
+            color: #ffffff !important;
+        }
+        & :is(.retro-score-command, .retro-stat-command):disabled { opacity: .55; cursor: default; }
+
+        /* --- Equal-width health, mana and movement meters --- */
+        & .retro-vitals-score-row .retro-vitals-bars-line {
+            display: grid !important;
+            grid-column: 1 !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            width: 100% !important;
+            gap: 1ch !important;
+            padding: 0 !important;
+        }
+        & .vital-readout {
+            display: flex;
+            align-items: center;
+            gap: .5ch;
+            color: var(--retro-dim, #a3acb3);
+        }
+        & .vital-readout[data-vital-kind=health] { --retro-vital-color: var(--ansi-bright-green, #55ff55); }
+        & .vital-readout[data-vital-kind=mana] { --retro-vital-color: #a78bfa; }
+        & .vital-readout[data-vital-kind=move] { --retro-vital-color: #38bdf8; }
+        & .vital-readout .retro-vital-meter { flex: 1; min-width: 0; width: auto !important; }
+    }
+    .app-container.is-mobile.is-landscape :is(#portrait-character-footer, #retro-character-footer) .retro-character-overview {
+        & :is(.retro-vitals-score-row, .retro-character-section) {
+            font-size: 10.5px !important;
+            gap: .5ch !important;
+        }
+        & .retro-vitals-score-row .retro-vitals-bars-line { gap: .5ch !important; }
+    }
+}

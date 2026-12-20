@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { getCommandRoomActionTargets, type CommandActionTargetEntry } from '../objects/commandActionTargetModel';
 import { useMessageStore } from '../stores/useMessageStore';
+import { inspectionSubject, sceneTargetRequest } from './useTypedScenePanel';
+import { roomFighters } from './useMumeTwoLiveLog';
 import { useCombatStore } from '../stores/useCombatStore';
 import { useRoomStore } from '../stores/useRoomStore';
 import { useVitalsStore } from '../stores/useVitalsStore';
@@ -12,7 +14,6 @@ import { useMovementPadExits } from './useMovementPadExits';
 import { getCollapsedCombatTokens } from '../utils/combatMessageCollapse';
 import { stripAnsiCodes } from '../utils/ansi';
 import { getMovementDirectionLabel } from '../utils/movementDirections';
-import { getPlainRoomNpcName } from './GameParser/roomItemDetection';
 import { useMumeTwoObjectRows } from './useMumeTwoObjectRows';
 import { decodeCommandEntities } from '../utils/commandTextUtils';
 import { useMumeTwoRoomChanges } from './useMumeTwoRoomChanges';
@@ -82,11 +83,10 @@ export const findSceneCharacter = (names: string[], characters: CommandActionTar
 const localSpeech = /^(.+?)\s+(says?|whispers?(?:\s+to\s+you)?|asks?(?:\s+you)?|exclaims?)\s*[:,]?\s*['"‘’“”]/i;
 const roomGesture = /^(.+?)\s+(?:smiles|sighs|nods|glances|looks at|chuckles|shrugs|frowns|makes (?:himself|herself|themselves) comfortable)\b/i;
 const postureChange = /^(.+?)\s+(?:stands? up|sits? down|lies? down|rests?|wakes? up|falls? asleep|goes? to sleep)\b/i;
-const idlePresence = /^(?:(?:is|are) (?:here|standing|sitting|resting|sleeping|lying|waiting|watching)|stands?|sits?|rests?|sleeps?|lies?|waits?)\b/i;
 const roomItemAction = /^(.+?)\s+(?:retrieves|picks up|drops|stows|takes .+? from|puts .+? (?:in|into|on))\s+\S/i;
 const itemHandoff = /^(.+?)\s+(?:(?:gives|hands) you\s+\S|(?:gives|hands)\s+.+?\s+to\s+\S)/i;
 
-const actorAtStart = (text: string, characters: CommandActionTargetEntry[]) => {
+export const actorAtStart = (text: string, characters: CommandActionTargetEntry[]) => {
     const line = cleanName(text);
     const names = characters.flatMap(character => sceneActorNameVariants(character.label)
         .filter(name => line.startsWith(`${name} `) || line.startsWith(`${name}'`))
@@ -238,9 +238,10 @@ export const projectSceneOutput = (messages: Message[], characters: CommandActio
             const names = (message.tokens ?? []).flatMap(token => token.type === 'entity' ? [token.content] : []);
             const character = gesture ? findSceneCharacter([gesture[1]], characters) :
                 actorAtStart(actionSummary, characters) ?? (isCombat ? findSceneCharacter(names, characters) : undefined);
-            if (character && expires > now && !actions.has(character.id)) {
-                actions.set(character.id, { id: message.id, text: actionSummary, expires, incoming: message.combatSide === 'opponent' });
-                nextExpiry = Math.min(nextExpiry, expires);
+            const actionExpiry = message.isSocial ? message.timestamp + speechHoldMs : expires;
+            if (character && actionExpiry > now && !actions.has(character.id)) {
+                actions.set(character.id, { id: message.id, text: actionSummary, expires: actionExpiry, incoming: message.combatSide === 'opponent' });
+                nextExpiry = Math.min(nextExpiry, actionExpiry);
             }
             if (character) continue;
         }
@@ -366,7 +367,9 @@ export const useMumeTwoScene = () => {
     const changes = useMumeTwoRoomChanges(roomKey, characters, objects);
     const request = useUIStore(state => state.popoverState?.sceneInlineTarget ? state.popoverState : null);
     const activeTarget = request?.sceneInlineTarget === roomKey
-        ? request.entityId === selfTarget.id ? selfTarget : targets.find(entry => entry.id === request.entityId)
+        ? request.entityId === selfTarget.id ? selfTarget
+            : request.entityId?.startsWith('scene-subject:') ? inspectionSubject(request.keyword ?? '')
+            : targets.find(entry => entry.id === request.entityId)
         : undefined;
     const closeTarget = useCallback(() => setPopoverState(current => current?.sceneInlineTarget ? null : current), [setPopoverState]);
     useEffect(() => {
@@ -387,15 +390,15 @@ export const useMumeTwoScene = () => {
         const descriptions = new Map<string, string>();
         for (const character of characters) {
             const presence = occupants.get(character.id);
-            if (!presence || (output.postureChanges.get(character.id) ?? 0) > presence.timestamp) continue;
+            if (!presence) continue;
             const line = plainSceneLine(presence.line);
             const continuation = sceneActorContinuation(line, character.label);
-            if (continuation && (idlePresence.test(continuation) || getPlainRoomNpcName(line))) {
+            if (continuation) {
                 descriptions.set(character.id, continuation);
             }
         }
         return descriptions;
-    }, [characters, game.roomPlayers, game.roomNpcs, output.postureChanges]);
+    }, [characters, game.roomPlayers, game.roomNpcs]);
     const persistentRows = useRef<{ roomKey: string; rows: Map<string, { text: string; timestamp: number; impact?: 'hit' | 'damage'; color?: string }> }>({ roomKey, rows: new Map() });
     if (persistentRows.current.roomKey !== roomKey) persistentRows.current = { roomKey, rows: new Map() };
     const rowMessages = persistentRows.current.rows;
@@ -478,12 +481,7 @@ export const useMumeTwoScene = () => {
             closeTarget();
             return;
         }
-        setPopoverState({
-            x: 0, y: 0, sceneInlineTarget: roomKey, sceneSelfState,
-            setId: entry.category, category: entry.category, context: entry.context, keyword: entry.keyword,
-            entityId: entry.id, displayName: entry.label, hasDoor: entry.hasDoor, isClosed: entry.isClosed,
-            isLocked: entry.isLocked,
-        });
+        setPopoverState({ ...sceneTargetRequest(roomKey, entry), sceneSelfState });
     };
     const exits = Object.entries(directions).flatMap(([key, label]) => {
         if (!normalizedExitSet.has(key)) return [];
@@ -499,6 +497,9 @@ export const useMumeTwoScene = () => {
         game.setParley(current => ({ ...current, active: true, mode: 'parley', command: 'tell', target: name }));
         requestAnimationFrame(() => document.getElementById('mud-input')?.focus());
     };
+    const opponent = game.inCombat && opponentName ? findSceneCharacter([opponentName], characters) : undefined;
+    const fighters = roomFighters(characters, [...game.roomPlayers, ...game.roomNpcs],
+        game.characterName || '', opponent?.id, opponentStatus);
     return {
         title: sceneText(game.roomName), prose: sceneText(game.roomDesc), zone: sceneText(game.roomZone),
         weather: output.weather || lastWeather, roomNotice: visibleRoomNotice?.text,
@@ -506,7 +507,7 @@ export const useMumeTwoScene = () => {
         objects, exits, move, replyTo, openTarget, closeTarget, activeTarget, selfTarget, request, output, changes,
         selectedTarget: target ? findSceneCharacter([target], characters) ??
             characters.find(character => character.keyword.toLowerCase() === target.toLowerCase()) : undefined,
-        opponent: game.inCombat && opponentName ? findSceneCharacter([opponentName], characters) : undefined,
+        opponent, fighters,
         opponentStatus: game.inCombat ? opponentStatus : null, opponentName: game.inCombat ? opponentName : null,
     };
 };

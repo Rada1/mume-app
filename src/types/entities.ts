@@ -32,6 +32,8 @@ export interface InlineCategoryConfig {
     keywords: string[];
     excludedKeywords?: string[]; // names that explicitly suppress this trait
     color?: string;              // optional; defaults to kind's color
+    bold?: boolean;
+    italic?: boolean;
     defaultTraitIds?: string[];   // migration bridge: category -> trait selections
     categoryType?: EntityKind | 'account' | 'target' | 'quest' | 'none'; // legacy support
     buttonSetId?: string;        // legacy only: old button set alias for saved custom traits
@@ -41,6 +43,8 @@ export interface InlineCategoryConfig {
 
 export interface CategoryOverride {
     id: string;
+    bold?: boolean;
+    italic?: boolean;
     kind?: EntityKind;
     color?: string;
     defaultTraitIds?: string[];

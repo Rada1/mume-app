@@ -23,7 +23,7 @@
 :root .app-container.retro-mode.retro-large-room-names .message-log .message-content .inline-btn[data-category="cat-exit"]:not(.comm-bubble):not(.reply-btn) {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log .message-content .combat-verb {
+:root .app-container.retro-mode.retro-large-room-names .message-log .message-content :is(.combat-verb, .senses-recovery-word) {
     font-size: 1.2em !important;
 }
 :root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content :is(.prompt-cond-word, .prompt-vital-value) {
@@ -48,16 +48,20 @@
     .message-log .message.prompt .message-content,
     .message-log-layout > .latest-log-prompt .message-content
 ) :is(
-    .compact-prompt-target .prompt-cond-word,
+    .compact-prompt-opponent .prompt-cond-word,
     .prompt-cond-word.is-opponent,
-    .prompt-cond-word.is-buffer,
     .prompt-cond-word[data-vital-kind="opponentHealth"],
-    .prompt-cond-word[data-vital-kind="bufferHealth"],
-    .prompt-vital-value[data-vital-type="opponentHealth"],
-    .prompt-vital-value[data-vital-type="bufferHealth"]
+    .prompt-vital-value[data-vital-type="opponentHealth"]
 ) {
-    color: #fff !important;
-    -webkit-text-fill-color: #fff !important;
+    color: #ff7373 !important;
+    -webkit-text-fill-color: #ff7373 !important;
+    font-size: 1.2em !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+:root .app-container.retro-mode.retro-large-room-names :is(.message-log .message.prompt .message-content, .message-log-layout > .latest-log-prompt .message-content) :is(.prompt-cond-word[data-vital-kind="bufferHealth"], .prompt-vital-value[data-vital-type="bufferHealth"]) {
+    color: #34d399 !important;
+    -webkit-text-fill-color: #34d399 !important;
     font-size: 1.2em !important;
     opacity: 1 !important;
     filter: none !important;

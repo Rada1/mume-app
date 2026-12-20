@@ -31,6 +31,13 @@ describe('parseAccountCharacterRow', () => {
             .toMatchObject({ name: 'Ellessar', sublevel: 'nol', level: 'W104', logon: 'now' });
     });
 
+    it('accepts blank Race and Sub columns for wizard rows', () => {
+        expect(parseAccountCharacterRow('Ellessar               Mw  9 secs Valinor    free   never'))
+            .toMatchObject({ name: 'Ellessar', race: '', sublevel: '', level: 'Mw', logon: '9 secs', area: 'Valinor', rent: 'free' });
+        expect(parseAccountCharacterRow('Ellessar               Mw  playing'))
+            .toMatchObject({ name: 'Ellessar', race: '', sublevel: '', level: 'Mw', logon: 'playing' });
+    });
+
     it('ignores account menu commands and column headings', () => {
         expect(parseAccountCharacterRow('Name Rce Sub Lvl Logon Area Rent')).toBeNull();
         expect(parseAccountCharacterRow('Play Elf Scout 25 now Bree free')).toBeNull();

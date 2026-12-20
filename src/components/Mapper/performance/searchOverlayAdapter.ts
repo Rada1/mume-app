@@ -18,6 +18,7 @@ export interface SearchOverlayInput {
   closestRoomId?: string | null;
   selectedRoomId?: string | null;
   hoveredSearchRoomId?: string | null;
+  hoveredRoomId?: string | null;
   filterPathIds?: readonly string[];
   walkPath?: readonly string[];
   walkTargetId?: string | null;
@@ -103,6 +104,7 @@ export function buildSearchOverlay(input: SearchOverlayInput): FastMapSearchOver
     target,
     selectedRoom: input.selectedRoomId ? toSearchPoint(input, input.selectedRoomId) : null,
     hovered: active && input.hoveredSearchRoomId ? toSearchPoint(input, input.hoveredSearchRoomId) : null,
+    hoveredRoom: input.hoveredRoomId ? toSearchPoint(input, input.hoveredRoomId) : null,
     color,
   };
 }

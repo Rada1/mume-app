@@ -1,13 +1,13 @@
 /** @file obsidianLandscapeControls.css - Corner placement for the mobile landscape terminal controls. */
 
 /* --- Keep the character readout and its shortcuts in the upper-left lane --- */
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) {
     --landscape-status-card-height: min(var(--landscape-side-w), max(112px, calc(100dvh - 240px)));
     --landscape-deck-height: min(176px, max(112px, calc(100dvh - var(--landscape-status-card-height) - 84px)));
 }
 
 /* Put the existing log minimap in the open right lane above movement. */
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account):not(.kb-open) .message-log-layout > .mobile-log-map-widget {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .message-log-layout > .mobile-log-map-widget {
     position: fixed !important;
     top: calc(var(--landscape-safe-top, env(safe-area-inset-top, 0px)) + 32px) !important;
     right: var(--landscape-safe-right, env(safe-area-inset-right, 0px)) !important;
@@ -18,38 +18,38 @@
     overflow: visible !important;
     z-index: 2147483004 !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account):not(.kb-open) .mobile-log-map-widget > .mobile-log-map-info {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .mobile-log-map-widget > .mobile-log-map-info {
     position: fixed !important;
     top: calc(var(--landscape-safe-top, env(safe-area-inset-top, 0px)) + 4px) !important;
     right: calc(var(--landscape-safe-right, env(safe-area-inset-right, 0px)) + var(--landscape-side-w) + 6px) !important;
     width: min(180px, 25vw) !important;
     margin: 0 !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account):not(.kb-open) .mobile-log-map-info .mobile-header-time-solar {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .mobile-log-map-info .mobile-header-time-solar {
     display: inline !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account):not(.kb-open) .mobile-log-map-info .header-environment-card {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .mobile-log-map-info .header-environment-card {
     flex-direction: column !important;
     align-items: flex-start !important;
     gap: 2px !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account):not(.kb-open) .mobile-log-map-info .header-env-divider {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .mobile-log-map-info .header-env-divider {
     display: none !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-map-info-controls .mobile-map-where {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-map-info-controls .mobile-map-where {
     display: none;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account):not(.kb-open) .mobile-log-map-widget > .mobile-log-map-slot {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .mobile-log-map-widget > .mobile-log-map-slot {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     aspect-ratio: auto !important;
     background: var(--retro-bg, #080807) !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account):not(.kb-open) .mobile-log-map-slot :is(.mobile-map-panel, .mobile-mapper-touch-surface, .mapper-container) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account):not(.kb-open) .mobile-log-map-slot :is(.mobile-map-panel, .mobile-mapper-touch-surface, .mapper-container) {
     background: var(--retro-bg, #080807) !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .landscape-character-summary-overlay {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .landscape-character-summary-overlay {
     top: var(--landscape-safe-top, env(safe-area-inset-top, 0px)) !important;
     right: auto !important;
     bottom: auto !important;
@@ -58,7 +58,7 @@
     max-height: none !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #landscape-panel-toggles .client-mobile-people-toggles {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) #landscape-panel-toggles .client-mobile-people-toggles {
     position: fixed !important;
     display: flex !important;
     top: var(--landscape-safe-top, env(safe-area-inset-top, 0px)) !important;
@@ -70,7 +70,7 @@
     pointer-events: auto !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .client-chrome :is(.client-mobile-people-toggles, .client-mobile-gear-toggles) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .client-chrome :is(.client-mobile-people-toggles, .client-mobile-gear-toggles) {
     position: fixed !important;
     right: auto !important;
     left: var(--landscape-safe-left, 0px) !important;
@@ -86,15 +86,15 @@
     pointer-events: auto !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .client-chrome .client-mobile-people-toggles {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .client-chrome .client-mobile-people-toggles {
     top: calc(var(--landscape-safe-top, env(safe-area-inset-top, 0px)) + var(--landscape-status-card-height) + 4px) !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .client-chrome .client-mobile-gear-toggles {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .client-chrome .client-mobile-gear-toggles {
     top: calc(var(--landscape-safe-top, env(safe-area-inset-top, 0px)) + var(--landscape-status-card-height) + 36px) !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .client-chrome .client-gear-toggle {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .client-chrome .client-gear-toggle {
     flex: 1 1 0 !important;
     width: auto !important;
     min-width: 0 !important;
@@ -112,16 +112,16 @@
 }
 
 /* --- Move the deck and D-pad to the lower corners; predictions occupy upper-right --- */
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup {
     bottom: env(safe-area-inset-bottom, 0px) !important;
     overflow: visible !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches {
     overflow: visible !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
     position: fixed !important;
     inset: var(--landscape-character-card-bottom, 46dvh) auto calc(env(safe-area-inset-bottom, 0px) + var(--landscape-prediction-height, 54px)) var(--landscape-safe-left, 0px) !important;
     grid-column: auto !important;
@@ -130,13 +130,13 @@
     height: max(0px, calc(100dvh - var(--landscape-character-card-bottom, 46dvh) - env(safe-area-inset-bottom, 0px) - var(--landscape-prediction-height, 54px))) !important;
     max-height: none !important;
     align-self: end !important;
-    padding: 4px 6px !important;
+    padding: 0 !important;
     z-index: 2147483010 !important;
     pointer-events: auto !important;
 }
 
 /* Keep the held tile picker above the fixed deck and movement controls. */
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-picker {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-picker {
     position: fixed !important;
     top: var(--landscape-character-card-bottom, 46dvh) !important;
     right: var(--landscape-safe-right, 0px) !important;
@@ -150,22 +150,22 @@
     z-index: 2147483011 !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) #retro-character-footer:empty {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) #retro-character-footer:empty {
     display: none !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .client-chrome {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .client-chrome {
     background: transparent !important;
     border: 0 !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.immersion-mode):not(.state-account) .landscape-command-column .command-dock-input-main {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.immersion-mode):not(.state-account) .landscape-command-column .command-dock-input-main {
     background: var(--retro-landscape-control-surface, #161618) !important;
     border-top: 0 !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.immersion-mode):not(.state-account) .command-dock-input-main > :is(.docked-chat-shortcut, .social-quick, .social-quick-tile) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.immersion-mode):not(.state-account) .command-dock-input-main > :is(.docked-chat-shortcut, .social-quick, .social-quick-tile) {
     background: transparent !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
     position: fixed !important;
     top: auto !important;
     right: var(--landscape-safe-right, 0px) !important;
@@ -183,7 +183,7 @@
     pointer-events: auto !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .is-movement-branch .command-tree-movement-pad {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .is-movement-branch .command-tree-movement-pad {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -191,7 +191,7 @@
     height: 100% !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu {
     align-self: center !important;
     width: 100% !important;
     height: 100% !important;
@@ -200,7 +200,7 @@
     grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-top-rows .mobile-terminal-prediction-row {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-top-rows .mobile-terminal-prediction-row {
     top: auto !important;
     bottom: env(safe-area-inset-bottom, 0px) !important;
     left: var(--landscape-safe-left, 0px) !important;
@@ -214,34 +214,27 @@
     overflow: hidden !important;
     pointer-events: none !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row :is(.mobile-terminal-pinned-mount, .mobile-terminal-pinned-loot, .mobile-terminal-prediction-scroll) > .mobile-terminal-suggestion {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row :is(.mobile-terminal-pinned-mount, .mobile-terminal-pinned-loot, .mobile-terminal-prediction-scroll) > .mobile-terminal-suggestion {
     grid-row: 1 !important;
     pointer-events: auto !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-suggestion:nth-child(1) { grid-column: 1 !important; }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-suggestion:nth-child(2) { grid-column: 2 !important; }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-suggestion:nth-child(3) { grid-column: 3 !important; }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-pinned-loot > .mobile-terminal-suggestion { grid-column: 2 !important; }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(1) { grid-column: 3 !important; }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(2) { grid-column: 5 !important; }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(3) { grid-column: 6 !important; }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(4) { grid-column: 7 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-suggestion:nth-child(1) { grid-column: 1 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-suggestion:nth-child(2) { grid-column: 2 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-suggestion:nth-child(3) { grid-column: 3 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-pinned-loot > .mobile-terminal-suggestion { grid-column: 2 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(1) { grid-column: 3 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(2) { grid-column: 5 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(3) { grid-column: 6 !important; }
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .mobile-terminal-prediction-row .mobile-terminal-prediction-scroll .mobile-terminal-suggestion:nth-child(4) { grid-column: 7 !important; }
 
-/* Match portrait's tile outlines and lane dividers. */
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup :is(.mobile-terminal-grid .mobile-terminal-tile, .is-movement-branch .movement-pad-cell) {
+/* Match portrait's individual tile outlines. */
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup :is(.mobile-terminal-grid .mobile-terminal-tile, .is-movement-branch .movement-pad-cell) {
     box-sizing: border-box;
     border: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.16)) !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-grid-branch {
-    border-top: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12)) !important;
-    border-bottom: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12)) !important;
-}
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
-    border-bottom: 1px solid var(--retro-palette-edge, rgba(255, 255, 255, 0.12)) !important;
-}
 
 /* Held movement controls occupy the same right-hand bounds as the pad. */
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-observe-pad {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-observe-pad {
     position: fixed !important;
     top: auto !important;
     right: var(--landscape-safe-right, 0px) !important;
@@ -252,7 +245,7 @@
     max-height: none !important;
     z-index: 2147483011 !important;
 }
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck:not(.light-mode):not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-entity-sheet {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck:not(.state-account) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-entity-sheet {
     position: fixed !important;
     top: var(--landscape-character-card-bottom, 46dvh) !important;
     bottom: env(safe-area-inset-bottom, 0px) !important;
@@ -264,6 +257,6 @@
     z-index: 2147483011 !important;
 }
 
-:root .app-container.obsidian-mode.is-mobile.is-landscape.retro-mode.retro-mobile-terminal-deck.kb-open:not(.light-mode):not(.state-account) .client-chrome :is(.client-mobile-people-toggles, .client-mobile-gear-toggles) {
+:root .app-container.is-mobile.is-landscape.terminal-controls.retro-mobile-terminal-deck.kb-open:not(.state-account) .client-chrome :is(.client-mobile-people-toggles, .client-mobile-gear-toggles) {
     display: none !important;
 }

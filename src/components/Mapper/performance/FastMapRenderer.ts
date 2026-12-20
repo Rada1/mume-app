@@ -4,10 +4,8 @@
  */
 // --- Logic Section ---
 
-import type { FastMapFrame, FastMapPrediction, FastMapSearchOverlay } from './protocol';
-import type { FastMapGroupMember } from './model';
-import type { FastMapData } from './model';
-import type { FastMapTextLabel, FastRoomOverlay } from './model';
+import type { FastMapFrame, FastMapPrediction, FastMapSearchOverlay, MapSeason, MapTileset } from './protocol';
+import type { FastMapData, FastMapGroupMember, FastMapTextLabel, FastRoomOverlay } from './model';
 import type { FastMapBackground } from './mapBackground';
 import { NAMED_COLORS, WHITE } from './vendor/palette';
 import { FAST_MAP_TILE_TINT } from './fastMapStyle';
@@ -16,6 +14,7 @@ import { buildRoomMeshes, isRoomMeshVisible, CATEGORY_TEX, type Category } from 
 import { ARRAY_FILES, L256, TEX } from './vendor/textures';
 import { COLOR_FS, COLOR_VS, MAX_NAMED_COLORS, ROOM_FS, ROOM_VS } from './vendor/shaders';
 import { createDottedWallTextureArray, createTextureArray } from './textureLoader';
+import { applyTerrainTileset } from './terrainTilesetSwap';
 import { createFlowFlagPixels } from './vendor/flowFlagPixels';
 import { compileProgram, type WebGLProgramWithUniforms } from './webglProgram';
 import { createColorMesh, createInstancedBuffer, createSpriteMesh, createVao, disposeLayers, disposeRoomMesh, type GpuColorMesh, type GpuLayer, type GpuRoomMesh } from './rendererBuffers';
@@ -60,6 +59,8 @@ export class FastMapRenderer {
   private liveRoomMesh: GpuRoomMesh | null = null;
   private liveRoomKey = '';
   private deathRoom: FastMapFrame['deathRoom'] = null;
+  private activeTilesetKey = 'classic';
+  private pendingTilesetKey: string | null = null;
   private width = 1;
   private height = 1;
   private dpr = 1;
@@ -69,7 +70,7 @@ export class FastMapRenderer {
     return this.map?.roomCount ?? 0;
   }
 
-  get needsAnimation(): boolean { return this.roomFlagFlash.isActive || this.deathRoom != null; }
+  get needsAnimation(): boolean { return this.roomFlagFlash.isActive || this.deathRoom != null || this.pendingTilesetKey != null; }
 
   constructor(private readonly canvas: OffscreenCanvas, private readonly transparentBackground = false) {
     const gl = canvas.getContext('webgl2', { alpha: transparentBackground, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
@@ -172,25 +173,22 @@ export class FastMapRenderer {
 
   render(frame: FastMapFrame): void {
     if (this.gl.isContextLost()) throw new Error('The worker WebGL2 context was lost.');
+    this.syncTileset(frame.tileset, frame.season);
+    this.overlays.setGrayNoRide(frame.tileset === 'retro');
     this.roomFlagFlash.update(this.gl, this.roomLayerByRoom, room => this.exploration.getRoomState(room));
     this.deathRoom = frame.deathRoom ?? null;
     const background = frame.background;
     this.updateLiveRoom(frame.liveRoom, background);
     this.updatePrediction(frame.prediction);
-    const gl = this.gl;
-    const cssWidth = this.width / this.dpr;
-    const cssHeight = this.height / this.dpr;
+    const gl = this.gl, cssWidth = this.width / this.dpr, cssHeight = this.height / this.dpr;
     const projection = this.projection(frame, cssWidth, cssHeight);
-
     gl.viewport(0, 0, this.width, this.height);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
-    if (this.transparentBackground) gl.clearColor(0, 0, 0, 0);
-    else gl.clearColor(background[0], background[1], background[2], 1);
+    if (this.transparentBackground) gl.clearColor(0, 0, 0, 0); else gl.clearColor(background[0], background[1], background[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
-    if (this.transparentBackground) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (this.transparentBackground) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     this.setView(this.roomProgram, projection);
     this.setView(this.colorProgram, projection);
 
@@ -220,6 +218,17 @@ export class FastMapRenderer {
     gl.bindVertexArray(null);
   }
 
+  private syncTileset(tileset: MapTileset = 'classic', season: MapSeason = 'summer'): void {
+    const tex = this.textureArrays[TEX.A128];
+    const targetKey = tileset === 'retro' ? `retro:${season}` : 'classic';
+    if (!tex || targetKey === this.activeTilesetKey || targetKey === this.pendingTilesetKey) return;
+    this.pendingTilesetKey = targetKey;
+    void applyTerrainTileset(this.gl, tex, ARRAY_FILES.A128.files, ARRAY_FILES.A128.size, tileset, this.textureArrays[TEX.A64], ARRAY_FILES.A64.files, ARRAY_FILES.A64.size, season).then(() => {
+      this.activeTilesetKey = targetKey;
+      this.pendingTilesetKey = null;
+    }, () => { this.pendingTilesetKey = null; });
+  }
+
   dispose(): void {
     this.freeLayers();
     if (this.liveRoomMesh) disposeRoomMesh(this.gl, this.liveRoomMesh);
@@ -236,20 +245,14 @@ export class FastMapRenderer {
 
   private projection(frame: FastMapFrame, cssWidth: number, cssHeight: number): Float32Array {
     const { view } = frame;
-    const kx = (5280 * view.zoom) / Math.max(1, cssWidth);
-    const ky = (5280 * view.zoom) / Math.max(1, cssHeight);
-    return new Float32Array([view.x, view.y, kx, ky]);
+    return new Float32Array([view.x, view.y, (5280 * view.zoom) / Math.max(1, cssWidth), (5280 * view.zoom) / Math.max(1, cssHeight)]);
   }
 
   private updatePrediction(prediction: FastMapPrediction | null): void {
-    const key = prediction
-      ? `${prediction.roomId}\u0000${prediction.firstTargetId ?? ''}\u0000${prediction.directions.join('\u0000')}`
-      : '';
+    const key = prediction ? `${prediction.roomId}\u0000${prediction.firstTargetId ?? ''}\u0000${prediction.directions.join('\u0000')}` : '';
     if (key === this.predictionKey) return;
     this.predictionKey = key;
-    this.overlays.setPredictionPoints(this.map
-      ? resolveFastMapPredictionPoints(this.map, this.roomIndexById, prediction)
-      : []);
+    this.overlays.setPredictionPoints(this.map ? resolveFastMapPredictionPoints(this.map, this.roomIndexById, prediction) : []);
   }
 
   private setView(program: WebGLProgramWithUniforms, view: Float32Array): void {
@@ -259,11 +262,7 @@ export class FastMapRenderer {
   }
 
   private drawRoomCategories(layer: GpuLayer, brightness: number): void {
-    for (const category of ROOM_CATEGORIES) this.drawCategory(layer, category, brightness);
-  }
-
-  private drawCategory(layer: GpuLayer, category: Category, brightness: number): void {
-    drawRoomCategory(this.gl, this.roomProgram, this.textureArrays, layer, category, CATEGORY_TEX[category], category === 'terrain' || category === 'walls' || category === 'dottedWalls' ? FAST_MAP_TILE_TINT : WHITE, brightness);
+    for (const category of ROOM_CATEGORIES) drawRoomCategory(this.gl, this.roomProgram, this.textureArrays, layer, category, CATEGORY_TEX[category], category === 'terrain' || category === 'walls' || category === 'dottedWalls' ? FAST_MAP_TILE_TINT : WHITE, brightness);
   }
 
   private updateLiveRoom(room: FastRoomOverlay | null, background: FastMapBackground): void {
