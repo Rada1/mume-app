@@ -104,7 +104,7 @@
     .message.is-room-name .room-description-preview
 ) {
     color: var(--text-primary, #e6e2d8);
-    opacity: var(--normal-log-opacity, 0.5) !important;
+    opacity: var(--normal-log-opacity, 1) !important;
 }
 
 /* --- Optional Retro panel containers --- */

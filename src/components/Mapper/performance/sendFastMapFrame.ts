@@ -98,8 +98,8 @@ export function sendFastMapFrame(
     liveRoom,
     prediction: createFastMapPrediction(mapProps.currentRoomId, predictions, mapProps.preMoveRef?.current ?? null, plannedTargetId),
     background,
-    brightness: Math.max(50, Math.min(100, mapProps.mapBrightness ?? 50)) / 100,
-    tileset: mapProps.mapTileset ?? 'classic',
+    brightness: Math.max(50, Math.min(100, mapProps.mapBrightness ?? 100)) / 100,
+    tileset: mapProps.mapTileset ?? 'retro',
     season: mapProps.mapSeason ?? 'summer',
   };
   client.update(frame);

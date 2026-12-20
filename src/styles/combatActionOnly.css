@@ -24,7 +24,7 @@
 /* Combat prose is subdued; action words and interactive entities stay bright. */
 :root .app-container.combat-action-only:not(#combat-opacity-1):not(#combat-opacity-2):not(#combat-opacity-3):not(#combat-opacity-4) .message-log .message:is(.combat, .is-combat-line, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm):not([data-full-opacity-notice]) .message-content .combat-dimmed,
 :root .app-container.combat-action-only:not(#combat-opacity-1):not(#combat-opacity-2):not(#combat-opacity-3):not(#combat-opacity-4) .message-log .message:is(.combat, .is-combat-line, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm):not([data-full-opacity-notice]) .message-content span:not(:has(span)):not(:is(.combat-dimmed *, .inline-btn, .inline-btn *, .combat-verb, .combat-verb *, .combat-verb-player, .combat-verb-player *, .combat-verb-incoming, .combat-verb-incoming *, .combat-verb-outgoing, .combat-verb-outgoing *)) {
-    opacity: var(--normal-log-opacity, 0.5) !important;
+    opacity: var(--normal-log-opacity, 1) !important;
 }
 
 /* Selected action words remain visible while surrounding prose is dimmed. */

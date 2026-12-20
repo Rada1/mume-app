@@ -445,7 +445,7 @@ export const useSettingsStore = create<SettingsState>()(
             retroEquipmentColors: true,
             retroVanillaEntityColors: false,
             messageColorOverrides: {},
-            normalLogOpacity: 50,
+            normalLogOpacity: 100,
             combatActionColorOnly: false,
             combatWordEmphasis: true,
             neutralCommText: false,
@@ -546,10 +546,10 @@ export const useSettingsStore = create<SettingsState>()(
             hideMapHeaderFooter: false,
             showMapSwipeDirectionLetters: true,
             mapDrawerOpacity: 1.0,
-            mapBrightness: 50,
-            mapBrightnessDark: 50,
+            mapBrightness: 100,
+            mapBrightnessDark: 100,
             mapBrightnessLight: 100,
-            mapTileset: 'classic',
+            mapTileset: 'retro',
             seasonalMapTiles: true,
             characterDrawerOpacity: 1.0,
             bottomBarOpacity: 1.0,
@@ -605,7 +605,7 @@ export const useSettingsStore = create<SettingsState>()(
             setRetroShowResourceGains: (retroShowResourceGains) => set({ retroShowResourceGains }),
             setRetroEquipmentColors: (retroEquipmentColors) => set({ retroEquipmentColors }),
             setRetroVanillaEntityColors: (retroVanillaEntityColors) => set({ retroVanillaEntityColors }),
-            setNormalLogOpacity: value => set({ normalLogOpacity: Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50 }),
+            setNormalLogOpacity: value => set({ normalLogOpacity: Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 100 }),
             setMessageColorOverride: (key, color) => set(state => {
                 const messageColorOverrides = { ...state.messageColorOverrides };
                 if (color === null) delete messageColorOverrides[key];
@@ -1182,12 +1182,12 @@ export const useSettingsStore = create<SettingsState>()(
                     ...DEFAULT_MAP_BACKGROUND_VISUALS,
                     ...(merged.mapBackgroundVisuals || {})
                 };
-                merged.mapBrightness = Math.max(50, Math.min(100, merged.mapBrightness ?? 50));
+                merged.mapBrightness = Math.max(50, Math.min(100, merged.mapBrightness ?? 100));
                 merged.mapBrightnessDark = Math.max(50, Math.min(100, persistedState?.mapBrightnessDark ?? merged.mapBrightness));
                 merged.mapBrightnessLight = Math.max(50, Math.min(100, persistedState?.mapBrightnessLight
                     ?? (merged.theme === 'light' && merged.mapBrightness !== 50 ? merged.mapBrightness : 100)));
                 merged.mapBrightness = merged.theme === 'light' ? merged.mapBrightnessLight : merged.mapBrightnessDark;
-                merged.mapTileset = merged.mapTileset === 'retro' ? 'retro' : 'classic';
+                merged.mapTileset = merged.mapTileset === 'classic' ? 'classic' : 'retro';
                 merged.seasonalMapTiles = merged.seasonalMapTiles ?? true;
                 merged.showBackgroundImage = merged.showBackgroundImage ?? true;
                 merged.useLegacyMapArt = merged.useLegacyMapArt ?? true;

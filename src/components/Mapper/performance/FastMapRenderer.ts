@@ -220,7 +220,7 @@ export class FastMapRenderer {
     gl.bindVertexArray(null);
   }
 
-  private syncTileset(tileset: MapTileset = 'classic', season: MapSeason = 'summer'): void {
+  private syncTileset(tileset: MapTileset = 'retro', season: MapSeason = 'summer'): void {
     const tex = this.textureArrays[TEX.A128];
     const targetKey = tileset === 'retro' ? `retro:${season}` : 'classic';
     if (!tex || targetKey === this.activeTilesetKey || targetKey === this.pendingTilesetKey) return;

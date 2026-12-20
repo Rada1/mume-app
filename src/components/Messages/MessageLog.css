@@ -957,7 +957,7 @@
 .message-content .room-desc-line,
 .snoop-command-bubble span,
 .message.movement .message-content {
-    opacity: var(--normal-log-opacity, 0.50);
+    opacity: var(--normal-log-opacity, 1);
     /* Universal hovering depth for all text segments */
     text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.45);
 }

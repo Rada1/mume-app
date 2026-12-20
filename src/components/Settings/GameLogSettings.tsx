@@ -121,7 +121,7 @@ export const GameLogSettings: React.FC<GameLogSettingsProps> = ({ expandedSectio
             <SettingsAccordion
                 id="entity-colors"
                 title="Entity & Room Colors"
-                subtitle="Colors for players, NPCs, objects, exits, and room names."
+                subtitle="Colors, bold, and italic styles for players, NPCs, objects, exits, and room names."
                 forceOpen={expandedSection === 'entity-colors'}
             >
                 <EntityColorSettings />
