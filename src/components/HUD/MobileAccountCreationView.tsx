@@ -19,7 +19,17 @@ interface MobileAccountCreationViewProps {
     waitingForPrompt: boolean;
 }
 
-export const MobileAccountCreationView: FC<MobileAccountCreationViewProps> = ({
+const SLIDE_DURATION_MS = 260;
+
+type SlideDirection = 'forward' | 'back';
+
+interface ExitingSlide {
+    key: string;
+    direction: SlideDirection;
+    props: MobileAccountCreationViewProps;
+}
+
+const CreationSlideContent: FC<MobileAccountCreationViewProps> = ({
     accountState,
     executeCommand,
     triggerHaptic,
@@ -123,6 +133,61 @@ export const MobileAccountCreationView: FC<MobileAccountCreationViewProps> = ({
                     compactMobileNavigation={isCreationStage}
                 />
             )}
+        </div>
+    );
+};
+
+export const MobileAccountCreationView: FC<MobileAccountCreationViewProps> = (props) => {
+    const { accountState, executeCommand, isAccountConfirmation } = props;
+    const directionRef = React.useRef<SlideDirection>('forward');
+    const handleExecuteCommand = React.useCallback((...args: Parameters<GameContextType['executeCommand']>) => {
+        directionRef.current = args[0].trim().toLowerCase() === 'back' ? 'back' : 'forward';
+        return executeCommand(...args);
+    }, [executeCommand]);
+
+    const slideKey = `${accountState.stage}:${accountState.creationPrompt?.sectionTitle ?? ''}:${accountState.creationPrompt?.title ?? ''}:${isAccountConfirmation ? (accountState.currentPrompt ?? '') : ''}`;
+    const currentSlideProps: MobileAccountCreationViewProps = { ...props, executeCommand: handleExecuteCommand };
+    const lastSlideRef = React.useRef<{ key: string; props: MobileAccountCreationViewProps }>({ key: slideKey, props: currentSlideProps });
+    const exitTimerRef = React.useRef<number | null>(null);
+    const [exitingSlide, setExitingSlide] = React.useState<ExitingSlide | null>(null);
+
+    React.useLayoutEffect(() => {
+        if (lastSlideRef.current.key !== slideKey) {
+            if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
+            setExitingSlide({
+                key: lastSlideRef.current.key,
+                direction: directionRef.current,
+                props: lastSlideRef.current.props
+            });
+            exitTimerRef.current = window.setTimeout(() => {
+                exitTimerRef.current = null;
+                setExitingSlide(null);
+            }, SLIDE_DURATION_MS);
+        }
+        lastSlideRef.current = { key: slideKey, props: currentSlideProps };
+    });
+
+    React.useEffect(() => () => {
+        if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
+    }, []);
+
+    return (
+        <div className="mobile-account-create-stage">
+            {exitingSlide && (
+                <div
+                    key={`exit-${exitingSlide.key}`}
+                    className={`mobile-account-create-pane is-exiting is-${exitingSlide.direction}`}
+                    aria-hidden="true"
+                >
+                    <CreationSlideContent {...exitingSlide.props} />
+                </div>
+            )}
+            <div
+                key={slideKey}
+                className={`mobile-account-create-pane${exitingSlide ? ` is-entering is-${exitingSlide.direction}` : ''}`}
+            >
+                <CreationSlideContent {...currentSlideProps} />
+            </div>
         </div>
     );
 };

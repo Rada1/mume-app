@@ -5,6 +5,7 @@
  */
 
 import React, { useCallback, useRef, useMemo, useEffect } from 'react';
+import { playRescueMessageSound } from './rescueSound';
 import { getTextConditionUpdate } from '../../utils/textConditionUpdates';
 import { filterInlinePracticeResponse } from '../../utils/inlinePracticeResponse';
 import { commandLatency } from '../../utils/commandLatency';
@@ -1138,9 +1139,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
         if (!isSnoop && /You took \d+ out of \d+ sessions?.*knowledge is now \d+%/i.test(textOnly)) {
             deps.playEffect('practice');
         }
-        if (!isSnoop && /^(?:Banzai!\s+To the rescue\b|You (?:rescue\b|are rescued by\b|heroically rescue\b))/i.test(textOnly.trim())) {
-            deps.playEffect('rescue');
-        }
+        playRescueMessageSound(textOnly, isSnoop, Boolean(deps.isSpectateMode), deps.playEffect, deps.playSpectateSpellEffect);
 
         if ((!isSnoop || deps.isSpectateMode) && /^As you call upon Elbereth,\s+.+\s+shivers in pain\.?$/i.test(textOnly.trim())) {
             playObservedSpellEffect?.('dispelevil');
@@ -1953,7 +1952,7 @@ export const useGameParser = (deps: UseGameParserDeps, session: ParserSession, s
             };
 
             const hasHitTag = lineToParse.includes('<hit>');
-            const hasDamageTag = lineToParse.includes('<damage>');
+            const hasDamageTag = lineToParse.includes('<damage>') || /^you bleed from (?:your )?open wounds?[.!]?$/i.test(textOnly.trim());
             const hasAvoidDamageTag = lineToParse.includes('<avoid_damage>');
             const hasMissTag = lineToParse.includes('<miss>');
             const hasMoveInTag = /(?:<|&lt;)(?:move_in|movein)\b/i.test(lineToParse);

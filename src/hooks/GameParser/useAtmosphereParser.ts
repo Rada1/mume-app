@@ -54,13 +54,17 @@ export function useAtmosphereParser(deps: AtmosphereParserDeps) {
         }
 
         // MUME reports mount changes as text even when Char.Ride does not arrive.
-        if (!isSnoop && /^you pick up .+['’]s reins and start riding (?:him|her|it)\.$/.test(lower)) {
+        if (!isSnoop && (/^you pick up .+['’]s reins and start riding (?:him|her|it)\.$/.test(lower)
+            || /^you find and remount .+, and begin to ride again\.$/.test(lower))) {
             setIsRiding?.(true);
             setPlayerPosition('riding');
             playRideSound?.();
         } else if (!isSnoop && /^you stop riding\b.*\.$/.test(lower)) {
             setIsRiding?.(false);
             setPlayerPosition('standing');
+            playStopRidingSound?.();
+        } else if (!isSnoop && /^zblam! .+ doesn['’]t want you riding (?:him|her|it) anymore\.$/.test(lower)) {
+            setIsRiding?.(false);
             playStopRidingSound?.();
         }
 

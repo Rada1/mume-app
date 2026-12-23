@@ -21,7 +21,7 @@ vec4 proj(vec3 p) {
 }
 `;
 
-export const MAX_NAMED_COLORS = 16;
+export const MAX_NAMED_COLORS = 32;
 
 /** Instanced room quads (room/tex/acolor). */
 export const ROOM_VS = /* glsl */ `#version 300 es
@@ -36,7 +36,7 @@ void main() {
   ivec2 o = ivec2(gl_VertexID & 1, gl_VertexID >> 1);
   int tex = aInst.w & 255;
   int col = (aInst.w >> 8) % ${MAX_NAMED_COLORS};
-  vRoomState = (aInst.w >> 12) & 3;
+  vRoomState = (aInst.w >> 13) & 3;
   vColor = uNamed[col];
   vTc = vec3(vec2(o), float(tex));
   gl_Position = proj(vec3(vec2(aInst.xy + o), float(aInst.z)));

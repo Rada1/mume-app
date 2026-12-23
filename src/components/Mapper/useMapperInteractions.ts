@@ -671,6 +671,10 @@ export const useMapperInteractions = (deps: InteractionDeps) => {
                     const totalDy = p.y - startMouseRef.current.y;
                     if (Math.sqrt(totalDx * totalDx + totalDy * totalDy) > 5) {
                         hasDraggedRef.current = true;
+                        if (dragTypeRef.current === 'marker' && depsRef.current.mode === 'play') {
+                            dragTypeRef.current = 'pan';
+                            draggedMarkerRef.current = null;
+                        }
                         if (dragTypeRef.current === 'pad-pending') {
                             dragTypeRef.current = 'pan';
                             markPadGesture();

@@ -23,7 +23,18 @@ describe('classifyEventLineColor', () => {
         expect(classifyEventLineColor('She cures your blindness.')).toBe('healing');
     });
 
+    it('does not treat cure spell announcements or cast echoes as healing effects', () => {
+        expect(classifyEventLineColor("[cast 'cure light' rhekt]")).toBeNull();
+        expect(classifyEventLineColor("Rhekt utters the words 'cure light'")).toBeNull();
+        expect(classifyEventLineColor("Mantra utters the words 'cure serious'")).toBeNull();
+        expect(classifyEventLineColor('She cures your blindness.')).toBe('healing');
+    });
+
+    it('classifies disappearing scratches and bruises as healing', () => {
+        expect(classifyEventLineColor('Your scratches and bruises disappear.')).toBe('healing');
+    });
     it('classifies buffs lines', () => {
+        expect(classifyEventLineColor('You start glowing.')).toBe('buffs');
         expect(classifyEventLineColor('You are surrounded by a white aura.')).toBe('buffs');
         expect(classifyEventLineColor('You feel righteous.')).toBe('buffs');
         expect(classifyEventLineColor('Your eyes begin to glow.')).toBe('buffs');
@@ -40,6 +51,7 @@ describe('classifyEventLineColor', () => {
     });
 
     it('classifies door lines', () => {
+        expect(classifyEventLineColor('You bash the trapdoor, shattering it completely!')).toBe('door');
         expect(classifyEventLineColor('You hear a *click* in a lock.')).toBe('door');
         expect(classifyEventLineColor('The door to the north seems to blur for a while.')).toBe('door');
         expect(classifyEventLineColor('The woodendoor is filled with a bright light.')).toBe('door');

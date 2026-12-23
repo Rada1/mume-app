@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "bench:gameplay": "vite build --outDir diagnostics/gameplay-dist && node tools/gameplay/run.mjs",
     "preview": "vite preview",
     "mmapper": "node mmapper-bridge.js",
     "bridge": "node mume-bridge.js",

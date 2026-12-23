@@ -75,11 +75,7 @@ function drawTerrainStamp(ctx: OffscreenCanvasRenderingContext2D, layer: number,
       fillPoly(ctx, [[22, 15], [30, 29], [22, 29]], p.mtnRight);
       fillPoly(ctx, [[22, 15], [25, 21], [22, 23], [19.5, 20.5]], p.mtnCap);
       break;
-    case 7: // shallow
-      ctx.fillStyle = '#67c8e8';
-      ctx.fillRect(17, 22, 8, 2);
-      ctx.fillStyle = '#9ae0f5';
-      ctx.fillRect(20, 26, 9, 2);
+    case 7: // shallow (clean flat seasonal shallow fill, no stamp)
       break;
     case 9: // rapids (Wave Crests)
       ctx.lineWidth = 2;

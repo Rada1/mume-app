@@ -1,15 +1,24 @@
 // @vitest-environment jsdom
 /** @file MessageColorSettings.test.tsx — Message color editing and default restoration. */
 import React from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { MessageColorSettings } from './MessageColorSettings';
 
 // --- Logic Section ---
-afterEach(() => { cleanup(); useSettingsStore.setState({ messageColorOverrides: {}, neutralCommText: false, combatWordEmphasis: true, normalLogOpacity: 50 }); });
+beforeEach(() => { useSettingsStore.setState({ messageColorOverrides: {}, neutralCommText: false, combatWordEmphasis: false, normalLogOpacity: 50 }); });
+afterEach(() => { cleanup(); useSettingsStore.setState({ messageColorOverrides: {}, neutralCommText: false, combatWordEmphasis: false, normalLogOpacity: 50 }); });
 
 describe('message colors', () => {
+    it('saves and restores individual vital colors', () => {
+        render(<MessageColorSettings />);
+        fireEvent.change(screen.getByLabelText('HP vital color'), { target: { value: '#123456' } });
+        fireEvent.change(screen.getByLabelText('Mana vital color'), { target: { value: '#abcdef' } });
+        expect(useSettingsStore.getState().messageColorOverrides).toMatchObject({ 'vital-health': '#123456', 'vital-mana': '#abcdef' });
+        fireEvent.click(screen.getByLabelText('Restore default HP vital color'));
+        expect(useSettingsStore.getState().messageColorOverrides).toEqual({ 'vital-mana': '#abcdef' });
+    });
     it('sets the normal log text opacity', () => {
         useSettingsStore.setState({ normalLogOpacity: 50 });
         render(<MessageColorSettings />);
@@ -20,11 +29,11 @@ describe('message colors', () => {
     });
     it('toggles combat hit and body word emphasis', () => {
         render(<MessageColorSettings />);
-        const toggle = screen.getByRole('switch', { name: 'Emphasize Combat Hit & Body Words' });
-        expect(toggle.getAttribute('aria-checked')).toBe('true');
-        fireEvent.click(toggle);
-        expect(useSettingsStore.getState().combatWordEmphasis).toBe(false);
+        const toggle = screen.getByRole('switch', { name: 'Emphasize Combat Hit Words' });
         expect(toggle.getAttribute('aria-checked')).toBe('false');
+        fireEvent.click(toggle);
+        expect(useSettingsStore.getState().combatWordEmphasis).toBe(true);
+        expect(toggle.getAttribute('aria-checked')).toBe('true');
     });
     it('toggles neutral communication phrases', () => {
         render(<MessageColorSettings />);
@@ -47,21 +56,21 @@ describe('message colors', () => {
         const ccToggle = screen.getByRole('switch', { name: 'Toggle CC lines color' });
         expect(ccToggle.getAttribute('aria-checked')).toBe('false');
         fireEvent.click(ccToggle);
-        expect(useSettingsStore.getState().messageColorOverrides).toEqual({ cc: '#f59e0b' });
+        expect(useSettingsStore.getState().messageColorOverrides).toEqual({ cc: '#a90aff' });
         expect(ccToggle.getAttribute('aria-checked')).toBe('true');
 
         fireEvent.change(screen.getByLabelText('CC lines color'), { target: { value: '#ff6600' } });
         expect(useSettingsStore.getState().messageColorOverrides).toEqual({ cc: '#ff6600' });
 
         fireEvent.click(screen.getByLabelText('Restore default CC lines color'));
-        expect(useSettingsStore.getState().messageColorOverrides).toEqual({ cc: '#f59e0b' });
+        expect(useSettingsStore.getState().messageColorOverrides).toEqual({ cc: '#a90aff' });
 
         fireEvent.click(ccToggle);
         expect(useSettingsStore.getState().messageColorOverrides).toEqual({});
 
         const buffsToggle = screen.getByRole('switch', { name: 'Toggle Buffs lines color' });
         fireEvent.click(buffsToggle);
-        expect(useSettingsStore.getState().messageColorOverrides).toEqual({ buffs: '#c084fc' });
+        expect(useSettingsStore.getState().messageColorOverrides).toEqual({ buffs: '#7abfff' });
         fireEvent.click(buffsToggle);
         expect(useSettingsStore.getState().messageColorOverrides).toEqual({});
 

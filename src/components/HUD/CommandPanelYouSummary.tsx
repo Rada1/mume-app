@@ -5,7 +5,7 @@ import { useActiveEffectTimers } from '../../hooks/useActiveEffectTimers';
 import { useCommandPanelConditionTimers } from '../../hooks/useCommandPanelConditionTimers';
 import { useCharacterSessionProgress } from '../../hooks/useCharacterSessionProgress';
 import { useVitalsScoreSnapshot } from '../../hooks/useVitalsScoreSnapshot';
-import { useActiveVitals } from '../../stores/useActiveGameState';
+import { useActiveCharacter, useActiveVitals } from '../../stores/useActiveGameState';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import type { DrawerLine, ExecuteCommand, ObsidianCharacterView } from '../../types';
 import { calculateRegen, formatRegen } from '../../utils/regenUtils';
@@ -49,6 +49,7 @@ export const CommandPanelYouSummary = ({
     renderObsidianDock?: (details: React.ReactNode, meta: { name: string; subtitle?: string; level?: number | string; vitalsSlot: React.ReactNode }) => React.ReactNode;
 }) => {
     const vitals = useActiveVitals();
+    const activeCharacterName = useActiveCharacter();
     const isRetroMode = useSettingsStore(state => state.isRetroMode);
     const summaryRef = useCommandSummaryHeight();
     const collapsed = useCommandInfoStore(state => state.collapsed);
@@ -69,7 +70,7 @@ export const CommandPanelYouSummary = ({
     const [showSnapshot, setShowSnapshot] = React.useState(false);
     const previousSnapshot = React.useRef(snapshot);
     const character = vitals.characterInfo;
-    const name = formatCharacterName(character.name, fallbackName);
+    const name = formatCharacterName(activeCharacterName || character.name, fallbackName);
     const subtext = [character.subrace || character.race, character.subclass || character.class].filter(Boolean).join(' ');
     const { conditions, getDetails: getConditionTimerDetails } = useCommandPanelConditionTimers(
         vitals.characterInfo.affectedBy,

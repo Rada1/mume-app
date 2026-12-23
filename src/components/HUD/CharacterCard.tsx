@@ -663,9 +663,9 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({ embedded = false, 
 
                 <div className="character-card-body-wrapper">
                     <div className="character-card-vitals">
-                        <StatBar label="Health" value={vitals.gmcpVitals.hp} max={vitals.gmcpVitals.maxHp} color="#ff6b6b" icon={<Heart size={11} strokeWidth={3} />} />
-                        <StatBar label="Mana" value={vitals.gmcpVitals.mana} max={vitals.gmcpVitals.maxMana} color="#c084fc" icon={<Zap size={11} strokeWidth={3} />} />
-                        <StatBar label="Moves" value={vitals.gmcpVitals.move} max={vitals.gmcpVitals.maxMove} color="#86efac" icon={<Footprints size={11} strokeWidth={3} />} />
+                        <StatBar label="Health" value={vitals.gmcpVitals.hp} max={vitals.gmcpVitals.maxHp} color="var(--message-color-vital-health, #ff6b6b)" icon={<Heart size={11} strokeWidth={3} />} />
+                        <StatBar label="Mana" value={vitals.gmcpVitals.mana} max={vitals.gmcpVitals.maxMana} color="var(--message-color-vital-mana, #c084fc)" icon={<Zap size={11} strokeWidth={3} />} />
+                        <StatBar label="Moves" value={vitals.gmcpVitals.move} max={vitals.gmcpVitals.maxMove} color="var(--message-color-vital-move, #86efac)" icon={<Footprints size={11} strokeWidth={3} />} />
                     </div>
 
                     <div className="character-card-stat-panel">

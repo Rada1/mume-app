@@ -18,9 +18,9 @@ const groups = [
 ];
 
 const eventEntries: Array<[string, string, string]> = [
-    ['cc', 'CC lines', '#f59e0b'],
+    ['cc', 'CC lines', '#a90aff'],
     ['healing', 'Healing lines', '#4ade80'],
-    ['buffs', 'Buffs lines', '#c084fc'],
+    ['buffs', 'Buffs lines', '#7abfff'],
     ['door', 'Door lines', '#fb923c'],
     ['enter', 'Enter lines', '#94a3b8'],
     ['exit', 'Exit lines', '#64748b'],
@@ -32,6 +32,8 @@ const eventEntries: Array<[string, string, string]> = [
 export const MessageColorSettings: React.FC = () => {
     const colors = useSettingsStore(state => state.messageColorOverrides);
     const setColor = useSettingsStore(state => state.setMessageColorOverride);
+    const largeEventLines = useSettingsStore(state => state.largeEventLines);
+    const setLargeEventLine = useSettingsStore(state => state.setLargeEventLine);
     const actionOnly = useSettingsStore(state => state.combatActionColorOnly);
     const setActionOnly = useSettingsStore(state => state.setCombatActionColorOnly);
     const wordEmphasis = useSettingsStore(state => state.combatWordEmphasis);
@@ -48,6 +50,16 @@ export const MessageColorSettings: React.FC = () => {
             <input type="range" min="0" max="100" step="5" value={normalLogOpacity} onChange={event => setNormalLogOpacity(Number(event.target.value))} />
             <output>{normalLogOpacity}%</output>
         </label>
+        <div style={{ margin: '12px 0' }}>
+            <strong>Vital colors</strong>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 6 }}>
+                {([['health', 'HP', '#55ff55'], ['mana', 'Mana', '#a78bfa'], ['move', 'Moves', '#38bdf8']] as const).map(([key, label, fallback]) => <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <input type="color" aria-label={`${label} vital color`} value={colors[`vital-${key}`] || fallback} onChange={event => setColor(`vital-${key}`, event.target.value)} />
+                    {label}
+                    {colors[`vital-${key}`] && <button type="button" aria-label={`Restore default ${label} vital color`} onClick={() => setColor(`vital-${key}`, null)}>Default</button>}
+                </label>)}
+            </div>
+        </div>
         <ToggleRow label="Color Combat Actions Only" description="Keep surrounding combat text neutral." value={actionOnly} onToggle={() => setActionOnly(!actionOnly)} />
         <ToggleRow label="Emphasize Combat Hit Words" description="Bold hit words and italicize adverbs in combat messages." value={wordEmphasis} onToggle={() => setWordEmphasis(!wordEmphasis)} />
         <ToggleRow label="Neutral Communication Phrases" description="Show phrases like ‘tells you’ in the normal log text color while keeping message bubbles colored." value={neutralCommText} onToggle={() => setNeutralCommText(!neutralCommText)} />
@@ -77,6 +89,7 @@ export const MessageColorSettings: React.FC = () => {
                         </button>
                         <input aria-label={`${label} color`} type="color" value={activeColor || fallback} onChange={event => setColor(key, event.target.value)} />
                         <span>{label}</span>
+                        <button type="button" role="switch" aria-label={`Bold and large ${label}`} aria-checked={Boolean(largeEventLines[key])} disabled={!enabled} onClick={() => setLargeEventLine(key, !largeEventLines[key])}>Bold / large {largeEventLines[key] ? 'On' : 'Off'}</button>
                         {isCustom && <button type="button" onClick={() => setColor(key, fallback)} aria-label={`Restore default ${label} color`}>Default</button>}
                     </div>;
                 })}
@@ -88,6 +101,7 @@ export const MessageColorSettings: React.FC = () => {
                 {group.entries.map(([key, label, fallback]) => <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem' }}>
                     <input aria-label={`${label} color`} type="color" value={colors[key] || fallback} onChange={event => setColor(key, event.target.value)} />
                     <span>{label}</span>
+                    {group.label === 'Combat' && <button type="button" role="switch" aria-label={`Bold and large ${label}`} aria-checked={Boolean(largeEventLines[key])} onClick={() => setLargeEventLine(key, !largeEventLines[key])}>Bold / large {largeEventLines[key] ? 'On' : 'Off'}</button>}
                     {colors[key] && <button type="button" onClick={() => setColor(key, null)} aria-label={`Restore default ${label} color`}>Default</button>}
                 </div>)}
             </div>

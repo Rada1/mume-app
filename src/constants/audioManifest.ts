@@ -227,6 +227,7 @@ export const AUDIO_MANIFEST = {
         'saurondark': { path: '/assets/Sounds/SoundEffects/saurondark.mp3', defaultVolume: 0.8 },
         'where': { path: '/assets/Sounds/SoundEffects/where.mp3', defaultVolume: 0.8 },
         'magiccomplete': { path: '/assets/Sounds/SoundEffects/magiccomplete.mp3', defaultVolume: 0.8 },
+        'portal': { path: '/assets/Sounds/SoundEffects/portal.mp3', defaultVolume: 0.8 },
         'locatelife': { path: '/assets/Sounds/SoundEffects/locatelife.mp3', defaultVolume: 0.8 },
         'removepoison': { path: '/assets/Sounds/SoundEffects/removepoison.mp3', defaultVolume: 0.8 },
         'search': { path: '/assets/Sounds/SoundEffects/search.mp3', defaultVolume: 0.8 },

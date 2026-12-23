@@ -9,7 +9,7 @@ import { ToggleRow } from './SettingHelpers';
 // --- Logic Section ---
 export const ExitCategorySettings: React.FC = () => {
     const { categoryOverrides, setCategoryOverrides, customTraits, setCustomTraits, theme, exitColorMatchesMap, setExitColorMatchesMap } = useSettingsStore();
-    const color = getInlineGlowColor('cat-exit', categoryOverrides, {}, theme) || '#8ab594';
+    const color = getInlineGlowColor('cat-exit', categoryOverrides, {}, theme) || '#ffffff';
     const setColor = (value: string) => setCategoryOverrides(previous => {
         const existing = previous.find(entry => toCategoryId(entry.id) === 'cat-exit');
         const updated = { ...(existing || { id: 'cat-exit', kind: 'exit' as const }), color: fromThemeLinkedColorInput(value, theme) };

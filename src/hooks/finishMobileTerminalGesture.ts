@@ -19,6 +19,7 @@ export interface MobileTerminalGestureReleaseOptions {
     current: GestureSession;
     deckGrid: boolean;
     scrollable?: boolean;
+    slimMode?: boolean;
     sessionRef: React.MutableRefObject<GestureSession | null>;
     clearTimers: () => void;
     detachWindowListeners: () => void;
@@ -44,7 +45,7 @@ export interface MobileTerminalGestureReleaseOptions {
 
 export function finishMobileTerminalGesture(options: MobileTerminalGestureReleaseOptions) {
     const {
-        event, current, deckGrid, scrollable, sessionRef, clearTimers, detachWindowListeners,
+        event, current, deckGrid, scrollable, slimMode, sessionRef, clearTimers, detachWindowListeners,
         stopEdgeScroll, handlePickerHover, clearTransientUi, closePicker, getSwipeCommand,
         getValidTargetsForCommand, selectedCommandRef, selectedTargetRef, onExecuteQuick,
         onExecutePair, onRememberAction, onSyncAbilities, onOpenShop, onOpenReplyHistory,
@@ -68,6 +69,7 @@ export function finishMobileTerminalGesture(options: MobileTerminalGestureReleas
 
     const syntheticMouse = event as unknown as React.MouseEvent;
     if (current.inPicker) {
+        if (slimMode && !current.slidToItem) { closePicker(); return; }
         const directionalRelease = current.pickerSelection === 'direction';
         if (deckGrid && !directionalRelease && !current.slidToItem
             && Math.hypot(event.clientX - current.pickerStartX, event.clientY - current.pickerStartY) < DRAG_THRESHOLD_PX) return;

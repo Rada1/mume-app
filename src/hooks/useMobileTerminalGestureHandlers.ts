@@ -72,7 +72,7 @@ export function useMobileTerminalGestureHandlers(options: MobileTerminalGestureH
         handlePickerHover, edgeScroll,
     } = options;
 
-    return useCallback((tile: GestureTile, handlerOptions?: { scrollable?: boolean; deckGrid?: boolean }) => ({
+    return useCallback((tile: GestureTile, handlerOptions?: { scrollable?: boolean; deckGrid?: boolean; slimMode?: boolean }) => ({
         onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
             if (event.button !== 0) return;
             const deckGrid = handlerOptions?.deckGrid === true;
@@ -261,7 +261,7 @@ export function useMobileTerminalGestureHandlers(options: MobileTerminalGestureH
                 }
                 const showSwipeFeedback = endEvent.type === 'pointerup' && !current.inPicker && !current.firedByRightHand;
                 finishMobileTerminalGesture({
-                    event: endEvent, current, deckGrid, scrollable: handlerOptions?.scrollable,
+                    event: endEvent, current, deckGrid, scrollable: handlerOptions?.scrollable, slimMode: handlerOptions?.slimMode,
                     sessionRef, clearTimers, detachWindowListeners, stopEdgeScroll: edgeScroll.stop,
                     handlePickerHover,
                     clearTransientUi: () => {

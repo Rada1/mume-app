@@ -1,5 +1,6 @@
 /** @file DesktopCombatRoster.tsx — Compact opponent and group health below character status. */
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React from 'react';
+import { useOpponentCardAlignment } from '../../hooks/useOpponentCardAlignment';
 import { useDesktopCombatRoster } from '../../hooks/useDesktopCombatRoster';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { getInlineGlowColor } from '../../utils/inlineActionModel';
@@ -71,32 +72,7 @@ export function DesktopCombatRoster({ characterName }: { characterName: string }
     const theme = useSettingsStore(state => state.theme);
     const opponentRows = rows.filter(row => row.kind === 'opponent');
     const groupRows = rows.filter(row => row.kind === 'group');
-    const opponentCardRef = useRef<HTMLElement | null>(null);
-    const rosterSectionRef = useRef<HTMLElement | null>(null);
-    const bufferRowRef = useRef<HTMLDivElement | null>(null);
-    const [opponentTop, setOpponentTop] = useState(0);
-
-    useLayoutEffect(() => {
-        if (!bufferGroupId || !bufferRowRef.current || !opponentCardRef.current) {
-            setOpponentTop(0);
-            return;
-        }
-        const syncTop = () => {
-            if (!bufferRowRef.current || !opponentCardRef.current) return;
-            const parent = opponentCardRef.current.offsetParent as HTMLElement | null;
-            if (!parent) {
-                setOpponentTop(0);
-                return;
-            }
-            const next = Math.max(0, Math.round(bufferRowRef.current.getBoundingClientRect().top - parent.getBoundingClientRect().top));
-            setOpponentTop(next);
-        };
-        syncTop();
-        const section = rosterSectionRef.current;
-        if (!section) return;
-        section.addEventListener('scroll', syncTop, { passive: true });
-        return () => section.removeEventListener('scroll', syncTop);
-    }, [bufferGroupId, groupRows.length, opponentRows.length]);
+    const { opponentCardRef, rosterSectionRef, bufferRowRef, opponentTop } = useOpponentCardAlignment(bufferGroupId, rows.length);
 
     if (!rows.length) return null;
 

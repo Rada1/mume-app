@@ -40,4 +40,25 @@ describe('mobileTerminalFixedTiles', () => {
         expect(isCommandTreeOffensiveTargetAction(blindness)).toBe(true);
         expect(isCommandTreeOffensiveTargetAction(hold)).toBe(true);
     });
+
+    it('includes Mount as a fixed tile and updates its command when riding', () => {
+        const ride = createButton({ id: 'ride', label: 'Ride', command: 'ride %n', setId: 'Mounts' });
+        const lead = createButton({ id: 'lead', label: 'Lead', command: 'lead', setId: 'Mounts' });
+        const dismount = createButton({ id: 'dismount', label: 'Dismount', command: 'dismount', setId: 'Mounts' });
+        const mountTile: MobileTerminalTile = {
+            id: 'mount', label: 'Mount', accent: '#44ff70', groups: [1, 3], preferred: 'ride',
+            itemsHeader: 'Mounts', commands: [ride, dismount], button: ride,
+        };
+        const baseFixed = buildFixedTerminalTiles([mountTile], [], []);
+        expect(baseFixed.find(t => t.suggestedKey === 'fixed-mount')?.suggestedCommand.command).toBe('ride %n');
+
+        const sugMount: SuggestedTerminalTile = {
+            ...mountTile, commands: [ride, dismount, lead],
+            suggestedKey: 'sug-mount', suggestedLabel: 'Mount', suggestedAccent: '#44ff70',
+            suggestedCommand: lead,
+        };
+        const ridingMount = buildFixedTerminalTiles([mountTile], [sugMount], []).find(t => t.suggestedKey === 'fixed-mount');
+        expect(ridingMount?.suggestedCommand.command).toBe('lead');
+        expect(ridingMount?.commands.some(c => c.command === 'lead')).toBe(true);
+    });
 });

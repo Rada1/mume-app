@@ -13,10 +13,16 @@ export const MobileUtilityPopover = ({ panel, onClose, children }: {
     useEffect(() => {
         if (!panel) return;
         const dismiss = (event: PointerEvent) => {
-            if (!surface.current?.contains(event.target as Node) && !anchor?.contains(event.target as Node)) onClose();
+            const target = event.target as Node | null;
+            if (surface.current?.contains(target) || anchor?.contains(target)) return;
+            if (panel === 'chat' && target instanceof Element && target.closest('#mud-input, .docked-input-form')) return;
+            if (panel === 'chat' && document.activeElement instanceof HTMLElement && document.activeElement.id === 'mud-input') {
+                document.activeElement.blur();
+            }
+            onClose();
         };
-        document.addEventListener('pointerdown', dismiss);
-        return () => document.removeEventListener('pointerdown', dismiss);
+        document.addEventListener('pointerdown', dismiss, true);
+        return () => document.removeEventListener('pointerdown', dismiss, true);
     }, [panel, anchor, onClose]);
     if (!panel) return <>{children}</>;
     if (!anchor) return null;

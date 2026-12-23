@@ -438,18 +438,42 @@ export const MapperProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             setPerformanceMapRevision(revision => revision + 1);
 
             const bundledMarkers: Record<string, MapperMarker> = { ...mm2Markers };
-            try {
-                const markerRes = await fetch('/mume_map_markers.json');
-                if (markerRes.ok) {
-                    Object.assign(bundledMarkers, await markerRes.json() as Record<string, MapperMarker>);
+            if (Object.keys(mm2Markers).length === 0) {
+                try {
+                    const markerRes = await fetch('/mume_map_markers.json');
+                    if (markerRes.ok) {
+                        Object.assign(bundledMarkers, await markerRes.json() as Record<string, MapperMarker>);
+                    }
+                } catch (markerErr) {
+                    console.warn("[Mapper] Could not load bundled map markers:", markerErr);
                 }
-            } catch (markerErr) {
-                console.warn("[Mapper] Could not load bundled map markers:", markerErr);
             }
             if (Object.keys(bundledMarkers).length > 0) {
                 const deleted = getDeletedMapMarkerIds();
-                setMarkers(prev => Object.fromEntries(Object.entries({ ...bundledMarkers, ...prev })
-                    .filter(([id]) => !deleted.has(id))));
+                const dedupeMarkers = (markers: Record<string, MapperMarker>): Record<string, MapperMarker> => {
+                    const entries = Object.entries(markers).sort(([idA], [idB]) => {
+                        const aMm2 = idA.startsWith('mm2_') ? 0 : 1;
+                        const bMm2 = idB.startsWith('mm2_') ? 0 : 1;
+                        return aMm2 - bMm2;
+                    });
+                    const kept: Record<string, MapperMarker> = {};
+                    const byText = new Map<string, MapperMarker[]>();
+                    for (const [id, marker] of entries) {
+                        const key = (marker.text ?? '').trim().toLowerCase();
+                        if (key) {
+                            const existing = byText.get(key);
+                            if (existing?.some(m => (m.z ?? 0) === (marker.z ?? 0) && Math.abs(m.x - marker.x) <= 2 && Math.abs(m.y - marker.y) <= 2)) {
+                                continue;
+                            }
+                            if (existing) existing.push(marker);
+                            else byText.set(key, [marker]);
+                        }
+                        kept[id] = marker;
+                    }
+                    return kept;
+                };
+                setMarkers(prev => dedupeMarkers(Object.fromEntries(Object.entries({ ...bundledMarkers, ...prev })
+                    .filter(([id]) => !deleted.has(id)))));
             }
 
             if (showDebugEchoesRef.current) {

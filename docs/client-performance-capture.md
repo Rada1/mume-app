@@ -1,5 +1,56 @@
 # Client performance capture
 
+## Production gameplay benchmark
+
+Run `npm run bench:gameplay` with Chrome installed. The command builds into
+`diagnostics/gameplay-dist` and launches an isolated mobile-sized touch browser
+with a loopback game simulator. No account or external game server is required.
+Use `BENCH_BROWSER=msedge` in the environment to select Edge.
+The runner writes timestamped HTML and JSON under `diagnostics/` after each
+scenario. For a short check, use `npm run bench:gameplay -- --smoke`.
+
+For repeated measurements of the same build, run
+`node tools/gameplay/run.mjs --rate=4 --only=combat`. Omit the filters for the
+complete run. Each profile starts in a fresh browser at 412 × 915 CSS pixels,
+2× pixel density. The second profile applies Chrome's 4× CPU slowdown after
+login and map startup. Run without competing builds and compare several runs
+on the same machine. A real phone may have very different graphics performance.
+
+| Scenario | Full workload | Requested interval |
+| --- | --- | --- |
+| movement | 100 north/south taps alternating between two bundled rooms, with GMCP and text replies | 120 ms |
+| rapid | 100 alternating taps with no server replies | 65 ms |
+| combat | 100 bursts of 10 combat lines plus vitals and a tagged reply | 70 ms |
+| crowd | 100 room changes, each with 24 NPCs and room text | 130 ms |
+| combined | 100 taps with room changes, vitals and combat bursts | 100 ms |
+| history | 600 lines of prefill followed by 100 tagged replies | 90 ms |
+
+The smoke run uses eight iterations per scenario. The runner waits for each
+touch to dispatch and records actual pacing in the JSON. Under load the browser
+can accept fewer taps per second. Input times start at pointer down or release
+and end at WebSocket send. Reply times start at the incoming text event and
+end when a DOM observer sees the **last tagged line** in that batch. This
+includes client queuing and log virtualization. It excludes earlier GMCP work,
+network transit, painting and physical display time. These figures cannot
+establish a ranking against clients measured through frame presentation.
+
+The report includes nearest-rank median, p95 and p99. An incomplete scenario
+sets a nonzero exit status. Inspect touch, command, socket and mounted row
+counts separately. A row can roll out of the rendered window during heavy
+traffic. The runner waits up to two minutes for the last tagged row in each
+workload. Drain time estimates how long it took to appear after feeding the
+workload. It can include queued socket callbacks before text delivery. Long
+drain times can hide behind short socket-to-log times.
+
+Missed frames are estimates from animation callbacks relative to idle
+cadence. Worker frame posts and room visits are separate from actual GPU draws.
+Heap snapshots measure main-page JS only and can fluctuate with garbage collection.
+
+Compare two matching runs with
+`node tools/gameplay/report.mjs diagnostics/new.json diagnostics/old.json`,
+substituting their saved filenames. This rewrites the newer HTML report and
+leaves both JSON files intact.
+
 ## Repeatable log benchmark
 
 Run `node tools/logBenchmark.mjs` from the repository root with Chrome installed.

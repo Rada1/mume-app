@@ -277,6 +277,7 @@ describe('MobileAccountExperience', () => {
         renderAccount(makeAccountState({ characters: [character], selectedCharacter: character }));
 
         expect(screen.getByRole('option', { name: rawLine })).toBeTruthy();
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Play' }));
         fireEvent.click(screen.getByRole('button', { name: 'Play' }));
         expect(mockExecuteCommand).toHaveBeenCalledWith('play Ellessar');
         expect(screen.getByText('More').closest('details')?.open).toBe(false);

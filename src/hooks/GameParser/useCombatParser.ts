@@ -58,6 +58,7 @@ const COMBAT_REGEX = new RegExp(`\\b(${COMBAT_VERBS_STR})(?:es|s)?\\b`, 'i');
 // The server can wrap the special backstab sentence across lines. Match through
 // either variable names and the target's pronoun without assuming one line.
 const BACKSTAB_MESSAGE_REGEX = /\bmakes a strange sound\b[\s\S]*?\bas you place\b[\s\S]*?\bin (?:its|his|her|their) back\b/i;
+const SELF_BLEED_REGEX = /^you bleed from (?:your )?open wounds?[.!]?$/i;
 const COMBAT_DAMAGE_SOUND_BY_VERB: Record<string, string> = { hit: 'hit2', stab: 'stab', backstab: 'backstab', slash: 'slash', crush: 'crushpound', pound: 'crushpound', bash: 'bash', cleave: 'cleave', pierce: 'pierce', smite: 'smite', shoot: 'arrowhit', shoots: 'arrowhit' };
 
 export function useCombatParser(deps: CombatParserDeps) {
@@ -76,6 +77,7 @@ export function useCombatParser(deps: CombatParserDeps) {
         const cleanLower = lower.replace(/^[\s\*]+/, '').trim();
         if (isWeightMeasurementLine(cleanLower)) return { isMatch: false };
         const isBackstabMessage = BACKSTAB_MESSAGE_REGEX.test(cleanLower);
+        const isSelfBleed = SELF_BLEED_REGEX.test(cleanLower);
         if (
             /\b(?:looms?\s+(?:overhead|above)|ready\s+to\s+\w+|\b(?:is|are)\s+(?:here|(?:standing|sitting|resting|sleeping|fighting|lying|hovering|floating|perched|waiting|lurking)\s+here))\b/i.test(cleanLower) ||
             /\b(?:practice sessions left|skill\s*\/\s*spell|difficulty\s+class)\b/i.test(cleanLower) ||
@@ -91,7 +93,7 @@ export function useCombatParser(deps: CombatParserDeps) {
         const nearbyCombat = !hasCombatTag ? getNearbyCombatImpact(cleanLower, [characterName, spectateCharacterName]) : undefined;
         const nearbyCombatVerb = nearbyCombat?.verb;
         if (hasXmlTag && !hasCombatTag && !isSpecificChargeOrShoot && !isBackstabMessage && !nearbyCombat) return { isMatch: false };
-        const isMatch = isBackstabMessage || hasCombatTag || isSpecificChargeOrShoot || isPlayerAttemptAvoidedLine(cleanLower) || isPlayerFailedAttackLine(cleanLower) || isOpponentFailedAttackLine(cleanLower) || (!nearbyCombat && !/\bhit points?\b/i.test(cleanLower) && inCombatRef.current && (COMBAT_REGEX.test(cleanLower) || cleanLower.includes('dodge') || cleanLower.includes('parry') || cleanLower.includes('flee') || cleanLower.includes('fail')));
+        const isMatch = isBackstabMessage || isSelfBleed || hasCombatTag || isSpecificChargeOrShoot || isPlayerAttemptAvoidedLine(cleanLower) || isPlayerFailedAttackLine(cleanLower) || isOpponentFailedAttackLine(cleanLower) || (!nearbyCombat && !/\bhit points?\b/i.test(cleanLower) && inCombatRef.current && (COMBAT_REGEX.test(cleanLower) || cleanLower.includes('dodge') || cleanLower.includes('parry') || cleanLower.includes('flee') || cleanLower.includes('fail')));
         
         if (!isMatch) return { isMatch: false, isNearbyCombatImpact: !!nearbyCombat, isDirectCombatImpact: !!nearbyCombat?.isDirect, verb: nearbyCombatVerb };
 
@@ -133,7 +135,10 @@ export function useCombatParser(deps: CombatParserDeps) {
                 isPlayerTarget = /\b(you|your)\b/i.test(cleanLower) || (!!spectateTargetLower && cleanLower.includes(spectateTargetLower));
             }
         }
-        if (isPlayerAttemptAvoidedLine(cleanLower) || isPlayerFailedAttackLine(cleanLower)) {
+        if (isSelfBleed || (cleanLine?.includes('<damage>') && side === 'player')) {
+            side = 'opponent';
+            isPlayerTarget = true;
+        } else if (isPlayerAttemptAvoidedLine(cleanLower) || isPlayerFailedAttackLine(cleanLower)) {
             side = 'player';
             isPlayerTarget = false;
         } else if (isOpponentFailedAttackLine(cleanLower)) {

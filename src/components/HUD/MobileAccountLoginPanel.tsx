@@ -123,7 +123,9 @@ export const MobileAccountLoginPanel: FC = () => {
                     </div>
                 )}
                 <div className="mobile-account-login-prompt">
-                    {isLoginReady ? accountState.currentPrompt : waitingLabel}
+                    <span key={isLoginReady ? promptKey : waitingLabel} className="mobile-account-login-prompt-text">
+                        {isLoginReady ? accountState.currentPrompt : waitingLabel}
+                    </span>
                 </div>
                 {timedOut && <div role="alert" className="mobile-account-login-error">
                     No new login prompt received. Restart the connection without reloading the page.

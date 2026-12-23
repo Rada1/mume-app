@@ -17,6 +17,7 @@ import { MobileAccountCreationView } from './MobileAccountCreationView';
 import { MobileAccountLoginPanel } from './MobileAccountLoginPanel';
 import { AccountCharacterNotice } from './AccountCharacterNotice';
 import { accountCaptureQueue } from '../../services/command/accountCaptureQueue';
+import { useAnimatedCharacterDetail } from '../../hooks/useAnimatedCharacterDetail';
 import './MobileAccountExperience.css';
 import './MobileAccountExperienceCreation.css';
 import './MobileAccountExperienceLandscape.css';
@@ -44,7 +45,7 @@ const lineForAction = (state: AccountState, action: AccountAction): string[] => 
 
 export const MobileAccountExperience: FC = () => {
     const {
-        gameState, accountState, setAccountState, executeCommand, triggerHaptic
+        gameState, accountState, setAccountState, executeCommand, triggerHaptic, viewport
     } = useGame() as GameContextType;
     const setUseMobileAccountPanels = useSettingsStore(state => state.setUseMobileAccountPanels);
     const isCreationStage = accountState.stage === 'character-creation' || accountState.stage === 'stat-editing';
@@ -55,6 +56,7 @@ export const MobileAccountExperience: FC = () => {
     const listRequestedRef = useRef(false);
     const previousStageRef = useRef(accountState.stage);
     const requestedTabRef = useRef<AccountTab | null>(null);
+    const { renderedCharacter, isOpen: isDetailOpen } = useAnimatedCharacterDetail(accountState.selectedCharacter);
 
     const requestCharacters = useCallback((force = false) => {
         if (!force && accountState.characters.length > 0) return;
@@ -191,7 +193,6 @@ export const MobileAccountExperience: FC = () => {
 
     const showCreation = isCreationStage || isAccountConfirmation || activeTab === 'create';
     const activeLines = lineForAction(accountState, accountAction);
-    const selected = accountState.selectedCharacter;
     const characterInfoLines = accountState.charSelectTab === 'practice'
         ? accountState.charPracticeLines ?? []
         : accountState.charInfoLines ?? [];
@@ -242,55 +243,70 @@ export const MobileAccountExperience: FC = () => {
                             }}
                             onRefresh={() => requestCharacters(true)}
                         />
-                        {selected ? (
-                            <div className="mobile-account-character-detail">
-                                <div className="mobile-account-detail-heading">
-                                    <div className="mobile-account-inspector-title">
-                                        <strong>{selected.name}</strong>
-                                        <span className="mobile-account-inspector-meta">
-                                            {[selected.race, selected.level ? `Lvl ${selected.level}` : '', selected.area, selected.rent, selected.logon].filter(Boolean).join(' · ')}
-                                        </span>
+                        {renderedCharacter ? (
+                            <div className={`mobile-account-character-detail-wrap${isDetailOpen ? ' is-open' : ''}`}>
+                                <div className="mobile-account-character-detail-inner">
+                                    <div key={renderedCharacter.name} className="mobile-account-character-detail">
+                                        <div className="mobile-account-detail-heading">
+                                            <div className="mobile-account-inspector-title">
+                                                <strong>{renderedCharacter.name}</strong>
+                                                <span className="mobile-account-inspector-meta">
+                                                    {[renderedCharacter.race, renderedCharacter.level ? `Lvl ${renderedCharacter.level}` : '', renderedCharacter.area, renderedCharacter.rent, renderedCharacter.logon].filter(Boolean).join(' · ')}
+                                                </span>
+                                            </div>
+                                            <button type="button" aria-label="Close character details" onClick={() => setAccountState(prev => ({ ...prev, selectedCharacter: null, charSelectTab: null }))}>×</button>
+                                        </div>
+                                        <div className="mobile-account-character-actions">
+                                            <MobileAccountCharacterActionButton
+                                                command="info"
+                                                label="Info"
+                                                active={accountState.charSelectTab === 'info'}
+                                                className="mobile-account-desktop-action"
+                                                onClick={() => requestCharacterData('info')}
+                                            />
+                                            <MobileAccountCharacterActionButton
+                                                command="practice"
+                                                label="Practice"
+                                                active={accountState.charSelectTab === 'practice'}
+                                                className="mobile-account-desktop-action"
+                                                onClick={() => requestCharacterData('practice')}
+                                            />
+                                        </div>
+                                        <div className="mobile-account-character-summary" aria-label={`${renderedCharacter.name} character details`}>
+                                            <strong>{renderedCharacter.name}</strong>
+                                            <div className="mobile-account-character-summary-grid">
+                                                <span><small>Race</small>{renderedCharacter.race}</span>
+                                                <span><small>Level</small>{renderedCharacter.level}{renderedCharacter.sublevel ? ` · ${renderedCharacter.sublevel}` : ''}</span>
+                                                <span><small>Logon</small>{renderedCharacter.logon}</span>
+                                                <span><small>Area</small>{renderedCharacter.area}</span>
+                                                <span><small>Rent</small>{renderedCharacter.rent}</span>
+                                            </div>
+                                        </div>
+                                        {accountState.charSelectTab && (
+                                            <div className="mobile-account-character-data" aria-live="polite">
+                                                {characterInfoLines.length
+                                                    ? (
+                                                        <div key={`${renderedCharacter.name}-${accountState.charSelectTab}-loaded`} className="mobile-account-data-content">
+                                                            {characterInfoLines.map((line, index) => (
+                                                                <AccountAnsiLine
+                                                                    key={`${index}-${line}`}
+                                                                    line={line}
+                                                                    className="mobile-account-data-line"
+                                                                    style={{ '--line-index': index } as React.CSSProperties}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    )
+                                                    : <div className="mobile-account-empty">Loading…</div>}
+                                            </div>
+                                        )}
+                                        <div className="mobile-account-play-footer">
+                                            <MobileAccountCharacterActionButton command="play" label={renderedCharacter.logon.trim().toLowerCase() === 'no link' ? 'Reconnect' : 'Play'} primary autoFocus={!viewport?.isMobile} className="mobile-account-character-play" onClick={() => {
+                                                setAccountState(prev => ({ ...prev, characterLoginNotice: undefined }));
+                                                executeCommand(`play ${renderedCharacter.name}`);
+                                            }} />
+                                        </div>
                                     </div>
-                                    <button type="button" aria-label="Close character details" onClick={() => setAccountState(prev => ({ ...prev, selectedCharacter: null, charSelectTab: null }))}>×</button>
-                                </div>
-                                <div className="mobile-account-character-actions">
-                                    <MobileAccountCharacterActionButton
-                                        command="info"
-                                        label="Info"
-                                        active={accountState.charSelectTab === 'info'}
-                                        className="mobile-account-desktop-action"
-                                        onClick={() => requestCharacterData('info')}
-                                    />
-                                    <MobileAccountCharacterActionButton
-                                        command="practice"
-                                        label="Practice"
-                                        active={accountState.charSelectTab === 'practice'}
-                                        className="mobile-account-desktop-action"
-                                        onClick={() => requestCharacterData('practice')}
-                                    />
-                                </div>
-                                <div className="mobile-account-character-summary" aria-label={`${selected.name} character details`}>
-                                    <strong>{selected.name}</strong>
-                                    <div className="mobile-account-character-summary-grid">
-                                        <span><small>Race</small>{selected.race}</span>
-                                        <span><small>Level</small>{selected.level}{selected.sublevel ? ` · ${selected.sublevel}` : ''}</span>
-                                        <span><small>Logon</small>{selected.logon}</span>
-                                        <span><small>Area</small>{selected.area}</span>
-                                        <span><small>Rent</small>{selected.rent}</span>
-                                    </div>
-                                </div>
-                                {accountState.charSelectTab && (
-                                    <div className="mobile-account-character-data" aria-live="polite">
-                                        {characterInfoLines.length
-                                            ? characterInfoLines.map((line, index) => <AccountAnsiLine key={`${index}-${line}`} line={line} className="mobile-account-data-line" />)
-                                            : <div className="mobile-account-empty">Loading…</div>}
-                                    </div>
-                                )}
-                                <div className="mobile-account-play-footer">
-                                    <MobileAccountCharacterActionButton command="play" label={selected.logon.trim().toLowerCase() === 'no link' ? 'Reconnect' : 'Play'} primary className="mobile-account-character-play" onClick={() => {
-                                        setAccountState(prev => ({ ...prev, characterLoginNotice: undefined }));
-                                        executeCommand(`play ${selected.name}`);
-                                    }} />
                                 </div>
                             </div>
                         ) : accountState.characters.length > 0 ? (

@@ -1,4 +1,4 @@
-/** @file useDesktopTerminalDeckPosition.ts - Place the desktop deck below the map and align the right rail. */
+/** @file useDesktopTerminalDeckPosition.ts - Float the desktop deck over the bottom of the map aligned with the right utility row. */
 import { useLayoutEffect, useState, type CSSProperties } from 'react';
 
 // --- Desktop deck geometry ---
@@ -11,10 +11,9 @@ export const useDesktopTerminalDeckPosition = (minimized = false): CSSProperties
         const mapStack = document.querySelector<HTMLElement>('.left-drawer-stack');
         let footer = document.querySelector<HTMLElement>('#retro-character-footer');
         let toggles = document.querySelector<HTMLElement>('.desktop-top-right-toggles');
-        const deckHeight = minimized ? 44 : 300;
-        const deckReserve = deckHeight + 16;
+        let deckEl = document.querySelector<HTMLElement>('.desktop-terminal-deck');
         const rootStyle = document.documentElement.style;
-        rootStyle.setProperty('--desktop-terminal-deck-reserve', `${deckReserve}px`);
+        rootStyle.setProperty('--desktop-terminal-deck-reserve', '0px');
         let frame: number | null = null;
         const update = () => {
             frame = null;
@@ -27,9 +26,13 @@ export const useDesktopTerminalDeckPosition = (minimized = false): CSSProperties
             const contentTop = footerRect && footerRect.width > 0 && footerRect.height > 0
                 ? Math.ceil(footerRect.bottom + 8) : 8;
             const controlsRect = toggles?.getBoundingClientRect();
-            const controlsHeight = controlsRect && controlsRect.width > 0 && controlsRect.height > 0
-                ? Math.ceil(controlsRect.height) : 34;
+            const controlsVisible = Boolean(controlsRect && controlsRect.width > 0 && controlsRect.height > 0);
+            const controlsHeight = controlsVisible ? Math.ceil(controlsRect!.height) : 34;
             const contentBottom = controlsHeight + 14;
+            // Align the deck's bottom edge with the Group / Who / Equipment / Inventory / Practice row.
+            const deckBottom = controlsVisible
+                ? Math.max(8, Math.round(window.innerHeight - controlsRect!.bottom))
+                : 8;
             if (rootStyle.getPropertyValue('--desktop-right-content-top') !== `${contentTop}px`) rootStyle.setProperty('--desktop-right-content-top', `${contentTop}px`);
             if (rootStyle.getPropertyValue('--desktop-right-content-bottom') !== `${contentBottom}px`) rootStyle.setProperty('--desktop-right-content-bottom', `${contentBottom}px`);
             if (rootStyle.getPropertyValue('--desktop-left-column-left') !== `${leftColLeft}px`) rootStyle.setProperty('--desktop-left-column-left', `${leftColLeft}px`);
@@ -39,35 +42,61 @@ export const useDesktopTerminalDeckPosition = (minimized = false): CSSProperties
             const left = Math.min(rect.right + 12, window.innerWidth - width - 8);
             if (rootStyle.getPropertyValue('--desktop-right-column-left') !== `${left}px`) rootStyle.setProperty('--desktop-right-column-left', `${left}px`);
             if (rootStyle.getPropertyValue('--desktop-right-column-width') !== `${width}px`) rootStyle.setProperty('--desktop-right-column-width', `${width}px`);
-            const bottomAlignedTop = Math.max(8, window.innerHeight - deckHeight - 8);
-            const top = mapVisible ? Math.min(Math.ceil(mapRect.bottom + 8), bottomAlignedTop) : bottomAlignedTop;
-            const deckTop = `${top}px`;
+            const nextDeckEl = deckEl?.isConnected ? deckEl : document.querySelector<HTMLElement>('.desktop-terminal-deck');
+            if (nextDeckEl && nextDeckEl !== deckEl) {
+                if (deckEl) observer.unobserve(deckEl);
+                deckEl = nextDeckEl;
+                observer.observe(deckEl);
+            }
+            const deckRect = deckEl?.getBoundingClientRect();
+            const liveTop = deckRect && deckRect.height > 0
+                ? Math.round(deckRect.top)
+                : Math.max(8, window.innerHeight - deckBottom - (minimized ? 44 : 300));
+            const deckTop = `${liveTop}px`;
             if (rootStyle.getPropertyValue('--desktop-terminal-deck-top') !== deckTop) rootStyle.setProperty('--desktop-terminal-deck-top', deckTop);
-            const height = Math.max(0, Math.min(deckHeight, window.innerHeight - top - 8));
-            setPosition(previous => previous?.left === leftColLeft && previous?.width === leftColWidth && previous?.top === top && previous?.height === height
-                ? previous : { left: leftColLeft, width: leftColWidth, top, height });
+            if (minimized) {
+                setPosition(previous => previous?.left === leftColLeft && previous?.width === leftColWidth && previous?.bottom === deckBottom && previous?.height === 44
+                    ? previous : { left: leftColLeft, width: leftColWidth, bottom: deckBottom, height: 44 });
+            } else {
+                const maxHeight = `calc(100vh - ${deckBottom + 8}px)`;
+                setPosition(previous => previous?.left === leftColLeft && previous?.width === leftColWidth && previous?.bottom === deckBottom && previous?.height === undefined && previous?.maxHeight === maxHeight
+                    ? previous : { left: leftColLeft, width: leftColWidth, bottom: deckBottom, maxHeight });
+            }
         };
         const schedule = () => { if (frame === null) frame = requestAnimationFrame(update); };
-        update();
         const observer = new ResizeObserver(schedule);
+        update();
         observer.observe(log);
         if (map) observer.observe(map);
         if (mapStack) observer.observe(mapStack);
         if (footer) observer.observe(footer);
         if (toggles) observer.observe(toggles);
+        if (deckEl) observer.observe(deckEl);
         if (log.parentElement) observer.observe(log.parentElement);
-        const mutation = new MutationObserver(() => {
-            // Transcript and picker updates leave both anchors in place.
-            if (footer?.isConnected && toggles?.isConnected) return;
+        const mutation = new MutationObserver(records => {
+            // Transcript and picker updates leave anchors in place.
+            const anchorsConnected = Boolean(footer?.isConnected && toggles?.isConnected);
+            const deckConnected = Boolean(deckEl?.isConnected);
+            if (anchorsConnected && deckConnected) return;
+            if (anchorsConnected && !deckEl) {
+                const mayHaveDeck = records.some(record => Array.from(record.addedNodes).some(node =>
+                    node instanceof HTMLElement && (node.classList.contains('desktop-terminal-deck') || node.childElementCount > 0)
+                ));
+                if (!mayHaveDeck) return;
+            }
             const nextFooter = document.querySelector<HTMLElement>('#retro-character-footer');
             const nextToggles = document.querySelector<HTMLElement>('.desktop-top-right-toggles');
-            if (nextFooter === footer && nextToggles === toggles) return;
+            const nextDeck = document.querySelector<HTMLElement>('.desktop-terminal-deck');
+            if (nextFooter === footer && nextToggles === toggles && nextDeck === deckEl) return;
             if (footer) observer.unobserve(footer);
             if (toggles) observer.unobserve(toggles);
+            if (deckEl) observer.unobserve(deckEl);
             footer = nextFooter;
             toggles = nextToggles;
+            deckEl = nextDeck;
             if (footer) observer.observe(footer);
             if (toggles) observer.observe(toggles);
+            if (deckEl) observer.observe(deckEl);
             schedule();
         });
         mutation.observe(document.body, { childList: true, subtree: true });

@@ -110,7 +110,7 @@ export function ObsidianCharacterDock({ dock, details, controller, tree, onSelec
     const retro = useSettingsStore(state => state.isRetroMode);
     const showRetroStatus = useSettingsStore(state => state.retroShowCharacterStatus);
     const groupCount = groupMembers?.length ?? 0;
-    const identityLabel = combined && characterSubtitle ? characterSubtitle : characterName;
+    const identityLabel = characterName;
     const expanded = combined ? showRetroStatus : true;
     const close = () => { focusTab(); onSelect(null); };
     const viewsNav = <nav ref={tabs} className={combined ? 'desktop-command-views-nav' : 'obsidian-character-tabs'} aria-label="Character views">

@@ -14,6 +14,7 @@ export const useMobileReadabilityMenuBounds = (enabled: boolean, slots: DockSlot
         if (!enabled || !slots) return;
         const { app, controls, actions, summary } = slots;
         let observedMapSlot: HTMLElement | null = null;
+        let observedBranches: HTMLElement | null = null;
         let observedSummaryToggle: HTMLElement | null = null;
         let observedLandscapeCard: HTMLElement | null = null;
         let frame: number | null = null;
@@ -90,6 +91,13 @@ export const useMobileReadabilityMenuBounds = (enabled: boolean, slots: DockSlot
                 setCss('--landscape-character-summary-top', `${Math.round(mapSlotRect?.height ? mapSlotRect.top : menuTop + 4)}px`);
                 setCss('--landscape-character-summary-bottom', `${Math.max(0, Math.round(viewportBottom - summaryRect.bottom))}px`);
             }
+            if (app.classList.contains('mobile-slim-mode') && !isLandscape) {
+                const holdPanel = app.querySelector<HTMLElement>('.command-tree-branches > :is(.mobile-terminal-picker, .mobile-terminal-entity-sheet, .mobile-terminal-targets-branch, .mobile-terminal-swipe-targets)');
+                const panelHeight = holdPanel ? holdPanel.getBoundingClientRect().height : 0;
+                setCss('--mobile-slim-panel-lift', panelHeight > 0 ? `${Math.ceil(panelHeight + 4)}px` : '0px');
+            } else {
+                setCss('--mobile-slim-panel-lift', '0px');
+            }
             pending.forEach((value, name) => {
                 if (app.style.getPropertyValue(name) !== value) app.style.setProperty(name, value);
             });
@@ -103,12 +111,16 @@ export const useMobileReadabilityMenuBounds = (enabled: boolean, slots: DockSlot
         observer.observe(app);
         const observeMapSlot = () => {
             const nextMapSlot = app.querySelector<HTMLElement>('.command-tree-movement-map-slot');
+            const nextBranches = app.querySelector<HTMLElement>('.command-tree-branches');
             const nextSummaryToggle = app.querySelector<HTMLElement>('.landscape-character-summary-overlay .command-tree-you-toggle');
             const nextLandscapeCard = app.querySelector<HTMLElement>('.landscape-character-summary-overlay:has(#landscape-panel-toggles)');
-            if (nextMapSlot === observedMapSlot && nextSummaryToggle === observedSummaryToggle && nextLandscapeCard === observedLandscapeCard) return;
+            if (nextMapSlot === observedMapSlot && nextBranches === observedBranches && nextSummaryToggle === observedSummaryToggle && nextLandscapeCard === observedLandscapeCard) return;
             if (observedMapSlot) observer.unobserve(observedMapSlot);
             observedMapSlot = nextMapSlot;
             if (observedMapSlot) observer.observe(observedMapSlot);
+            if (observedBranches) observer.unobserve(observedBranches);
+            observedBranches = nextBranches;
+            if (observedBranches) observer.observe(observedBranches);
             if (observedSummaryToggle) observer.unobserve(observedSummaryToggle);
             observedSummaryToggle = nextSummaryToggle;
             if (observedSummaryToggle) observer.observe(observedSummaryToggle);
@@ -158,6 +170,7 @@ export const useMobileReadabilityMenuBounds = (enabled: boolean, slots: DockSlot
             app.style.removeProperty('--mobile-readability-main-branch-offset');
             app.style.removeProperty('--mobile-readability-right-branch-offset');
             app.style.removeProperty('--mobile-readability-menu-bottom');
+            app.style.removeProperty('--mobile-slim-panel-lift');
             app.style.removeProperty('--mobile-readability-main-branch-bottom-inset');
             app.style.removeProperty('--mobile-readability-right-branch-bottom-inset');
             app.style.removeProperty('--landscape-summary-reserved-height');

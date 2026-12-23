@@ -9,6 +9,9 @@ import { MOBILE_TERMINAL_DIRECTIONS } from './mobileTerminalDeck';
 import { getCommandTreeCurrentTarget } from './commandTreeCurrentTarget';
 
 // --- Fixed core deck ---
+export const CORE_SUGGESTED_TILE_KEYS = new Set([
+    'sug-heal', 'sug-damage', 'sug-fight', 'sug-moves', 'sug-armour', 'sug-control', 'sug-mount',
+]);
 const empty = (group: string) => createButton({ id: `mobile-empty-${group}`, label: '', command: '', setId: 'Mage' });
 const followers = createButton({ id: 'mobile-terminal-command-followers', label: 'Command', command: 'order followers', setId: 'rangerskilllist', actionType: 'modifier' });
 
@@ -37,20 +40,21 @@ export const buildFixedTerminalTiles = (tiles: MobileTerminalTile[], suggestions
     const standard = (id: string, key: string, label: string, target?: CommandActionTargetEntry): SuggestedTerminalTile | null => {
         const tile = get(id); if (!tile) return null;
         const context = byKey(key);
-        const cmd = context?.suggestedCommand || tile.commands.find(item => item.command === tile.button.command) || tile.commands[0] || empty(id);
+        const commands = context?.commands?.length ? context.commands : tile.commands;
+        const cmd = context?.suggestedCommand || commands.find(item => item.command === tile.button.command) || commands[0] || empty(id);
         const swipes = { ...tile.button.swipeCommands };
-        const preferred = tile.commands.find(item => item.command.trim().split(/\s+/)[0].toLowerCase() === tile.preferred);
+        const preferred = commands.find(item => item.command.trim().split(/\s+/)[0].toLowerCase() === tile.preferred);
         if (preferred && !Object.values(swipes).includes(preferred.command)) {
             const slot = MOBILE_TERMINAL_DIRECTIONS.find(direction => !swipes[direction]) || MOBILE_TERMINAL_DIRECTIONS[MOBILE_TERMINAL_DIRECTIONS.length - 1];
             swipes[slot] = preferred.command;
         }
-        return { ...tile, button: { ...tile.button, swipeCommands: swipes }, suggestedKey: `fixed-${id}`, suggestedLabel: label, suggestedAccent: tile.accent, suggestedCommand: cmd, suggestedTarget: target };
+        return { ...tile, commands, button: { ...tile.button, swipeCommands: swipes }, suggestedKey: `fixed-${id}`, suggestedLabel: label, suggestedAccent: tile.accent, suggestedCommand: cmd, suggestedTarget: target };
     };
     const core = [standard('fight', 'sug-fight', 'Attack', enemy || undefined), ability('damage', 'Damage', byKey('sug-damage')),
         ability('control', 'Control', byKey('sug-control')), standard('use', 'sug-use', 'Use')];
     if (awaitingAbilities) return core.filter((tile): tile is SuggestedTerminalTile => Boolean(tile));
     return [...core,
         ability('heal', 'Health', byKey('sug-heal')), ability('buffs', 'Buff', byKey('sug-moves') || byKey('sug-armour')),
-        ability('blink', 'Portkeys'), standard('protect', 'sug-protect', 'Protect')]
+        ability('blink', 'Portkeys'), standard('protect', 'sug-protect', 'Protect'), standard('mount', 'sug-mount', 'Mount')]
         .filter((tile): tile is SuggestedTerminalTile => Boolean(tile));
 };

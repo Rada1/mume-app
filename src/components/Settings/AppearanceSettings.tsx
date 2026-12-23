@@ -59,12 +59,16 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     const setIsReadabilityMode = useSettingsStore(s => s.setIsReadabilityMode);
     const oneHandedMode = useSettingsStore(s => s.oneHandedMode);
     const setOneHandedMode = useSettingsStore(s => s.setOneHandedMode);
+    const mobileSlimMode = useSettingsStore(s => s.mobileSlimMode);
+    const setMobileSlimMode = useSettingsStore(s => s.setMobileSlimMode);
     const retroPanelContainers = useSettingsStore(s => s.retroPanelContainers);
     const setRetroPanelContainers = useSettingsStore(s => s.setRetroPanelContainers);
     const retroDottedUnderlines = useSettingsStore(s => s.retroInlineButtonDottedUnderlines);
     const setRetroDottedUnderlines = useSettingsStore(s => s.setRetroInlineButtonDottedUnderlines);
     const retroLargeRoomNames = useSettingsStore(s => s.retroLargeRoomNames);
     const setRetroLargeRoomNames = useSettingsStore(s => s.setRetroLargeRoomNames);
+    const retroLargeInlineElements = useSettingsStore(s => s.retroLargeInlineElements);
+    const setRetroLargeInlineElements = useSettingsStore(s => s.setRetroLargeInlineElements);
     const retroStickyRoomName = useSettingsStore(s => s.retroStickyRoomName);
     const setRetroStickyRoomName = useSettingsStore(s => s.setRetroStickyRoomName);
 
@@ -251,6 +255,12 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                         value={oneHandedMode}
                         onToggle={() => setOneHandedMode(!oneHandedMode)}
                     />
+                    <ToggleRow
+                        label="Slim Mode (Experimental)"
+                        description="Flatten mobile D-pad and command deck into compact strips with auto-lifting, mirrored hold menus."
+                        value={mobileSlimMode}
+                        onToggle={() => setMobileSlimMode(!mobileSlimMode)}
+                    />
                 </div>
             </SettingsAccordion>
 
@@ -262,31 +272,11 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                     forceOpen={expandedSection === 'retro-chrome'}
                 >
                     <div style={{ paddingTop: '12px' }}>
-                        <ToggleRow
-                            first
-                            label="Bubble Containers"
-                            description="Show bordered panels around character info, equipment, inventory, and related views."
-                            value={retroPanelContainers}
-                            onToggle={() => setRetroPanelContainers(!retroPanelContainers)}
-                        />
-                        <ToggleRow
-                            label="Dotted Button Underlines"
-                            description="Show dotted underlines beneath inline entity buttons in the game log."
-                            value={retroDottedUnderlines}
-                            onToggle={() => setRetroDottedUnderlines(!retroDottedUnderlines)}
-                        />
-                        <ToggleRow
-                            label="Large Room Names"
-                            description="Increase room title size in the game log."
-                            value={retroLargeRoomNames}
-                            onToggle={() => setRetroLargeRoomNames(!retroLargeRoomNames)}
-                        />
-                        <ToggleRow
-                            label="Sticky Room Name & Description"
-                            description="Keep the current room heading and description at the top once they scroll out of view."
-                            value={retroStickyRoomName}
-                            onToggle={() => setRetroStickyRoomName(!retroStickyRoomName)}
-                        />
+                        <ToggleRow first label="Bubble Containers" description="Show bordered panels around character info, equipment, inventory, and related views." value={retroPanelContainers} onToggle={() => setRetroPanelContainers(!retroPanelContainers)} />
+                        <ToggleRow label="Dotted Button Underlines" description="Show dotted underlines beneath inline entity buttons in the game log." value={retroDottedUnderlines} onToggle={() => setRetroDottedUnderlines(!retroDottedUnderlines)} />
+                        <ToggleRow label="Large Room Names" description="Increase room title size in the game log." value={retroLargeRoomNames} onToggle={() => setRetroLargeRoomNames(!retroLargeRoomNames)} />
+                        <ToggleRow label="Large Inline Objects & Details" description="Increase the size of inline objects, entities, exits, combat verbs, prompt vitals, and communication text." value={retroLargeInlineElements} onToggle={() => setRetroLargeInlineElements(!retroLargeInlineElements)} />
+                        <ToggleRow label="Sticky Room Name & Description" description="Keep the current room heading and description at the top once they scroll out of view." value={retroStickyRoomName} onToggle={() => setRetroStickyRoomName(!retroStickyRoomName)} />
                     </div>
                 </SettingsAccordion>
             )}

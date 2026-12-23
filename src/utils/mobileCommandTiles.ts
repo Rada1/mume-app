@@ -28,7 +28,7 @@ export const isMobileCommandTargetless = (button:CustomButton, tileId?: string):
    if (tileId === 'fight' && /^(?:assist|ass)(?:\s+%n(?:\|[^\s]+)?)?$/i.test(button.command.trim())) return true;
    if (/^(?:command|order followers)$/i.test(button.command.trim()) && button.actionType === 'modifier') return true;
   if (/^(?:whois|tell)(?:\s|$)/i.test(button.command.trim()) && !/^tell\s+group\b/i.test(button.command.trim())) return false;
- if (button.id === 'mobile-terminal-take-all' || button.setId === 'Inn') return true;
+ if (button.id === 'mobile-terminal-take-all' || button.id === 'mobile-terminal-examine-corpse' || button.setId === 'Inn') return true;
  if (parseKeyedSpellCommand(button.command)) return false;
  if (!button.command.trim() || /%n|\$1/.test(button.command)) return false;
  if (/^watch\s*$/i.test(button.command.trim())) return true;

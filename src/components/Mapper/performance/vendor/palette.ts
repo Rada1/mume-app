@@ -9,6 +9,8 @@
 // (configuration/configuration.cpp, global/Colors.h). Ported from
 // MMapper (GPL-2.0-or-later).
 
+import type { MapSeason, MapTileset } from '../protocol';
+
 /** An RGBA colour, 0…1 per channel. */
 export type RGBA = readonly [number, number, number, number];
 
@@ -46,6 +48,10 @@ export const NC = {
   WALL_BUG_WALL_DOOR: 12,
   VERTICAL_CLIMB: 13,
   VERTICAL_REGULAR_EXIT: 14,
+  WALL_INDOORS_EXIT: 15,
+  WALL_UNDERGROUND_EXIT: 16,
+  WALL_OUTDOOR_EXIT: 17,
+  WALL_WATER_EXIT: 18,
 } as const;
 
 /** The palette in NC order (uploaded as a uniform array). */
@@ -65,7 +71,19 @@ export const NAMED_COLORS: readonly RGBA[] = [
   rgb(0x330000), // WALL_BUG_WALL_DOOR (red20)
   rgb(0x808080), // VERTICAL_CLIMB (webGray)
   WHITE, // VERTICAL_REGULAR_EXIT
+  BLACK, // WALL_INDOORS_EXIT
+  BLACK, // WALL_UNDERGROUND_EXIT
+  BLACK, // WALL_OUTDOOR_EXIT
+  BLACK, // WALL_WATER_EXIT
 ];
+
+export function getNamedColors(_tileset: MapTileset, _season: MapSeason = 'summer'): readonly RGBA[] {
+  return NAMED_COLORS;
+}
+
+export function getWallColorForTerrain(_terrain: number, _tilesetKey = 'classic'): RGBA {
+  return BLACK;
+}
 
 /** Infomark colours by class (display/Infomarks.cpp getInfomarkColor); null = the type default. */
 export const INFOMARK_CLASS_COLORS: readonly (RGBA | null)[] = [

@@ -181,6 +181,10 @@
     .content-layer {
         max-width: var(--desktop-log-width, clamp(600px, 38vw, 1000px));
     }
+    .state-account:not(.is-mobile) .content-layer {
+        max-width: none !important;
+        width: 100%;
+    }
     .message-log-container {
         max-width: var(--message-log-max-width, var(--desktop-log-width, clamp(600px, 38vw, 1000px)));
         overflow: visible;
@@ -448,6 +452,10 @@
     padding: 10px !important;
     padding-bottom: 10px !important;
 }
+.state-account.force-desktop .content-layer {
+    max-width: none !important;
+    width: 100%;
+}
 
 .force-desktop .is-mobile {
     display: none !important; /* Hide mobile-only elements if any */
@@ -488,6 +496,13 @@
 @media (min-width: 1024px) and (max-width: 1850px) {
     body.utility-drawer-open .app-viewport-shell {
         padding-right: calc(var(--desktop-character-width, 210px) + var(--drawer-gap));
+    }
+}
+
+@media (min-width: 1024px) {
+    .app-container.state-account:not(.is-mobile) .app-viewport-shell {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
     }
 }
 

@@ -22,6 +22,14 @@ describe('useSpellCompletionTracker', () => {
         vi.useRealTimers();
     });
 
+    it('plays the portal sound on appearance without requiring a cast window', () => {
+        const { result } = renderHook(() => useSpellCompletionTracker({ playIncantationSound, playEffect }));
+        const text = 'A shimmering portal appears, giving hints about the other side of it.';
+        act(() => { result.current.handleSpellLine(text, text.toLowerCase(), false); });
+        expect(playEffect).toHaveBeenCalledTimes(1);
+        expect(playEffect).toHaveBeenCalledWith('portal');
+    });
+
     it('detects spell start and triggers incantation sound', () => {
         const { result } = renderHook(() => useSpellCompletionTracker({ playIncantationSound, playEffect }));
 

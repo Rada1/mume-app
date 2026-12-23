@@ -23,7 +23,7 @@ export function drawPlayerMarker(
   const instance = instances.get(buffer);
   gl.bindVertexArray(vao);
   if (!instance) {
-    const initial = new Int32Array([x, y, z, L256.charRoomSel | (ROOM_VISITED << 12)]);
+    const initial = new Int32Array([x, y, z, L256.charRoomSel | (ROOM_VISITED << 13)]);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, initial, gl.DYNAMIC_DRAW);
     gl.vertexAttribIPointer(0, 4, gl.INT, 16, 0);

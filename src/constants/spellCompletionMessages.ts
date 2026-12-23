@@ -202,7 +202,7 @@ export const SPELL_COMPLETION_CATALOG: SpellCompletionEntry[] = [
         spellId: 'portal',
         spellName: 'Portal',
         classType: 'magic user',
-        soundId: 'spell_portal',
+        soundId: 'portal',
         messages: [{ pattern: 'A shimmering portal appears, giving hints about the other side of it.', matchType: 'contains' }]
     },
     {

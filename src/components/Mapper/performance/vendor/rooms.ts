@@ -15,6 +15,8 @@
 
 import { DIR_COUNT, EXIT_FLAG, ROOM_LIGHT, ROOM_SUNDEATH, type FastMapData, TERRAIN_ROAD } from '../model';
 
+const TERRAIN_INDOORS = 1;
+const TERRAIN_CITY = 2;
 const TERRAIN_TUNNEL = 13;
 const TERRAIN_CAVERN = 14;
 import type { FastMapView } from '../protocol';
@@ -88,7 +90,7 @@ export function visitRoom(map: FastMapData, r: number, out: RoomLists, state = 0
   const y = map.y[r]!;
   const z = map.z[r]!;
   const add = (cat: Category, tex: number, color: number = NC.DEFAULT) => {
-    out[cat].push(x, y, z, tex | (color << 8) | (state << 12));
+    out[cat].push(x, y, z, tex | (color << 8) | (state << 13));
   };
   const terrain = map.terrain[r]!;
   const road = roadIndex(map, r);
@@ -106,7 +108,18 @@ export function visitRoom(map: FastMapData, r: number, out: RoomLists, state = 0
     if (!isExit && !hasDoor) {
       if (terrain === TERRAIN_TUNNEL) add('terrain', L128.tunnelWall(dir), roomTint);
       else if (terrain === TERRAIN_CAVERN) add('terrain', L128.cavernWall(dir), roomTint);
-      add('walls', L128.wall(dir), NC.WALL_REGULAR_EXIT);
+      const isOutdoor = terrain === 3 || terrain === 4 || terrain === 5 || terrain === 6 || terrain === TERRAIN_ROAD || terrain === 12;
+      const isWater = terrain === 7 || terrain === 8 || terrain === 9 || terrain === 10;
+      const wallColor = terrain === TERRAIN_INDOORS
+        ? NC.WALL_INDOORS_EXIT
+        : terrain === TERRAIN_CITY || terrain === TERRAIN_TUNNEL || terrain === TERRAIN_CAVERN
+          ? NC.WALL_UNDERGROUND_EXIT
+          : isOutdoor
+            ? NC.WALL_OUTDOOR_EXIT
+            : isWater
+              ? NC.WALL_WATER_EXIT
+              : NC.WALL_REGULAR_EXIT;
+      add('walls', L128.wall(dir), wallColor);
     }
     if (isExit && flagColor !== null) add('dottedWalls', LDOTTED.wall(dir), flagColor);
   }

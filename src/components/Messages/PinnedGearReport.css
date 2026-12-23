@@ -156,11 +156,16 @@
     right: 12px;
     bottom: 2px;
     z-index: 65006;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 20px;
     border: 0;
     background: transparent;
     color: var(--retro-deck-dim, #8c8479);
     font: 11px/1 var(--font-mono, ui-monospace, monospace);
-    padding: 3px 6px;
+    padding: 0;
     cursor: pointer;
 }
 .desktop-deck-corner-toggle:hover {

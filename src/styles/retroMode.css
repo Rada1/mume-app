@@ -1,4 +1,4 @@
-﻿/** @file retroMode.css â€” Unified ASCII terminal tokens, pixel-aligned composer, log, and top chrome. */
+/** @file retroMode.css â€” Unified ASCII terminal tokens, pixel-aligned composer, log, and top chrome. */
 
 /* --- Terminal surface & ASCII tokens (exact match to prompt box canvas) --- */
 :root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):not(.immersion-mode) .left-drawer-stack,
@@ -1011,7 +1011,7 @@
 }
 
 :root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content .combat-dimmed {
-    opacity: var(--retro-combat-prose-opacity, var(--message-dim-opacity, 0.6)) !important;
+    opacity: var(--normal-log-opacity, 0.5) !important;
 }
 :root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content :is(.combat-verb, .combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming),
 :root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-line, .is-combat-miss, .combat-player, .combat-opponent, .combat-groupmate):not(.is-comm) .message-content :is(.combat-verb, .combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) * {
@@ -1023,9 +1023,10 @@
 :root .app-container.retro-mode.retro-combat-entity-match.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:is(.is-combat-player-miss, .is-combat-avoid-damage, .combat-player, .combat-opponent):not(.is-comm):not(.combat-groupmate) .message-content .inline-btn *,
 :root .app-container.retro-mode.retro-combat-entity-match.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) .message-content .inline-btn,
 :root .app-container.retro-mode.retro-combat-entity-match.obsidian-mode:not(.light-mode):not(.retro-vanilla-entity-colors) .message-log .message:not(.is-comm):not(.combat-groupmate):has(.combat-verb-player, .combat-verb-outgoing, .combat-verb-incoming) .message-content .inline-btn * {
-    --glow-color: var(--retro-combat-verb, currentColor) !important;
-    color: var(--retro-combat-verb, currentColor) !important;
-    -webkit-text-fill-color: var(--retro-combat-verb, currentColor) !important;
+    --glow-color: color-mix(in srgb, var(--retro-combat-verb, currentColor) 70%, white) !important;
+    color: color-mix(in srgb, var(--retro-combat-verb, currentColor) 70%, white) !important;
+    -webkit-text-fill-color: color-mix(in srgb, var(--retro-combat-verb, currentColor) 70%, white) !important;
+    font-weight: 700 !important;
 }
 
 /* --- Top-right terminal status readout --- */

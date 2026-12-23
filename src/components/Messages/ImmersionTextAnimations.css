@@ -24,6 +24,8 @@
 
 .app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .hit-sheen-overlay,
 .app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .damage-sheen-overlay,
-.app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .rip-sheen-overlay {
+.app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .rip-sheen-overlay,
+.app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .command-pending-braille,
+.app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .command-pending-indicator {
     display: none !important;
 }

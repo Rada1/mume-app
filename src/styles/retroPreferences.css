@@ -16,35 +16,39 @@
     display: none;
 }
 
-/* --- Large room names use a middle size for clickable room entities --- */
-:root .app-container.retro-mode.retro-large-room-names .message-log .message-content .inline-btn[data-targetable="true"]:not([data-target-kind="room"]):not(.comm-bubble):not(.reply-btn) {
+/* --- Optional enlarged sizing for clickable inline entities, verbs, prompts, and comm --- */
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message-content .inline-btn[data-targetable="true"]:not([data-target-kind="room"]):not(.comm-bubble):not(.reply-btn) {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log .message-content .inline-btn[data-category="cat-exit"]:not(.comm-bubble):not(.reply-btn) {
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message-content .inline-btn[data-category="cat-exit"]:not(.comm-bubble):not(.reply-btn) {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log .message-content :is(.combat-verb, .senses-recovery-word) {
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message-content :is(.combat-verb, .senses-recovery-word) {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content :is(.prompt-cond-word, .prompt-vital-value) {
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message-content .door-action-word {
+    font-size: 1.2em !important;
+    font-weight: 700 !important;
+}
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message.prompt .message-content :is(.prompt-cond-word, .prompt-vital-value) {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content .compact-prompt-target .compact-prompt-name,
-:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content .compact-prompt-target .compact-prompt-name .inline-btn,
-:root .app-container.retro-mode.retro-large-room-names .message-log .message.prompt .message-content .inline-btn[data-targetable="true"] {
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message.prompt .message-content .compact-prompt-target .compact-prompt-name,
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message.prompt .message-content .compact-prompt-target .compact-prompt-name .inline-btn,
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message.prompt .message-content .inline-btn[data-targetable="true"] {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log-layout > .latest-log-prompt .message-content :is(.prompt-cond-word, .prompt-vital-value) {
+:root .app-container.retro-mode.retro-large-inline-elements .message-log-layout > .latest-log-prompt .message-content :is(.prompt-cond-word, .prompt-vital-value) {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log-layout > .latest-log-prompt .message-content :is(
+:root .app-container.retro-mode.retro-large-inline-elements .message-log-layout > .latest-log-prompt .message-content :is(
     .compact-prompt-target .compact-prompt-name,
     .compact-prompt-target .compact-prompt-name .inline-btn,
     .inline-btn[data-targetable="true"]
 ) {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names :is(
+:root .app-container.retro-mode.retro-large-inline-elements :is(
     .message-log .message.prompt .message-content,
     .message-log-layout > .latest-log-prompt .message-content
 ) :is(
@@ -53,25 +57,25 @@
     .prompt-cond-word[data-vital-kind="opponentHealth"],
     .prompt-vital-value[data-vital-type="opponentHealth"]
 ) {
-    color: #ff7373 !important;
-    -webkit-text-fill-color: #ff7373 !important;
+    color: var(--opponent-health-color, #ef4444) !important;
+    -webkit-text-fill-color: currentColor !important;
     font-size: 1.2em !important;
     opacity: 1 !important;
     filter: none !important;
 }
-:root .app-container.retro-mode.retro-large-room-names :is(.message-log .message.prompt .message-content, .message-log-layout > .latest-log-prompt .message-content) :is(.prompt-cond-word[data-vital-kind="bufferHealth"], .prompt-vital-value[data-vital-type="bufferHealth"]) {
-    color: #34d399 !important;
-    -webkit-text-fill-color: #34d399 !important;
+:root .app-container.retro-mode.retro-large-inline-elements :is(.message-log .message.prompt .message-content, .message-log-layout > .latest-log-prompt .message-content) :is(.prompt-cond-word[data-vital-kind="health"], .prompt-cond-word[data-vital-kind="bufferHealth"], .prompt-vital-value[data-vital-type="health"], .prompt-vital-value[data-vital-type="bufferHealth"]) {
+    color: var(--message-color-vital-health, var(--ansi-bright-green, #55ff55)) !important;
+    -webkit-text-fill-color: currentColor !important;
     font-size: 1.2em !important;
     opacity: 1 !important;
     filter: none !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log .comm-content .comm-message-text {
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .comm-content .comm-message-text {
     font-size: 1.2em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message[data-movement-event="in"] .message-content .movement-event-verb,
-:root .app-container.retro-mode.retro-large-room-names .message[data-movement-event="out"] .message-content .movement-event-verb,
-:root .app-container.retro-mode.retro-large-room-names .message.movement .message-content .movement-event-verb {
+:root .app-container.retro-mode.retro-large-inline-elements .message[data-movement-event="in"] .message-content .movement-event-verb,
+:root .app-container.retro-mode.retro-large-inline-elements .message[data-movement-event="out"] .message-content .movement-event-verb,
+:root .app-container.retro-mode.retro-large-inline-elements .message.movement .message-content .movement-event-verb {
     color: #fff !important;
     font-size: 1.2em !important;
     opacity: 1 !important;

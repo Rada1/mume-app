@@ -6,6 +6,69 @@
 /* --- Current MUME Creation Flow --- */
 .mobile-account-experience.is-creation .mobile-account-body {
     padding: 16px 14px max(18px, env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
+}
+
+.mobile-account-create-stage {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.mobile-account-create-pane {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    will-change: transform;
+}
+
+.mobile-account-create-pane.is-exiting {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes creationPanInForward {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes creationPanOutForward {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+
+@keyframes creationPanInBack {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes creationPanOutBack {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+}
+
+.mobile-account-create-pane.is-entering.is-forward {
+    animation: creationPanInForward 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mobile-account-create-pane.is-exiting.is-forward {
+    animation: creationPanOutForward 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mobile-account-create-pane.is-entering.is-back {
+    animation: creationPanInBack 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mobile-account-create-pane.is-exiting.is-back {
+    animation: creationPanOutBack 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .mobile-account-create {
@@ -208,3 +271,109 @@
 
 .mobile-account-create-context .mobile-account-context-bullet { display: block; padding-left: 1.15em; text-indent: -1.15em; margin-top: 2px; }
 .mobile-account-create-context .mobile-account-context-spacer { height: 0.75em; }
+
+/* --- Mobile Dark Theme Alignment with Desktop Creation --- */
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create .mobile-account-create-context {
+    border-left: 0;
+    padding-left: 0;
+    line-height: 1.55;
+    color: #a1a1aa !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create :is(.mobile-account-context-heading, .mobile-account-context-heading *) {
+    color: var(--ansi-bright-yellow, #ffff00) !important;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create :is(.mobile-account-context-line:not(.mobile-account-context-heading), .mobile-account-context-prose, .mobile-account-context-line:not(.mobile-account-context-heading) span, .mobile-account-context-prose span) {
+    color: #a1a1aa !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create .mobile-account-create-prompt {
+    color: #71717a !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    margin: 8px 0 4px !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create .creation-option-btn {
+    border: 0 !important;
+    border-bottom: 1px solid #111317 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #e5e7eb !important;
+    min-height: 46px;
+    padding: 10px 0 !important;
+    gap: 10px !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create .creation-option-btn > :first-child {
+    color: var(--ansi-bright-yellow, #ffff00) !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create .creation-option-btn:active {
+    background: #090a0c !important;
+    color: var(--ansi-bright-yellow, #ffff00) !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create .account-creation-input-row .account-input {
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #f4f4f5 !important;
+    caret-color: var(--ansi-bright-yellow, #ffff00);
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create .account-creation-input-row .account-btn {
+    border: 1px solid #27272a !important;
+    background: transparent !important;
+    color: var(--ansi-bright-yellow, #ffff00) !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create.is-stat-editing .mobile-account-create-overview {
+    display: none !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create.is-stat-editing .stat-editor-row {
+    border: 0 !important;
+    border-bottom: 1px solid #111317 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 10px 0 !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create.is-stat-editing .account-stat-label {
+    color: #e5e7eb !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create.is-stat-editing .account-stat-value {
+    color: #4ade80 !important;
+    font-weight: 600 !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create.is-stat-editing .account-stat-step {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #e5e7eb !important;
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 13px;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create.is-stat-editing .account-stat-step::before { content: '['; color: #52525b; }
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience .mobile-account-body .mobile-account-create.is-stat-editing .account-stat-step::after { content: ']'; color: #52525b; }
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience.is-creation .mobile-account-body .mobile-account-create .creation-nav-buttons {
+    border-top: 1px solid #1e2229 !important;
+    background: var(--account-bg, #000) !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience.is-creation .mobile-account-body .mobile-account-create .creation-nav-buttons .account-menu-btn {
+    border: 0 !important;
+    background: transparent !important;
+    color: #a1a1aa !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 6px 4px !important;
+}
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience.is-creation .mobile-account-body .mobile-account-create .creation-nav-buttons .account-menu-btn::before { content: '['; color: #52525b; }
+:root .app-container.state-account.is-mobile:not(.light-mode):not(.classic-mode) .mobile-account-experience.is-creation .mobile-account-body .mobile-account-create .creation-nav-buttons .account-menu-btn::after { content: ']'; color: #52525b; }
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-account-create-pane {
+        animation: none !important;
+    }
+
+    .mobile-account-create-pane.is-exiting {
+        display: none;
+    }
+}

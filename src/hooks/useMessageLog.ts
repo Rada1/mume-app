@@ -191,9 +191,9 @@ export function useMessageLog(
         if (isSpectateSession || typeof window === 'undefined') return;
 
         const noteMovement = (event: Event) => {
-            const direction = normalizeMovementDirection(
-                (event as CustomEvent<{ dir?: string }>).detail?.dir
-            );
+            const detail = (event as CustomEvent<string | { dir?: string } | undefined>).detail;
+            const rawDir = typeof detail === 'string' ? detail : detail?.dir;
+            const direction = normalizeMovementDirection(rawDir);
             if (direction) pendingRoomArrivalRef.current = { direction, timestamp: Date.now() };
         };
 

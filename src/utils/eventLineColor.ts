@@ -7,6 +7,8 @@ export type GroupmateCombatColorKey = 'groupmate-hit' | 'groupmate-damage';
 
 // --- Logic Section ---
 const ANSI_ESCAPE_RE = /\x1b\[[0-9;]*m/g;
+const SPELL_CAST_ANNOUNCEMENT_RE = /^(?:\[\s*(?:cast|c|commune|pray)\b[^\]]*\]|.+\butters? the words\b)/i;
+const DOOR_BASH_SHATTER_RE = /^you bash .+, shattering it completely!$/i;
 
 const CC_PATTERNS: RegExp[] = [
     /\bsends? .+ sprawling\b/i,
@@ -16,11 +18,13 @@ const CC_PATTERNS: RegExp[] = [
 ];
 
 const HEALING_PATTERNS: RegExp[] = [
+    /^your scratches and bruises disappear\.?$/i,
     /\b(?:heals?|cured?|cures|bandages?|bandaged|restores?|refreshes?|removes? (?:the )?(?:poison|curse)|raises? .+ from the dead)\b/i,
     /\b(?:you feel (?:much )?better|a warm feeling fills your body|your wounds? (?:begin to )?(?:heal|close)|your vision returns)\b/i,
 ];
 
 const BUFFS_PATTERNS: RegExp[] = [
+    /^you start glowing\.?$/i,
     /^you stored it\.?$/i,
     /\ban energy begins to flow within your legs\b/i,
     /\bthe energy in your legs is refreshed\b/i,
@@ -34,6 +38,7 @@ const BUFFS_PATTERNS: RegExp[] = [
 const DOOR_PATTERNS: RegExp[] = [
     /\*click\*\s+in a lock\b/i,
     /\bseems to blur for a while\b/i,
+    /\b(?:door|gate|portcullis|hatch|trapdoor|grate|slab|staircase)\b.*\b(?:blurs?|shatters?)\b/i,
     /\bis filled with a bright light\b/i,
     /\bputs? all (?:your|his|her|its|their) weight against .+, trying to (?:open|close) it\b/i,
     /\b(?:is|was)\s+(?:opened|closed|locked|unlocked)\s+from the other side\b/i,
@@ -48,7 +53,8 @@ export function classifyEventLineColor(rawText: string): EventLineColorKey | nul
     const text = rawText.replace(ANSI_ESCAPE_RE, '').trim();
     if (!text) return null;
 
-    if (HEALING_PATTERNS.some(re => re.test(text))) return 'healing';
+    if (!SPELL_CAST_ANNOUNCEMENT_RE.test(text) && HEALING_PATTERNS.some(re => re.test(text))) return 'healing';
+    if (DOOR_BASH_SHATTER_RE.test(text)) return 'door';
     if (CC_PATTERNS.some(re => re.test(text))) return 'cc';
     if (BUFFS_PATTERNS.some(re => re.test(text))) return 'buffs';
     if (DOOR_PATTERNS.some(re => re.test(text))) return 'door';

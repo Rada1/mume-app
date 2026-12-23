@@ -1,5 +1,7 @@
 # Gameplay
 
+Enemy encounter music uses `useEnemyEncounterMusic.ts` and `EnemyEncounterMusic.ts`: confirmed GMCP enemy players start the resumable `pvp.mp3` track, which holds for five seconds after the last enemy leaves and fades out. NPCs do not trigger it. The Sound settings provide a separate toggle and volume; master and music volumes still apply.
+
 ## MUME 2.0 experiment
 
 Settings → General → Experiments → MUME 2.0 uses a dedicated full-screen shell during live player gameplay. `MumeTwoMode.tsx` stacks the live map and room in the left column alongside a persistent event log, with a full-width command bar below. `useMumeTwoScene.ts` projects existing room, exit, target, and message state. The room pane shows weather, exits, people, objects, and their observed descriptions; speech, social actions, combat, and movement remain in the event log. `useMumeTwoRoomChanges.ts` compares settled snapshots within the current room for arrival and departure cues. The event log follows the message store history, while the transcript retains the unfiltered output. Manual server viewers reveal the transcript automatically.

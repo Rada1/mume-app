@@ -245,6 +245,26 @@ interface MessageLogProps {
     onWheel?: (e: React.WheelEvent) => void;
 }
 
+const BRAILLE_SPINNER_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'] as const;
+
+const BrailleSpinner: React.FC = () => {
+    const [frame, setFrame] = React.useState(0);
+    React.useEffect(() => {
+        if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        const timer = window.setInterval(() => {
+            setFrame(prev => (prev + 1) % BRAILLE_SPINNER_FRAMES.length);
+        }, 70);
+        return () => window.clearInterval(timer);
+    }, []);
+    return (
+        <span className="command-pending-braille" aria-hidden="true">
+            {BRAILLE_SPINNER_FRAMES[frame]}
+        </span>
+    );
+};
+
 const MessageItem = React.memo(({
     msg,
     useCompactPrompt = false,
@@ -263,6 +283,7 @@ const MessageItem = React.memo(({
     viewport,
     isTextRevealEnabled,
     isAwaitingResponse,
+    showPendingSpinner,
     batchOffset = 0,
     colors,
 
@@ -297,8 +318,9 @@ const MessageItem = React.memo(({
     isNewbieMode?: boolean;
     viewport: any;
     isTextRevealEnabled: boolean;
-    isAwaitingResponse?: boolean;
-    batchOffset?: number;
+    isAwaitingResponse?: boolean,
+    showPendingSpinner?: boolean,
+    batchOffset?: number,
 
     isDescriptionCollapsed?: boolean;
     roomDescriptionPreview?: string;
@@ -607,6 +629,7 @@ const MessageItem = React.memo(({
                             <SentCommandText message={msg} />
                         </span>
                     </div>
+                    {showPendingSpinner && <BrailleSpinner />}
                 </div>
             ) : msg.type === 'snoop-command' ? (
                 <div className="snoop-command-bubble">
@@ -948,7 +971,8 @@ const MessageLog: React.FC<MessageLogProps> = ({
         targetColor, playerColor, enemyColor, neutralColor, npcColor, objectColor, roomColor,
         keepLogTextOnOneLine,
         isObsidianMode, theme,
-        showBlockHeaders, isTextRevealEnabled
+        showBlockHeaders, isTextRevealEnabled,
+        isImmersionMode, isImmersionTextAnimationsEnabled, isPerformanceMode
     } = useSettingsStore(useShallow(s => ({
         targetColor: s.targetColor,
         playerColor: s.playerColor,
@@ -962,6 +986,9 @@ const MessageLog: React.FC<MessageLogProps> = ({
         theme: s.theme,
         showBlockHeaders: s.showBlockHeaders,
         isTextRevealEnabled: s.isTextRevealEnabled,
+        isImmersionMode: s.isImmersionMode,
+        isImmersionTextAnimationsEnabled: s.isImmersionTextAnimationsEnabled,
+        isPerformanceMode: s.isPerformanceMode,
     })));
     const keepOnlyLatestPrompt = useSettingsStore(state => state.isRetroMode
         ? state.retroKeepOnlyLatestPrompt
@@ -1130,14 +1157,39 @@ const MessageLog: React.FC<MessageLogProps> = ({
         return -1;
     }, [displayMessages, sessionMode, isSpectateMode]);
 
-    const awaitingResponseUserId = useMemo(() => {
-        for (let i = displayMessages.length - 1; i >= 0; i--) {
-            const message = displayMessages[i];
-            if (message.type === 'user') return message.id;
-            if (message.type !== 'snoop-command') return null;
+    const awaitingResponseUser = useMemo(() => {
+        if (sessionMode !== 'live' || isSpectateMode) return null;
+        for (let i = messages.length - 1; i >= 0; i--) {
+            const message = messages[i];
+            if (message.type === 'user') return message;
+            if (message.type === 'snoop-command' || message.isSnoop) continue;
+            return null;
         }
         return null;
-    }, [displayMessages]);
+    }, [messages, sessionMode, isSpectateMode]);
+    const awaitingResponseUserId = awaitingResponseUser?.id ?? null;
+
+    const [pendingIndicatorUserId, setPendingIndicatorUserId] = React.useState<string | null>(null);
+    useEffect(() => {
+        const canShowPendingIndicator = isImmersionMode && isImmersionTextAnimationsEnabled && !isPerformanceMode && !viewport.isMobile;
+        if (!canShowPendingIndicator || !awaitingResponseUser || Date.now() - awaitingResponseUser.timestamp > 6000) {
+            setPendingIndicatorUserId(null);
+            return;
+        }
+        setPendingIndicatorUserId(awaitingResponseUser.id);
+        const remaining = Math.max(0, 6000 - (Date.now() - awaitingResponseUser.timestamp));
+        const timer = window.setTimeout(() => {
+            setPendingIndicatorUserId(activeId => activeId === awaitingResponseUser.id ? null : activeId);
+        }, remaining);
+        return () => window.clearTimeout(timer);
+    }, [awaitingResponseUser, isImmersionMode, isImmersionTextAnimationsEnabled, isPerformanceMode, viewport.isMobile]);
+    const showPendingCommandIndicator = Boolean(pendingIndicatorUserId && pendingIndicatorUserId === awaitingResponseUserId);
+
+    useEffect(() => {
+        if (showPendingCommandIndicator && !isReadingHistory && isLockedToBottomRef.current) {
+            scrollToBottom();
+        }
+    }, [showPendingCommandIndicator, isReadingHistory, isLockedToBottomRef, scrollToBottom]);
 
     const handlePointerDownInternal = useCallback((e: React.PointerEvent) => {
         if (onPointerDown) onPointerDown(e);
@@ -1724,6 +1776,7 @@ const MessageLog: React.FC<MessageLogProps> = ({
                                         viewport={viewport}
                                         isTextRevealEnabled={isTextRevealEnabled}
                                         isAwaitingResponse={msg.type === 'user' && msg.id === awaitingResponseUserId}
+                                        showPendingSpinner={msg.type === 'user' && showPendingCommandIndicator && msg.id === awaitingResponseUserId}
                                         batchOffset={batchOffset}
                                         colors={colors}
 
@@ -1745,6 +1798,11 @@ const MessageLog: React.FC<MessageLogProps> = ({
                     })()}
                     </div>
                 </div>
+                {showPendingCommandIndicator && (
+                    <div className="command-pending-indicator" role="status" aria-live="polite" aria-label="Waiting for server response">
+                        <span className="command-pending-cursor" aria-hidden="true" />
+                    </div>
+                )}
                 <div className="log-bottom-spacer" ref={messagesEndRef} style={{ height: '4px', flexShrink: 0 }} />
             </div>
             {isReadingHistory && (
@@ -1798,6 +1856,7 @@ const MessageLog: React.FC<MessageLogProps> = ({
                                     viewport={viewport}
                                     isTextRevealEnabled={isTextRevealEnabled}
                                     isAwaitingResponse={msg.type === 'user' && msg.id === awaitingResponseUserId}
+                                    showPendingSpinner={msg.type === 'user' && showPendingCommandIndicator && msg.id === awaitingResponseUserId}
                                     batchOffset={0}
                                     colors={colors}
 
@@ -1814,6 +1873,11 @@ const MessageLog: React.FC<MessageLogProps> = ({
                                 />
         
                             ))}
+                            {showPendingCommandIndicator && (
+                                <div className="command-pending-indicator" role="status" aria-live="polite" aria-label="Waiting for server response">
+                                    <span className="command-pending-cursor" aria-hidden="true" />
+                                </div>
+                            )}
                         </div>
                     </div>
                 </>

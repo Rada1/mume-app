@@ -4,6 +4,7 @@
 // --- Logic Section ---
 
 import type { AdaptedFastMap } from './mapAdapter';
+import { sameMapFrame, sameSearchOverlay } from './frameInputs';
 import type { FastMapFrame, FastMapSearchOverlay, FastMapWorkerEvent, MainToFastMapWorker } from './protocol';
 import type { FastMapGroupMember, FastMapTextLabel } from './model';
 
@@ -37,6 +38,7 @@ export class FastMapWorkerClient {
   private pendingDoorStates = new Uint32Array();
   private pendingExploration: { roomIds: string[]; revealAll: boolean } | null = null;
   private hasSentMap = false;
+  private lastFrame: FastMapFrame | null = null;
   private lastMembers: FastMapGroupMember[] = [];
   private lastSize: { width: number; height: number; dpr: number } | null = null;
 
@@ -68,6 +70,7 @@ export class FastMapWorkerClient {
   }
 
   loadMap(adapted: AdaptedFastMap): void {
+    this.lastFrame = null;
     this.pendingDoorStates = new Uint32Array();
     if (!this.ready) {
       this.pendingMap = adapted;
@@ -93,6 +96,7 @@ export class FastMapWorkerClient {
   }
 
   setSearchOverlay(overlay: FastMapSearchOverlay): void {
+    if (this.pendingSearchOverlay && sameSearchOverlay(this.pendingSearchOverlay, overlay)) return;
     this.pendingSearchOverlay = overlay;
     if (this.ready && this.hasSentMap) this.post({ type: 'search-overlay', overlay });
   }
@@ -126,7 +130,10 @@ export class FastMapWorkerClient {
   }
 
   update(frame: FastMapFrame): void {
-    // FastMapCanvas already coalesces before reading geometry and building the frame.
+    // Log and vitals updates can wake the map without changing anything visible.
+    // Resize, exploration and overlay messages independently invalidate the worker.
+    if (this.lastFrame && sameMapFrame(this.lastFrame, frame)) return;
+    this.lastFrame = frame;
     this.post({ type: 'frame', frame });
   }
 

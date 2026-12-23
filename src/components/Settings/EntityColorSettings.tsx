@@ -129,7 +129,7 @@ export const EntityColorSettings: React.FC = () => {
     const displayColor = (color: string, fallback = '#ffffff') => toColorInputHex(toThemeLinkedColor(color, theme), fallback);
     const storeInputColor = (color: string) => fromThemeLinkedColorInput(color, theme);
     const objFallback = objectColor.startsWith('rgba') ? '#fb923c' : objectColor;
-    const exitColor = getInlineGlowColor('cat-exit', categoryOverrides, {}, theme) || '#8ab594';
+    const exitColor = getInlineGlowColor('cat-exit', categoryOverrides, {}, theme) || '#ffffff';
 
     const rowProps = (categoryId: string, kind: EntityKind) => ({
         categoryId,

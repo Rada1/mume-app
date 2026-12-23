@@ -19,6 +19,12 @@ export interface SuggestedTerminalTile extends MobileTerminalTile {
 }
 
 const SELL_MOUNT_BUTTON: CustomButton = createButton({ id: 'mobile-terminal-sell-mount', label: 'Sell mount loot', command: 'sell mount loot', setId: 'Shop', color: '#eab308' });
+const EXAMINE_CORPSE_BUTTON: CustomButton = createButton({
+    id: 'mobile-terminal-examine-corpse', label: 'examine corpse', command: 'examine corpse', setId: 'Loot', color: '#eab308',
+});
+const GET_OBJECT_BUTTON: CustomButton = createButton({
+    id: 'mobile-terminal-get-object', label: 'Get', command: 'get %n', setId: 'Move', color: '#eab308',
+});
 const RESIZE_SHOP_BUTTON: CustomButton = createButton({ id: 'v2-shop-resize', label: 'Resize', command: 'resize %n', setId: 'trait-shopkeeper' });
 const SELL_PREDICTION_COMMANDS: CustomButton[] = [
     COMMAND_TREE_SHOP_BUTTONS.find(button => /^sell\b/i.test(button.command))!,
@@ -95,6 +101,7 @@ export const formatSuggestedCmdSubtitle = (
     if (!cmd) return '—';
     if (cmd.id === 'mobile-terminal-get-from') return target ? `loot valuables ${getMobileTileTargetToken(target)}` : 'loot valuables';
     if (cmd.id === 'mobile-terminal-loot-all') return target ? `loot all ${getMobileTileTargetToken(target)}` : 'loot all';
+    if (cmd.id === 'mobile-terminal-examine-corpse') return 'examine corpse';
     if (cmd.id === 'mobile-terminal-sell-mount') return 'sell mount loot';
     const base = getTerminalCommandShortLabel(cmd).toLowerCase();
     if (!target || target.id === 'command-panel-room') return base;
@@ -133,6 +140,7 @@ export const buildSuggestedTerminalTiles = ({
     followInvitation,
     armourExpired = false,
     hiddenPresence = false,
+    recentDeathInRoom = false,
     groupHealNeeded = false,
     groupHealTarget,
     groupMovesNeeded = false,
@@ -169,6 +177,7 @@ export const buildSuggestedTerminalTiles = ({
     followInvitation?: string | null;
     armourExpired?: boolean;
     hiddenPresence?: boolean;
+    recentDeathInRoom?: boolean;
     groupHealNeeded?: boolean;
     groupHealTarget?: CommandActionTargetEntry;
     groupMovesNeeded?: boolean;
@@ -329,13 +338,27 @@ export const buildSuggestedTerminalTiles = ({
     if (!inCombat && activeEnemy) {
         pushTile(byId.get('fight'), { key: 'sug-fight', target: activeEnemy });
     }
-    const takeCommands = getMobileTakeAllCommands(entries).join('; ') || MOBILE_TERMINAL_TAKE_ALL.command;
-    const takeSweep = {
-        ...MOBILE_TERMINAL_TAKE_ALL,
-        label: takeCommands,
-        command: takeCommands,
-    };
-    pushTile(byId.get('take'), { key: 'sug-take', label: 'Loot', cmd: takeSweep });
+    const roomLootObjects = entries.filter(entry =>
+        isTerminalLootTarget(entry, 'take') && !isTerminalLootTarget(entry, 'loot') && !isFixtureEntry(entry)
+    );
+    const takeTile = byId.get('take');
+    if (takeTile && (corpse || recentDeathInRoom)) {
+        const commands = takeTile.commands.some(c => c.id === EXAMINE_CORPSE_BUTTON.id)
+            ? takeTile.commands
+            : [EXAMINE_CORPSE_BUTTON, ...takeTile.commands];
+        pushTile({ ...takeTile, commands }, { key: 'sug-take', label: 'Loot', cmd: EXAMINE_CORPSE_BUTTON });
+    } else if (takeTile && roomLootObjects.length === 1) {
+        const getCmd = takeTile.commands.find(c => /^get(?:\s|$)/i.test(c.command.trim()) && c.id !== MOBILE_TERMINAL_TAKE_ALL.id) || GET_OBJECT_BUTTON;
+        pushTile(takeTile, { key: 'sug-take', label: 'Loot', cmd: getCmd, target: roomLootObjects[0] });
+    } else if (takeTile && roomLootObjects.length > 1) {
+        const takeCommands = getMobileTakeAllCommands(entries).join('; ') || MOBILE_TERMINAL_TAKE_ALL.command;
+        const takeSweep = {
+            ...MOBILE_TERMINAL_TAKE_ALL,
+            label: takeCommands,
+            command: takeCommands,
+        };
+        pushTile(takeTile, { key: 'sug-take', label: 'Loot', cmd: takeSweep });
+    }
     if (inCombat) return out;
 
     // --- Other room opportunities ---

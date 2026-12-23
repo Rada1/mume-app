@@ -14,11 +14,11 @@
 }
 .desktop-combat-opposed-side { display: grid; gap: 4px; min-width: 0; }
 .desktop-combat-opposed-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; font-size: 11px; line-height: 1.2; }
-.desktop-combat-opposed-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desktop-combat-opposed-name { font-size: 14px; line-height: 1.2; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .desktop-combat-opposed-val { font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; font-size: 10.5px; }
 .desktop-combat-opposed-side.is-opponent .desktop-combat-opposed-name,
 .desktop-combat-opposed-side.is-opponent .desktop-combat-opposed-val { color: #ef4444; }
-.desktop-combat-opposed-side.is-opponent .desktop-combat-roster-meter > span { background: #ef4444; margin-left: auto; }
+.desktop-combat-opposed-side.is-opponent .desktop-combat-roster-meter > span { background: var(--opponent-health-color, #ef4444); margin-left: auto; }
 .desktop-combat-opposed-icon {
     display: inline-flex; align-items: center; justify-content: center;
     width: 24px; height: 24px; border-radius: 999px;
@@ -51,7 +51,7 @@
 .desktop-combat-roster-health { color: var(--retro-muted, #aaa); text-align: right; white-space: nowrap; }
 .desktop-combat-roster-meter { grid-column: 1 / -1; display: block; height: 4px; background: rgba(255,255,255,.12); }
 .desktop-combat-roster-meter > span { display: block; height: 100%; background: #9ca3af; }
-.desktop-combat-roster-row[data-kind="opponent"] .desktop-combat-roster-meter > span { background: #ef4444; }
+.desktop-combat-roster-row[data-kind="opponent"] .desktop-combat-roster-meter > span { background: var(--opponent-health-color, #ef4444); }
 .desktop-combat-roster-vital[data-vital="health"] .desktop-combat-roster-meter > span { background: #34d399; }
 .desktop-combat-roster-vital[data-vital="mana"] .desktop-combat-roster-meter > span { background: #a78bfa; }
 .desktop-combat-roster-vital[data-vital="move"] .desktop-combat-roster-meter > span { background: #38bdf8; }

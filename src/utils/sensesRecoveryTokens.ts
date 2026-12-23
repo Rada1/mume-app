@@ -2,6 +2,7 @@
 import type { Token } from '../types';
 import type React from 'react';
 import { getTrackMessageRanges } from './trackMessageRanges';
+import { classifyEventLineColor } from './eventLineColor';
 
 // --- Logic Section ---
 export function formatEmphasizedLogTokens(tokens: Token[], enemyColor?: string): Token[] {
@@ -10,7 +11,7 @@ export function formatEmphasizedLogTokens(tokens: Token[], enemyColor?: string):
     const drink = /^\s*You (drink) the (water)\.\s*$/i.exec(text);
     const interrupted = /^\s*Argh! You (cannot concentrate) any more\.\.\.\s*$/i.exec(text);
     const trackRanges = getTrackMessageRanges(text);
-    const ranges: { start: number; end: number; recovery?: boolean; enemy?: boolean }[] = trackRanges.map((range, index) => ({
+    const ranges: { start: number; end: number; recovery?: boolean; enemy?: boolean; door?: boolean }[] = trackRanges.map((range, index) => ({
         ...range, enemy: index === 0 && /^\*[^*]+\*$/.test(text.slice(range.start, range.end).trim())
     }));
     if (match) {
@@ -26,6 +27,11 @@ export function formatEmphasizedLogTokens(tokens: Token[], enemyColor?: string):
         for (const word of ['drink', 'water']) {
             const start = lower.indexOf(word);
             ranges.push({ start, end: start + word.length });
+        }
+    }
+    if (classifyEventLineColor(text) === 'door') {
+        for (const word of text.matchAll(/\b(?:open(?:s|ed|ing)?|clos(?:e|es|ed|ing)|lock(?:s|ed|ing)?|unlock(?:s|ed|ing)?|blurs?|shatters?)\b/gi)) {
+            ranges.push({ start: word.index, end: word.index + word[0].length, door: true });
         }
     }
     if (!ranges.length) return tokens;
@@ -47,7 +53,7 @@ export function formatEmphasizedLogTokens(tokens: Token[], enemyColor?: string):
             const start = Math.max(0, range.start - tokenStart);
             const end = Math.min(token.content.length, range.end - tokenStart);
             if (start > cursor) parts.push({ ...token, content: token.content.slice(cursor, start), classes: proseClasses });
-            parts.push({ ...token, content: token.content.slice(start, end), classes: [...(token.classes || []), 'log-emphasis-word', ...(range.recovery ? ['senses-recovery-word'] : []), ...(range.enemy ? ['track-enemy-word'] : [])],
+            parts.push({ ...token, content: token.content.slice(start, end), classes: [...(token.classes || []), ...(range.door ? ['door-action-word'] : ['log-emphasis-word']), ...(range.recovery ? ['senses-recovery-word'] : []), ...(range.enemy ? ['track-enemy-word'] : [])],
                 ...(range.enemy && enemyColor ? { style: { ...token.style, '--track-enemy-color': enemyColor } as React.CSSProperties } : {}) });
             cursor = end;
         }

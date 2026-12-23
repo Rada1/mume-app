@@ -42,6 +42,7 @@ import { MobileChatPopover } from './MobileChatPopover';
 import { MobilePeoplePopover } from './MobilePeoplePopover';
 import { useTerminalDeckEditorStore } from '../../stores/useTerminalDeckEditorStore';
 import type { SuggestedTerminalTile } from '../../utils/mobileTerminalSuggested';
+import { CORE_SUGGESTED_TILE_KEYS } from '../../utils/mobileTerminalFixedTiles';
 import { MobileTerminalShopPicker } from './MobileTerminalShopPicker';
 import { MobilePracticeReport } from './MobilePracticeReport';
 import { MobileTerminalLookSheet, MobileTerminalLookPad, getObserveReleaseCommand, type ObserveVerbId } from './MobileTerminalLookSheet';
@@ -52,6 +53,7 @@ import { useMobileFleePad } from '../../hooks/useMobileFleePad';
 import { MobileTerminalDirectionSheet } from './MobileTerminalDirectionSheet';
 import { useMobileTerminalDeck } from '../../hooks/useMobileTerminalDeck';
 import { useMobileTerminalGestures } from '../../hooks/useMobileTerminalGestures';
+import { useMobileSlimMirror } from '../../hooks/useMobileSlimMirror';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useCommandPanelStore } from '../../stores/useCommandPanelStore';
 import type { TerminalTileId } from '../../utils/mobileTerminalDeck';
@@ -108,6 +110,8 @@ export const CommandPanelV2Branches = ({
     const fleePad = useMobileFleePad(executeFleePad, controller.game.triggerHaptic);
     const activeLookVerbRef = React.useRef<ObserveVerbId>('look');
     const useTerminalDeck = useSettingsStore(state => isMobile && controller.game.gameState === 'playing' && state.retroMobileTerminalDeck);
+    const mobileSlimMode = useSettingsStore(state => state.mobileSlimMode);
+    const slimMirrored = useMobileSlimMirror(useTerminalDeck && mobileSlimMode);
     React.useEffect(() => {
         if (!followTargetsOpen || !useTerminalDeck) return;
         const onMove = (event: PointerEvent) => {
@@ -521,10 +525,10 @@ export const CommandPanelV2Branches = ({
 
     return <CommandPanelViews communication={controller.communication}>
         {controller.isHelpMode && <p className="command-tree-hint">Choose an action to inspect its help.</p>}
-        <div ref={branchListRef} className="command-tree-branches" onClickCapture={isMobile ? targetFeedback.recordClick : undefined} data-mobile-tile-target-lane={isMobile || undefined} data-has-main-branch={isMobile || tree.group !== null ? 'true' : 'false'} onMouseLeave={tree.cancelPreview}>
+        <div ref={branchListRef} className={`command-tree-branches${slimMirrored ? ' is-slim-mirrored' : ''}`} onClickCapture={isMobile ? targetFeedback.recordClick : undefined} data-mobile-tile-target-lane={isMobile || undefined} data-has-main-branch={isMobile || tree.group !== null ? 'true' : 'false'} onMouseLeave={tree.cancelPreview}>
             {useTerminalDeck && (
                 <div className="mobile-terminal-top-rows">
-                <MobileTerminalPredictionRow suggestions={terminalDeck.suggestedTiles.filter(tile => !['sug-heal', 'sug-damage', 'sug-fight', 'sug-moves', 'sug-armour', 'sug-control'].includes(tile.suggestedKey))}
+                <MobileTerminalPredictionRow suggestions={terminalDeck.suggestedTiles.filter(tile => !CORE_SUGGESTED_TILE_KEYS.has(tile.suggestedKey))}
                     activeSwipe={activeTerminalSwipe} swipeFeedback={terminalGestures.swipeFeedback} bindMode={terminalBindMode} handlers={terminalGestures.handlers} getFoodQuickTarget={terminalDeck.getFoodQuickTarget} />
                 <MobileTerminalStrip
                     controller={controller}
@@ -631,7 +635,7 @@ export const CommandPanelV2Branches = ({
                     getSwipeCommand={terminalDeck.getSwipeCommand}
                     activeSwipeDirection={terminalGestures.pickerDirection}
                     deckMode={terminalDeckMode}
-                    forceList={footerPanel === 'chat'}
+                    forceList={footerPanel === 'chat' || mobileSlimMode}
                     fullHeightLandscape={!footerPanel}
                     tile={socialPickerOpen ? terminalDeck.socialTile : abilitiesPickerOpen && abilitiesTile ? abilitiesTile : terminalGestures.pickerTile?.pickerFromPrediction ? { ...openTerminalTile!, pickerFromPrediction: true } : openTerminalTile!}
                     hideAbilityFilters={!abilitiesPickerOpen && (openTerminalTile?.id === 'skills' || openTerminalTile?.id === 'spells')}

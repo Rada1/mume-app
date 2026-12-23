@@ -39,6 +39,11 @@ export function useSpellCompletionTracker(deps: SpellCompletionTrackerDeps) {
     const handleSpellLine = useCallback((textOnly: string, lower: string, isSnoop: boolean): boolean => {
         const playIncantationSound = isSnoop ? deps.playSpectateIncantationSound : deps.playIncantationSound;
         const playEffect = isSnoop ? deps.playSpectateEffect : deps.playEffect;
+        if (lower.trim() === 'a shimmering portal appears, giving hints about the other side of it.') {
+            lastSpellCastTimeRef.current = 0;
+            playEffect?.('portal');
+            return true;
+        }
         if (isSnoop && (!playIncantationSound || !playEffect)) return false;
 
         // 1. Detect casting start

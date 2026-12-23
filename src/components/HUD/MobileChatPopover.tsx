@@ -30,6 +30,52 @@ export const MobileChatPopover = ({ controller, tile, getTargets, onQuick, onPai
     const [chosenTarget, setChosenTarget] = useState<string | null>(initialTarget);
     const [recipientsExpanded, setRecipientsExpanded] = useState(!initialTarget);
     const lastTouch = useRef(0);
+    const popoverRef = useRef<HTMLElement>(null);
+    const recipientTouchRef = useRef<{ id: number; x: number; y: number; moved: boolean; hadInputFocus: boolean; onTap: (event: React.MouseEvent) => void } | null>(null);
+    const suppressMovedClickRef = useRef(false);
+    useEffect(() => {
+        const host = popoverRef.current;
+        if (!host) return;
+        const findTouch = (list: TouchList, id: number) => {
+            for (let i = 0; i < list.length; i += 1) {
+                if (list[i].identifier === id) return list[i];
+            }
+            return null;
+        };
+        const onTouchMove = (event: TouchEvent) => {
+            const start = recipientTouchRef.current;
+            if (!start || start.moved) return;
+            const touch = findTouch(event.changedTouches, start.id);
+            if (!touch) return;
+            if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 8) start.moved = true;
+        };
+        const onTouchCancel = () => {
+            recipientTouchRef.current = null;
+            suppressMovedClickRef.current = true;
+        };
+        const onTouchEnd = (event: TouchEvent) => {
+            const start = recipientTouchRef.current;
+            if (!start) return;
+            if (!findTouch(event.changedTouches, start.id)) return;
+            recipientTouchRef.current = null;
+            if (start.moved) {
+                suppressMovedClickRef.current = true;
+                return;
+            }
+            event.preventDefault();
+            lastTouch.current = Date.now();
+            start.onTap(event as unknown as React.MouseEvent);
+            if (start.hadInputFocus) document.getElementById('mud-input')?.focus();
+        };
+        host.addEventListener('touchmove', onTouchMove, { passive: false });
+        host.addEventListener('touchend', onTouchEnd, { passive: false });
+        host.addEventListener('touchcancel', onTouchCancel, { passive: false });
+        return () => {
+            host.removeEventListener('touchmove', onTouchMove);
+            host.removeEventListener('touchend', onTouchEnd);
+            host.removeEventListener('touchcancel', onTouchCancel);
+        };
+    }, []);
     const activate = (event: React.PointerEvent<HTMLButtonElement>, action: () => void) => {
         if (document.activeElement?.id !== 'mud-input') return;
         event.preventDefault();
@@ -61,7 +107,7 @@ export const MobileChatPopover = ({ controller, tile, getTargets, onQuick, onPai
     const targets = selected ? getTargets(selected) : [];
     const settings = useSettingsStore();
     const allyColor = getInlineGlowColor('cat-ally', settings.inlineCategories, { player: settings.playerColor, ally: settings.playerColor }, settings.theme);
-    return <section className="mobile-chat-popover" aria-label="Chat">
+    return <section ref={popoverRef} className="mobile-chat-popover" aria-label="Chat">
         <div className="mobile-chat-command-row" role="group" aria-label="Chat commands">
             {groups.map((group, index) => <React.Fragment key={group.id}>
                 {index > 0 && <span className="mobile-chat-command-separator" aria-hidden="true">|</span>}
@@ -82,8 +128,34 @@ export const MobileChatPopover = ({ controller, tile, getTargets, onQuick, onPai
                 onTouchStart={event => { if (document.activeElement?.id === 'mud-input') event.preventDefault(); }} onClick={() => click(() => setSelected(null))}>×</button></div>
             <div className="mobile-chat-recipient-list">{targets.length ? targets.map(target => {
                 const choose = (event: React.MouseEvent) => { const draft = useInputStore.getState().input; onPair(selected, target, event); useInputStore.getState().setInput(draft); setChosenTarget(target.label); setRecipientsExpanded(false); };
-                return <button key={target.id} type="button" style={{ color: target.group === 'group' ? getChatChannelColor('tell') : allyColor }} onPointerDown={event => { event.stopPropagation(); activate(event, () => choose(event as unknown as React.MouseEvent)); }}
-                    onTouchStart={event => { if (document.activeElement?.id === 'mud-input') event.preventDefault(); }} onClick={event => click(() => choose(event))}>{target.label}</button>;
+                return <button key={target.id} type="button" style={{ color: target.group === 'group' ? getChatChannelColor('tell') : allyColor }}
+                    onTouchStart={event => {
+                        const touch = event.changedTouches[0];
+                        if (!touch) return;
+                        suppressMovedClickRef.current = false;
+                        recipientTouchRef.current = {
+                            id: touch.identifier,
+                            x: touch.clientX,
+                            y: touch.clientY,
+                            moved: false,
+                            hadInputFocus: document.activeElement?.id === 'mud-input',
+                            onTap: choose
+                        };
+                    }}
+                    onPointerDown={event => {
+                        event.stopPropagation();
+                        if (event.pointerType !== 'touch' && document.activeElement?.id === 'mud-input') event.preventDefault();
+                    }}
+                    onMouseDown={event => {
+                        if (document.activeElement?.id === 'mud-input') event.preventDefault();
+                    }}
+                    onClick={event => {
+                        if (suppressMovedClickRef.current) {
+                            suppressMovedClickRef.current = false;
+                            return;
+                        }
+                        click(() => choose(event));
+                    }}>{target.label}</button>;
             }) : <span>No recipients available.</span>}</div></>}
         </div>}
     </section>;

@@ -17,7 +17,8 @@ const SoundVolumeSettings: React.FC<SoundVolumeSettingsProps> = ({ isSoundEnable
         masterVolume, setMasterVolume,
         sfxVolume, setSfxVolume,
         uiVolume, setUiVolume,
-        musicVolume, setMusicVolume
+        musicVolume, setMusicVolume,
+        pvpMusicEnabled, setPvpMusicEnabled, pvpMusicVolume, setPvpMusicVolume
     } = useSettingsStore();
 
     const volumeControl = (label: string, value: number, onChange: (value: number) => void, maxValue: number = 1) => (
@@ -55,6 +56,8 @@ const SoundVolumeSettings: React.FC<SoundVolumeSettingsProps> = ({ isSoundEnable
                 {volumeControl('In-Game Sound Effects', sfxVolume, setSfxVolume)}
                 {volumeControl('UI Sounds', uiVolume, setUiVolume)}
                 {volumeControl('Atmosphere & Music', musicVolume, setMusicVolume)}
+                <label><input type="checkbox" checked={pvpMusicEnabled} onChange={event => setPvpMusicEnabled(event.target.checked)} /> Enemy encounter music</label>
+                {volumeControl('Enemy encounter music volume', pvpMusicVolume, setPvpMusicVolume)}
             </div>
         </div>
     );

@@ -1,6 +1,6 @@
 /** @file Compare structured-cloned worker input without serializing every frame. */
 import type { FastRoomOverlay } from './model';
-import type { FastMapPrediction, FastMapView } from './protocol';
+import type { FastMapFrame, FastMapPrediction, FastMapView, FastMapSearchOverlay } from './protocol';
 
 // --- Frame data is immutable after posting to the worker ---
 function equalItems<T>(a?: ArrayLike<T>, b?: ArrayLike<T>) {
@@ -26,6 +26,27 @@ export function sameLiveRoom(a: FastRoomOverlay | null, b: FastRoomOverlay | nul
 export function samePrediction(a: FastMapPrediction | null | undefined, b: FastMapPrediction | null) {
   return a === b || Boolean(a && b && a.roomId === b.roomId &&
     a.firstTargetId === b.firstTargetId && equalItems(a.directions, b.directions));
+}
+
+// --- Frame snapshots constructed by sendFastMapFrame own their coordinates ---
+function samePoint(a: FastMapFrame['player'] | undefined, b: FastMapFrame['player'] | undefined) {
+  return a === b || Boolean(a && b && a.x === b.x && a.y === b.y && a.z === b.z);
+}
+
+export function sameMapFrame(a: FastMapFrame, b: FastMapFrame) {
+  return a.view.x === b.view.x && a.view.y === b.view.y && a.view.zoom === b.view.zoom &&
+    a.view.layer === b.view.layer && a.tileset === b.tileset && a.season === b.season &&
+    a.brightness === b.brightness && equalItems(a.background, b.background) &&
+    samePoint(a.player, b.player) && samePoint(a.deathRoom, b.deathRoom) &&
+    samePrediction(a.prediction, b.prediction) && sameLiveRoom(a.liveRoom, b.liveRoom);
+}
+
+export function sameSearchOverlay(a: FastMapSearchOverlay, b: FastMapSearchOverlay) {
+  return samePoint(a.target, b.target) && samePoint(a.selectedRoom, b.selectedRoom) &&
+    samePoint(a.hovered, b.hovered) && samePoint(a.hoveredRoom, b.hoveredRoom) &&
+    equalItems(a.color, b.color) && a.matches.length === b.matches.length &&
+    a.path.length === b.path.length && a.matches.every((p, i) => samePoint(p, b.matches[i])) &&
+    a.path.every((p, i) => samePoint(p, b.path[i]));
 }
 
 // --- Uniform storage belongs to one renderer ---

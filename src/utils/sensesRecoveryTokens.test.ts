@@ -4,6 +4,18 @@ import type { Token } from '../types';
 import { formatEmphasizedLogTokens } from './sensesRecoveryTokens';
 
 // --- Logic Section ---
+it('marks door action words without marking ordinary sentences', () => {
+    const input: Token[] = [{ type: 'text', content: 'You put all your weight against the staircase, trying to open it.' }];
+    expect(formatEmphasizedLogTokens(input).filter(token => 'classes' in token && token.classes?.includes('door-action-word')).map(token => token.content)).toEqual(['open']);
+    const split: Token[] = [{ type: 'text', content: 'The door is un' }, { type: 'ansi', content: 'locked from the other side.', style: {} }];
+    expect(formatEmphasizedLogTokens(split).filter(token => 'classes' in token && token.classes?.includes('door-action-word')).map(token => token.content)).toEqual(['un', 'locked']);
+    for (const [text, word] of [['The door seems to blur for a while.', 'blur'], ['The door shatters.', 'shatters']]) {
+        const tokens: Token[] = [{ type: 'text', content: text }];
+        expect(formatEmphasizedLogTokens(tokens).filter(token => 'classes' in token && token.classes?.includes('door-action-word')).map(token => token.content)).toEqual([word]);
+    }
+    const other: Token[] = [{ type: 'text', content: 'You open your eyes.' }];
+    expect(formatEmphasizedLogTokens(other)).toBe(other);
+});
 it('highlights recovered across token boundaries and keeps the entity intact', () => {
     const input: Token[] = [
         { type: 'entity', content: 'The hardened ranger', entityId: 'ranger' },

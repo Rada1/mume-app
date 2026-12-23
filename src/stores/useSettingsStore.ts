@@ -85,6 +85,7 @@ interface SettingsState {
     retroCollapseCombatDetails: boolean;
     retroCompactCombatMessages: boolean;
     retroLargeRoomNames: boolean;
+    retroLargeInlineElements: boolean;
     retroStickyRoomName: boolean;
     retroPanelContainers: boolean;
     retroShowCharacterStatus: boolean;
@@ -93,6 +94,7 @@ interface SettingsState {
     retroEquipmentColors: boolean;
     retroVanillaEntityColors: boolean;
     messageColorOverrides: Record<string, string>;
+    largeEventLines: Record<string, boolean>;
     normalLogOpacity: number;
     combatActionColorOnly: boolean;
     combatWordEmphasis: boolean;
@@ -148,6 +150,7 @@ interface SettingsState {
     collapseCombatDetails: boolean;
     keepLogTextOnOneLine: boolean;
     oneHandedMode: boolean;
+    mobileSlimMode: boolean;
     showDebugEchoes: boolean;
     showLegacyButtons: boolean;
     showDeveloperTools: boolean;
@@ -179,6 +182,8 @@ interface SettingsState {
     sfxVolume: number;
     uiVolume: number;
     musicVolume: number;
+    pvpMusicEnabled: boolean;
+    pvpMusicVolume: number;
     drumVolume: number;
     allowMapPersistence: boolean;
     unveilMap: boolean;
@@ -221,6 +226,7 @@ interface SettingsState {
     setRetroCollapseCombatDetails: (val: boolean) => void;
     setRetroCompactCombatMessages: (val: boolean) => void;
     setRetroLargeRoomNames: (val: boolean) => void;
+    setRetroLargeInlineElements: (val: boolean) => void;
     setRetroStickyRoomName: (val: boolean) => void;
     setRetroPanelContainers: (val: boolean) => void;
     setRetroShowCharacterStatus: (val: boolean) => void;
@@ -229,6 +235,7 @@ interface SettingsState {
     setRetroEquipmentColors: (val: boolean) => void;
     setRetroVanillaEntityColors: (val: boolean) => void;
     setMessageColorOverride: (key: string, color: string | null) => void;
+    setLargeEventLine: (key: string, enabled: boolean) => void;
     setNormalLogOpacity: (value: number) => void;
     setCombatActionColorOnly: (val: boolean) => void;
     setCombatWordEmphasis: (val: boolean) => void;
@@ -281,6 +288,7 @@ interface SettingsState {
     setCollapseCombatDetails: (val: boolean) => void;
     setKeepLogTextOnOneLine: (val: boolean) => void;
     setOneHandedMode: (val: boolean) => void;
+    setMobileSlimMode: (val: boolean) => void;
     setShowDebugEchoes: (val: boolean) => void;
     setShowLegacyButtons: (val: boolean) => void;
     setShowDeveloperTools: (val: boolean) => void;
@@ -308,6 +316,8 @@ interface SettingsState {
     setFavorites: (val: string[] | ((prev: string[]) => string[])) => void;
     setZoneMusic: (val: ZoneMusicMapping[]) => void;
     setMasterVolume: (val: number) => void;
+    setPvpMusicEnabled: (val: boolean) => void;
+    setPvpMusicVolume: (val: number) => void;
     setSfxVolume: (val: number) => void;
     setUiVolume: (val: number) => void;
     setMusicVolume: (val: number) => void;
@@ -437,6 +447,7 @@ export const useSettingsStore = create<SettingsState>()(
             retroCollapseCombatDetails: false,
             retroCompactCombatMessages: false,
             retroLargeRoomNames: true,
+            retroLargeInlineElements: false,
             retroStickyRoomName: false,
             retroPanelContainers: false,
             retroShowCharacterStatus: true,
@@ -444,12 +455,18 @@ export const useSettingsStore = create<SettingsState>()(
             retroShowResourceGains: true,
             retroEquipmentColors: true,
             retroVanillaEntityColors: false,
-            messageColorOverrides: {},
+            messageColorOverrides: {
+                cc: '#a90aff',
+                healing: '#4ade80',
+                buffs: '#7abfff',
+                door: '#fb923c',
+            },
+            largeEventLines: {},
             normalLogOpacity: 100,
             combatActionColorOnly: false,
-            combatWordEmphasis: true,
+            combatWordEmphasis: false,
             neutralCommText: false,
-            retroMatchCombatEntityColor: false,
+            retroMatchCombatEntityColor: true,
             retroMobileTerminalDeck: true,
             isMumeTwoMode: false,
             setIsMumeTwoMode: (isMumeTwoMode) => set({ isMumeTwoMode }),
@@ -500,6 +517,7 @@ export const useSettingsStore = create<SettingsState>()(
             collapseCombatDetails: false,
             keepLogTextOnOneLine: false,
             oneHandedMode: false,
+            mobileSlimMode: false,
             showDebugEchoes: false,
             showLegacyButtons: false,
             showDeveloperTools: false,
@@ -523,7 +541,7 @@ export const useSettingsStore = create<SettingsState>()(
             teleportTargets: [],
             teleportTargetsByCharacter: {},
             currentCharacter: null,
-            categoryOverrides: [],
+            categoryOverrides: [{ id: 'cat-container-item', kind: 'object', color: '#ffffff' }],
             customTraits: [],
             inlineCategories: [],
             favorites: [],
@@ -532,6 +550,8 @@ export const useSettingsStore = create<SettingsState>()(
             sfxVolume: 0.3,
             uiVolume: 0.2,
             musicVolume: 0.1,
+            pvpMusicEnabled: true,
+            pvpMusicVolume: 0.5,
             drumVolume: 0.65,
             customSoundEffects: {},
 
@@ -598,6 +618,7 @@ export const useSettingsStore = create<SettingsState>()(
             setRetroCollapseCombatDetails: (retroCollapseCombatDetails) => set({ retroCollapseCombatDetails }),
             setRetroCompactCombatMessages: (retroCompactCombatMessages) => set({ retroCompactCombatMessages, retroCollapseCombatDetails: retroCompactCombatMessages }),
             setRetroLargeRoomNames: (retroLargeRoomNames) => set({ retroLargeRoomNames }),
+            setRetroLargeInlineElements: (retroLargeInlineElements) => set({ retroLargeInlineElements }),
             setRetroStickyRoomName: (retroStickyRoomName) => set({ retroStickyRoomName }),
             setRetroPanelContainers: (retroPanelContainers) => set({ retroPanelContainers }),
             setRetroShowCharacterStatus: (retroShowCharacterStatus) => set({ retroShowCharacterStatus }),
@@ -612,6 +633,7 @@ export const useSettingsStore = create<SettingsState>()(
                 else messageColorOverrides[key] = color;
                 return { messageColorOverrides };
             }),
+            setLargeEventLine: (key, enabled) => set(state => ({ largeEventLines: { ...state.largeEventLines, [key]: enabled } })),
             setCombatActionColorOnly: (combatActionColorOnly) => set({ combatActionColorOnly }),
             setCombatWordEmphasis: (combatWordEmphasis) => set({ combatWordEmphasis }),
             setNeutralCommText: (neutralCommText) => set({ neutralCommText }),
@@ -666,6 +688,7 @@ export const useSettingsStore = create<SettingsState>()(
             setCollapseCombatDetails: (collapseCombatDetails) => set({ collapseCombatDetails }),
             setKeepLogTextOnOneLine: (keepLogTextOnOneLine) => set({ keepLogTextOnOneLine }),
             setOneHandedMode: (oneHandedMode) => set({ oneHandedMode }),
+            setMobileSlimMode: (mobileSlimMode) => set({ mobileSlimMode }),
             setShowDebugEchoes: (showDebugEchoes) => set({ showDebugEchoes }),
             setShowLegacyButtons: (showLegacyButtons) => set({ showLegacyButtons }),
             setShowDeveloperTools: (showDeveloperTools) => set({ showDeveloperTools }),
@@ -732,6 +755,8 @@ export const useSettingsStore = create<SettingsState>()(
             })),
             setZoneMusic: (zoneMusic) => set({ zoneMusic }),
             setMasterVolume: (masterVolume) => set({ masterVolume }),
+            setPvpMusicEnabled: (pvpMusicEnabled) => set({ pvpMusicEnabled }),
+            setPvpMusicVolume: (pvpMusicVolume) => set({ pvpMusicVolume }),
             setSfxVolume: (sfxVolume) => set({ sfxVolume }),
             setUiVolume: (uiVolume) => set({ uiVolume }),
             setMusicVolume: (musicVolume) => set({ musicVolume }),
@@ -807,7 +832,7 @@ export const useSettingsStore = create<SettingsState>()(
         }),
         {
             name: 'mume-settings-storage', storage: safeJsonStorage,
-            version: 46,
+            version: 47,
             migrate: (persistedState: any, version: number) => {
                 if (version < 42 && persistedState.mapBackgroundVisuals?.brightness === 0.18) {
                     persistedState.mapBackgroundVisuals.brightness = DEFAULT_MAP_BACKGROUND_VISUALS.brightness;
@@ -1138,6 +1163,25 @@ export const useSettingsStore = create<SettingsState>()(
                     }
                 }
 
+                if (version < 47) {
+                    const isPrevAlly = (color: unknown) => String(color || '').toLowerCase() === '#6cb4de';
+                    if (isPrevAlly(persistedState.playerColor)) persistedState.playerColor = COLOR_ALLY;
+                    if (String(persistedState.objectColor || '').toLowerCase() === '#ffffff') persistedState.objectColor = COLOR_OBJ;
+                    if (String(persistedState.roomColor || '').toLowerCase() === '#5ec975') persistedState.roomColor = COLOR_ROOM;
+                    const overrides: CategoryOverride[] = Array.isArray(persistedState.categoryOverrides)
+                        ? persistedState.categoryOverrides.map((override: CategoryOverride) => {
+                            const id = toCategoryId(override.id) || override.id;
+                            return (id === 'cat-ally' || id === 'cat-ally-remote') && isPrevAlly(override.color)
+                                ? { ...override, color: COLOR_ALLY }
+                                : override;
+                        })
+                        : [];
+                    const hasContainerOverride = overrides.some(o => (toCategoryId(o.id) || o.id) === 'cat-container-item');
+                    persistedState.categoryOverrides = hasContainerOverride
+                        ? overrides
+                        : [...overrides, { id: 'cat-container-item', kind: 'object', color: '#ffffff' }];
+                }
+
                 return persistedState;
             },
             merge: (persistedState: any, currentState) => {
@@ -1223,6 +1267,7 @@ export const useSettingsStore = create<SettingsState>()(
                 merged.retroCollapseCombatDetails = persistedState?.retroCollapseCombatDetails ?? merged.collapseCombatDetails ?? false;
                 merged.retroCompactCombatMessages = persistedState?.retroCompactCombatMessages ?? persistedState?.retroCollapseCombatDetails ?? merged.collapseCombatDetails ?? false;
                 merged.retroLargeRoomNames = persistedState?.retroLargeRoomNames ?? true;
+                merged.retroLargeInlineElements = persistedState?.retroLargeInlineElements ?? merged.retroLargeRoomNames;
                 merged.retroStickyRoomName = persistedState?.retroStickyRoomName === true;
                 merged.retroPanelContainers = persistedState?.retroPanelContainers ?? true;
                 merged.retroInlineButtonDottedUnderlines = persistedState?.retroInlineButtonDottedUnderlines ?? true;

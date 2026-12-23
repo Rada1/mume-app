@@ -66,6 +66,7 @@ export class AudioManager {
     private healthDrumProgress = 0;
     private healthPercent = 100;
     private isHealthMixActive = false;
+    private enemyMusicPlaying = false;
     private _isSoundEnabled: boolean = true;
     private silenceTimeout: NodeJS.Timeout | null = null;
     private zoneEndedListeners: Set<(key: string) => void> = new Set();
@@ -266,7 +267,13 @@ export class AudioManager {
     private getActiveAmbientVolume(active: ActiveAmbient): number {
         const drumVolume = active.isDrum ? this.getHealthDrumVolume() : undefined;
         const volume = this.getEffectiveVolume(active.baseVolume, active.isMusic, active.isDrum, drumVolume);
-        return active.type === 'zone' ? volume * this.getHealthMusicVolumeMultiplier() : volume;
+        return active.type === 'zone' ? volume * this.getHealthMusicVolumeMultiplier() * (this.enemyMusicPlaying ? 0 : 1) : volume;
+    }
+
+    public setEnemyMusicPlaying(playing: boolean) {
+        if (this.enemyMusicPlaying === playing) return;
+        this.enemyMusicPlaying = playing;
+        this.updateActiveVolumes(0.8);
     }
 
     private normalizeTerrainKey(key: string): string {
@@ -552,7 +559,7 @@ export class AudioManager {
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0, ctx.currentTime);
         const targetGain = this.getEffectiveVolume(targetVolume, isMusic)
-            * (type === 'zone' ? this.getHealthMusicVolumeMultiplier() : 1);
+            * (type === 'zone' ? this.getHealthMusicVolumeMultiplier() * (this.enemyMusicPlaying ? 0 : 1) : 1);
         gain.gain.linearRampToValueAtTime(targetGain, ctx.currentTime + fadeTime);
 
         const extraNodes: AudioNode[] = [];

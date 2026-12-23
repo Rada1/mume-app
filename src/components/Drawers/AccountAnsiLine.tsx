@@ -13,9 +13,10 @@ interface AccountAnsiLineProps {
     line: string;
     className?: string;
     inline?: boolean;
+    style?: React.CSSProperties;
 }
 
-export const AccountAnsiLine: React.FC<AccountAnsiLineProps> = ({ line, className = 'char-data-line', inline = false }) => {
+export const AccountAnsiLine: React.FC<AccountAnsiLineProps> = ({ line, className = 'char-data-line', inline = false, style }) => {
     const html = React.useMemo(() => sanitizeMumeHtml(ansiConvert.toHtml(line)), [line]);
-    return React.createElement(inline ? 'span' : 'div', { className, dangerouslySetInnerHTML: { __html: html } });
+    return React.createElement(inline ? 'span' : 'div', { className, style, dangerouslySetInnerHTML: { __html: html } });
 };

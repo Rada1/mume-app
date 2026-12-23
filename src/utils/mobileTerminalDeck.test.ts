@@ -115,7 +115,26 @@ describe('mobileTerminalDeck', () => {
         ];
         // --- Room opportunities and invitations ---
         const empty = buildSuggestedTerminalTiles({ tiles, entries: [], inCombat: false, atShop: false, atPractice: false, groupCount: 0 });
-        expect(empty.map(t => t.suggestedLabel)).toEqual(['Mount', 'Loot']);
+        expect(empty.map(t => t.suggestedLabel)).toEqual(['Mount']);
+        const afterDeath = buildSuggestedTerminalTiles({ tiles, entries: [], inCombat: false, atShop: false, atPractice: false, groupCount: 0, recentDeathInRoom: true });
+        expect(afterDeath.map(t => t.suggestedLabel)).toEqual(['Mount', 'Loot']);
+        expect(afterDeath[1].suggestedCommand.command).toBe('examine corpse');
+        expect(formatSuggestedCmdSubtitle(afterDeath[1].suggestedCommand, afterDeath[1].suggestedTarget)).toBe('examine corpse');
+        const fixtureOnly = buildSuggestedTerminalTiles({
+            tiles,
+            entries: [{ id: 'obj-sign', label: 'a sign about rules', context: 'sign', keyword: 'sign', category: 'cat-room-object', group: 'objects', scope: 'room' }],
+            inCombat: false, atShop: false, atPractice: false, groupCount: 0,
+        });
+        expect(fixtureOnly.map(t => t.suggestedLabel)).toEqual(['Mount']);
+        const multiObjects = buildSuggestedTerminalTiles({
+            tiles,
+            entries: [
+                { id: 'obj-boots', label: 'a pair of rigid leather boots', context: 'boots', keyword: 'boots', category: 'cat-room-object', group: 'objects', scope: 'room' },
+                { id: 'obj-sword', label: 'a broadsword', context: 'sword', keyword: 'sword', category: 'cat-room-object', group: 'objects', scope: 'room' },
+            ],
+            inCombat: false, atShop: false, atPractice: false, groupCount: 0,
+        });
+        expect(multiObjects.find(t => t.suggestedKey === 'sug-take')?.suggestedCommand.command).toBe('get all');
         const inn = buildSuggestedTerminalTiles({ tiles, entries: [], inCombat: false, atShop: false, atPractice: false, atInn: true, groupCount: 0 });
         expect(inn[0].suggestedLabel).toBe('Log off');
         expect(inn[0].suggestedCommand.command).toBe('rent');
@@ -139,6 +158,8 @@ describe('mobileTerminalDeck', () => {
         expect(stable[1].suggestedCommand.command).toBe('eat %n');
         expect(stable[2].suggestedCommand.command).toBe('ride %n');
         expect(stable[3].suggestedTarget?.keyword).toBe('horse');
+        expect(stable[4].suggestedCommand.command).toBe('get %n');
+        expect(formatSuggestedCmdSubtitle(stable[4].suggestedCommand, stable[4].suggestedTarget)).toBe('get boots');
         expect(stableEntries.filter(e => isTerminalLootTarget(e, 'take')).map(e => e.id)).toEqual(['obj-sign', 'obj-boots']);
 
         const entries: CommandActionTargetEntry[] = [
@@ -151,14 +172,14 @@ describe('mobileTerminalDeck', () => {
         expect(explore.map(t => t.suggestedLabel)).toEqual(['Control', 'Door', 'Corpse', 'Mount', 'Attack', 'Loot']);
         expect(explore[1].suggestedTarget?.context).toBe('down');
         expect(explore[2].suggestedTarget?.keyword).toBe('corpse');
-        expect(explore[5].suggestedCommand.command).toBe('get all.coins all.corpse');
+        expect(explore[5].suggestedCommand.command).toBe('examine corpse');
 
         expect(entries.filter(e => isTerminalLootTarget(e, 'take')).map(e => e.id)).toEqual(['obj-corpse']);
 
         // --- Combat and explicit target precedence ---
         const combat = buildSuggestedTerminalTiles({ tiles, entries, inCombat: true, currentTarget: 'orc', atShop: false, atPractice: false, groupCount: 2 });
         expect(combat.map(t => t.suggestedLabel)).toEqual(['Control', 'Damage', 'Attack', 'Door', 'Corpse', 'Mount', 'Loot']);
-        expect(combat.find(t => t.suggestedKey === 'sug-take')?.suggestedCommand.command).toBe('get all.coins all.corpse');
+        expect(combat.find(t => t.suggestedKey === 'sug-take')?.suggestedCommand.command).toBe('examine corpse');
         const offensiveTargets = (items: typeof combat) => items
             .filter(t => ['sug-damage', 'sug-fight'].includes(t.suggestedKey))
             .map(t => t.suggestedTarget?.context);

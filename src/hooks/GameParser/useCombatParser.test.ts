@@ -263,5 +263,17 @@ describe('useCombatParser - checkCombatMatch', () => {
         result.current.parseCombatLine("you shoot an orc hard.", "<hit>You shoot an orc hard.</hit>", true);
         expect(arrowHit).toBe(false);
     });
+
+    it('classifies "You bleed from open wounds." as incoming damage in and out of combat', () => {
+        for (const inCombat of [false, true]) {
+            const { result } = renderHook(() => useCombatParser(createDeps(inCombat)));
+            for (const cleanLine of ['You bleed from open wounds.', '<damage>You bleed from open wounds.</damage>']) {
+                const match = result.current.checkCombatMatch('you bleed from open wounds.', false, cleanLine);
+                expect(match.isMatch).toBe(true);
+                expect(match.side).toBe('opponent');
+                expect(match.isPlayerTarget).toBe(true);
+            }
+        }
+    });
 });
 

@@ -8,7 +8,7 @@ import type { FastMapFrame, FastMapPrediction, FastMapSearchOverlay, MapSeason, 
 import type { FastMapData, FastMapGroupMember, FastMapTextLabel, FastRoomOverlay } from './model';
 import type { FastMapBackground } from './mapBackground';
 import { sameLiveRoom, samePrediction, writeProjection } from './frameInputs';
-import { NAMED_COLORS, WHITE } from './vendor/palette';
+import { getNamedColors, WHITE } from './vendor/palette';
 import { FAST_MAP_TILE_TINT } from './fastMapStyle';
 import { FastMapOverlays } from './FastMapOverlays';
 import { buildRoomMeshes, isRoomMeshVisible, CATEGORY_TEX, type Category } from './vendor/rooms';
@@ -22,7 +22,7 @@ import { createColorMesh, createInstancedBuffer, createSpriteMesh, createVao, di
 import { updateLiveRoomCover } from './liveRoomCover';
 import { createFastMapRoomIndex, resolveFastMapPredictionPoints } from './predictionPath';
 import { FastMapExploration, ROOM_VISITED } from './roomExploration';
-import { applyDoorStateChanges, applyRoomVisibility, type DoorLocation, type VerticalExitLocation } from './roomExplorationRendering';
+import { applyDoorStateChanges, applyRoomVisibility, refreshAllDoors, type DoorLocation, type VerticalExitLocation } from './roomExplorationRendering';
 import { RoomFlagFlash } from './roomFlagFlash';
 import { buildLiveRoomGpuMesh } from './liveRoomGpuMesh';
 import { drawColorGeometry, drawDoorGeometry, drawRoomCategory } from './roomGpuDrawing';
@@ -72,7 +72,8 @@ export class FastMapRenderer {
     return this.map?.roomCount ?? 0;
   }
 
-  get needsAnimation(): boolean { return this.roomFlagFlash.isActive || this.deathRoom != null || this.pendingTilesetKey != null; }
+  private tilesetUpdated = false;
+  get needsAnimation(): boolean { return this.tilesetUpdated || this.roomFlagFlash.isActive || this.deathRoom != null || this.pendingTilesetKey != null; }
 
   constructor(private readonly canvas: OffscreenCanvas, private readonly transparentBackground = false) {
     const gl = canvas.getContext('webgl2', { alpha: transparentBackground, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
@@ -131,14 +132,14 @@ export class FastMapRenderer {
         layer, firstVertex: range.first, vertexCount: range.count,
       }));
     }
-    applyRoomVisibility(this.gl, map, changedRooms, this.roomLayerByRoom, room => this.exploration.getRoomState(room));
+    applyRoomVisibility(this.gl, map, changedRooms, this.roomLayerByRoom, room => this.exploration.getRoomState(room), this.activeTilesetKey);
     this.buildMs = performance.now() - start;
   }
 
   setExploredRooms(roomIds: readonly string[], revealAll: boolean): void {
     const changed = this.exploration.setVisitedRooms(roomIds, revealAll);
     if (this.map && changed.length) {
-      applyRoomVisibility(this.gl, this.map, changed, this.roomLayerByRoom, room => this.exploration.getRoomState(room));
+      applyRoomVisibility(this.gl, this.map, changed, this.roomLayerByRoom, room => this.exploration.getRoomState(room), this.activeTilesetKey);
       this.overlays.setExploration(this.exploration.getRoomStates());
     }
   }
@@ -146,7 +147,7 @@ export class FastMapRenderer {
   visitRoom(roomId: string): void {
     const changed = this.exploration.visitRoom(roomId);
     const discoveredRoom = changed.find(room => this.exploration.getRoomState(room) === ROOM_VISITED);
-    if (this.map) applyRoomVisibility(this.gl, this.map, changed, this.roomLayerByRoom, room => this.exploration.getRoomState(room));
+    if (this.map) applyRoomVisibility(this.gl, this.map, changed, this.roomLayerByRoom, room => this.exploration.getRoomState(room), this.activeTilesetKey);
     if (changed.length) this.overlays.setExploration(this.exploration.getRoomStates());
     if (discoveredRoom !== undefined) {
       const layer = this.roomLayerByRoom.get(discoveredRoom);
@@ -155,7 +156,7 @@ export class FastMapRenderer {
   }
 
   setDoorStates(states: Uint32Array): void {
-    if (this.map) applyDoorStateChanges(this.gl, this.map, states, this.doorLocations, this.verticalExitLocations, room => this.exploration.getRoomState(room));
+    if (this.map) applyDoorStateChanges(this.gl, this.map, states, this.doorLocations, this.verticalExitLocations, room => this.exploration.getRoomState(room), this.activeTilesetKey);
   }
 
   setLabels(labels: FastMapTextLabel[]): void { this.overlays.setLabels(labels); }
@@ -175,6 +176,7 @@ export class FastMapRenderer {
 
   render(frame: FastMapFrame): void {
     if (this.gl.isContextLost()) throw new Error('The worker WebGL2 context was lost.');
+    this.tilesetUpdated = false;
     this.syncTileset(frame.tileset, frame.season);
     this.overlays.setGrayNoRide(frame.tileset === 'retro');
     if (this.roomFlagFlash.isActive) this.roomFlagFlash.update(this.gl, this.roomLayerByRoom, room => this.exploration.getRoomState(room));
@@ -226,8 +228,10 @@ export class FastMapRenderer {
     if (!tex || targetKey === this.activeTilesetKey || targetKey === this.pendingTilesetKey) return;
     this.pendingTilesetKey = targetKey;
     void applyTerrainTileset(this.gl, tex, ARRAY_FILES.A128.files, ARRAY_FILES.A128.size, tileset, this.textureArrays[TEX.A64], ARRAY_FILES.A64.files, ARRAY_FILES.A64.size, season).then(() => {
+      this.configureRoomProgram(tileset, season);
+      if (this.map) refreshAllDoors(this.gl, this.layers, this.map, room => this.exploration.getRoomState(room), targetKey);
       this.activeTilesetKey = targetKey;
-      this.pendingTilesetKey = null;
+      this.tilesetUpdated = true; this.pendingTilesetKey = null;
     }, () => { this.pendingTilesetKey = null; });
   }
 
@@ -277,10 +281,10 @@ export class FastMapRenderer {
     updateLiveRoomCover(this.gl, this.cover, room, background);
   }
 
-  private configureRoomProgram(): void {
+  private configureRoomProgram(tileset: MapTileset = 'classic', season: MapSeason = 'summer'): void {
     const gl = this.gl;
     const colors = new Float32Array(MAX_NAMED_COLORS * 4);
-    NAMED_COLORS.forEach((color, index) => colors.set(color, index * 4));
+    getNamedColors(tileset, season).forEach((color, index) => colors.set(color, index * 4));
     gl.useProgram(this.roomProgram.program);
     gl.uniform4fv(this.roomProgram.uniforms.get('uNamed') ?? null, colors);
     gl.uniform1i(this.roomProgram.uniforms.get('uTex') ?? null, 0);

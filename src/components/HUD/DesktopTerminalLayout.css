@@ -1,8 +1,8 @@
 /** @file DesktopTerminalLayout.css - Desktop map, deck, status, and utility-rail placement. */
 
-/* --- Reserve the map's bottom row for the contextual deck --- */
+/* --- Let the map fill the entire left column behind the floating deck --- */
 :root .app-container.terminal-controls:not(.is-mobile):has(.desktop-terminal-deck #desktop-movement-pad-slot) .left-drawer-stack {
-    bottom: var(--desktop-terminal-deck-reserve, 316px) !important;
+    bottom: 0 !important;
 }
 
 /* --- Place character status above the desktop utility controls --- */
@@ -13,23 +13,30 @@
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 
-/* --- Keep the deck visibility control with the relocated deck --- */
+/* --- Keep the deck visibility control locked to the floating deck's top-right edge --- */
 .desktop-deck-corner-toggle {
-    top: calc(var(--desktop-terminal-deck-top, 452px) + 8px) !important;
+    top: calc(var(--desktop-terminal-deck-top, 630px) + 6px) !important;
     right: auto !important;
     bottom: auto !important;
-    left: calc(var(--desktop-left-column-left, 12px) + var(--desktop-left-column-width, 240px) - 64px) !important;
+    left: calc(var(--desktop-left-column-left, 12px) + var(--desktop-left-column-width, 240px) - 28px) !important;
 }
-.desktop-terminal-predictions { padding-right: 64px; }
 
-/* --- Keep desktop controls unframed while preserving individual buttons --- */
-:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):not(.immersion-mode):has(.desktop-terminal-deck) :is(.left-drawer-stack, .map-drawer-desktop, .map-drawer-desktop .mapper-container, .desktop-terminal-deck) {
+/* --- Keep map full-height while giving the floating deck a readable translucent backing --- */
+:root .app-container.retro-mode.obsidian-mode:not(.light-mode):not(.is-mobile):not(.classic-mode):not(.immersion-mode):has(.desktop-terminal-deck) :is(.left-drawer-stack, .map-drawer-desktop, .map-drawer-desktop .mapper-container) {
     background: var(--retro-bg, #000) !important;
 }
 
 :root .app-container:not(.is-mobile) .desktop-terminal-deck {
     border: 0 !important;
-    background: transparent !important;
+    background: rgba(9, 9, 9, 0.78) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: none !important;
+}
+
+:root .app-container.light-mode:not(.is-mobile) .desktop-terminal-deck {
+    border: 0 !important;
+    background: rgba(248, 245, 238, 0.84) !important;
     box-shadow: none !important;
 }
 
@@ -40,11 +47,6 @@
 
 :root .app-container:not(.is-mobile) .desktop-terminal-predictions {
     border-bottom: 0;
-}
-
-:root .app-container:not(.is-mobile) .desktop-terminal-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
 }
 
 :root .app-container:not(.is-mobile) .desktop-terminal-grid .desktop-terminal-tile,

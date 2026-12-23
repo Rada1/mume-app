@@ -1,7 +1,7 @@
 /** @file Header.tsx — Space-free time and menu controls over the game log. */
 import React, { useId } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, MoreVertical, RefreshCw } from 'lucide-react';
+import { ChevronDown, Minus, MoreVertical, Plus, RefreshCw } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { useClientChromeMenu } from '../../hooks/useClientChromeMenu';
 import { usePressAndHold } from '../../hooks/usePressAndHold';
@@ -239,10 +239,13 @@ const Header: React.FC<{ hideTime?: boolean; menuOnly?: boolean }> = ({ hideTime
                     type="button"
                     className="desktop-deck-corner-toggle"
                     aria-pressed={!desktopDeckMinimized}
+                    aria-label={desktopDeckMinimized ? 'Show command deck' : 'Minimize command deck'}
                     title={desktopDeckMinimized ? 'Show command deck' : 'Minimize command deck'}
                     onClick={() => usePinnedGearReportStore.getState().toggleDesktopDeckMinimized()}
                 >
-                    {desktopDeckMinimized ? 'Deck +' : 'Deck −'}
+                    {desktopDeckMinimized
+                        ? <Plus size={13} strokeWidth={2} aria-hidden="true" />
+                        : <Minus size={13} strokeWidth={2} aria-hidden="true" />}
                 </button>
             </>, document.body) : portraitToggles ? createPortal(toggles, portraitToggles) : toggles;
         })()}

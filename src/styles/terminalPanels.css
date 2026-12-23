@@ -130,6 +130,20 @@
         margin: 0 !important;
     }
 
+    .app-container.is-desktop.state-account:not(.is-mobile) .content-layer {
+        left: 0 !important;
+        right: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .app-container.is-desktop.state-account:not(.is-mobile) .desktop-center-column {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
     .app-container.is-desktop .content-layer.has-docked-panels .desktop-center-column {
         width: 100% !important;
         min-width: 0 !important;

@@ -1,6 +1,7 @@
 /** @file Worker input reuse and marker invalidation checks. */
 import { expect, it, vi } from 'vitest';
-import { sameLiveRoom, samePrediction, writeProjection } from './frameInputs';
+import { sameLiveRoom, sameMapFrame, samePrediction, sameSearchOverlay, writeProjection } from './frameInputs';
+import type { FastMapFrame, FastMapSearchOverlay } from './protocol';
 import { GroupMarkerBuffer } from './groupMarkerBuffer';
 import { drawPlayerMarker } from './playerMarkerDrawing';
 
@@ -27,6 +28,38 @@ it('updates routes when steps or the resolved first target change', () => {
   expect(samePrediction(route, { ...route, directions: ['s', 'n'] })).toBe(false);
   expect(samePrediction(route, null)).toBe(false);
   expect(samePrediction(undefined, null)).toBe(false);
+});
+
+// --- Main-thread map snapshots ---
+it('ignores unchanged frames without dropping visible camera, player, route or style changes', () => {
+  const frame: FastMapFrame = {
+    view: { x: 1, y: 2, zoom: 1, layer: 0 }, player: { x: 1, y: 2, z: 0 },
+    background: [0, 0, 0], brightness: 1, tileset: 'retro', season: 'winter',
+    liveRoom: { x: 1, y: 2, z: 0, terrain: 4, exitFlags: new Uint16Array([1]) },
+    prediction: null, deathRoom: null,
+  };
+  expect(sameMapFrame(frame, structuredClone(frame))).toBe(true);
+  const changes: Partial<FastMapFrame>[] = [
+    { view: { ...frame.view, zoom: 1.1 } }, { view: { ...frame.view, layer: 1 } },
+    { player: null }, { deathRoom: { x: 1, y: 2, z: 0 } }, { background: [0, 0, 1] },
+    { brightness: .75 }, { season: 'summer' }, { tileset: 'classic' }, { liveRoom: null },
+    { prediction: { roomId: '3', directions: ['n'], firstTargetId: null } },
+  ];
+  for (const change of changes) expect(sameMapFrame(frame, { ...frame, ...change })).toBe(false);
+});
+
+it('keeps search path breaks, highlights and colors distinct', () => {
+  const point = { x: 1, y: 2, z: 0 };
+  const overlay: FastMapSearchOverlay = {
+    matches: [point], path: [point, null], hovered: null, hoveredRoom: null,
+    target: point, selectedRoom: null, color: [0, 0, 1],
+  };
+  expect(sameSearchOverlay(overlay, structuredClone(overlay))).toBe(true);
+  const changes: Partial<FastMapSearchOverlay>[] = [
+    { matches: [] }, { path: [null, point] }, { hovered: point }, { hoveredRoom: point },
+    { target: null }, { selectedRoom: point }, { color: [0, 1, 0] },
+  ];
+  for (const change of changes) expect(sameSearchOverlay(overlay, { ...overlay, ...change })).toBe(false);
 });
 
 // --- Marker uploads ---

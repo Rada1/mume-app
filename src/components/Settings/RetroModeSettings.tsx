@@ -23,6 +23,8 @@ export const RetroModeSettings: React.FC = () => {
     const setStickyRoomName = useSettingsStore(state => state.setRetroStickyRoomName);
     const largeRoomNames = useSettingsStore(state => state.retroLargeRoomNames);
     const setLargeRoomNames = useSettingsStore(state => state.setRetroLargeRoomNames);
+    const largeInlineElements = useSettingsStore(state => state.retroLargeInlineElements);
+    const setLargeInlineElements = useSettingsStore(state => state.setRetroLargeInlineElements);
     const panelContainers = useSettingsStore(state => state.retroPanelContainers);
     const setPanelContainers = useSettingsStore(state => state.setRetroPanelContainers);
     const dottedUnderlines = useSettingsStore(state => state.retroInlineButtonDottedUnderlines);
@@ -63,12 +65,13 @@ export const RetroModeSettings: React.FC = () => {
             <ToggleRow label="Compact Combat Messages" description="Hide body-part and damage detail tails on combat hits." value={compactCombatDetails} onToggle={() => setCompactCombatDetails(!compactCombatDetails)} />
             <ToggleRow label="Sticky Room Name & Description" description="Keep the current room heading and description at the top once they scroll out of view." value={stickyRoomName} onToggle={() => setStickyRoomName(!stickyRoomName)} />
             <ToggleRow label="Large Room Names" description="Increase room title size in the game log." value={largeRoomNames} onToggle={() => setLargeRoomNames(!largeRoomNames)} />
+            <ToggleRow label="Large Inline Objects & Details" description="Increase the size of inline objects, entities, exits, combat verbs, prompt vitals, and communication text." value={largeInlineElements} onToggle={() => setLargeInlineElements(!largeInlineElements)} />
             <ToggleRow label="Bubble Containers" description="Show bordered panels around character info, equipment, inventory, and related views." value={panelContainers} onToggle={() => setPanelContainers(!panelContainers)} />
             <ToggleRow label="Dotted Button Underlines" description="Show dotted underlines beneath inline entity buttons in the game log." value={dottedUnderlines} onToggle={() => setDottedUnderlines(!dottedUnderlines)} />
             <ToggleRow label="Inline XP / TP Gains" description="Show XP and TP gains at the end of log lines." value={showResourceGains} onToggle={() => setShowResourceGains(!showResourceGains)} />
             <ToggleRow label="Equipment Colors" description="Color gear names, item tiers, and condition labels in panels and the log." value={equipmentColors} onToggle={() => setEquipmentColors(!equipmentColors)} />
             <ToggleRow label="Vanilla Colors" description="Use white for NPCs, objects, allies, and neutrals; enemies stay red." value={vanillaColors} onToggle={() => setVanillaColors(!vanillaColors)} />
-            <ToggleRow label="Match Combat Entity Colors" description="Color entities inside your outgoing and incoming combat lines to match the combat color instead of button colors." value={matchCombatEntityColor} onToggle={() => setMatchCombatEntityColor(!matchCombatEntityColor)} />
+            <ToggleRow label="Match Combat Entity Colors" description="Color entities in your and your groupmates' combat lines to match the combat color instead of button colors." value={matchCombatEntityColor} onToggle={() => setMatchCombatEntityColor(!matchCombatEntityColor)} />
         </section>
     );
 };

@@ -43,6 +43,7 @@ import { useRecentTerminalReply } from './useRecentTerminalReply';
 import { useRecentFollowInvitation } from './useRecentFollowInvitation';
 import { useRecentArmourExpiry } from './useRecentArmourExpiry';
 import { useHiddenPresencePrediction } from './useHiddenPresencePrediction';
+import { useRecentRoomDeathPrediction } from './useRecentRoomDeathPrediction';
 import { getHurtGroupHealing } from '../utils/terminalGroupHealing';
 import { getTiredGroupMoves } from '../utils/terminalGroupMoves';
 import { buildFixedTerminalTiles } from '../utils/mobileTerminalFixedTiles';
@@ -124,6 +125,7 @@ export const useMobileTerminalDeck = (
     const followInvitation = useRecentFollowInvitation();
     const armourExpired = useRecentArmourExpiry();
     const hiddenPresence = useHiddenPresencePrediction();
+    const recentDeathInRoom = useRecentRoomDeathPrediction();
     const abilitySyncStatus = panelData.status.skills;
     const syncAbilitiesIfNeeded = useCallback((): boolean => {
         if (abilitySyncStatus === 'ready') return false;
@@ -532,7 +534,7 @@ export const useMobileTerminalDeck = (
     }, [arrange, character, clearLastAction]);
 
     const rememberAction = useCallback((tileKey: string | undefined, command: CustomButton) => {
-        if (!tileKey || controller.isHelpMode || !command.command.trim() || tileKey.startsWith('sug-')) return;
+        if (!tileKey || controller.isHelpMode || !command.command.trim() || tileKey.startsWith('sug-') || tileKey === 'fixed-mount') return;
         recordLastAction(character, tileKey, command.command);
     }, [character, controller.isHelpMode, recordLastAction]);
 
@@ -600,6 +602,7 @@ export const useMobileTerminalDeck = (
         followInvitation,
         armourExpired,
         hiddenPresence,
+        recentDeathInRoom,
         groupHealNeeded: groupHealing.needed, groupHealTarget: groupHealing.target,
         groupMovesNeeded: groupMoves.needed, groupMovesTarget: groupMoves.target,
         currentTarget: controller.vitals.target || automaticTarget, atShop: Boolean(controller.shop.atShop ?? controller.shop.available),
@@ -609,7 +612,7 @@ export const useMobileTerminalDeck = (
         tired: /^(tired|slow|weak|fainting|exhausted)$/i.test(currentMoveStatus || adaptiveMoveStatus || ''),
         wounded: [...(adaptiveAffects || []), ...Object.entries(adaptiveConditions || {}).filter(([, active]) => active).map(([name]) => name)].some(value => /\b(wound|bleeding|unbound|unbandaged)\b|\bnot\s+(bandaged|bound)\b/i.test(value)),
         conditions: [...(adaptiveAffects || []), ...Object.entries(adaptiveConditions || {}).filter(([, active]) => active).map(([name]) => name)],
-    }), [atInn, atSeekRivendell, canCamp, characterRace, hasRoomFire, hasRoomWater, fluidContainerFallback, cookableWord, hasPanInLines, atPractice, combatOpponent, controller.entries, controller.shop.atShop, controller.shop.available, controller.vitals.target, automaticTarget, groupCount, hasDrink, hasFood, hasGroundFood, hasRoomDrink, inCombat, isHungry, isRiding, isThirsty, tiles, adaptiveHp, adaptiveMaxHp, adaptiveHpStatus, adaptiveMoveStatus, currentHpStatus, currentMoveStatus, adaptiveAffects, adaptiveConditions, recentReply, followInvitation, armourExpired, hiddenPresence, groupHealing.needed, groupHealing.target, groupMoves.needed, groupMoves.target]);
+    }), [atInn, atSeekRivendell, canCamp, characterRace, hasRoomFire, hasRoomWater, fluidContainerFallback, cookableWord, hasPanInLines, atPractice, combatOpponent, controller.entries, controller.shop.atShop, controller.shop.available, controller.vitals.target, automaticTarget, groupCount, hasDrink, hasFood, hasGroundFood, hasRoomDrink, inCombat, isHungry, isRiding, isThirsty, tiles, adaptiveHp, adaptiveMaxHp, adaptiveHpStatus, adaptiveMoveStatus, currentHpStatus, currentMoveStatus, adaptiveAffects, adaptiveConditions, recentReply, followInvitation, armourExpired, hiddenPresence, recentDeathInRoom, groupHealing.needed, groupHealing.target, groupMoves.needed, groupMoves.target]);
     const defaults = useMemo(
         () => buildFixedTerminalTiles(tiles, suggestedTiles, controller.entries || [], controller.vitals.target || automaticTarget, abilitySyncStatus !== 'ready'),
         [tiles, suggestedTiles, controller.entries, controller.vitals.target, automaticTarget, abilitySyncStatus],

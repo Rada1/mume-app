@@ -1372,13 +1372,8 @@
 .combat-dimmed,
 .message-content .combat-dimmed,
 .message-content span.combat-dimmed {
-    opacity: var(--message-dim-opacity, 0.50) !important;
+    opacity: var(--normal-log-opacity, 0.50) !important;
     transition: opacity 0.2s ease;
-}
-
-.message.combat:hover .combat-dimmed,
-.combat-bubble:hover .combat-dimmed {
-    opacity: 0.75 !important;
 }
 
 .combat-adverb,
@@ -3635,11 +3630,11 @@ a.mume-link:focus-visible {
 }
 
 .message-content .prompt-vital-value[data-vital-type="bufferHealth"] {
-    --prompt-vital-full-color: #34d399;
+    --prompt-vital-full-color: var(--ansi-bright-green, #55ff55);
 }
 
 .message-content .prompt-vital-value[data-vital-type="opponentHealth"] {
-    --prompt-vital-full-color: #ff6b6b;
+    --prompt-vital-full-color: var(--opponent-health-color, #ef4444);
 }
 
 .message-content .prompt-vital-value[data-vital-type="mana"] {
@@ -3904,11 +3899,11 @@ a.mume-link:focus-visible {
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] {
-    color: #34d399 !important;
+    color: var(--ansi-bright-green, #55ff55) !important;
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] {
-    color: #ff7373 !important;
+    color: var(--opponent-health-color, #ef4444) !important;
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled {
@@ -3916,11 +3911,11 @@ a.mume-link:focus-visible {
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled {
-    background: #34d399;
+    background: var(--ansi-bright-green, #55ff55);
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] .prompt-seg.is-filled {
-    background: #ff5555;
+    background: var(--opponent-health-color, #ef4444);
 }
 
 .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] {
@@ -3954,11 +3949,11 @@ a.mume-link:focus-visible {
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] {
-    color: #34d399 !important;
+    color: var(--ansi-bright-green, #55ff55) !important;
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] {
-    color: #dc2626 !important;
+    color: var(--opponent-health-color, #ef4444) !important;
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="health"] .prompt-seg.is-filled {
@@ -3966,11 +3961,11 @@ a.mume-link:focus-visible {
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="bufferHealth"] .prompt-seg.is-filled {
-    background: #34d399;
+    background: var(--ansi-bright-green, #55ff55);
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="opponentHealth"] .prompt-seg.is-filled {
-    background: #dc2626;
+    background: var(--opponent-health-color, #ef4444);
 }
 
 .light-mode .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] {
@@ -4053,7 +4048,64 @@ a.mume-link:focus-visible {
     -webkit-text-fill-color: currentColor;
 }
 
+/* --- Pending Command Braille Spinner & Cursor (Immersion Text Animations) --- */
+@keyframes command-pending-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes command-pending-cursor-pulse {
+    0%, 100% {
+        opacity: 0.65;
+    }
+    50% {
+        opacity: 0.14;
+    }
+}
+
+.command-pending-braille,
+.command-pending-indicator {
+    display: none;
+}
+
+.app-container.immersion-mode.immersion-text-animations-enabled:not(.performance-mode):not(.is-mobile) .command-pending-braille {
+    display: inline-block;
+    margin-left: 8px;
+    color: var(--text-dim, rgba(212, 205, 184, 0.7));
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    animation: command-pending-fade-in 90ms ease-out 30ms both;
+}
+
+.app-container.immersion-mode.immersion-text-animations-enabled:not(.performance-mode):not(.is-mobile) .command-pending-indicator {
+    display: flex;
+    align-items: center;
+    padding: 4px 4px 2px;
+    min-height: 1.35em;
+    pointer-events: none;
+    user-select: none;
+    animation: command-pending-fade-in 90ms ease-out 30ms both;
+}
+
+.app-container.immersion-mode.immersion-text-animations-enabled:not(.performance-mode):not(.is-mobile) .command-pending-cursor {
+    display: inline-block;
+    width: 0.56em;
+    height: 1.02em;
+    background: var(--accent-color, #d4aa00);
+    animation: command-pending-cursor-pulse 680ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .immersion-mode .command-pending-braille,
+    .immersion-mode .command-pending-indicator,
+    .immersion-mode .command-pending-cursor,
     .immersion-mode .message-content .inline-btn,
     .immersion-mode .message-content .room-name-inline,
     .immersion-mode .message.is-room-name .message-content .room-title-text,
@@ -4452,25 +4504,25 @@ a.mume-link:focus-visible {
     display: none !important;
 }
 
-:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) {
+:root .app-container.retro-mode.retro-large-inline-elements .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) {
     opacity: 1 !important;
 }
 
-:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) .message-content {
+:root .app-container.retro-mode.retro-large-inline-elements .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) .message-content {
     font-weight: 600;
     opacity: 1 !important;
     color: #ffffff !important;
 }
 
-/* Gear and container headings keep the normal log size when room names are enlarged. */
-:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:has(button):not([data-inspection-row="start"]):not([data-inspection-row="single"]) .message-content {
+/* Gear and container headings keep the normal log size unless inline elements are enlarged. */
+:root .app-container.retro-mode.retro-large-inline-elements .message[data-gear-inspection]:has(button):not([data-inspection-row="start"]):not([data-inspection-row="single"]) .message-content {
     font-size: 1.45em !important;
 }
-:root .app-container.retro-mode.retro-large-room-names .message-log .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"]) .message-content .inline-btn {
+:root .app-container.retro-mode.retro-large-inline-elements .message-log .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"]) .message-content .inline-btn {
     font-size: inherit !important;
 }
 
-:root .app-container.retro-mode.retro-large-room-names .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) .message-content :not(button):not(.inline-btn):not(.inline-btn *) {
+:root .app-container.retro-mode.retro-large-inline-elements .message[data-gear-inspection]:is([data-inspection-row="start"], [data-inspection-row="single"], :has(button)) .message-content :not(button):not(.inline-btn):not(.inline-btn *) {
     color: #ffffff !important;
     opacity: 1 !important;
 }

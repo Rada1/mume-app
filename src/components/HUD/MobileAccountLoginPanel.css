@@ -17,6 +17,7 @@
     border-radius: 0;
     background: var(--account-surface);
     box-shadow: 0 14px 38px rgba(0, 0, 0, 0.34);
+    animation: accountFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mobile-account-login-card.is-new-account {
@@ -54,6 +55,7 @@
     font-size: 0.82rem;
     line-height: 1.4;
     word-break: break-word;
+    animation: accountFadeIn 140ms ease-out;
 }
 
 .light-mode .mobile-account-login-error {
@@ -83,17 +85,26 @@
 .mobile-account-login-prompt {
     display: flex;
     align-items: center;
-    min-height: 2.8em;
+    min-height: 3.2em;
     margin-bottom: 14px;
     color: var(--account-text);
     font-size: var(--dynamic-log-size, 9.5px);
     line-height: 1.4;
 }
 
+.mobile-account-login-prompt-text {
+    animation: accountFadeIn 140ms ease-out;
+}
+
 .mobile-account-login-card form {
     display: flex;
     flex-direction: column;
     gap: 12px;
+}
+
+.mobile-account-login-card .mobile-account-input,
+.mobile-account-login-card .mobile-account-action {
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 
 .mobile-account-login-card .mobile-account-action {
@@ -108,4 +119,17 @@
 .mobile-account-login-card .mobile-account-action.is-reserved-hidden {
     visibility: hidden;
     pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-account-login-card,
+    .mobile-account-login-error,
+    .mobile-account-login-prompt-text {
+        animation: none;
+    }
+
+    .mobile-account-login-card .mobile-account-input,
+    .mobile-account-login-card .mobile-account-action {
+        transition: none;
+    }
 }

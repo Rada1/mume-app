@@ -8,6 +8,7 @@ import type { useCommandTree } from '../../hooks/useCommandTree';
 import { useMobileTerminalDeck, type MobileTerminalTile } from '../../hooks/useMobileTerminalDeck';
 import { useDesktopTerminalDeckPosition } from '../../hooks/useDesktopTerminalDeckPosition';
 import { formatSuggestedCmdSubtitle, type SuggestedTerminalTile } from '../../utils/mobileTerminalSuggested';
+import { CORE_SUGGESTED_TILE_KEYS } from '../../utils/mobileTerminalFixedTiles';
 import { getTerminalCommandShortLabel, getTerminalVerbGroups, getTerminalCommandClassTag, type TerminalClassTag } from '../../utils/mobileTerminalDeck';
 import { isMobileCommandTargetless } from '../../utils/mobileCommandTiles';
 import { createButton } from '../../utils/buttonFactory';
@@ -112,10 +113,9 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
         ...room, label: 'View', accent: '#dcd6ca', button: { ...room.button, command: 'look' },
         commands: [LOOK, ...room.commands.filter(c => /^(?:look|examine|consider|scout|search|watch|track)(?:\s|$)/i.test(c.command) && c.command !== 'look')],
     } : null, [room]);
-    const CORE_SUGGESTED_KEYS = new Set(['sug-heal', 'sug-damage', 'sug-fight', 'sug-moves', 'sug-armour', 'sug-control']);
     const coreSuggested = deck.fixedTiles?.length ? deck.fixedTiles : deck.suggestedTiles;
     const coreKeys = new Set(coreSuggested.map(tile => tile.suggestedKey));
-    const predictionTiles = deck.suggestedTiles.filter(tile => !CORE_SUGGESTED_KEYS.has(tile.suggestedKey) && !coreKeys.has(tile.suggestedKey));
+    const predictionTiles = deck.suggestedTiles.filter(tile => !CORE_SUGGESTED_TILE_KEYS.has(tile.suggestedKey) && !coreKeys.has(tile.suggestedKey));
     const animatedPredictions = usePredictionTransitions(predictionTiles);
     const shown: { key: string; tile: DeckTile }[] = [
         ...coreSuggested.map(tile => ({ key: tile.suggestedKey, tile })),
@@ -199,37 +199,43 @@ export const DesktopTerminalDeck = ({ controller, tree, atShop, showMovePad, onT
     if (!position) return null;
     return <aside className="desktop-terminal-deck" style={position} aria-label="Desktop contextual command deck"
         onKeyDown={event => { if (event.key === 'Escape') close(); }}>
-        {!deckMinimized && selection.keyword && <div className="desktop-terminal-selected-keyword">Selected: <span style={{ color: selection.color }}>{selection.keyword}</span></div>}
-        {!deckMinimized && (animatedPredictions.length > 0 || catalogActionsOpen) && <div className="desktop-terminal-predictions" aria-label="Context suggestions">
-            <div id="desktop-terminal-inline-actions-slot" style={{ display: catalogActionsOpen ? 'flex' : 'none', flex: '1 1 auto', minWidth: 0 }} />
-            {!catalogActionsOpen && animatedPredictions.map(({ tile, leaving }) => {
-                const pointed = selection.resolve(tile, tile.suggestedCommand) || tile.suggestedTarget;
-                const subtitle = formatSuggestedCmdSubtitle(tile.suggestedCommand, pointed);
-                const token = pointed && getMobileTileTargetToken(pointed);
-                return <div key={tile.suggestedKey} className={`desktop-terminal-prediction-wrap prediction-animated${leaving ? ' is-leaving' : ''}`} aria-hidden={leaving || undefined} inert={leaving}><button type="button"
-                    className={`desktop-terminal-prediction${fired === tile.suggestedKey ? ' is-fired' : ''}`}
-                    aria-label={`${tile.suggestedLabel}: ${subtitle}`} title={`Run ${subtitle}`}
-                    onClick={event => run(tile.suggestedKey, tile, event)}>
-                    <strong style={{ color: getPredictionCommandColor(tile.suggestedKey, tile.suggestedCommand.command) }}>{tile.suggestedLabel}</strong>
-                    <small>{token && subtitle.endsWith(` ${token}`) ? <>{subtitle.slice(0, -token.length)}<span style={{ color: selection.colorFor(pointed!) }}>{token}</span></> : subtitle}</small>
-                </button><button type="button" className="desktop-terminal-browse" aria-label={`Browse ${tile.suggestedLabel} actions`} title="Browse actions and targets" onClick={() => select(tile.suggestedKey, tile)}>›</button></div>;
-            })}
+        {!deckMinimized && <div className="desktop-terminal-stream-header">
+            <span className={`desktop-terminal-stream-label${!catalogActionsOpen && animatedPredictions.length > 0 ? ' is-suggested' : ''}`}>{!catalogActionsOpen && animatedPredictions.length > 0 ? '✦ Suggested' : 'Actions'}</span>
+            {selection.keyword && <div className="desktop-terminal-selected-keyword">Selected: <span style={{ color: selection.color }}>{selection.keyword}</span></div>}
         </div>}
+        {!deckMinimized && <div id="desktop-terminal-inline-actions-slot" className="desktop-terminal-inline-actions-bar" style={{ display: catalogActionsOpen ? 'flex' : 'none', flex: '0 0 auto', minWidth: 0 }} />}
         {!deckMinimized && <div className="desktop-terminal-workspace">
-            <div className="desktop-terminal-controls" hidden={Boolean(pickerTile && activeId)} inert={Boolean(pickerTile && activeId)}><section className="desktop-terminal-action-zone" aria-label="Actions"><div className="desktop-terminal-grid">
-                {shown.map(({key,tile}) => {
-                    const primary = primaryFor(tile);
-                    const needsSync = deck.abilitySyncStatus !== 'ready' && ['fixed-fight', 'fixed-damage', 'fixed-control', 'fixed-use'].includes(key);
-                    const pointed = primary ? selection.resolve(tile, primary) || ('suggestedTarget' in tile ? tile.suggestedTarget : tile.centerTarget) : undefined;
-                    const subtitle = primary && pointed && !isMobileCommandTargetless(primary, tile.id) ? formatSuggestedCmdSubtitle(primary, pointed) : primary ? getTerminalCommandShortLabel(primary).toLowerCase() : '�';
-                    const token = pointed && getMobileTileTargetToken(pointed);
-                    return <div key={key} className="desktop-terminal-tile-wrap"><button type="button" className={`desktop-terminal-tile${open === key ? ' is-selected' : ''}${fired === key ? ' is-fired' : ''}`}
-                        aria-label={`${'suggestedLabel' in tile ? tile.suggestedLabel : tile.label}: ${subtitle}`} aria-expanded={open === key} disabled={!primary} title={`Run ${subtitle}`}
-                        onClick={event => run(key,tile,event)}>
-                        <strong style={{color: needsSync ? '#777' : 'suggestedAccent' in tile ? tile.suggestedAccent : tile.accent}}>{'suggestedLabel' in tile ? tile.suggestedLabel : tile.label}</strong>
-                        <small>{needsSync ? 'sync' : token && subtitle.endsWith(` ${token}`) ? <>{subtitle.slice(0, -token.length)}<span style={{ color: selection.colorFor(pointed!) }}>{token}</span></> : subtitle}</small>
-                    </button><button type="button" className="desktop-terminal-browse" aria-label={`Browse ${'suggestedLabel' in tile ? tile.suggestedLabel : tile.label} actions`} title="Browse actions and targets" disabled={!primary} onClick={() => select(key,tile)}>›</button></div>;
-                })}
+            <div className="desktop-terminal-controls" hidden={Boolean(pickerTile && activeId)} inert={Boolean(pickerTile && activeId)}><section className="desktop-terminal-action-zone" aria-label="Actions"><div className="desktop-terminal-stream">
+                {!catalogActionsOpen && animatedPredictions.length > 0 && <div className="desktop-terminal-predictions" aria-label="Context suggestions">
+                    {animatedPredictions.map(({ tile, leaving }) => {
+                        const pointed = selection.resolve(tile, tile.suggestedCommand) || tile.suggestedTarget;
+                        const subtitle = formatSuggestedCmdSubtitle(tile.suggestedCommand, pointed);
+                        const token = pointed && getMobileTileTargetToken(pointed);
+                        return <div key={tile.suggestedKey} className={`desktop-terminal-prediction-wrap prediction-animated${leaving ? ' is-leaving' : ''}`} aria-hidden={leaving || undefined} inert={leaving}><button type="button"
+                            className={`desktop-terminal-prediction${fired === tile.suggestedKey ? ' is-fired' : ''}`}
+                            aria-label={`${tile.suggestedLabel}: ${subtitle}`} title={`Run ${subtitle}`}
+                            onClick={event => run(tile.suggestedKey, tile, event)}>
+                            <strong style={{ color: getPredictionCommandColor(tile.suggestedKey, tile.suggestedCommand.command) }}>{tile.suggestedLabel}</strong>
+                            <small>{token && subtitle.endsWith(` ${token}`) ? <>{subtitle.slice(0, -token.length)}<span style={{ color: selection.colorFor(pointed!) }}>{token}</span></> : subtitle}</small>
+                        </button><button type="button" className="desktop-terminal-browse" aria-label={`Browse ${tile.suggestedLabel} actions`} title="Browse actions and targets" onClick={() => select(tile.suggestedKey, tile)}>›</button></div>;
+                    })}
+                </div>}
+                {!catalogActionsOpen && animatedPredictions.length > 0 && <div className="desktop-terminal-stream-divider" aria-hidden="true" />}
+                <div className="desktop-terminal-grid">
+                    {shown.map(({key,tile}) => {
+                        const primary = primaryFor(tile);
+                        const needsSync = deck.abilitySyncStatus !== 'ready' && ['fixed-fight', 'fixed-damage', 'fixed-control', 'fixed-use'].includes(key);
+                        const pointed = primary ? selection.resolve(tile, primary) || ('suggestedTarget' in tile ? tile.suggestedTarget : tile.centerTarget) : undefined;
+                        const subtitle = primary && pointed && !isMobileCommandTargetless(primary, tile.id) ? formatSuggestedCmdSubtitle(primary, pointed) : primary ? getTerminalCommandShortLabel(primary).toLowerCase() : '—';
+                        const token = pointed && getMobileTileTargetToken(pointed);
+                        return <div key={key} className="desktop-terminal-tile-wrap"><button type="button" className={`desktop-terminal-tile${open === key ? ' is-selected' : ''}${fired === key ? ' is-fired' : ''}`}
+                            aria-label={`${'suggestedLabel' in tile ? tile.suggestedLabel : tile.label}: ${subtitle}`} aria-expanded={open === key} disabled={!primary} title={`Run ${subtitle}`}
+                            onClick={event => run(key,tile,event)}>
+                            <strong style={{color: needsSync ? '#777' : 'suggestedAccent' in tile ? tile.suggestedAccent : tile.accent}}>{'suggestedLabel' in tile ? tile.suggestedLabel : tile.label}</strong>
+                            <small>{needsSync ? 'sync' : token && subtitle.endsWith(` ${token}`) ? <>{subtitle.slice(0, -token.length)}<span style={{ color: selection.colorFor(pointed!) }}>{token}</span></> : subtitle}</small>
+                        </button><button type="button" className="desktop-terminal-browse" aria-label={`Browse ${'suggestedLabel' in tile ? tile.suggestedLabel : tile.label} actions`} title="Browse actions and targets" disabled={!primary} onClick={() => select(key,tile)}>›</button></div>;
+                    })}
+                </div>
             </div>
             </section>
             <section className="desktop-terminal-movement-zone" hidden={!showMovePad} aria-label="Movement"><div ref={movementSlotRef} id="desktop-movement-pad-slot" className="desktop-terminal-movement-slot" aria-label="Movement pad"/></section>

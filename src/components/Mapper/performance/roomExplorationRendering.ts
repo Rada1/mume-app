@@ -9,16 +9,17 @@ import { buildDoorVertices, DOOR_VERTEX_COUNT } from './doorGeometry';
 import type { GpuLayer } from './rendererBuffers';
 import { buildVerticalExitGeometry } from './verticalExitGeometry';
 import { ROOM_VISITED } from './roomExploration';
+import { getWallColorForTerrain } from './vendor/palette';
 import type { Range } from './vendor/rooms';
 
 const FLOATS_PER_VERTEX = 7;
 const INTS_PER_INSTANCE = 4;
-const ROOM_STATE_SHIFT = 12;
+const ROOM_STATE_SHIFT = 13;
 
 export interface DoorLocation { layer: GpuLayer; vertexIndex: number }
 export interface VerticalExitLocation { layer: GpuLayer; firstVertex: number; vertexCount: number }
 
-export function applyRoomVisibility(gl: WebGL2RenderingContext, map: FastMapData, changedRooms: readonly number[], roomLayerByRoom: ReadonlyMap<number, GpuLayer>, getState: (room: number) => number): void {
+export function applyRoomVisibility(gl: WebGL2RenderingContext, map: FastMapData, changedRooms: readonly number[], roomLayerByRoom: ReadonlyMap<number, GpuLayer>, getState: (room: number) => number, tilesetKey = 'classic'): void {
   const roomsByLayer = new Map<GpuLayer, number[]>();
   const batchGeometry = changedRooms.length > 8;
   for (const room of changedRooms) {
@@ -28,10 +29,10 @@ export function applyRoomVisibility(gl: WebGL2RenderingContext, map: FastMapData
     rooms.push(room);
     roomsByLayer.set(layer, rooms);
   }
-  for (const [layer, rooms] of roomsByLayer) applyLayerVisibility(gl, layer, map, rooms, getState, batchGeometry);
+  for (const [layer, rooms] of roomsByLayer) applyLayerVisibility(gl, layer, map, rooms, getState, batchGeometry, tilesetKey);
 }
 
-function applyLayerVisibility(gl: WebGL2RenderingContext, layer: GpuLayer, map: FastMapData, changedRooms: readonly number[], getState: (room: number) => number, batchGeometry: boolean): void {
+function applyLayerVisibility(gl: WebGL2RenderingContext, layer: GpuLayer, map: FastMapData, changedRooms: readonly number[], getState: (room: number) => number, batchGeometry: boolean, tilesetKey = 'classic'): void {
   const instanceRanges: Range[] = [];
   const spriteRanges: Array<{ buffer: WebGLBuffer; data: Float32Array; range: Range }> = [];
   for (const room of changedRooms) {
@@ -40,13 +41,13 @@ function applyLayerVisibility(gl: WebGL2RenderingContext, layer: GpuLayer, map: 
     for (const range of roomRanges) {
       for (let i = range.first; i < range.first + range.count; i++) {
         const packedIndex = i * INTS_PER_INSTANCE + 3;
-        layer.mesh.inst[packedIndex] = (layer.mesh.inst[packedIndex]! & 0x0fff) | (state << ROOM_STATE_SHIFT);
+        layer.mesh.inst[packedIndex] = (layer.mesh.inst[packedIndex]! & 0x1fff) | (state << ROOM_STATE_SHIFT);
       }
       instanceRanges.push(range);
     }
     addSpriteState(layer.flags?.buffer, layer.mesh.flagVertices, layer.mesh.flagRoomRanges.get(room), state, spriteRanges);
     addSpriteState(layer.trails?.buffer, layer.mesh.trailVertices, layer.mesh.trailRoomRanges.get(room), state, spriteRanges);
-    refreshDoorRoom(gl, layer, map, room, state, !batchGeometry);
+    refreshDoorRoom(gl, layer, map, room, state, !batchGeometry, tilesetKey);
     refreshVerticalRoom(gl, layer, map, room, state, !batchGeometry);
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, layer.buffer);
@@ -68,12 +69,13 @@ function applyLayerVisibility(gl: WebGL2RenderingContext, layer: GpuLayer, map: 
   gl.bindBuffer(gl.ARRAY_BUFFER, null);
 }
 
-export function refreshDoorSlot(gl: WebGL2RenderingContext, layer: GpuLayer, map: FastMapData, slot: number, state: number, doorIndex?: number, upload = true): void {
+export function refreshDoorSlot(gl: WebGL2RenderingContext, layer: GpuLayer, map: FastMapData, slot: number, state: number, doorIndex?: number, upload = true, tilesetKey = 'classic'): void {
   const resolvedDoorIndex = doorIndex ?? layer.mesh.doorSlots.indexOf(slot);
   if (resolvedDoorIndex < 0 || !layer.doorMesh) return;
   const room = Math.floor(slot / 7);
   const direction = slot % 7;
-  const vertices = shadeColorVertices(buildDoorVertices(map.x[room]!, map.y[room]!, map.z[room]!, direction, map.doorOpen?.[slot] === 1, 'remote'), state);
+  const wallColor = getWallColorForTerrain(map.terrain[room]!, tilesetKey);
+  const vertices = shadeColorVertices(buildDoorVertices(map.x[room]!, map.y[room]!, map.z[room]!, direction, map.doorOpen?.[slot] === 1, 'remote', wallColor), state);
   const first = resolvedDoorIndex * DOOR_VERTEX_COUNT * FLOATS_PER_VERTEX;
   layer.mesh.doorVertices.set(vertices, first);
   if (upload) {
@@ -101,6 +103,19 @@ export function setRoomFlagRenderState(gl: WebGL2RenderingContext, layer: GpuLay
   return true;
 }
 
+export function refreshAllDoors(gl: WebGL2RenderingContext, layers: readonly GpuLayer[], map: FastMapData, getState: (room: number) => number, tilesetKey: string): void {
+  for (const layer of layers) {
+    if (!layer.doorMesh || layer.mesh.doorSlots.length === 0) continue;
+    for (let i = 0; i < layer.mesh.doorSlots.length; i++) {
+      const slot = layer.mesh.doorSlots[i]!;
+      const room = Math.floor(slot / DIR_COUNT);
+      refreshDoorSlot(gl, layer, map, slot, getState(room), i, false, tilesetKey);
+    }
+    uploadDoorGeometry(gl, layer);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+}
+
 export function applyDoorStateChanges(
   gl: WebGL2RenderingContext,
   map: FastMapData,
@@ -108,6 +123,7 @@ export function applyDoorStateChanges(
   doorLocations: ReadonlyMap<number, DoorLocation>,
   verticalExitLocations: ReadonlyMap<number, VerticalExitLocation>,
   getRoomState: (room: number) => number,
+  tilesetKey = 'classic',
 ): void {
   if (!map.doorOpen) return;
   for (const packed of states) {
@@ -119,7 +135,7 @@ export function applyDoorStateChanges(
     const direction = slot % DIR_COUNT;
     if (direction > 5) continue;
     const location = doorLocations.get(slot);
-    if (location?.layer.doorMesh) refreshDoorSlot(gl, location.layer, map, slot, getRoomState(room), location.vertexIndex);
+    if (location?.layer.doorMesh) refreshDoorSlot(gl, location.layer, map, slot, getRoomState(room), location.vertexIndex, true, tilesetKey);
     if (direction === 4 || direction === 5) {
       const exitLocation = verticalExitLocations.get(room);
       if (exitLocation?.layer.verticalExitMesh) refreshVerticalRoomGeometry(gl, exitLocation.layer, map, room, getRoomState(room));
@@ -134,12 +150,12 @@ function addSpriteState(buffer: WebGLBuffer | undefined, data: Float32Array, ran
   out.push({ buffer, data, range });
 }
 
-function refreshDoorRoom(gl: WebGL2RenderingContext, layer: GpuLayer, map: FastMapData, room: number, state: number, upload: boolean): void {
+function refreshDoorRoom(gl: WebGL2RenderingContext, layer: GpuLayer, map: FastMapData, room: number, state: number, upload: boolean, tilesetKey = 'classic'): void {
   const range = layer.mesh.doorRoomRanges.get(room);
   if (!range || !layer.doorMesh) return;
   const firstSlot = range.first / DOOR_VERTEX_COUNT;
   const slots = range.count / DOOR_VERTEX_COUNT;
-  for (let i = 0; i < slots; i++) refreshDoorSlot(gl, layer, map, layer.mesh.doorSlots[firstSlot + i]!, state, firstSlot + i, upload);
+  for (let i = 0; i < slots; i++) refreshDoorSlot(gl, layer, map, layer.mesh.doorSlots[firstSlot + i]!, state, firstSlot + i, upload, tilesetKey);
 }
 
 function refreshVerticalRoom(gl: WebGL2RenderingContext, layer: GpuLayer, map: FastMapData, room: number, state: number, upload: boolean): void {

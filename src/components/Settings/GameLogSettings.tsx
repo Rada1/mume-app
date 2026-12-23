@@ -110,7 +110,7 @@ export const GameLogSettings: React.FC<GameLogSettingsProps> = ({ expandedSectio
                     {isRetroMode && (
                         <ToggleRow
                             label="Match Combat Entity Colors"
-                            description="Color entities inside outgoing and incoming combat lines to match the combat color instead of button colors."
+                            description="Color entities in your and your groupmates' combat lines to match the combat color instead of button colors."
                             value={matchCombatEntityColor}
                             onToggle={() => setMatchCombatEntityColor(!matchCombatEntityColor)}
                         />

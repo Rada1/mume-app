@@ -1,0 +1,38 @@
+/** @file vitalColorOverrides.css — Optional per-vital colors for player readouts. */
+
+/* --- Logic Section: player vital colors --- */
+:root .app-container.message-color-vital-health :is(.vital-readout[data-vital-kind="health"], .retro-vitals-bars-line > button[data-vital-kind="health"]) { --retro-vital-color: var(--message-color-vital-health) !important; }
+:root .app-container.message-color-vital-health .retro-vitals-bars-line > button[data-vital-kind="health"] > strong,
+:root .app-container.message-color-vital-health .retro-score-reading[data-score-vital="health"],
+:root .app-container.message-color-vital-health .prompt-vital-value[data-vital-type="health"],
+:root .app-container.message-color-vital-health .hp:not(.is-mirrored) .status-bar-fill { color: var(--message-color-vital-health) !important; }
+:root .app-container.message-color-vital-health .hp:not(.is-mirrored) .status-bar-ghost { background-color: var(--message-color-vital-health) !important; box-shadow: 0 0 5px color-mix(in srgb, var(--message-color-vital-health) 40%, transparent) !important; }
+:root .app-container.message-color-vital-health .obsidian-vital-meter[data-vital="hp"]:not([data-critical="true"]) { --vital-color: var(--message-color-vital-health) !important; }
+
+:root .app-container.message-color-vital-mana :is(.vital-readout[data-vital-kind="mana"], .retro-vitals-bars-line > button[data-vital-kind="mana"]) { --retro-vital-color: var(--message-color-vital-mana) !important; }
+:root .app-container.message-color-vital-mana .retro-vitals-bars-line > button[data-vital-kind="mana"] > strong,
+:root .app-container.message-color-vital-mana .retro-score-reading[data-score-vital="mana"],
+:root .app-container.message-color-vital-mana .prompt-vital-value[data-vital-type="mana"],
+:root .app-container.message-color-vital-mana .mana:not(.is-mirrored) .status-bar-fill { color: var(--message-color-vital-mana) !important; }
+:root .app-container.message-color-vital-mana .mana:not(.is-mirrored) .status-bar-ghost { background-color: var(--message-color-vital-mana) !important; box-shadow: 0 0 5px color-mix(in srgb, var(--message-color-vital-mana) 40%, transparent) !important; }
+:root .app-container.message-color-vital-mana .obsidian-vital-meter[data-vital="mana"]:not([data-critical="true"]) { --vital-color: var(--message-color-vital-mana) !important; }
+
+:root .app-container.message-color-vital-move :is(.vital-readout[data-vital-kind="move"], .retro-vitals-bars-line > button[data-vital-kind="move"]) { --retro-vital-color: var(--message-color-vital-move) !important; }
+:root .app-container.message-color-vital-move .retro-vitals-bars-line > button[data-vital-kind="move"] > strong,
+:root .app-container.message-color-vital-move .retro-score-reading[data-score-vital="movement"],
+:root .app-container.message-color-vital-move .prompt-vital-value[data-vital-type="move"],
+:root .app-container.message-color-vital-move .move:not(.is-mirrored) .status-bar-fill { color: var(--message-color-vital-move) !important; }
+:root .app-container.message-color-vital-move .move:not(.is-mirrored) .status-bar-ghost { background-color: var(--message-color-vital-move) !important; box-shadow: 0 0 5px color-mix(in srgb, var(--message-color-vital-move) 40%, transparent) !important; }
+:root .app-container.message-color-vital-move .obsidian-vital-meter[data-vital="move"]:not([data-critical="true"]) { --vital-color: var(--message-color-vital-move) !important; }
+
+/* --- Logic Section: prompt and group vital colors --- */
+:root .app-container.message-color-vital-health .message.prompt .message-content .prompt-cond-word:is([data-vital-kind="health"], [data-vital-kind="bufferHealth"]) { color: var(--message-color-vital-health) !important; -webkit-text-fill-color: currentColor !important; }
+:root .app-container.message-color-vital-health .message.prompt .message-content .prompt-cond-word:is([data-vital-kind="health"], [data-vital-kind="bufferHealth"]) .prompt-seg.is-filled,
+:root .app-container.message-color-vital-health .desktop-combat-roster-row[data-kind="group"] .desktop-combat-roster-vital[data-vital="health"] .desktop-combat-roster-meter > span { background: var(--message-color-vital-health) !important; }
+:root .app-container.message-color-vital-health .prompt-vital-value[data-vital-type="bufferHealth"] { color: var(--message-color-vital-health) !important; }
+:root .app-container.message-color-vital-mana .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] { color: var(--message-color-vital-mana) !important; -webkit-text-fill-color: currentColor !important; }
+:root .app-container.message-color-vital-mana .message.prompt .message-content .prompt-cond-word[data-vital-kind="mana"] .prompt-seg.is-filled,
+:root .app-container.message-color-vital-mana .desktop-combat-roster-row[data-kind="group"] .desktop-combat-roster-vital[data-vital="mana"] .desktop-combat-roster-meter > span { background: var(--message-color-vital-mana) !important; }
+:root .app-container.message-color-vital-move .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] { color: var(--message-color-vital-move) !important; -webkit-text-fill-color: currentColor !important; }
+:root .app-container.message-color-vital-move .message.prompt .message-content .prompt-cond-word[data-vital-kind="move"] .prompt-seg.is-filled,
+:root .app-container.message-color-vital-move .desktop-combat-roster-row[data-kind="group"] .desktop-combat-roster-vital[data-vital="move"] .desktop-combat-roster-meter > span { background: var(--message-color-vital-move) !important; }

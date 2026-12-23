@@ -18,10 +18,11 @@ interface MobileAccountCharacterActionButtonProps {
     primary?: boolean;
     active?: boolean;
     className?: string;
+    autoFocus?: boolean;
     onClick: () => void;
 }
 
-export const MobileAccountCharacterActionButton: FC<MobileAccountCharacterActionButtonProps> = ({ command, label, disabled, primary, active, className, onClick }) => {
+export const MobileAccountCharacterActionButton: FC<MobileAccountCharacterActionButtonProps> = ({ command, label, disabled, primary, active, className, autoFocus, onClick }) => {
     const { triggerHaptic } = useGame();
     const timerRef = useRef<number | null>(null);
     const longPressFiredRef = useRef(false);
@@ -34,6 +35,7 @@ export const MobileAccountCharacterActionButton: FC<MobileAccountCharacterAction
     return (
         <button
             type="button"
+            autoFocus={autoFocus}
             className={`mobile-account-action${primary ? ' is-primary' : ''}${active ? ' is-active' : ''}${className ? ` ${className}` : ''}`}
             disabled={disabled}
             onPointerDown={() => {

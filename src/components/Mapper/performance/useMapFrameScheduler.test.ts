@@ -45,12 +45,17 @@ it('combines wheel, wake, camera and pointer input and sends the newest view on 
   expect(post.mock.calls[0][0]).toMatchObject({ type: 'frame', frame: { view: { x: 100 } } });
   window.dispatchEvent(new Event('mume-mapper-wake'));
   vi.advanceTimersToNextFrame();
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(post).toHaveBeenCalledTimes(1);
+  x++;
+  window.dispatchEvent(new Event('mume-mapper-wake'));
+  vi.advanceTimersToNextFrame();
   expect(post).toHaveBeenCalledTimes(2);
   canvas.dispatchEvent(new Event('wheel'));
   view.unmount();
   window.dispatchEvent(new Event('mume-mapper-camera-change'));
   vi.advanceTimersToNextFrame();
-  expect(send).toHaveBeenCalledTimes(2);
+  expect(send).toHaveBeenCalledTimes(3);
   client.dispose();
 });
 

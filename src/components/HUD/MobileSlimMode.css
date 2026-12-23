@@ -1,0 +1,224 @@
+/** @file MobileSlimMode.css — Experimental portrait slim-mode strips, auto-lift hold panels, and anchor-aware mirroring. */
+
+/* --- Bottom-Anchored Content-Height Branches (Portrait Mobile + Terminal Deck + Slim Mode) --- */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: var(--mobile-readability-menu-bottom, 34px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 80px) !important;
+    overflow: visible !important;
+}
+
+/* Top rows (predictions + strip) stay first at full width */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-top-rows {
+    order: 1;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+}
+
+/* --- Hide Reserved Map Slot (Reclaims Full Right-Lane Height) --- */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-movement-map-slot {
+    display: none !important;
+}
+
+/* --- Hide Character Summary / Vitals Row in Slim Mode --- */
+:root .app-container.is-mobile.mobile-slim-mode:not(.is-landscape) .command-dock-summary {
+    display: none !important;
+}
+
+/* --- Flattened 9-Button D-Pad Strip (N S E W U D + Look Flee Follow) --- */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .is-movement-branch {
+    order: 2;
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .command-tree-movement-pad {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) repeat(3, minmax(0, 1.35fr)) !important;
+    grid-template-rows: 44px !important;
+    grid-template-areas: none !important;
+    gap: 2px !important;
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    overflow: visible !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .movement-pad-cell {
+    grid-area: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 2px 1px !important;
+    gap: 1px !important;
+    box-sizing: border-box !important;
+}
+
+/* Order: N S E W U D Look Flee Follow */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-n { order: 1; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-s { order: 2; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-e { order: 3; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-w { order: 4; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-u { order: 5; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-d { order: 6; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-look { order: 7; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-flee { order: 8; }
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .pad-follow { order: 9; }
+
+/* Respect MobileTerminalDeck.css short-token ::after labels; keep them crisp inside the 9-col strip */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .is-movement-branch .movement-pad-menu .movement-pad-label::after {
+    font-size: 11px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+
+/* --- Flattened Horizontally Scrollable Command Tile Strip --- */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .command-tree-branch.mobile-terminal-grid-branch {
+    order: 3;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    padding: 0 4px !important;
+    box-sizing: border-box !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .mobile-terminal-grid-branch .mobile-terminal-grid:not([hidden]) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    gap: 4px !important;
+    height: auto !important;
+    min-height: 46px !important;
+    padding-bottom: 2px !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .mobile-terminal-grid-branch .mobile-terminal-grid::-webkit-scrollbar {
+    display: none;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .mobile-terminal-grid-branch .mobile-terminal-grid .mobile-terminal-tile {
+    flex: 0 0 auto !important;
+    min-width: 68px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    padding: 4px 8px !important;
+}
+
+/* Footer actions sit neatly below the tile strip */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-footer-bar {
+    order: 4;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+}
+
+/* --- Auto-Lift Content-Fit Hold Panels (No Blindness Over Newest Log Lines) --- */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > :is(.mobile-terminal-picker, .mobile-terminal-entity-sheet, .mobile-terminal-targets-branch, .mobile-terminal-swipe-targets) {
+    order: 0;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: min(46dvh, 360px) !important;
+    overflow-y: auto !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-picker .mobile-terminal-picker-cols {
+    flex: 0 1 auto !important;
+    grid-template-rows: minmax(0, auto) !important;
+    max-height: min(46dvh, 360px) !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-picker .mobile-terminal-col {
+    height: auto !important;
+    max-height: min(46dvh, 360px) !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches > .mobile-terminal-picker .mobile-terminal-col-body {
+    flex: 0 1 auto !important;
+    max-height: min(46dvh, 360px) !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .message-log-layout {
+    padding-bottom: var(--mobile-slim-panel-lift, 0px) !important;
+}
+
+/* --- Anchor-Aware Mirroring for Right-Thumb Holds --- */
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches.is-slim-mirrored .mobile-terminal-picker-cols {
+    display: flex !important;
+    flex-direction: row-reverse !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches.is-slim-mirrored .mobile-terminal-picker-cols > :first-child {
+    flex: 0 0 56% !important;
+    min-width: 0 !important;
+}
+
+:root .app-container.is-mobile.terminal-controls.retro-mobile-terminal-deck.mobile-slim-mode:not(.is-landscape) .command-tree-mobile-readability-popup .command-tree-branches.is-slim-mirrored .mobile-terminal-picker-cols > :last-child {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+}

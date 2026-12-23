@@ -43,7 +43,7 @@ interface MobileTerminalDeckGridProps {
     getSwipeCommand: (tile: MobileTerminalTile, dir: SwipeDirection) => CustomButton | null;
     getFoodQuickTarget: (button: CustomButton) => CommandActionTargetEntry | undefined;
     getValidTargetsForCommand: (tileId: TerminalTileId, button: CustomButton) => CommandActionTargetEntry[];
-    handlers: (tile: DeckTile, options?: { scrollable?: boolean; deckGrid?: boolean }) => {
+    handlers: (tile: DeckTile, options?: { scrollable?: boolean; deckGrid?: boolean; slimMode?: boolean }) => {
         onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => void;
     };
 }
@@ -66,6 +66,7 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = Rea
     const selectedInline = useUIStore(state => state.selectedTarget);
     const { colorFor } = useTerminalTargetColor();
     const oneHanded = useSettingsStore(state => state.oneHandedMode);
+    const mobileSlimMode = useSettingsStore(state => state.mobileSlimMode);
     const preview = !bindMode && activeSwipe?.previewGrid ? activeSwipe : null;
     const previewRef = React.useRef<HTMLDivElement>(null);
     React.useLayoutEffect(() => {
@@ -146,7 +147,7 @@ export const MobileTerminalDeckGrid: React.FC<MobileTerminalDeckGridProps> = Rea
                             type="button"
                             className={`mobile-terminal-tile${needsSync ? ' is-awaiting-sync' : ''}${isSwiping ? ' is-swiping' : ''}${isHoldingCenter ? ' is-holding-center' : ''}${bindMode ? ' is-bind-selectable' : ''}${hasAnyCommand ? '' : ' is-dim'}`}
                             aria-label={needsSync ? `${heading}: tap to load abilities` : bindMode ? `Edit ${heading} bindings` : `${heading}: ${cmdSubtitle}${pointedTarget && isSuggested && ['fixed-fight', 'fixed-damage'].includes(tile.suggestedKey) ? ` ${getMobileTileTargetToken(pointedTarget)}` : ''}. Tap to execute, drag to swipe, hold to open actions and targets.`}
-                            {...(bindMode ? { onClick: () => onPickBindTile?.(tile, index) } : handlers(tile, { deckGrid: !needsSync && supportsDeckPreview(tile.id) }))}
+                            {...(bindMode ? { onClick: () => onPickBindTile?.(tile, index) } : handlers(tile, { deckGrid: !mobileSlimMode && !needsSync && supportsDeckPreview(tile.id), slimMode: mobileSlimMode }))}
                         >
                             {indicatorDirection && <span aria-hidden="true"
                                 className={`mobile-terminal-tick tick-${indicatorDirection} is-lit`}

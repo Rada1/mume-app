@@ -68,4 +68,24 @@ describe('MessageLog animations in Immersion Mode', () => {
         expect(chatCssContent).toContain('animation: none !important;');
         expect(cssContent).toContain('.immersion-mode .message-log .comm-bubble .log-text-word');
     });
+
+    it('wires pending Braille Spinner behind immersion gates and removes room-arrival animation', () => {
+        const gateCssPath = path.resolve(__dirname, 'ImmersionTextAnimations.css');
+        const gateCssContent = fs.readFileSync(gateCssPath, 'utf8');
+        const retroCssPath = path.resolve(__dirname, '../../styles/retroMode.css');
+        const retroCssContent = fs.readFileSync(retroCssPath, 'utf8');
+
+        expect(cssContent).not.toContain('@keyframes room-arrival-inertia-skew');
+        expect(cssContent).not.toContain('room-arrival-inertia-active');
+        expect(tsxContent).not.toContain('roomArrivalInertiaMessageId');
+        expect(retroCssContent).not.toContain('room-arrival-inertia-active');
+        expect(hookContent).toContain("typeof detail === 'string' ? detail : detail?.dir");
+        expect(tsxContent).toContain('BrailleSpinner');
+        expect(tsxContent).toContain('showPendingCommandIndicator');
+        expect(cssContent).toContain('command-pending-braille');
+        expect(cssContent).toContain('command-pending-indicator');
+        expect(cssContent).toContain('@keyframes command-pending-cursor-pulse');
+        expect(gateCssContent).toContain('.app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .command-pending-braille');
+        expect(gateCssContent).toContain('.app-container.immersion-mode:not(.immersion-text-animations-enabled) .message-log .command-pending-indicator');
+    });
 });

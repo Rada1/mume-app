@@ -11,6 +11,7 @@ import { useHaptics } from './interactions/useHaptics';
 import { useModeStore } from '../stores/useModeStore';
 import { useUIStore } from '../stores/useUIStore';
 import type { SessionMode } from '../types/session';
+import { useEnemyEncounterMusic } from './useEnemyEncounterMusic';
 
 // --- Health Audio Mix ---
 const HEALTH_STATUS_RANGES: Record<string, { min: number; max: number; fallback: number }> = {
@@ -66,6 +67,7 @@ export const useAmbientController = (
     // We use the active stores so spectate mode automatically gets correct audio
     const activeRoom = useActiveRoom();
     const activeVitals = useActiveVitals();
+    useEnemyEncounterMusic(activeRoom.chars, gameState === 'playing' && !isShaperOpen);
 
     const roomZone = activeRoom.roomZone;
     const terrain = activeRoom.terrain;

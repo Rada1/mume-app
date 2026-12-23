@@ -113,3 +113,19 @@ it('opens the desktop chat chooser when requested', () => {
     act(() => useCommandPanelStore.getState().requestUtilityToggle('chat', true));
     expect(screen.getByText('Desktop chat chooser')).toBeTruthy();
 });
+
+it('renders Mount in the fixed core grid and excludes sug-mount from predictions', () => {
+    const ride = createButton({ id: 'ride', label: 'Ride', command: 'ride %n', setId: 'Mounts' });
+    const mount = { id: 'mount', label: 'Mount', accent: '#44ff70', button: ride, commands: [ride] };
+    const fixedMount = { ...mount, suggestedKey: 'fixed-mount', suggestedLabel: 'Mount', suggestedAccent: '#44ff70', suggestedCommand: ride };
+    const sugMount = { ...mount, suggestedKey: 'sug-mount', suggestedLabel: 'Mount', suggestedAccent: '#44ff70', suggestedCommand: ride };
+    mocks.deck.mockReturnValue({
+        abilitySyncStatus: 'ready', syncAbilitiesIfNeeded: () => false,
+        tiles: [mount], socialTile: mount, fixedTiles: [fixedMount], suggestedTiles: [sugMount],
+        getTileTargets: () => [], getValidTargetsForCommand: () => [], executePair: mocks.executePair, executeQuick: mocks.executeQuick,
+    });
+    const controller = { game: { characterName: 'tester' }, isHelpMode: false } as unknown as ReturnType<typeof useCommandTreeController>;
+    const { container } = render(<DesktopTerminalDeck controller={controller} tree={{} as ReturnType<typeof useCommandTree>} atShop={false} showMovePad={false} onToggleMovePad={vi.fn()} />);
+    expect(container.querySelector('.desktop-terminal-grid button.desktop-terminal-tile')?.textContent).toContain('Mount');
+    expect(container.querySelector('.desktop-terminal-predictions')).toBeNull();
+});
